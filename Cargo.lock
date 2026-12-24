@@ -6645,7 +6645,7 @@ checksum = "d08889ec5408683408db66ad89e0e1f93dff55c73a4ccc71c427d5b277ee47e6"
 
 [[package]]
 name = "streamgg-app"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "apple-native-keyring-store",
  "base64 0.22.1",
@@ -6690,7 +6690,7 @@ dependencies = [
 
 [[package]]
 name = "streamgg-engine"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "block2 0.6.2",
  "cpal",
@@ -6725,7 +6725,7 @@ dependencies = [
 
 [[package]]
 name = "streamgg-ffmpeg"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "cc",
  "log",
