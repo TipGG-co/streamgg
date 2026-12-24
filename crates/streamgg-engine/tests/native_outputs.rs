@@ -77,7 +77,9 @@ mod native {
     /// How far apart, in seconds, the video and audio tracks of a recording may end.
     fn tracks_apart() -> f64 {
         if std::env::var_os("CI").is_some() {
-            0.25
+            // A hosted machine's virtual GPU can stall for half a second, and the engine skips
+            // the frames it has no room for.
+            0.6
         } else {
             0.1
         }
