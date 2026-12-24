@@ -1,13 +1,12 @@
 name: ci
 
-# Run once per change (the PR, then main), never twice for a branch that also has a PR, and not for
-# docs-only changes.
+# Run once per change (the PR, then main), never twice for a branch that also has a PR. Docs-only
+# pushes to main skip it; a PR never does, because main requires these checks and a skipped one never reports.
 on:
   push:
     branches: [main]
     paths-ignore: ["**/*.md"]
   pull_request:
-    paths-ignore: ["**/*.md"]
   workflow_dispatch:
 
 permissions:
