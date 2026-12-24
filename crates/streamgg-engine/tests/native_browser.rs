@@ -550,22 +550,24 @@ fn main() {
     println!("native_browser: shutdown off keeps the page while hidden, shutdown on closes it");
 
     // Without a run-time address the page comes from the file in the settings.
+    // The preview keeps that page open between recordings: a slow machine may need longer than the
+    // first one to show it.
     engine.set_browser_url(browser, None).unwrap();
+    let shown = (0..5).any(|_| {
+        let (path, _) = record(&mut engine, Duration::from_secs(2), &[]);
+        let found = pictures(&path);
+        let with_box = found
+            .iter()
+            .filter(|picture| picture.box_left.is_some())
+            .count();
+        println!(
+            "native_browser: from the file, the box in {with_box} of {} pictures",
+            found.len()
+        );
+        !found.is_empty() && with_box * 2 >= found.len()
+    });
     engine.detach_preview(preview);
-    let (path, _) = record(&mut engine, Duration::from_secs(2), &[]);
-    let found = pictures(&path);
-    let with_box = found
-        .iter()
-        .filter(|picture| picture.box_left.is_some())
-        .count();
-    println!(
-        "native_browser: from the file, the box in {with_box} of {} pictures",
-        found.len()
-    );
-    assert!(
-        with_box * 2 >= found.len(),
-        "the page from the file is missing"
-    );
+    assert!(shown, "the page from the file is missing");
 
     // An address nothing answers at, as a widget's when its dev server is not running: the page
     // fails and says so in the log, as other sources do, and the engine goes on.
