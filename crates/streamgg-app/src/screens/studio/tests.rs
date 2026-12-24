@@ -615,14 +615,14 @@ fn properties_apply_each_change_and_keep_what_is_typed_on_close(cx: &mut TestApp
 
     // A typed X applies on Enter.
     studio.click("field-X");
-    studio.keys("cmd-a");
+    studio.keys("secondary-a");
     studio.cx.simulate_input("40");
     studio.keys("enter");
     assert_eq!(studio.transform(item).x, 40.);
 
     // A typed Y that was never entered is not lost when Escape closes the panel.
     studio.click("field-Y");
-    studio.keys("cmd-a");
+    studio.keys("secondary-a");
     studio.cx.simulate_input("30");
     studio.keys("escape");
     assert!(studio.bounds("properties").is_none(), "Escape closes it");
@@ -848,7 +848,7 @@ fn a_text_source_takes_its_font_size_and_style(cx: &mut TestAppContext) {
     assert!(studio.bounds("text-font").is_some(), "a font family select");
 
     studio.click("field-FontSize");
-    studio.keys("cmd-a");
+    studio.keys("secondary-a");
     studio.cx.simulate_input("64");
     studio.keys("enter");
     let font = settings(&mut studio)["font"].clone();
@@ -924,7 +924,7 @@ fn a_text_source_reads_a_file_and_takes_an_outline_and_a_shadow(cx: &mut TestApp
     );
     assert!(studio.bounds("text-outline-color").is_some());
     studio.click("field-OutlineWidth");
-    studio.keys("cmd-a");
+    studio.keys("secondary-a");
     studio.cx.simulate_input("6");
     studio.keys("enter");
     assert_eq!(settings(&mut studio)["outline_size"].as_f64(), Some(6.));
@@ -1044,7 +1044,7 @@ fn a_stinger_takes_its_video_and_point_and_says_when_it_fades(cx: &mut TestAppCo
 
     // The transition point goes to the engine on Enter, keeping the video.
     studio.click("stinger-point");
-    studio.keys("cmd-a");
+    studio.keys("secondary-a");
     studio.cx.simulate_input("400");
     studio.keys("enter");
     let stinger = studio.mirror().studio.transition.stinger().unwrap();
@@ -1326,7 +1326,7 @@ fn the_mixer_dock_volume_takes_a_typed_db_value(cx: &mut TestAppContext) {
             .bounds(&format!("volume-field-{}", source.0))
             .is_some()
     );
-    studio.keys("cmd-a");
+    studio.keys("secondary-a");
     studio.cx.simulate_input("-6");
     studio.keys("enter");
     assert!(
@@ -1342,7 +1342,7 @@ fn the_mixer_dock_volume_takes_a_typed_db_value(cx: &mut TestAppContext) {
     );
     // Escape leaves the volume as it was.
     studio.click(&format!("volume-{}", source.0));
-    studio.keys("cmd-a");
+    studio.keys("secondary-a");
     studio.cx.simulate_input("-20");
     studio.keys("escape");
     assert!((volume(&mut studio) + 6.).abs() < 0.05);
@@ -1669,13 +1669,13 @@ fn the_shape_card_rounds_frames_and_circles_the_item(cx: &mut TestAppContext) {
     assert!(studio.bounds("shape-border-color").is_some());
 
     studio.click("field-CornerRadius");
-    studio.keys("cmd-a");
+    studio.keys("secondary-a");
     studio.cx.simulate_input("24");
     studio.keys("enter");
     assert_eq!(shape(&mut studio).corner_radius, 24.);
 
     studio.click("field-BorderWidth");
-    studio.keys("cmd-a");
+    studio.keys("secondary-a");
     studio.cx.simulate_input("6");
     studio.keys("enter");
     assert_eq!(shape(&mut studio).border_width, 6.);

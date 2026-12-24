@@ -507,7 +507,8 @@ mod tests {
         let recording = media.join("Ranked.mkv");
         fs::write(&recording, b"rec").unwrap();
         let id = insert(&store, MediaKind::Recording, &recording);
-        let clips = media.join("Clips").canonicalize().unwrap();
+        // As the settings give it: `canonicalize` adds `\\?\` on Windows.
+        let clips = store.media_folders().unwrap()[1].1.clone();
 
         let (source, target) = store.export_paths(id).unwrap();
         assert_eq!(source, recording.canonicalize().unwrap());
