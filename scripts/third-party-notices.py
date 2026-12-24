@@ -29,7 +29,7 @@ LICENCE_PREFIXES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNL
 
 
 def host_triple() -> str:
-    out = subprocess.run(["rustc", "-vV"], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(["rustc", "-vV"], capture_output=True, encoding="utf-8", check=True).stdout
     return next(line.split(": ", 1)[1] for line in out.splitlines() if line.startswith("host: "))
 
 
@@ -40,7 +40,7 @@ def linked_packages(metadata: dict) -> list:
         ["cargo", "tree", "-p", APP, "-e", "normal", "--prefix", "none", "--no-dedupe", "-f", "{p}", "--locked"],
         cwd=ROOT,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=True,
     ).stdout
     linked = {tuple(line.split()[:2]) for line in tree.splitlines() if line.strip()}
@@ -82,7 +82,7 @@ def main() -> int:
             ["cargo", "metadata", "--format-version", "1", "--locked", "--filter-platform", host_triple()],
             cwd=ROOT,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
             check=True,
         ).stdout
     )
