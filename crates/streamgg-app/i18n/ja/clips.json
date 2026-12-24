@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "ライブラリ",
+    "clips": "クリップ",
+    "recordings": "録画"
+  },
+  "search": {
+    "label": "名前で検索",
+    "placeholder": "名前で検索",
+    "scope": "ライブラリ全体を検索します。"
+  },
+  "common": {
+    "loading": "ライブラリを読み込み中",
+    "dismiss": "閉じる",
+    "showMore": "もっと見る",
+    "showing": "{total}件中{shown}件を表示",
+    "noMatch": {
+      "title": "一致する項目がありません",
+      "body": "名前に「{query}」を含むクリップや録画はありません。検索をクリアしてください。"
+    },
+    "loadError": {
+      "title": "ライブラリを読み込めませんでした",
+      "retry": "再試行"
+    },
+    "fileFacts": {
+      "size": "サイズ",
+      "created": "保存日時",
+      "path": "ファイル"
+    },
+    "sizeUnknown": "サイズ不明",
+    "dateUnknown": "日時不明",
+    "moreFailed": "続きを読み込めませんでした：{message}",
+    "retry": "再試行"
+  },
+  "library": {
+    "title": "クリップ",
+    "clip": "クリップ",
+    "clipWithKey": "クリップ（{key}）",
+    "saving": "保存中…",
+    "saved": "クリップを{path}に保存しました。",
+    "clipError": {
+      "title": "クリップを保存できませんでした",
+      "mediaBackend": "リプレイバッファにはメディアエンジンが必要なため、クリップを保存できませんでした。",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "クリップはまだありません",
+      "bodyWithKey": "「クリップ」または{key}を押すと、配信の直前の場面を保存できます。",
+      "body": "「クリップ」を押すと、配信の直前の場面を保存できます。"
+    },
+    "card": {
+      "thumbnail": "プレビューを読み込み中…",
+      "open": "名前の変更と詳細",
+      "delete": "クリップ「{name}」を削除"
+    }
+  },
+  "recordings": {
+    "title": "録画",
+    "empty": {
+      "title": "録画はまだありません",
+      "body": "配信の録画がここに表示されます。配信開始の画面か、録画のホットキーで録画を始められます。"
+    },
+    "columns": {
+      "name": "名前",
+      "saved": "保存日時",
+      "size": "サイズ",
+      "actions": "操作"
+    },
+    "makeClip": "クリップを作成",
+    "delete": "録画「{name}」を削除",
+    "settings": "録画設定を開く",
+    "footer": "録画はすべて、設定で指定した場所に保存されます。",
+    "keep": {
+      "label": "録画の保存期間",
+      "forever": "自分で削除するまで"
+    },
+    "drive": {
+      "title": "録画ドライブ",
+      "unavailable": "空き容量と保存期間の設定はまだ利用できません。"
+    },
+    "deleteLabel": "削除"
+  },
+  "delete": {
+    "clipTitle": "このクリップを削除しますか？",
+    "recordingTitle": "この録画を削除しますか？",
+    "body": "「{name}」をライブラリから削除し、ファイルもディスクから削除します：{path}。この操作は取り消せません。",
+    "confirm": "完全に削除",
+    "cancel": "残す",
+    "failed": "「{name}」を削除できませんでした：{message}"
+  },
+  "editor": {
+    "title": "トリミングと書き出し",
+    "back": "すべてのクリップを表示",
+    "empty": {
+      "title": "開いているクリップはありません",
+      "body": "ライブラリのクリップか録画を選ぶと、ここで開きます。",
+      "action": "クリップへ移動"
+    },
+    "unavailable": "画面比率の変更は、このビルドではまだできません。映像と音声は録画時のまま書き出されます。",
+    "name": {
+      "label": "タイトル",
+      "error": "タイトルを保存できませんでした：{message}"
+    },
+    "trim": {
+      "label": "トリミング",
+      "play": "クリップを再生",
+      "start": "ここを開始点にする",
+      "end": "ここを終了点にする",
+      "pause": "一時停止",
+      "scrub": "再生ヘッド",
+      "position": "{at} / {length}",
+      "range": "{start}から{end}まで（{length}）"
+    },
+    "shape": {
+      "label": "画面比率",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "縦型レイアウト"
+    },
+    "sound": {
+      "label": "このクリップの音声",
+      "mic": "マイク",
+      "game": "ゲーム",
+      "alerts": "投げ銭アラート",
+      "music": "音楽"
+    },
+    "quality": {
+      "label": "画質"
+    },
+    "export": "クリップを書き出す",
+    "previewLoading": "映像を読み込み中…",
+    "previewNote": "プレビューは再生ヘッド位置の静止画です。再生中は1秒に約4枚で、音は出ません。書き出しには全フレームと音声が含まれます。",
+    "previewError": {
+      "missing": "ファイルが見つかりません：{path}。移動または削除されています。別のクリップを開いてください。",
+      "noVideo": "このファイルには表示できる映像がありません。トリミングと書き出しはできます。",
+      "failed": "このファイルの映像を読み込めませんでした。途中で切れているか、このビルドでデコードできない映像形式の可能性があります。"
+    },
+    "exporting": "書き出し中…",
+    "exported": "新しいクリップとして保存しました：{path}",
+    "exportError": "クリップを書き出せませんでした：{message}"
+  }
+}

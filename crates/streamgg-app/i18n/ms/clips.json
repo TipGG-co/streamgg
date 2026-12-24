@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "Pustaka",
+    "clips": "Klip",
+    "recordings": "Rakaman"
+  },
+  "search": {
+    "label": "Cari mengikut nama",
+    "placeholder": "Cari mengikut nama",
+    "scope": "Mencari dalam seluruh pustaka."
+  },
+  "common": {
+    "loading": "Memuatkan pustaka",
+    "dismiss": "Tutup",
+    "showMore": "Tunjuk lagi",
+    "showing": "Menunjukkan {shown} daripada {total}",
+    "noMatch": {
+      "title": "Tiada padanan",
+      "body": "Tiada klip atau rakaman dengan “{query}” pada namanya. Kosongkan carian."
+    },
+    "loadError": {
+      "title": "Pustaka tidak dapat dibaca",
+      "retry": "Cuba lagi"
+    },
+    "fileFacts": {
+      "size": "Saiz",
+      "created": "Disimpan",
+      "path": "Fail"
+    },
+    "sizeUnknown": "Saiz tidak diketahui",
+    "dateUnknown": "Tarikh tidak diketahui",
+    "moreFailed": "Tidak dapat memuatkan lagi: {message}",
+    "retry": "Cuba lagi"
+  },
+  "library": {
+    "title": "Klip",
+    "clip": "Klip",
+    "clipWithKey": "Klip ({key})",
+    "saving": "Menyimpan…",
+    "saved": "Klip disimpan ke {path}.",
+    "clipError": {
+      "title": "Klip tidak disimpan",
+      "mediaBackend": "Replay buffer memerlukan enjin media, jadi tiada klip dapat disimpan.",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "Belum ada klip",
+      "bodyWithKey": "Tekan Klip atau {key} untuk menyimpan detik terakhir stream anda.",
+      "body": "Tekan Klip untuk menyimpan detik terakhir stream anda."
+    },
+    "card": {
+      "thumbnail": "Memuatkan pratonton…",
+      "open": "Nama semula dan butiran",
+      "delete": "Padam klip {name}"
+    }
+  },
+  "recordings": {
+    "title": "Rakaman",
+    "empty": {
+      "title": "Belum ada rakaman",
+      "body": "Rakaman stream anda muncul di sini. Mulakan dari skrin Mula Live atau dengan hotkey rakaman anda."
+    },
+    "columns": {
+      "name": "Nama",
+      "saved": "Disimpan",
+      "size": "Saiz",
+      "actions": "Tindakan"
+    },
+    "makeClip": "Buat klip",
+    "delete": "Padam rakaman {name}",
+    "settings": "Buka tetapan rakaman",
+    "footer": "Setiap rakaman disimpan di tempat yang anda pilih dalam Tetapan.",
+    "keep": {
+      "label": "Simpan rakaman",
+      "forever": "Sehingga saya padam"
+    },
+    "drive": {
+      "title": "Pemacu rakaman",
+      "unavailable": "Ruang kosong dan tempoh simpanan belum tersedia."
+    },
+    "deleteLabel": "Padam"
+  },
+  "delete": {
+    "clipTitle": "Padam klip ini?",
+    "recordingTitle": "Padam rakaman ini?",
+    "body": "“{name}” dibuang daripada pustaka dan failnya dipadam daripada cakera anda: {path}. Tindakan ini tidak boleh dibuat asal.",
+    "confirm": "Padam selamanya",
+    "cancel": "Kekalkan",
+    "failed": "“{name}” tidak dipadam: {message}"
+  },
+  "editor": {
+    "title": "Pangkas dan eksport",
+    "back": "Tunjuk semua klip",
+    "empty": {
+      "title": "Tiada klip dibuka",
+      "body": "Pilih klip atau rakaman daripada pustaka untuk membukanya di sini.",
+      "action": "Pergi ke klip"
+    },
+    "unavailable": "Binaan ini belum boleh mengubah bentuk: eksport mengekalkan gambar dan bunyi seperti yang dirakam.",
+    "name": {
+      "label": "Tajuk",
+      "error": "Tajuk tidak dapat disimpan: {message}"
+    },
+    "trim": {
+      "label": "Pangkas",
+      "play": "Main klip",
+      "start": "Tetapkan mula di sini",
+      "end": "Tetapkan tamat di sini",
+      "pause": "Jeda",
+      "scrub": "Penunjuk main",
+      "position": "{at} daripada {length}",
+      "range": "Dari {start} hingga {end} ({length})"
+    },
+    "shape": {
+      "label": "Bentuk",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "Susun atur menegak"
+    },
+    "sound": {
+      "label": "Bunyi dalam klip ini",
+      "mic": "Mik",
+      "game": "Game",
+      "alerts": "Alert tip",
+      "music": "Muzik"
+    },
+    "quality": {
+      "label": "Kualiti"
+    },
+    "export": "Eksport klip",
+    "previewLoading": "Memuatkan gambar…",
+    "previewNote": "Pratonton ialah gambar pegun pada penunjuk main: kira-kira empat sesaat semasa dimainkan, tanpa bunyi. Eksport mengandungi setiap frame dan bunyinya.",
+    "previewError": {
+      "missing": "Fail ini sudah tiada: {path}. Fail telah dialihkan atau dipadam; buka klip lain.",
+      "noVideo": "Fail ini tiada gambar untuk ditunjukkan. Anda masih boleh memangkas dan mengeksportnya.",
+      "failed": "Gambar tidak dapat dibaca daripada fail ini: fail mungkin terpotong, atau format videonya tidak dapat dinyahkod oleh binaan ini."
+    },
+    "exporting": "Mengeksport…",
+    "exported": "Disimpan sebagai klip baharu: {path}",
+    "exportError": "Klip tidak dieksport: {message}"
+  }
+}

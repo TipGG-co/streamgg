@@ -1,0 +1,185 @@
+{
+  "welcome": {
+    "title": "Chào mừng",
+    "step": "Bước {current}/{total}",
+    "heading": "Cùng chuẩn bị lên live nhé.",
+    "body": "Đăng nhập bằng TipGG để có sẵn alert tip, mục tiêu và chat trước buổi stream đầu tiên.",
+    "continueWithout": "Tiếp tục không dùng TipGG",
+    "signedIn": "Bạn đã đăng nhập TipGG.",
+    "signedInAs": "Đã đăng nhập bằng {handle}.",
+    "continue": "Tiếp tục",
+    "steps": {
+      "label": "Các bước thiết lập",
+      "account": "Tài khoản",
+      "destination": "Nơi bạn stream",
+      "autoSetup": "Tự động thiết lập",
+      "layout": "Bố cục ban đầu",
+      "done": "xong"
+    },
+    "skip": "Bỏ qua thiết lập và mở studio",
+    "saveFailed": "Không lưu được trạng thái hoàn tất thiết lập lần đầu. {message}",
+    "preview": {
+      "example": "Ví dụ",
+      "goal": "Quỹ mua mic mới",
+      "tip": "TIP MỚI",
+      "message": "GG bro, tối nay leo Mythic nhé!",
+      "chat1": "savage vừa nãy đỉnh quá",
+      "chat2": "idol mạnh thật!",
+      "onAir": "ĐANG PHÁT"
+    }
+  },
+  "autoSetup": {
+    "title": "Tự động thiết lập",
+    "steps": {
+      "label": "Các bước thiết lập",
+      "account": "Tài khoản",
+      "destination": "Nơi bạn stream",
+      "autoSetup": "Tự động thiết lập",
+      "layout": "Bố cục ban đầu"
+    },
+    "step": "Bước 3/4",
+    "again": "Kiểm tra lại",
+    "manual": "Tự thiết lập (mở Cài đặt)",
+    "skip": "Bỏ qua thiết lập và mở studio",
+    "back": "Quay lại",
+    "heading": "Tự động thiết lập",
+    "detecting": "Đang kiểm tra bộ mã hóa và tốc độ tải lên. Mất khoảng 10 giây…",
+    "hardware": "Card đồ họa của bạn mã hóa được stream, nên StreamGG dùng nó ở chất lượng cao nhất và để dành CPU cho game.",
+    "software": "Không tìm thấy bộ mã hóa trên card đồ họa. StreamGG sẽ dùng bộ mã hóa phần mềm của hệ thống ở mức nhẹ hơn để máy tính theo kịp.",
+    "noEncoder": "Không có bộ mã hóa video nào chạy được trên máy tính này nên StreamGG chưa thể stream hay ghi hình. Hãy kiểm tra driver đồ họa.",
+    "failed": "Không kiểm tra được bộ mã hóa của bạn. {message}",
+    "checks": {
+      "title": "Đề xuất cho máy tính này",
+      "encoder": "Bộ mã hóa",
+      "video": "Độ phân giải",
+      "videoValue": "{width}×{height} · {fps} fps",
+      "bitrate": "Bitrate video",
+      "bitrateValue": "{kbps, number} kbps",
+      "upload": "Tốc độ tải lên",
+      "uploadValue": "{mbps, number} Mbps",
+      "uploadUnknown": "Chưa đo",
+      "capPlatform": "Mạng của bạn tải lên được nhiều hơn, nhưng {platform} chỉ nhận tối đa {kbps, number} kbps nên bitrate dừng ở mức đó.",
+      "capUsual": "Mạng của bạn tải lên được nhiều hơn, nhưng chưa có đích stream nào nên bitrate giữ ở {kbps, number} kbps, mức mà nền tảng nào cũng nhận.",
+      "capSoftware": "Mạng của bạn tải lên được nhiều hơn, nhưng bộ mã hóa phần mềm của hệ thống chỉ theo kịp tối đa {kbps, number} kbps nên bitrate dừng ở mức đó."
+    },
+    "reason": "Tốc độ tải lên được đo bằng cách gửi dữ liệu thử đến trang đo tốc độ công khai của Cloudflare. Nếu stream bị giật, hãy giảm bitrate. Mọi thứ đều có thể đổi sau trong Cài đặt › Đầu ra.",
+    "apply": "Áp dụng và tiếp tục",
+    "saveFailed": "Không lưu được cài đặt: {message}",
+    "continue": "Tiếp tục, không thay đổi",
+    "uploadFailed": "Không kết nối được với trang đo tốc độ tải lên nên đã chọn mức bitrate thông thường.",
+    "uploadSlow": "Tốc độ tải lên của bạn rất chậm để stream. Stream có thể bị giật ngay cả ở mức thấp nhất."
+  },
+  "platforms": {
+    "title": "Nơi bạn stream",
+    "step": "Bước 2/4",
+    "heading": "Bạn stream ở đâu?",
+    "body": "Các nền tảng được kết nối qua tài khoản TipGG của bạn. Kết nối ở đó và StreamGG sẽ gửi stream đến từng nền tảng. Chọn nhiều nền tảng để lên live cùng lúc.",
+    "skip": "Tiếp tục không có nền tảng",
+    "manual": "Thêm máy chủ và key",
+    "skipHeader": "Bỏ qua thiết lập và mở studio",
+    "back": "Quay lại",
+    "continue": "Tiếp tục tự động thiết lập",
+    "loading": "Đang kiểm tra các nền tảng của bạn",
+    "loadError": "Không kiểm tra được các nền tảng của bạn",
+    "loadErrorBody": "Hãy khởi động lại StreamGG rồi thử lại. Bạn vẫn có thể bỏ qua bước này và thêm đích stream trong Cài đặt › Stream.",
+    "summary": {
+      "none": "Chưa kết nối gì. Bạn vẫn có thể thiết lập và kết nối sau.",
+      "some": "{count, plural, =1 {Sẽ live trên # nền tảng.} other {Sẽ live trên # nền tảng cùng lúc.}}"
+    }
+  },
+  "layout": {
+    "title": "Bố cục ban đầu",
+    "step": "Bước 4/4",
+    "heading": "Chọn bố cục ban đầu.",
+    "body": "Mỗi bố cục có sẵn các cảnh đã dựng. Mọi thứ đều có thể di chuyển, đổi tên hoặc xóa sau.",
+    "group": "Bố cục ban đầu",
+    "selected": "Đã chọn",
+    "scenes": "{count, plural, other {# cảnh}}",
+    "steps": {
+      "label": "Các bước thiết lập",
+      "account": "Tài khoản",
+      "destination": "Nơi bạn stream",
+      "autoSetup": "Tự động thiết lập",
+      "layout": "Bố cục ban đầu"
+    },
+    "layouts": {
+      "game": {
+        "name": "Chơi game",
+        "note": "Game toàn màn hình, camera ở góc. Hợp nhất với MLBB, Valorant và những đêm leo rank khác."
+      },
+      "chat": {
+        "name": "Trò chuyện",
+        "note": "Camera toàn khung, chat ở bên cạnh. Hợp với stream trò chuyện và reaction."
+      },
+      "phone": {
+        "name": "Game điện thoại",
+        "note": "Màn hình điện thoại ở giữa, camera và widget ở hai bên. Dành cho game mobile."
+      },
+      "blank": {
+        "name": "Canvas trống",
+        "note": "Một cảnh trống. Bạn tự dựng mọi thứ."
+      },
+      "import": {
+        "name": "Nhập thiết lập của tôi",
+        "note": "Mang cảnh, nguồn và bộ lọc âm thanh từ OBS hoặc Streamlabs sang."
+      }
+    },
+    "boxes": {
+      "game": "Game",
+      "cam": "Cam",
+      "camera": "Camera",
+      "phone": "Điện thoại",
+      "alert": "Alert",
+      "goal": "Mục tiêu",
+      "chat": "Chat",
+      "import": "OBS · Streamlabs"
+    },
+    "names": {
+      "starting": "Sắp bắt đầu",
+      "brb": "Quay lại ngay",
+      "ending": "Kết thúc",
+      "cameraOnly": "Chỉ camera",
+      "gameplay": "Chơi game",
+      "chatting": "Trò chuyện",
+      "phoneGame": "Game điện thoại",
+      "scene": "Cảnh",
+      "game": "Game",
+      "camera": "Camera",
+      "phoneScreen": "Màn hình điện thoại"
+    },
+    "widgets": {
+      "title": "Widget TipGG sẽ được đặt sẵn cho bạn",
+      "alert": {
+        "name": "Tip Alert",
+        "note": "Hiện lên khi có tip"
+      },
+      "goal": {
+        "name": "Tip Goal",
+        "note": "Mục tiêu của bạn và tiến độ"
+      },
+      "chat": {
+        "name": "Live Chat",
+        "note": "Mọi nền tảng trong một khung"
+      },
+      "ticker": {
+        "name": "Tip gần đây",
+        "note": "Dải chạy ở cạnh dưới"
+      },
+      "signedOut": "Đăng nhập bằng TipGG để được đặt sẵn widget. Nếu chưa, các widget sẽ được bỏ qua.",
+      "loading": "Đang kiểm tra widget TipGG của bạn…",
+      "failed": "Không kết nối được với TipGG để đọc widget của bạn nên chúng được bỏ qua. Bạn có thể thêm sau từ Thêm nguồn.",
+      "help": "Widget được đánh dấu sẽ vào cảnh chính với kích thước riêng. Bạn có thể di chuyển hoặc xóa sau.",
+      "notLinked": "Chưa có link overlay: hãy tạo trong TipGG Stream Studio",
+      "noAlert": "Chưa có alert tip nào có link overlay. Hãy tạo trong TipGG Stream Studio; alert sẽ hiện ở đây khi bạn quay lại.",
+      "openStudio": "Mở TipGG Stream Studio"
+    },
+    "summary": "{layout}: {scenes}, {widgets, plural, =0 {không có widget TipGG} other {# widget TipGG}}. Sẵn sàng khi bạn muốn.",
+    "back": "Quay lại",
+    "open": "Mở studio",
+    "building": "Đang dựng cảnh…",
+    "failed": "Không dựng được bố cục. {message}",
+    "skip": "Bỏ qua thiết lập và mở studio",
+    "import": "Nhập thiết lập của tôi",
+    "importSummary": "Tiếp theo, chọn bộ cảnh OBS hoặc Streamlabs để nhập."
+  }
+}

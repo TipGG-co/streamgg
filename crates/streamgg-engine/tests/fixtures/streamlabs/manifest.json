@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "activeId": "9f2c1a7e-1111-4222-8333-444455556666",
+  "collections": [
+    { "id": "9f2c1a7e-1111-4222-8333-444455556666", "name": "MLBB Stream", "deleted": false, "modified": "2026-10-01T10:00:00.000Z", "needsRename": false, "operatingSystem": "win32" },
+    { "id": "00000000-aaaa-4bbb-8ccc-dddddddddddd", "name": "Old setup", "deleted": true, "modified": "2025-01-01T10:00:00.000Z", "needsRename": false, "operatingSystem": "win32" }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "후원 관리",
+    "signedOutTitle": "로그인하고 후원을 확인하세요",
+    "signedOutBody": "방송하는 동안 TipGG 후원이 여기에 표시돼요. 로그인하지 않아도 계속 방송할 수 있어요.",
+    "totals": {
+      "title": "이번 세션 후원",
+      "count": "후원 {count, plural, other {#건}}",
+      "none": "아직 받은 후원이 없어요",
+      "capped": "합계에는 최근 후원 {max}건만 포함돼요."
+    },
+    "list": {
+      "title": "들어온 후원",
+      "label": "들어온 후원, 최신순",
+      "emptyTitle": "아직 후원이 없어요",
+      "emptyOnline": "TipGG에서 확인되는 즉시 새 후원이 여기에 표시돼요.",
+      "emptyOffline": "StreamGG가 TipGG에 연결되면 후원이 여기에 표시돼요.",
+      "anonymous": "익명",
+      "announce": "{name} 님의 새 후원: {amount}"
+    },
+    "media": {
+      "title": "영상 후원"
+    },
+    "controls": {
+      "title": "알림 제어",
+      "pause": "모든 알림 일시정지",
+      "replay": "마지막 알림 다시 재생",
+      "skip": "현재 알림 건너뛰기",
+      "skipVideo": "영상 후원 건너뛰기",
+      "disabled": "아직 사용할 수 없어요. TipGG에서 아직 StreamGG의 알림 다시 재생, 건너뛰기, 일시정지와 영상 후원 제어를 허용하지 않아요."
+    }
+  }
+}

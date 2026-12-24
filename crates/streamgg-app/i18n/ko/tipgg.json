@@ -1,0 +1,140 @@
+{
+  "signIn": {
+    "button": "TipGG로 로그인",
+    "waiting": "로그인 시작 중…",
+    "waitingHelp": "TipGG에서 코드를 받고 있어요.",
+    "unavailable": {
+      "title": "이 빌드에서는 TipGG 로그인을 사용할 수 없어요",
+      "body": "StreamGG는 TipGG 없이도 모두 작동해요. 방송, 녹화, 장면에는 영향이 없어요.",
+      "detail": "세부 정보: {message}"
+    },
+    "error": "로그인을 시작하지 못했어요. {message}",
+    "failure": {
+      "expired": "코드가 만료됐어요. 준비되면 다시 시도하세요.",
+      "failed": "TipGG에서 로그인을 거부했거나 TipGG에 연결하지 못했어요. 다시 시도하세요.",
+      "revoked": "TipGG에서 StreamGG가 로그아웃됐어요. 다시 로그인하세요."
+    },
+    "pairing": {
+      "title": "TipGG로 로그인",
+      "approve": "브라우저에서 StreamGG를 승인하세요. 이 코드가 표시되는지 확인하세요:",
+      "waiting": "승인 기다리는 중…",
+      "page": "브라우저가 열리지 않았다면 이 페이지를 여세요:",
+      "expires": "코드 만료 시각: {time}",
+      "cancel": "취소"
+    },
+    "newAccount": "TipGG가 처음인가요? 브라우저에서 무료 크리에이터 계정을 만든 뒤 StreamGG를 승인하면 돼요.",
+    "tryAgain": "다시 시도"
+  },
+  "offline": {
+    "title": "TipGG 오프라인",
+    "connecting": "TipGG에 연결 중…",
+    "body": "실시간 후원과 TipGG 데이터가 일시정지됐어요. 방송과 녹화는 계속되고, StreamGG가 자동으로 다시 연결해요.",
+    "unreachable": "TipGG에 연결하지 못했어요. 방송과 녹화에는 영향이 없어요."
+  },
+  "connect": {
+    "eyebrow": "STREAMGG × TIPGG",
+    "heading": "로그인하고 장면에서 후원과 TipGG 위젯을 사용하세요.",
+    "body": "로그인하면 StreamGG에서 확인된 후원을 받고 오버레이 라이브러리를 사용할 수 있어요. StreamGG는 TipGG 계정 없이도 모두 작동해요.",
+    "account": {
+      "title": "TipGG 계정",
+      "signedOutBody": "로그인되어 있지 않아요. 후원, 위젯, 오버레이 라이브러리를 사용하려면 TipGG 계정이 필요해요.",
+      "signedInFallback": "TipGG에 로그인됨",
+      "connected": "연결됨",
+      "connecting": "연결 중…",
+      "offline": "TipGG 오프라인",
+      "signOut": "연결 해제",
+      "signOutHelp": "로그아웃하면 이 기기의 TipGG 세션이 제거돼요. 방송과 녹화에는 영향이 없어요.",
+      "confirmTitle": "StreamGG에서 TipGG 연결을 해제할까요?",
+      "confirmBody": "TipGG를 다시 연결할 때까지 후원 알림, 후원 목표, 채팅 위젯이 업데이트되지 않아요. TipGG 계정과 잔액은 그대로 유지돼요.",
+      "confirmAction": "TipGG 연결 해제"
+    },
+    "can": {
+      "title": "StreamGG가 할 수 있는 일",
+      "widgets": "게시된 위젯 설정 읽기",
+      "tips": "확인된 후원을 결제 완료 즉시 받기",
+      "session": "StreamGG가 열려 있는 동안 받은 후원 표시"
+    },
+    "cant": {
+      "title": "StreamGG가 할 수 없는 일",
+      "payouts": "출금 신청 또는 출금 정보 변경",
+      "profile": "후원 페이지나 프로필 편집",
+      "payments": "후원자의 결제 정보 보기"
+    },
+    "widgets": {
+      "title": "내 TipGG 위젯",
+      "kinds": {
+        "tipAlert": "후원 알림",
+        "recentTips": "활동 피드",
+        "goal": "후원 목표",
+        "leaderboard": "리더보드",
+        "mediashare": "알림 + 영상 후원",
+        "poll": "투표",
+        "marathon": "마라톤",
+        "spinWheel": "룰렛",
+        "runningText": "흐르는 텍스트",
+        "liveChat": "실시간 채팅",
+        "qrCode": "QR 코드",
+        "soundboard": "사운드보드"
+      },
+      "loading": "위젯 불러오는 중…",
+      "emptyTitle": "아직 위젯이 없어요",
+      "emptyBody": "TipGG Stream Studio에서 위젯을 만든 뒤 여기로 돌아오세요.",
+      "errorTitle": "TipGG에서 위젯 목록을 가져오지 못했어요",
+      "errorBody": "잠시 후 다시 시도하세요.",
+      "retry": "다시 시도",
+      "openStudio": "TipGG Stream Studio 열기",
+      "addHint": "스튜디오의 소스 추가에서 장면에 추가하세요."
+    },
+    "liveChat": {
+      "title": "실시간 채팅",
+      "body": "방송하는 동안 StreamGG가 이 컴퓨터에서 YouTube와 Twitch 채팅을 읽어 TipGG 실시간 채팅 위젯으로 보내요. Kick 채팅은 TipGG를 통해 위젯에 표시돼요.",
+      "connect": "실시간 채팅 연결",
+      "connectHelp": "TipGG가 이 컴퓨터 전용 채팅 토큰을 발급해요. 나중에 다시 연결하면 새 토큰으로 바뀌어요.",
+      "reconnect": "다시 연결",
+      "disconnect": "실시간 채팅 연결 해제",
+      "openIntegrations": "TipGG 연동 열기",
+      "loading": "실시간 채팅 위젯 찾는 중…",
+      "emptyTitle": "아직 실시간 채팅 위젯이 없어요",
+      "emptyBody": "TipGG Stream Studio에서 실시간 채팅 위젯을 만든 뒤 여기에서 연결하세요.",
+      "errorTitle": "TipGG에서 위젯 목록을 가져오지 못했어요",
+      "errorBody": "잠시 후 다시 시도하세요.",
+      "retry": "다시 시도",
+      "relay": "TipGG로 보내기",
+      "relayState": {
+        "off": "연결 안 됨",
+        "waiting": "방송을 시작하면 시작돼요",
+        "connecting": "연결 중…",
+        "online": "채팅 보내는 중",
+        "offline": "오프라인, 다시 시도 중",
+        "revoked": "TipGG에서 연결 해제됨",
+        "replaced": "다른 앱에서 사용 중",
+        "notConfigured": "이 빌드에서 사용할 수 없음"
+      },
+      "readerState": {
+        "off": "꺼짐",
+        "connecting": "연결 중…",
+        "reading": "채팅 읽는 중",
+        "noBroadcast": "라이브 방송 기다리는 중",
+        "notLinked": "TipGG에 연결 안 됨",
+        "relink": "TipGG에서 다시 연결 필요",
+        "limited": "플랫폼 한도 도달, 다시 시도 중",
+        "retrying": "다시 시도 중",
+        "failed": "중지됨"
+      },
+      "help": {
+        "revoked": "TipGG가 새 채팅 토큰을 발급했거나 이 토큰을 취소했어요. 채팅을 계속 보내려면 다시 연결하세요.",
+        "replaced": "다른 앱이 이 실시간 채팅 위젯에 연결했어요. 여기에서 다시 연결하면 다른 앱의 연결이 중지돼요.",
+        "link": "TipGG에서 플랫폼을 연결하거나, StreamGG가 채팅을 읽을 수 있도록 다시 연결하세요. 그런 다음 방송을 다시 시작하세요."
+      }
+    }
+  },
+  "featureUnavailable": {
+    "title": "아직 사용할 수 없어요",
+    "body": "이 TipGG 기능은 아직 StreamGG에서 사용할 수 없어요."
+  },
+  "autoAdd": {
+    "added": "TipGG 후원 알림을 {scene} 장면에 추가했어요.",
+    "undo": "실행 취소",
+    "dismiss": "닫기"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "library": {
+    "title": "Overlays",
+    "subtitle": "Mga overlay pack mula sa TipGG. May tag na Sa iyo ang mga pack na pag-aari mo.",
+    "filters": {
+      "label": "Uri ng pack",
+      "all": "Lahat",
+      "full": "Full templates",
+      "widget": "Single overlays"
+    },
+    "search": "Maghanap ng overlay",
+    "count": "{count, plural, other {# item}}",
+    "loading": "Nilo-load ang mga overlay…",
+    "emptyTitle": "Walang tumugmang overlay",
+    "emptyBody": "Mag-search ng iba o pumili ng ibang uri ng pack.",
+    "clear": "I-clear ang search at filter",
+    "catalogueEmptyTitle": "Walang laman ang catalogue",
+    "catalogueEmptyBody": "Walang pack na maipapakita ang TipGG ngayon.",
+    "errorTitle": "Hindi na-load ng TipGG ang mga overlay",
+    "errorBody": "Subukan ulit maya-maya.",
+    "retry": "Subukan ulit",
+    "showMore": "Magpakita pa ({left} pa)",
+    "signedInAs": "Naka-sign in bilang {handle}. May tag na Sa iyo ang mga pag-aari mo sa TipGG.",
+    "signedIn": "Naka-sign in sa TipGG. May tag na Sa iyo ang mga pag-aari mo sa TipGG.",
+    "pack": {
+      "full": "Full template",
+      "widget": "Single overlay",
+      "meta": "ni {by} · {installs} installs",
+      "free": "Libre",
+      "owned": "Sa iyo",
+      "includes": "Kasama",
+      "styles": "Para sa {kinds}"
+    },
+    "actions": {
+      "open": "Buksan ang TipGG Stream Studio",
+      "buyButton": "Bilhin sa TipGG · {price}",
+      "use": "Binabago ng pack ang style ng mga TipGG widget mo. I-apply ito sa theme mo sa TipGG Stream Studio, at lalabas ito sa mga TipGG source sa mga scene mo.",
+      "buy": "{price}. Bilhin ito sa TipGG, tapos i-apply sa theme mo sa TipGG Stream Studio. Lalabas ito rito na may tag na Sa iyo."
+    }
+  },
+  "signIn": {
+    "title": "Kailangang mag-sign in",
+    "heading": "Mag-sign in para buksan ang Overlays.",
+    "body": "Nasa TipGG account mo ang mga overlay. Lalabas dito ang mga pag-aari mo na roon, at mapupunta rin doon ang anumang kunin mo rito."
+  }
+}

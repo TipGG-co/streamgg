@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "Pustaka",
+    "clips": "Klip",
+    "recordings": "Rekaman"
+  },
+  "search": {
+    "label": "Cari berdasarkan nama",
+    "placeholder": "Cari berdasarkan nama",
+    "scope": "Mencari di seluruh pustaka."
+  },
+  "common": {
+    "loading": "Memuat pustaka",
+    "dismiss": "Tutup",
+    "showMore": "Tampilkan lebih banyak",
+    "showing": "Menampilkan {shown} dari {total}",
+    "noMatch": {
+      "title": "Tidak ada yang cocok",
+      "body": "Tidak ada klip atau rekaman dengan “{query}” pada namanya. Hapus pencarian."
+    },
+    "loadError": {
+      "title": "Pustaka tidak bisa dibaca",
+      "retry": "Coba lagi"
+    },
+    "fileFacts": {
+      "size": "Ukuran",
+      "created": "Disimpan",
+      "path": "File"
+    },
+    "sizeUnknown": "Ukuran tidak diketahui",
+    "dateUnknown": "Tanggal tidak diketahui",
+    "moreFailed": "Gagal memuat lebih banyak: {message}",
+    "retry": "Coba lagi"
+  },
+  "library": {
+    "title": "Klip",
+    "clip": "Klip",
+    "clipWithKey": "Klip ({key})",
+    "saving": "Menyimpan…",
+    "saved": "Klip disimpan di {path}.",
+    "clipError": {
+      "title": "Klip tidak tersimpan",
+      "mediaBackend": "Replay buffer butuh mesin media, jadi klip tidak bisa disimpan.",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "Belum ada klip",
+      "bodyWithKey": "Tekan Klip atau {key} untuk menyimpan momen terakhir siaranmu.",
+      "body": "Tekan Klip untuk menyimpan momen terakhir siaranmu."
+    },
+    "card": {
+      "thumbnail": "Memuat pratinjau…",
+      "open": "Ubah nama dan rincian",
+      "delete": "Hapus klip {name}"
+    }
+  },
+  "recordings": {
+    "title": "Rekaman",
+    "empty": {
+      "title": "Belum ada rekaman",
+      "body": "Rekaman dari siaranmu muncul di sini. Mulai dari layar Go Live atau dengan hotkey rekam."
+    },
+    "columns": {
+      "name": "Nama",
+      "saved": "Disimpan",
+      "size": "Ukuran",
+      "actions": "Aksi"
+    },
+    "makeClip": "Buat klip",
+    "delete": "Hapus rekaman {name}",
+    "settings": "Buka pengaturan rekaman",
+    "footer": "Setiap rekaman disimpan di folder yang kamu atur di Pengaturan.",
+    "keep": {
+      "label": "Simpan rekaman",
+      "forever": "Sampai saya hapus"
+    },
+    "drive": {
+      "title": "Drive rekaman",
+      "unavailable": "Sisa ruang dan pengaturan lama simpan belum tersedia."
+    },
+    "deleteLabel": "Hapus"
+  },
+  "delete": {
+    "clipTitle": "Hapus klip ini?",
+    "recordingTitle": "Hapus rekaman ini?",
+    "body": "“{name}” dihapus dari pustaka dan filenya dihapus dari disk: {path}. Ini tidak bisa dibatalkan.",
+    "confirm": "Hapus permanen",
+    "cancel": "Simpan",
+    "failed": "“{name}” tidak terhapus: {message}"
+  },
+  "editor": {
+    "title": "Potong dan ekspor",
+    "back": "Lihat semua klip",
+    "empty": {
+      "title": "Belum ada klip yang dibuka",
+      "body": "Pilih klip dari pustaka atau sebuah rekaman untuk membukanya di sini.",
+      "action": "Ke klip"
+    },
+    "unavailable": "Mengubah bentuk belum ada di build ini: hasil ekspor menyimpan gambar dan suara seperti saat direkam.",
+    "name": {
+      "label": "Judul",
+      "error": "Judul tidak bisa disimpan: {message}"
+    },
+    "trim": {
+      "label": "Potong",
+      "play": "Putar klip",
+      "start": "Atur awal di sini",
+      "end": "Atur akhir di sini",
+      "pause": "Jeda",
+      "scrub": "Posisi putar",
+      "position": "{at} dari {length}",
+      "range": "Dari {start} sampai {end} ({length})"
+    },
+    "shape": {
+      "label": "Bentuk",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "Tata letak vertikal"
+    },
+    "sound": {
+      "label": "Suara di klip ini",
+      "mic": "Mic",
+      "game": "Game",
+      "alerts": "Alert tip",
+      "music": "Musik"
+    },
+    "quality": {
+      "label": "Kualitas"
+    },
+    "export": "Ekspor klip",
+    "previewLoading": "Memuat gambar…",
+    "previewNote": "Pratinjau adalah gambar diam di posisi putar: sekitar empat per detik saat diputar, tanpa suara. Hasil ekspor memuat semua frame dan suaranya.",
+    "previewError": {
+      "missing": "File ini sudah tidak ada: {path}. File dipindah atau dihapus; buka klip lain.",
+      "noVideo": "File ini tidak punya gambar untuk ditampilkan. Kamu tetap bisa memotong dan mengekspornya.",
+      "failed": "Gambar dari file ini tidak bisa dibaca: file mungkin terpotong, atau format videonya tidak bisa dibaca build ini."
+    },
+    "exporting": "Mengekspor…",
+    "exported": "Disimpan sebagai klip baru: {path}",
+    "exportError": "Klip tidak diekspor: {message}"
+  }
+}

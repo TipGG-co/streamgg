@@ -1,0 +1,46 @@
+{
+  "library": {
+    "title": "Overlay",
+    "subtitle": "來自 TipGG 的 Overlay 套組。你擁有的套組會標示「已擁有」。",
+    "filters": {
+      "label": "套組類型",
+      "all": "全部",
+      "full": "完整範本",
+      "widget": "單一 Overlay"
+    },
+    "search": "搜尋 Overlay",
+    "count": "{count, plural, other {# 個項目}}",
+    "loading": "正在載入 Overlay…",
+    "emptyTitle": "沒有相符的 Overlay",
+    "emptyBody": "試試其他關鍵字，或選擇不同的套組類型。",
+    "clear": "清除搜尋和篩選",
+    "catalogueEmptyTitle": "目錄是空的",
+    "catalogueEmptyBody": "TipGG 目前沒有可顯示的套組。",
+    "errorTitle": "TipGG 無法載入 Overlay",
+    "errorBody": "請稍後再試一次。",
+    "retry": "再試一次",
+    "showMore": "顯示更多（還有 {left} 個）",
+    "signedInAs": "已登入：{handle}。你在 TipGG 擁有的項目會標示「已擁有」。",
+    "signedIn": "已登入 TipGG。你在 TipGG 擁有的項目會標示「已擁有」。",
+    "pack": {
+      "full": "完整範本",
+      "widget": "單一 Overlay",
+      "meta": "作者 {by} · {installs} 次安裝",
+      "free": "免費",
+      "owned": "已擁有",
+      "includes": "包含",
+      "styles": "可套用於 {kinds}"
+    },
+    "actions": {
+      "open": "開啟 TipGG Stream Studio",
+      "buyButton": "到 TipGG 購買 · {price}",
+      "use": "套組會改變 TipGG 小工具的外觀。請在 TipGG Stream Studio 將它套用到你的主題，場景中的 TipGG 來源就會顯示。",
+      "buy": "{price}。請到 TipGG 購買，再到 TipGG Stream Studio 套用到你的主題。之後這裡會標示「已擁有」。"
+    }
+  },
+  "signIn": {
+    "title": "需要登入",
+    "heading": "登入以開啟 Overlay。",
+    "body": "Overlay 存放在你的 TipGG 帳號中。你已擁有的會顯示在這裡，在這裡取得的也會同步回你的帳號。"
+  }
+}

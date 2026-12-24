@@ -1,0 +1,314 @@
+{
+  "nav": {
+    "label": "StreamGG",
+    "studio": "스튜디오",
+    "overlays": "오버레이",
+    "tips": "후원",
+    "clips": "클립",
+    "recaps": "방송 요약",
+    "settings": "설정"
+  },
+  "tipPage": {
+    "label": "내 후원 페이지",
+    "signedOut": "TipGG로 로그인하면 만들 수 있어요",
+    "noAddress": "아직 TipGG에서 페이지 주소를 받지 못했어요",
+    "copy": "링크 복사",
+    "copied": "복사됨",
+    "notPublic": "후원 페이지가 아직 공개되지 않았어요. 후원은 그대로 받을 수 있어요.",
+    "publish": "TipGG에서 공개하기"
+  },
+  "header": {
+    "home": "스튜디오로 이동",
+    "dismissError": "닫기",
+    "sceneCollections": "장면 모음",
+    "tipggSignIn": "TipGG로 로그인",
+    "tipggSigningIn": "로그인 중…",
+    "tipggSignedIn": "TipGG",
+    "tipggHandle": "TipGG · @{handle}",
+    "tipggOffline": "TipGG 오프라인",
+    "tipggLiveTips": "TipGG · 후원 {count, plural, other {#건}}",
+    "goLive": "방송 시작",
+    "verticalLayout": "세로 레이아웃 편집",
+    "exitVerticalLayout": "세로 레이아웃 나가기",
+    "returnToStudio": "스튜디오로 돌아가기",
+    "tipggNotConnected": "TipGG 연결 안 됨",
+    "live": "LIVE",
+    "recording": "녹화 중",
+    "stream": {
+      "starting": "방송 시작 중",
+      "delayed": "방송 시작 중 · {count}초 지연",
+      "reconnecting": "다시 연결 중",
+      "stopping": "종료 중",
+      "finishing": "종료 중 · {count}초 남음"
+    },
+    "viewers": "시청자",
+    "cpu": "CPU",
+    "noData": "아직 볼 수 없음",
+    "switchFailed": "장면 모음을 전환하지 못했어요.",
+    "manageCollections": "장면 모음 관리…",
+    "collectionLocked": "방송 중에는 바꿀 수 없어요.",
+    "endStream": "방송 종료",
+    "stopNow": "지금 종료",
+    "stopNowHint": "아직 보내지 않은 지연 구간을 버리고 방송을 바로 종료해요",
+    "endConfirmTitle": "방송을 종료할까요?",
+    "endConfirmBody": "모든 시청자에게 방송이 끊겨요. 종료하면 방송 요약이 표시돼요.",
+    "endConfirmCancel": "계속 방송하기",
+    "endFailedWith": "방송을 종료하지 못했어요. {message}",
+    "saveFailed": "변경 사항이 저장되지 않고 있어요. 디스크와 앱 데이터 폴더를 확인하세요.",
+    "stopRecording": "녹화 중지",
+    "stopRecordingConfirmTitle": "녹화를 중지할까요?",
+    "stopRecordingConfirmBody": "녹화를 마치고 파일을 녹화 폴더에 저장해요.",
+    "stopRecordingConfirmCancel": "계속 녹화하기",
+    "stopRecordingFailedWith": "녹화를 중지하지 못했어요. {message}",
+    "pauseRecording": "녹화 일시정지",
+    "resumeRecording": "녹화 재개",
+    "pauseRecordingFailedWith": "녹화를 일시정지하거나 재개하지 못했어요. {message}",
+    "collectionLabel": "장면 모음: {name}",
+    "current": "현재",
+    "newScene": "새 장면",
+    "newSceneName": "장면",
+    "manageScenes": "모든 장면 관리",
+    "switchTitle": "장면 모음을 전환할까요? {name}",
+    "switchBody": "지금 방송 중이에요. 전환하면 다른 장면과 소스를 불러오면서 방송이나 녹화가 끊길 수 있어요.",
+    "switchConfirm": "장면 모음 전환",
+    "switchCancel": "그대로 두기",
+    "quitTitle": "StreamGG를 종료할까요?",
+    "quitBodyStream": "모든 시청자에게 방송이 끊겨요.",
+    "quitBodyRecording": "녹화를 마치고 파일을 녹화 폴더에 저장해요.",
+    "quitBodyBoth": "모든 시청자에게 방송이 끊기고, 녹화는 종료 후 저장돼요.",
+    "quitConfirm": "중지하고 종료",
+    "quitCancel": "종료 안 함"
+  },
+  "engine": {
+    "starting": "엔진 시작 중",
+    "ready": "오프라인",
+    "unavailable": "엔진 없음",
+    "error": "엔진 오류"
+  },
+  "mediaEngine": {
+    "cause": "미디어 엔진이 실행되고 있지 않아요. 이 빌드에 포함되지 않았거나 시작하지 못했을 수 있어요. StreamGG를 다시 시작하고, 계속되면 업데이트를 확인하세요.",
+    "notInBuild": "이 StreamGG 빌드에는 미디어 엔진이 없어서 캡처, 방송, 녹화를 할 수 없어요. 장면과 설정은 편집할 수 있어요. 방송하려면 미디어 엔진이 포함된 빌드를 설치하세요.",
+    "startFailed": "미디어 엔진을 시작하지 못했어요. StreamGG를 다시 시작하고, 계속되면 업데이트를 확인하세요."
+  },
+  "sourceUnavailable": {
+    "tag": "사용 불가",
+    "why": "이 컴퓨터에서는 이 소스를 실행할 수 없어요. 다른 운영체제용이거나 필요한 구성 요소가 설치되지 않았어요. 설정은 그대로 보관돼요.",
+    "fix": "소스를 제거하거나 이 컴퓨터에서 작동하는 소스로 바꾸세요."
+  },
+  "loading": "불러오는 중…",
+  "panelMove": "제목 표시줄을 드래그하거나 화살표 키를 눌러 패널을 옮기세요",
+  "backToStudio": "스튜디오로 돌아가기",
+  "notFound": {
+    "title": "없는 화면이에요",
+    "body": "링크가 StreamGG에 없는 화면을 가리키고 있어요."
+  },
+  "screenError": {
+    "title": "이 화면이 작동을 멈췄어요",
+    "body": "방송은 계속되고 있어요. 스튜디오로 돌아간 뒤 화면을 다시 여세요."
+  },
+  "outputs": {
+    "streamFailed": "{name} 중단됨: {reason}. {hint}",
+    "recordingFailed": "녹화 중단됨: {reason}. 설정 › 출력을 확인하세요.",
+    "replayBufferFailed": "클립 버퍼 중단됨: {reason}. 설정 › 출력을 확인하세요.",
+    "encoderFallback": "사용할 수 없는 인코더: {wanted}. 대신 사용 중: {used}. 설정 › 출력에서 바꿀 수 있어요.",
+    "destination": "송출 대상",
+    "encoder": "선택한 인코더",
+    "reasons": {
+      "timedOut": "서버가 제시간에 응답하지 않았어요",
+      "connectionRefused": "서버가 연결을 거부했어요",
+      "hostNotFound": "서버 주소를 찾지 못했어요",
+      "unreachable": "네트워크에서 서버에 연결할 수 없었어요",
+      "tlsFailed": "서버와 보안 연결을 하지 못했어요",
+      "connectionReset": "서버가 연결을 끊었어요",
+      "invalidStream": "서버가 스트림 키를 거부했어요",
+      "disconnected": "연결이 끊어졌어요",
+      "badPath": "파일이나 주소를 열 수 없었어요",
+      "noSpace": "디스크가 가득 찼어요",
+      "diskTooSlow": "디스크 속도가 부족했어요. 더 빠른 드라이브에 녹화하거나 녹화 품질을 낮추세요",
+      "encoder": "인코더에 오류가 발생했어요",
+      "unsupported": "아직 지원하지 않는 송출 대상이에요",
+      "failed": "문제가 발생했어요"
+    },
+    "streamHints": {
+      "timedOut": "인터넷 연결을 확인한 뒤 다시 시도하세요.",
+      "connectionRefused": "설정 › 방송에서 서버 주소를 확인한 뒤 다시 시도하세요.",
+      "hostNotFound": "인터넷 연결과 설정 › 방송의 서버 주소를 확인하세요.",
+      "unreachable": "인터넷 연결을 확인한 뒤 다시 시도하세요.",
+      "tlsFailed": "컴퓨터의 날짜와 시간이 맞는지 확인한 뒤 다시 시도하세요.",
+      "connectionReset": "설정 › 방송에서 스트림 키를 확인한 뒤 다시 시도하세요.",
+      "invalidStream": "설정 › 방송에서 스트림 키를 확인하세요.",
+      "disconnected": "인터넷 연결을 확인한 뒤 방송을 다시 시작하세요.",
+      "other": "설정 › 방송에서 확인하세요."
+    },
+    "youtubeBackup": "YouTube는 설정 › 방송에서 백업 수집 서버를 선택할 수도 있어요.",
+    "code": "오류 코드 {code}"
+  },
+  "errors": {
+    "generic": "문제가 발생했어요. 다시 시도하세요.",
+    "mediaUnavailable": "미디어 엔진이 필요한 기능이에요.",
+    "keychain": "시스템 키체인이 요청을 거부했어요. 잠금을 풀고 다시 시도하세요.",
+    "tipggSignedOut": "먼저 TipGG로 로그인하세요.",
+    "tipgg": "TipGG에 연결하지 못했어요. 잠시 후 다시 시도하세요.",
+    "hotkeys": {
+      "invalidShortcut": "StreamGG에서 사용할 수 없는 단축키예요: \"{shortcut}\". 다른 키를 사용해 보세요.",
+      "sameShortcut": "같은 단축키예요: \"{shortcut}\", \"{other}\". 다른 키를 선택하세요.",
+      "actionBoundTwice": "이 동작에는 이미 단축키가 있어요: \"{other}\".",
+      "outOfRange": "이 단축키를 저장하지 못했어요. 초기화한 뒤 다시 시도하세요."
+    },
+    "engine": {
+      "notFound": "더 이상 없는 항목이에요. 이미 제거되었을 수 있어요.",
+      "nameTaken": "이미 사용 중인 이름이에요. 다른 이름을 선택하세요.",
+      "invalidRequest": "이 값으로는 엔진이 작업을 할 수 없어요.",
+      "lastScene": "장면 모음에는 장면이 하나 이상 있어야 해요.",
+      "notInStudioMode": "먼저 스튜디오 모드를 켜세요.",
+      "verticalCanvasDisabled": "먼저 세로 캔버스를 켜세요.",
+      "noAudio": "이 소스에는 오디오가 없어요.",
+      "outputBusy": "이 출력은 이미 시작 중이거나 실행 중이에요.",
+      "outputNotRunning": "이 출력은 실행 중이 아니에요.",
+      "outputActive": "먼저 방송, 녹화, 클립 버퍼를 중지하세요.",
+      "collectionInUse": "사용 중인 장면 모음은 삭제할 수 없어요. 먼저 다른 장면 모음으로 전환하세요.",
+      "notACollection": "StreamGG에서 읽을 수 있는 장면 모음 파일이 아니에요.",
+      "io": "파일을 읽거나 쓰지 못했어요. 디스크와 폴더 권한을 확인하세요.",
+      "mediaFailed": "미디어 엔진이 작업을 하지 못했어요. 다시 시도하고, 계속 실패하면 StreamGG를 다시 시작하세요."
+    },
+    "updateBlockedWhileLive": "업데이트를 설치하기 전에 방송과 녹화를 중지하세요.",
+    "tipggFeatureUnavailable": "이 TipGG 기능은 아직 StreamGG에서 사용할 수 없어요."
+  },
+  "platforms": {
+    "names": {
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "connectOn": "TipGG에서 {name} 연결",
+    "disconnectOn": "TipGG에서 {name} 연결 해제",
+    "checkAgain": "다시 확인",
+    "settings": {
+      "signedInAs": "{channel} · 연결됨",
+      "connect": "TipGG에서 연결",
+      "reconnect": "TipGG에서 다시 연결",
+      "disconnect": "TipGG에서 연결 해제"
+    },
+    "status": {
+      "tipggSignedOut": "플랫폼은 TipGG 계정을 통해 연결돼요. 연결하려면 TipGG로 로그인하세요.",
+      "checking": "TipGG에서 확인 중…",
+      "notInTipgg": "TipGG에서는 {name} 연결을 지원하지 않아요. 대신 스트림 키를 붙여넣으세요.",
+      "notConfigured": "아직 사용할 수 없어요. TipGG에 {name} 연결이 설정되어 있지 않아요.",
+      "notLinked": "연결 안 됨. 연결하면 브라우저에서 TipGG가 열려요.",
+      "linked": "{account} 계정으로 연결됨",
+      "preparing": "{account} 계정으로 연결됨 · 방송 준비 중…",
+      "pasteKey": "{account} 계정으로 연결됨. {name} 측에서 앱에 스트림 키를 제공하지 않으니 송출 대상에 직접 붙여넣으세요.",
+      "pasteKeyGuide": "{account} 계정으로 연결됨. {name} 측에서 앱에 스트림 키를 제공하지 않아요. {name} LIVE Center를 열고 서버 URL과 스트림 키를 복사한 다음, 설정 › 방송의 {name} 송출 대상에 붙여넣으세요. {name} 스트림 키는 LIVE마다 새로 만들어지며, 외부 소프트웨어 방송이 허용된 계정에만 표시돼요."
+    },
+    "actions": {
+      "tipggSignIn": "TipGG로 로그인",
+      "addKey": "스트림 키 추가",
+      "openKeyPage": "{name} LIVE Center 열기"
+    },
+    "audience": {
+      "youtube": "구독자 {count, plural, other {#명}}",
+      "twitch": "팔로워 {count, plural, other {#명}}"
+    },
+    "failure": {
+      "relink": "TipGG와 {name} 간의 연결이 끊어졌어요. TipGG에서 다시 연결하세요.",
+      "noChannel": "이 계정에는 {name} 채널이 없어요. 채널을 만든 뒤 다시 확인하세요.",
+      "liveStreamingNotEnabled": "이 채널은 아직 방송할 수 없어요. {name} 실시간 스트리밍이 켜지기까지 최대 24시간이 걸릴 수 있어요.",
+      "streamingBlocked": "이 계정은 아직 {name} 방송이 허용되지 않았어요. {name} 설정에서 요구하는 항목(2단계 인증 등)을 완료한 뒤 다시 확인하세요.",
+      "platformUnavailable": "{name} 측에서 TipGG에 응답하지 않았어요. 잠시 후 다시 확인하세요.",
+      "failed": "{name} 방송을 준비하지 못했어요. 다시 확인하세요."
+    },
+    "custom": {
+      "name": "다른 플랫폼",
+      "note": "다른 플랫폼의 서버 주소와 스트림 키를 붙여넣으세요.",
+      "action": "사용자 지정 서버 추가"
+    }
+  },
+  "statusBar": {
+    "label": "상태",
+    "noData": "아직 볼 수 없음",
+    "connection": {
+      "off": "방송 중 아님",
+      "good": "연결 좋음",
+      "fair": "연결 불안정",
+      "poor": "연결 나쁨"
+    },
+    "kbps": "{kbps} kb/s",
+    "dropped": "드롭된 프레임 {count, plural, other {#개}}",
+    "stream": "방송 시간",
+    "recording": "녹화 시간",
+    "paused": "일시정지됨",
+    "timeLeft": "≈ {time} 남음",
+    "timeLeftHelp": "현재 비트레이트로 남은 디스크 공간에 녹화할 수 있는 시간",
+    "cpu": "CPU:",
+    "fps": "FPS",
+    "overBudget": "렌더링이 너무 느림: 프레임당 {ms} ms / {budget} ms",
+    "softwareEncoder": "소프트웨어 인코더",
+    "mutedMic": "말하고 있지만 마이크가 음소거되어 있어요",
+    "disk": "디스크: {free} 남음",
+    "diskLow": "녹화할 공간이 얼마 남지 않았어요",
+    "diskFull": "공간이 거의 없어요. 곧 녹화가 중지돼요",
+    "lost": {
+      "open": "프레임이 손실된 이유 보기",
+      "title": "송출되지 못한 프레임",
+      "network": "네트워크",
+      "networkHelp": "인터넷 연결이 프레임을 제때 보내지 못했어요. 설정 › 출력에서 비디오 비트레이트를 낮추거나, 설정 › 방송에서 “프레임 드롭 대신 비트레이트 낮추기”를 켜세요.",
+      "encoder": "인코더",
+      "encoderHelp": "비디오 인코더가 이전 프레임을 아직 처리하고 있었어요. 설정 › 출력에서 성능 프리셋이나 더 작은 출력 크기를 선택하세요.",
+      "bitrateHeld": "비트레이트에 비해 복잡한 화면",
+      "bitrateHeldHelp": "화면이 너무 복잡해서 비트레이트를 유지하려고 건너뛰었어요. 설정 › 출력에서 비디오 비트레이트를 높이거나, 설정 › 비디오에서 출력 크기나 프레임 레이트를 낮추세요.",
+      "render": "렌더링",
+      "renderHelp": "StreamGG가 프레임을 제때 그리지 못했어요. 무거운 앱을 닫거나 필요 없는 소스를 장면에서 빼세요.",
+      "bitrate": "비디오 비트레이트: {kbps} kb/s",
+      "lowered": "연결이 불안정해서 {configured} kb/s에서 낮췄어요. 연결이 안정되면 다시 올라가요."
+    }
+  },
+  "uncleanExit": {
+    "message": "지난번에 StreamGG가 비정상적으로 종료됐어요.",
+    "recording": "당시 녹화 파일은 보관되어 있어요: {name}.",
+    "repairing": "재생하고 탐색할 수 있도록 StreamGG가 파일을 복구하고 있어요.",
+    "repaired": "파일을 복구했어요.",
+    "repairFailed": "파일을 복구하지 못해 원래 상태로 두었어요.",
+    "logs": "문제를 신고하려면 설정 › 일반에서 로그를 내보내세요. 로그 위치: {folder}",
+    "dismiss": "닫기"
+  },
+  "menu": {
+    "about": "StreamGG에 관하여",
+    "aboutVersion": "버전 {version}",
+    "ok": "확인",
+    "settings": "설정…",
+    "services": "서비스",
+    "hide": "StreamGG 가리기",
+    "hideOthers": "기타 가리기",
+    "showAll": "모두 보기",
+    "quit": "StreamGG 종료",
+    "edit": "편집",
+    "undo": "실행 취소",
+    "redo": "실행 복귀",
+    "cut": "오려두기",
+    "copy": "복사하기",
+    "paste": "붙여넣기",
+    "selectAll": "전체 선택",
+    "window": "윈도우",
+    "minimize": "최소화",
+    "zoom": "확대/축소",
+    "close": "윈도우 닫기"
+  },
+  "tray": {
+    "show": "StreamGG 보기",
+    "startStreaming": "방송 시작",
+    "stopStreaming": "방송 종료",
+    "startRecording": "녹화 시작",
+    "stopRecording": "녹화 중지",
+    "saveReplay": "리플레이 저장",
+    "quit": "StreamGG 종료",
+    "tooltip": {
+      "idle": "StreamGG",
+      "recording": "StreamGG · 녹화 중",
+      "live": "StreamGG · 방송 중"
+    }
+  },
+  "mutedMic": {
+    "notice": "음소거됐지만 목소리가 감지되고 있어요: {names}.",
+    "unmute": "음소거 해제"
+  }
+}

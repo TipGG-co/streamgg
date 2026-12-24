@@ -1,0 +1,314 @@
+{
+  "nav": {
+    "label": "StreamGG",
+    "studio": "工作室",
+    "overlays": "Overlay",
+    "tips": "贊助",
+    "clips": "片段",
+    "recaps": "直播回顧",
+    "settings": "設定"
+  },
+  "tipPage": {
+    "label": "你的贊助頁面",
+    "signedOut": "用 TipGG 登入即可取得",
+    "noAddress": "TipGG 還沒傳來你的頁面網址",
+    "copy": "複製連結",
+    "copied": "已複製",
+    "notPublic": "你的贊助頁面尚未公開，但你仍會收到贊助。",
+    "publish": "到 TipGG 公開"
+  },
+  "header": {
+    "home": "前往工作室",
+    "dismissError": "關閉",
+    "sceneCollections": "場景集合",
+    "tipggSignIn": "用 TipGG 登入",
+    "tipggSigningIn": "登入中…",
+    "tipggSignedIn": "TipGG",
+    "tipggHandle": "TipGG · @{handle}",
+    "tipggOffline": "TipGG 離線",
+    "tipggLiveTips": "TipGG · {count, plural, other {# 筆贊助}}",
+    "goLive": "開始直播",
+    "verticalLayout": "編輯直向版面",
+    "exitVerticalLayout": "離開直向版面",
+    "returnToStudio": "返回工作室",
+    "tipggNotConnected": "未連接 TipGG",
+    "live": "直播中",
+    "recording": "錄影中",
+    "stream": {
+      "starting": "正在開播",
+      "delayed": "正在開播 · 延遲 {count} 秒",
+      "reconnecting": "重新連線中",
+      "stopping": "正在結束",
+      "finishing": "正在結束 · 剩 {count} 秒"
+    },
+    "viewers": "觀眾",
+    "cpu": "CPU",
+    "noData": "尚無資料",
+    "switchFailed": "無法切換場景集合。",
+    "manageCollections": "管理場景集合…",
+    "collectionLocked": "播出時無法切換。",
+    "endStream": "結束直播",
+    "stopNow": "立即停止",
+    "stopNowHint": "捨棄尚未送出的延遲片段，立即結束直播",
+    "endConfirmTitle": "要結束直播嗎？",
+    "endConfirmBody": "所有觀眾的直播畫面都會停止，接著會顯示直播回顧。",
+    "endConfirmCancel": "繼續直播",
+    "endFailedWith": "無法結束直播。{message}",
+    "saveFailed": "變更沒有儲存。請檢查磁碟和應用程式資料夾。",
+    "stopRecording": "停止錄影",
+    "stopRecordingConfirmTitle": "要停止錄影嗎？",
+    "stopRecordingConfirmBody": "錄影檔會完成寫入，並存到你的錄影資料夾。",
+    "stopRecordingConfirmCancel": "繼續錄影",
+    "stopRecordingFailedWith": "無法停止錄影。{message}",
+    "pauseRecording": "暫停錄影",
+    "resumeRecording": "繼續錄影",
+    "pauseRecordingFailedWith": "無法暫停或繼續錄影。{message}",
+    "collectionLabel": "場景集合：{name}",
+    "current": "使用中",
+    "newScene": "新場景",
+    "newSceneName": "場景",
+    "manageScenes": "管理所有場景",
+    "switchTitle": "要切換到「{name}」嗎？",
+    "switchBody": "你正在播出。切換會載入另一組場景和來源，可能會中斷直播或錄影。",
+    "switchConfirm": "切換集合",
+    "switchCancel": "留在這裡",
+    "quitTitle": "要結束 StreamGG 嗎？",
+    "quitBodyStream": "所有觀眾的直播畫面都會停止。",
+    "quitBodyRecording": "錄影檔會完成寫入，並存到你的錄影資料夾。",
+    "quitBodyBoth": "所有觀眾的直播畫面都會停止，錄影也會結束並儲存。",
+    "quitConfirm": "停止並結束",
+    "quitCancel": "不要結束"
+  },
+  "engine": {
+    "starting": "引擎啟動中",
+    "ready": "未開播",
+    "unavailable": "沒有引擎",
+    "error": "引擎錯誤"
+  },
+  "mediaEngine": {
+    "cause": "媒體引擎沒有執行：這個版本可能未包含媒體引擎，或引擎無法啟動。請重新啟動 StreamGG；如果持續發生，請檢查更新。",
+    "notInBuild": "這個版本的 StreamGG 沒有媒體引擎，因此無法擷取、直播或錄影。你仍可編輯場景和設定；要直播，請安裝包含媒體引擎的版本。",
+    "startFailed": "媒體引擎無法啟動。請重新啟動 StreamGG；如果持續發生，請檢查更新。"
+  },
+  "sourceUnavailable": {
+    "tag": "無法使用",
+    "why": "這個來源無法在這台電腦上執行：它的類型屬於其他作業系統，或需要尚未安裝的元件。它的設定會保留。",
+    "fix": "請移除它，或換成這台電腦可用的來源。"
+  },
+  "loading": "載入中…",
+  "panelMove": "拖曳標題列或按方向鍵來移動這個面板",
+  "backToStudio": "返回工作室",
+  "notFound": {
+    "title": "找不到這個畫面",
+    "body": "這個連結指向 StreamGG 沒有的畫面。"
+  },
+  "screenError": {
+    "title": "這個畫面停止運作",
+    "body": "你的直播仍在繼續。請返回工作室，再重新開啟這個畫面。"
+  },
+  "outputs": {
+    "streamFailed": "{name} 已停止：{reason}。{hint}",
+    "recordingFailed": "錄影已停止：{reason}。請檢查「設定 › 輸出」。",
+    "replayBufferFailed": "片段緩衝已停止：{reason}。請檢查「設定 › 輸出」。",
+    "encoderFallback": "{wanted} 無法使用，已改用 {used}。可在「設定 › 輸出」變更。",
+    "destination": "某個目的地",
+    "encoder": "所選的編碼器",
+    "reasons": {
+      "timedOut": "伺服器沒有及時回應",
+      "connectionRefused": "伺服器拒絕連線",
+      "hostNotFound": "找不到伺服器位址",
+      "unreachable": "網路無法連到伺服器",
+      "tlsFailed": "與伺服器的安全連線失敗",
+      "connectionReset": "伺服器關閉了連線",
+      "invalidStream": "伺服器拒絕了串流金鑰",
+      "disconnected": "連線中斷",
+      "badPath": "無法開啟檔案或位址",
+      "noSpace": "磁碟已滿",
+      "diskTooSlow": "磁碟速度跟不上，請改錄到較快的磁碟或降低錄影畫質",
+      "encoder": "編碼器發生錯誤",
+      "unsupported": "尚未支援這類目的地",
+      "failed": "發生錯誤"
+    },
+    "streamHints": {
+      "timedOut": "請檢查網路連線，然後再試一次。",
+      "connectionRefused": "請檢查「設定 › 直播」中的伺服器位址，然後再試一次。",
+      "hostNotFound": "請檢查網路連線，以及「設定 › 直播」中的伺服器位址。",
+      "unreachable": "請檢查網路連線，然後再試一次。",
+      "tlsFailed": "請確認電腦的日期和時間正確，然後再試一次。",
+      "connectionReset": "請檢查「設定 › 直播」中的串流金鑰，然後再試一次。",
+      "invalidStream": "請檢查「設定 › 直播」中的串流金鑰。",
+      "disconnected": "請檢查網路連線，然後重新開播。",
+      "other": "請到「設定 › 直播」檢查。"
+    },
+    "youtubeBackup": "如果是 YouTube，也可以在「設定 › 直播」選擇備用接收伺服器。",
+    "code": "錯誤代碼 {code}"
+  },
+  "errors": {
+    "generic": "發生錯誤，請再試一次。",
+    "mediaUnavailable": "這項功能需要媒體引擎。",
+    "keychain": "系統密碼庫（鑰匙圈）拒絕存取。請解鎖後再試一次。",
+    "tipggSignedOut": "請先用 TipGG 登入。",
+    "tipgg": "無法連上 TipGG，請稍後再試。",
+    "hotkeys": {
+      "invalidShortcut": "StreamGG 無法使用「{shortcut}」這個快捷鍵，請換一個按鍵。",
+      "sameShortcut": "「{shortcut}」和「{other}」是同一個快捷鍵，請選擇其他按鍵。",
+      "actionBoundTwice": "這個動作已經有快捷鍵：「{other}」。",
+      "outOfRange": "無法儲存這些快捷鍵。請重設後再試一次。"
+    },
+    "engine": {
+      "notFound": "這個項目已不存在，可能已被移除。",
+      "nameTaken": "這個名稱已被使用，請換一個。",
+      "invalidRequest": "引擎無法用這些數值執行。",
+      "lastScene": "場景集合至少要有一個場景。",
+      "notInStudioMode": "請先開啟工作室模式。",
+      "verticalCanvasDisabled": "請先開啟直向畫布。",
+      "noAudio": "這個來源沒有聲音。",
+      "outputBusy": "這個輸出正在啟動或執行中。",
+      "outputNotRunning": "這個輸出沒有在執行。",
+      "outputActive": "請先停止直播、錄影和片段緩衝。",
+      "collectionInUse": "無法刪除使用中的場景集合，請先切換到其他集合。",
+      "notACollection": "這個檔案不是 StreamGG 能讀取的場景集合。",
+      "io": "StreamGG 無法讀取或寫入檔案。請檢查磁碟和資料夾權限。",
+      "mediaFailed": "媒體引擎無法完成這項操作。請再試一次；如果持續失敗，請重新啟動 StreamGG。"
+    },
+    "updateBlockedWhileLive": "安裝更新前，請先停止直播和錄影。",
+    "tipggFeatureUnavailable": "StreamGG 目前還不能使用這項 TipGG 功能。"
+  },
+  "platforms": {
+    "names": {
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "connectOn": "到 TipGG 連接 {name}",
+    "disconnectOn": "到 TipGG 中斷 {name} 連接",
+    "checkAgain": "重新檢查",
+    "settings": {
+      "signedInAs": "{channel} · 已連接",
+      "connect": "到 TipGG 連接",
+      "reconnect": "到 TipGG 重新連接",
+      "disconnect": "到 TipGG 中斷連接"
+    },
+    "status": {
+      "tipggSignedOut": "平台是透過你的 TipGG 帳號連接的。請用 TipGG 登入來連接平台。",
+      "checking": "正在向 TipGG 查詢…",
+      "notInTipgg": "TipGG 不支援連接 {name}，請改為貼上串流金鑰。",
+      "notConfigured": "尚無法使用，TipGG 還沒有設定 {name} 連接。",
+      "notLinked": "未連接。連接時會在瀏覽器開啟 TipGG。",
+      "linked": "已連接：{account}",
+      "preparing": "已連接：{account} · 正在準備直播…",
+      "pasteKey": "已連接：{account}。{name} 不會把串流金鑰提供給應用程式，請在它的目的地貼上金鑰。",
+      "pasteKeyGuide": "已連接：{account}。{name} 不會把串流金鑰提供給應用程式。請開啟 {name} LIVE Center，複製 Server URL 和 Stream Key，再貼到「設定 › 直播」的 {name} 目的地。{name} 每次直播都會產生新的金鑰，而且只提供給獲准用其他軟體直播的帳號。"
+    },
+    "actions": {
+      "tipggSignIn": "用 TipGG 登入",
+      "addKey": "新增串流金鑰",
+      "openKeyPage": "開啟 {name} LIVE Center"
+    },
+    "audience": {
+      "youtube": "{count, plural, other {# 位訂閱者}}",
+      "twitch": "{count, plural, other {# 位追隨者}}"
+    },
+    "failure": {
+      "relink": "TipGG 與 {name} 的連接已失效，請到 TipGG 重新連接。",
+      "noChannel": "這個帳號沒有 {name} 頻道。請建立頻道，然後重新檢查。",
+      "liveStreamingNotEnabled": "這個頻道還不能直播。{name} 最多可能需要 24 小時才會開通直播功能。",
+      "streamingBlocked": "{name} 還不允許這個帳號直播。請先在 {name} 的設定中完成要求的項目（例如雙重驗證），然後重新檢查。",
+      "platformUnavailable": "{name} 沒有回應 TipGG，請稍後重新檢查。",
+      "failed": "無法準備 {name} 直播，請重新檢查。"
+    },
+    "custom": {
+      "name": "其他平台",
+      "note": "貼上任何其他平台的伺服器位址和串流金鑰。",
+      "action": "新增自訂伺服器"
+    }
+  },
+  "statusBar": {
+    "label": "狀態",
+    "noData": "尚無資料",
+    "connection": {
+      "off": "未直播",
+      "good": "連線良好",
+      "fair": "連線不穩",
+      "poor": "連線不佳"
+    },
+    "kbps": "{kbps} kb/s",
+    "dropped": "{count, plural, other {掉了 # 幀}}",
+    "stream": "直播時間",
+    "recording": "錄影時間",
+    "paused": "已暫停",
+    "timeLeft": "約剩 {time}",
+    "timeLeftHelp": "以目前的位元率，磁碟剩餘空間還能錄影的時間",
+    "cpu": "CPU：",
+    "fps": "FPS",
+    "overBudget": "繪製太慢：每幀 {ms} 毫秒，上限 {budget} 毫秒",
+    "softwareEncoder": "軟體編碼器",
+    "mutedMic": "你正在說話，但麥克風已靜音",
+    "disk": "磁碟：剩餘 {free}",
+    "diskLow": "錄影空間所剩不多",
+    "diskFull": "空間即將用盡，錄影將會停止",
+    "lost": {
+      "open": "查看掉幀原因",
+      "title": "沒有送到直播的影格",
+      "network": "網路",
+      "networkHelp": "你的連線來不及送出這些影格。請在「設定 › 輸出」降低影像位元率，或在「設定 › 直播」開啟「降低位元率以避免掉幀」。",
+      "encoder": "編碼器",
+      "encoderHelp": "影像編碼器還在處理先前的影格。請在「設定 › 輸出」選擇「效能」預設組合，或縮小輸出尺寸。",
+      "bitrateHeld": "畫面細節超出位元率",
+      "bitrateHeldHelp": "為了維持位元率而略過：畫面細節太多。請在「設定 › 輸出」提高影像位元率，或在「設定 › 影像」降低輸出尺寸或影格率。",
+      "render": "繪製",
+      "renderHelp": "StreamGG 來不及繪製這些影格。請關閉耗資源的應用程式，或從場景移除不需要的來源。",
+      "bitrate": "影像位元率：{kbps} kb/s",
+      "lowered": "因連線不順，已從 {configured} kb/s 調降。連線跟得上後就會回升。"
+    }
+  },
+  "uncleanExit": {
+    "message": "StreamGG 上次沒有正常關閉。",
+    "recording": "當時的錄影 {name} 已保留。",
+    "repairing": "StreamGG 正在修復它，讓它可以播放和跳轉。",
+    "repaired": "已修復完成。",
+    "repairFailed": "無法修復，檔案保持原樣。",
+    "logs": "如要回報問題，請在「設定 › 一般」匯出記錄檔。記錄檔位於 {folder}",
+    "dismiss": "關閉"
+  },
+  "menu": {
+    "about": "關於 StreamGG",
+    "aboutVersion": "版本 {version}",
+    "ok": "好",
+    "settings": "設定…",
+    "services": "服務",
+    "hide": "隱藏 StreamGG",
+    "hideOthers": "隱藏其他",
+    "showAll": "顯示全部",
+    "quit": "結束 StreamGG",
+    "edit": "編輯",
+    "undo": "還原",
+    "redo": "重做",
+    "cut": "剪下",
+    "copy": "拷貝",
+    "paste": "貼上",
+    "selectAll": "全選",
+    "window": "視窗",
+    "minimize": "縮到最小",
+    "zoom": "縮放",
+    "close": "關閉視窗"
+  },
+  "tray": {
+    "show": "顯示 StreamGG",
+    "startStreaming": "開始直播",
+    "stopStreaming": "停止直播",
+    "startRecording": "開始錄影",
+    "stopRecording": "停止錄影",
+    "saveReplay": "儲存重播",
+    "quit": "結束 StreamGG",
+    "tooltip": {
+      "idle": "StreamGG",
+      "recording": "StreamGG · 錄影中",
+      "live": "StreamGG · 直播中"
+    }
+  },
+  "mutedMic": {
+    "notice": "{names} 已靜音，但收到你說話的聲音。",
+    "unmute": "取消靜音"
+  }
+}

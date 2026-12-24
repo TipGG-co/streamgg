@@ -1,0 +1,46 @@
+{
+  "library": {
+    "title": "Overlay",
+    "subtitle": "Các gói overlay từ TipGG. Gói bạn sở hữu hiện là Đã có.",
+    "filters": {
+      "label": "Loại gói",
+      "all": "Tất cả",
+      "full": "Mẫu trọn bộ",
+      "widget": "Overlay lẻ"
+    },
+    "search": "Tìm overlay",
+    "count": "{count} mục",
+    "loading": "Đang tải overlay…",
+    "emptyTitle": "Không có overlay phù hợp",
+    "emptyBody": "Hãy thử từ khóa khác hoặc chọn loại gói khác.",
+    "clear": "Xóa tìm kiếm và bộ lọc",
+    "catalogueEmptyTitle": "Danh mục đang trống",
+    "catalogueEmptyBody": "Hiện TipGG không có gói nào để hiển thị.",
+    "errorTitle": "TipGG không tải được overlay",
+    "errorBody": "Hãy thử lại sau giây lát.",
+    "retry": "Thử lại",
+    "showMore": "Xem thêm (còn {left})",
+    "signedInAs": "Đã đăng nhập bằng {handle}. Những gì bạn sở hữu trên TipGG hiện là Đã có.",
+    "signedIn": "Đã đăng nhập TipGG. Những gì bạn sở hữu trên TipGG hiện là Đã có.",
+    "pack": {
+      "full": "Mẫu trọn bộ",
+      "widget": "Overlay lẻ",
+      "meta": "của {by} · {installs} lượt cài",
+      "free": "Miễn phí",
+      "owned": "Đã có",
+      "includes": "Bao gồm",
+      "styles": "Tạo kiểu cho {kinds}"
+    },
+    "actions": {
+      "open": "Mở TipGG Stream Studio",
+      "buyButton": "Mua trên TipGG · {price}",
+      "use": "Gói này tạo kiểu cho widget TipGG của bạn. Áp dụng gói vào theme trong TipGG Stream Studio, các nguồn TipGG trong cảnh sẽ hiện theo.",
+      "buy": "{price}. Mua trên TipGG rồi áp dụng vào theme trong TipGG Stream Studio. Gói sẽ hiện ở đây là Đã có."
+    }
+  },
+  "signIn": {
+    "title": "Cần đăng nhập",
+    "heading": "Đăng nhập để mở Overlay.",
+    "body": "Overlay nằm trong tài khoản TipGG của bạn. Những gì bạn đã có ở đó sẽ hiện tại đây, và những gì bạn lấy ở đây cũng có trên TipGG."
+  }
+}

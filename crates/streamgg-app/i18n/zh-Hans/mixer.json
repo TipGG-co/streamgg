@@ -1,0 +1,92 @@
+{
+  "meter": {
+    "idle": "空闲"
+  },
+  "compact": {
+    "title": "混音器",
+    "loading": "正在加载混音器",
+    "emptyTitle": "还没有音频来源",
+    "emptyBody": "添加麦克风或桌面音频后会显示在这里。",
+    "emptyAction": "添加音频来源",
+    "muted": "已静音",
+    "monitored": "正在用耳机监听"
+  },
+  "expanded": {
+    "title": "混音器",
+    "emptyTitle": "还没有音频来源",
+    "emptyBody": "添加麦克风、桌面音频或应用的声音来混音。",
+    "add": "添加音频来源",
+    "count": "{count, plural, other {# 个通道}}",
+    "volume": "{name} 的音量（dB）",
+    "mute": "静音 {name}",
+    "monitoring": {
+      "label": "监听",
+      "off": "关闭监听",
+      "monitorOnly": "仅耳机",
+      "monitorAndOutput": "耳机和直播"
+    },
+    "editFilters": "编辑 {name} 的滤镜",
+    "noFilters": "无滤镜",
+    "filterCount": "{count, plural, other {# 个滤镜}}",
+    "streamMix": "直播混音",
+    "streamMixNote": "观众听到的声音",
+    "muteShort": "M",
+    "monitorToggle": "监听 {name}",
+    "streamMixSides": "L · R",
+    "streamMixListen": "试听",
+    "streamMixListenLabel": "在监听输出上试听直播混音",
+    "streamMixMonitorNote": "你听到的就是观众听到的声音。通道的监听已暂停。",
+    "streamMixEchoWarning": "桌面音频会录下扬声器播放的声音。请用桌面音频不会采集到的耳机试听，否则观众会听到回声。",
+    "detail": {
+      "filters": "滤镜",
+      "editFilters": "编辑滤镜",
+      "rename": "重命名",
+      "renameLabel": "{name} 的名称",
+      "renameSave": "保存名称",
+      "renameCancel": "取消",
+      "hide": "从混音器中隐藏",
+      "syncOffset": "同步偏移（ms）",
+      "syncOffsetHint": "范围为 -950 到 20000。大于 0 会延后此通道；小于 0 会延后其他所有通道，让此通道提前播放。",
+      "balance": "左右平衡",
+      "balanceCentre": "居中",
+      "balanceLeft": "左 {percent} %",
+      "balanceRight": "右 {percent} %",
+      "mono": "混合为单声道",
+      "tracks": "录制音轨"
+    },
+    "groups": {
+      "label": "通道分组",
+      "all": "全部",
+      "voice": "人声",
+      "game": "游戏和媒体",
+      "tipgg": "TipGG"
+    },
+    "showHidden": "显示已隐藏（{count}）",
+    "hideHidden": "收起已隐藏（{count}）"
+  },
+  "filters": {
+    "title": "音频滤镜",
+    "mixer": "混音器",
+    "back": "返回工作室",
+    "emptyTitle": "还没有音频来源",
+    "emptyBody": "添加有声音的来源后，就能为它设置滤镜。",
+    "add": "添加音频来源",
+    "input": "输入",
+    "close": "返回混音器",
+    "chain": "滤镜链"
+  },
+  "hidden": {
+    "count": "{count, plural, other {已隐藏 # 个通道}}",
+    "show": "显示已隐藏的通道",
+    "hide": "收起列表",
+    "unhide": "在混音器中显示 {name}"
+  },
+  "close": "关闭混音器",
+  "fader": {
+    "silent": "静音（−∞ dB）",
+    "hint": "拖动、滚动或使用方向键（按住 Shift 每次 0.1 dB）。双击可重置为 0 dB。",
+    "edit": "{name} 的音量：{value}。输入数值",
+    "entry": "{name} 的音量（dB）",
+    "invalid": "请输入 −60 到 +12 dB 之间的数字，或输入 −inf 表示静音。"
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "main": {
+    "title": "Studio",
+    "preview": "Program preview"
+  },
+  "preview": {
+    "starting": "Starting engine…",
+    "error": "The engine could not be read. Restart StreamGG.",
+    "noBackend": "No preview: the media engine is not running (this build may not include it, or it could not start), so nothing is captured. Restart StreamGG to try again. You can still arrange scenes and sources.",
+    "selection": "{name}, selected on the canvas",
+    "selectionHelp": "Arrow keys move it by 1 px, Shift+Arrow by 10 px. Ctrl+Z undoes and Ctrl+Shift+Z redoes (Cmd on a Mac). Drag a handle to resize it (Shift frees the shape at corners), or set its size in Edit properties.",
+    "selectionLocked": "Locked. Unlock it in the Sources list to move it.",
+    "lockedTag": "Locked",
+    "rotatedTag": "Rotated: resize in Edit properties"
+  },
+  "bar": {
+    "noSelection": "Select a source to see and change its position.",
+    "locked": "Locked. Unlock it to change its position.",
+    "sizeFollowsSource": "Size follows the source. It shows once the source is running.",
+    "properties": "Edit properties",
+    "studioMode": "Open studio mode",
+    "vertical": "Edit vertical layout",
+    "safeAreaOn": "Safe area on",
+    "safeAreaOff": "Safe area off",
+    "fit": "Fit"
+  },
+  "scenes": {
+    "title": "Scenes",
+    "add": "Add scene",
+    "newName": "New scene",
+    "manage": "Manage scenes",
+    "loading": "Loading scenes",
+    "emptyTitle": "No scenes yet",
+    "emptyBody": "Create your first scene to start arranging sources.",
+    "onAir": "ON AIR",
+    "program": "PROGRAM",
+    "preview": "PREVIEW",
+    "reorderHint": "Alt+Up/Down arrow reorders the focused scene.",
+    "openStudioMode": "Open in studio mode",
+    "manageAll": "Manage all scenes",
+    "delete": "Delete {name}",
+    "cannotDeleteLast": "Cannot delete the only scene",
+    "cannotDeleteOnAir": "Cannot delete the scene on air",
+    "renameLabel": "Rename {name}"
+  },
+  "sources": {
+    "title": "Sources",
+    "titleIn": "Sources in {scene}",
+    "add": "Add source",
+    "loading": "Loading sources",
+    "emptyTitle": "Add your first source",
+    "emptyBody": "This scene shows nothing yet. Add a capture, camera, image or TipGG widget.",
+    "tipgg": "TipGG",
+    "lock": "Lock {name}",
+    "unlock": "Unlock {name}",
+    "hide": "Hide {name}",
+    "show": "Show {name}",
+    "reorderHint": "Alt+Up/Down arrow reorders the focused source or folder.",
+    "emptySceneTitle": "{scene} is empty",
+    "emptySceneBody": "Add a game, a camera or a TipGG widget to start building it.",
+    "addAction": "Add a source",
+    "renameLabel": "New name for {name}",
+    "menuHint": "Right-click or Shift+F10 opens more actions. F2 renames, Del removes.",
+    "addMenu": "Add to {scene}",
+    "addSource": "Source…",
+    "addFolder": "Folder",
+    "newFolder": "Folder",
+    "folderToggle": "{name}, folder with {count, plural, one {# source} other {# sources}}",
+    "folderEmpty": "Empty folder",
+    "hideFolder": "Hide everything in {name}",
+    "showFolder": "Show everything in {name}",
+    "lockFolder": "Lock everything in {name}",
+    "unlockFolder": "Unlock everything in {name}",
+    "folderRenameLabel": "New name for folder {name}",
+    "folderMenu": "Actions for folder {name}",
+    "renameFolder": "Rename",
+    "removeFolder": "Remove folder (keeps its sources)"
+  },
+  "mixer": {
+    "showAll": "Show all {count, plural, one {# channel} other {# channels}}",
+    "mute": "Mute {name}",
+    "mutedHeard": "Muted, hears you"
+  },
+  "aside": {
+    "tabs": "Side panel",
+    "tab": {
+      "ready": "Get ready",
+      "tips": "Tips",
+      "chat": "Chat"
+    },
+    "ready": "Ready to go live",
+    "almostReady": "Almost ready",
+    "summary": "{passed} of {total} checks pass.",
+    "canGoLive": "You can go live now.",
+    "cannotGoLive": "Fix the stream destination before going live.",
+    "alertInScenes": "Tip Alert is in your scenes",
+    "alertMissing": "No Tip Alert in your scenes",
+    "platformsSignedIn": "{names} {count, plural, one {is} other {are}} connected",
+    "platformSignInFailed": "{name} needs attention",
+    "testTitle": "Try a tip alert",
+    "testSignedOut": "Sign in with TipGG to send a test alert.",
+    "testHint": "Send a test alert from your Tip Alert widget in TipGG Stream Studio. It shows on your Tip Alert source here.",
+    "testOpen": "Open TipGG Stream Studio",
+    "noTipsTitle": "No tips yet",
+    "noTipsBody": "Tips show up here once TipGG confirms them.",
+    "noTipsSignedOut": "Sign in with TipGG to see tips here.",
+    "openTipControl": "Open tip control",
+    "chatTitle": "Chat is quiet",
+    "chatBody": "Chat from YouTube and Twitch shows here while you are live.",
+    "signIn": "Sign in",
+    "signInTipgg": "Sign in with TipGG",
+    "needsAttention": "Needs attention:",
+    "fix": "Fix",
+    "noDestination": "No destination to stream to.",
+    "noKey": "No destination has a stream key yet.",
+    "destinationsReady": "Destinations are ready.",
+    "tipggSignedOut": "Signed out of TipGG. Tips and alerts are off.",
+    "tipggOffline": "TipGG is offline. Streaming keeps working.",
+    "tipggConnected": "TipGG is connected.",
+    "detach": "Open {panel} in a window",
+    "dock": "Put {panel} back in the Studio",
+    "fold": "Hide side panel",
+    "unfold": "Show side panel"
+  },
+  "screenshot": {
+    "take": "Screenshot",
+    "help": "Save the programme as a picture in your recording folder",
+    "noEngine": "Screenshots need the video engine, which isn't running",
+    "saved": "Screenshot saved: {files} in {folder}",
+    "failed": "Couldn't take a screenshot: {reason}",
+    "dismiss": "Dismiss"
+  },
+  "clip": {
+    "label": "Clip last {seconds} s",
+    "labelPlain": "Clip",
+    "saved": "Clip saved.",
+    "open": "Open clips",
+    "bufferOff": "Replay buffer is off.",
+    "turnOn": "Turn on in Settings › Output",
+    "bufferFailed": "The clip buffer did not follow the output. {message}"
+  },
+  "live": {
+    "title": "Studio · Live",
+    "preview": "Program preview",
+    "onAir": "ON AIR",
+    "program": "Program: {scene}",
+    "stream": {
+      "starting": "Connecting…",
+      "active": "Streaming",
+      "reconnecting": "Reconnecting…",
+      "stopping": "Ending…"
+    },
+    "recording": "REC {time}",
+    "offAirTitle": "You are not live",
+    "offAirBody": "Start a stream from Go Live and this screen shows it.",
+    "goLive": "Go Live",
+    "aside": {
+      "label": "Side panel",
+      "tabs": {
+        "tips": "Tips",
+        "chat": "Chat"
+      },
+      "tipsThisStream": "Tips this stream",
+      "openTipControl": "Open tip control",
+      "tipCount": "{count, plural, one {# tip} other {# tips}}",
+      "noTips": "No tips yet this stream.",
+      "signedOut": "Sign in with TipGG to see tips here.",
+      "alertQueue": "Alert queue"
+    }
+  },
+  "mode": {
+    "title": "Studio mode",
+    "loading": "Loading studio mode",
+    "offTitle": "Studio mode is off",
+    "offBody": "Studio mode lets you set up the next scene in private and send it on air with a transition.",
+    "turnOn": "Turn on studio mode",
+    "exit": "Exit studio mode",
+    "preview": "Preview · {scene}",
+    "program": "Program · {scene}",
+    "onlyYou": "Only you see this",
+    "previewLabel": "Preview scene",
+    "programLabel": "Program scene",
+    "onAir": "ON AIR",
+    "transition": "Transition",
+    "kind": "Transition",
+    "duration": "Duration",
+    "kinds": {
+      "cut": "Cut",
+      "fade": "Fade",
+      "stinger": "Stinger",
+      "move": "Move"
+    },
+    "ms": "{ms} ms",
+    "transitionLabel": "{kind} · {ms} ms",
+    "toProgram": "Transition to program",
+    "quick": "Quick transitions",
+    "quickAdd": "Add quick transition",
+    "quickMenu": "Edit {name}",
+    "quickRemove": "Remove",
+    "noManual": "Manual blending is not available yet.",
+    "manual": "Manual blend",
+    "stingerFades": "No stinger video set: this plays as a fade.",
+    "stingerChoose": "Choose stinger video…",
+    "stingerChange": "Change stinger video…",
+    "stingerFailed": "That file is not a video StreamGG can play, or the file picker did not open. Try another file.",
+    "stingerPoint": "Scene changes at"
+  },
+  "vertical": {
+    "title": "Vertical layout",
+    "loading": "Loading canvases",
+    "offTitle": "Vertical canvas is off",
+    "offBody": "Turn it on to give each scene a 9:16 layout, streamed and recorded alongside the main canvas. It only loads while it is on.",
+    "turnOn": "Turn on vertical canvas",
+    "turnOff": "Turn off vertical canvas",
+    "view": "Canvas view",
+    "views": {
+      "horizontal": "Horizontal",
+      "both": "Both",
+      "vertical": "Vertical"
+    },
+    "horizontal": "Horizontal",
+    "verticalCanvas": "Vertical",
+    "reflow": "Re-flow vertical from horizontal",
+    "settings": "Open vertical settings"
+  },
+  "menu": {
+    "label": "Actions for {name}",
+    "editProperties": "Edit properties",
+    "centerOnCanvas": "Center on canvas",
+    "fitToCanvas": "Fit to canvas",
+    "editFilters": "Edit filters",
+    "editVertical": "Edit vertical layout",
+    "rename": "Rename",
+    "lock": "Lock position",
+    "unlock": "Unlock position",
+    "hide": "Hide from stream",
+    "show": "Show on stream",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove {name}",
+    "duplicate": "Duplicate",
+    "hideFromMixer": "Hide from mixer",
+    "showInMixer": "Show in mixer",
+    "moveToFolder": "Move to folder “{name}”",
+    "removeFromFolder": "Remove from folder",
+    "refreshPage": "Refresh page"
+  },
+  "properties": {
+    "title": "{name} properties",
+    "inHorizontal": "in {scene}, horizontal canvas",
+    "inVertical": "in {scene}, vertical canvas",
+    "close": "Close",
+    "name": "Name",
+    "remove": "Remove source",
+    "autosave": "Changes apply when you press Enter or leave a field",
+    "none": "The selected source is gone.",
+    "device": {
+      "title": "Device",
+      "camera": "Camera",
+      "loading": "Looking for devices…",
+      "none": "No devices found.",
+      "unavailable": "Devices are listed by the media engine.",
+      "error": "Could not list devices.",
+      "captureAudio": "Capture the application's audio"
+    },
+    "file": {
+      "title": "File",
+      "none": "No file chosen.",
+      "choose": "Choose file…",
+      "change": "Change file…",
+      "loop": "Loop",
+      "restart": "Start from the beginning when shown",
+      "failed": "Could not open the file picker. Try again.",
+      "filter": {
+        "image": "Images",
+        "media": "Video and audio files"
+      }
+    },
+    "text": {
+      "title": "Text",
+      "label": "Text shown",
+      "placeholder": "Type the text to show",
+      "font": "Font",
+      "fontSearch": "Search fonts",
+      "size": "Size",
+      "bold": "Bold",
+      "italic": "Italic",
+      "color": "Text colour",
+      "fromFile": "Read from file",
+      "fileNote": "Shows what the file says, and follows it when it changes.",
+      "outline": "Outline",
+      "outlineWidth": "Outline width",
+      "outlineColor": "Outline colour",
+      "shadow": "Drop shadow"
+    },
+    "color": {
+      "title": "Colour",
+      "label": "Fill colour"
+    },
+    "tipgg": {
+      "title": "TipGG widget",
+      "note": "Its look, sounds and rules are set in TipGG, so they match on every scene.",
+      "open": "Open TipGG settings"
+    },
+    "flip": {
+      "label": "Flip horizontal",
+      "scaleNote": "Flip needs a width and height, which only the media engine knows for this source."
+    },
+    "shape": {
+      "title": "Shape",
+      "radius": "Corner radius",
+      "border": "Border width",
+      "circle": "Circle",
+      "borderColor": "Border colour",
+      "note": "Applies to this item on both canvases."
+    },
+    "look": {
+      "title": "Look",
+      "opacity": "Opacity",
+      "delay": "Video delay",
+      "note": "Opacity and video delay are filters, so they apply to this source in every scene."
+    }
+  },
+  "chat": {
+    "placeholder": "Write to the YouTube chat",
+    "send": "Send",
+    "sendsTo": "Messages are sent to YouTube as your channel. Newest first.",
+    "empty": "No messages yet.",
+    "actions": "Moderate {name}",
+    "delete": "Delete message",
+    "timeout": "Time out for 5 minutes",
+    "ban": "Ban from chat",
+    "cancel": "Cancel",
+    "banTitle": "Ban {name} from your chat?",
+    "banBody": "They can no longer write in your YouTube chat. You can undo this in YouTube Studio.",
+    "timedOut": "{name} is timed out for 5 minutes.",
+    "banned": "{name} is banned from your chat.",
+    "badges": {
+      "owner": "Owner",
+      "moderator": "Moderator",
+      "member": "Member"
+    },
+    "state": {
+      "connecting": "Connecting to the YouTube chat…",
+      "noBroadcast": "Waiting for the YouTube broadcast to go live…",
+      "relink": "YouTube chat can’t be read. Link the channel again on TipGG.",
+      "limited": "YouTube’s request limit is reached. Chat comes back by itself.",
+      "retrying": "The YouTube chat dropped. Reconnecting…",
+      "failed": "The YouTube chat can’t be read right now."
+    },
+    "failure": {
+      "noChat": "There is no YouTube chat to write to right now.",
+      "relink": "YouTube refused the saved sign-in. Link the channel again on TipGG.",
+      "limited": "YouTube’s request limit is reached. Try again in a few minutes.",
+      "refused": "YouTube refused that. The chat may be off, the message already gone, or that user can’t be moderated.",
+      "failed": "TipGG or YouTube could not be reached. Try again."
+    }
+  },
+  "view": {
+    "vertical": "Vertical layout",
+    "studioMode": "Studio mode",
+    "verticalWhileLive": "The vertical layout opens once the stream ends."
+  },
+  "docks": {
+    "resize": "Dock height. Drag, or use the up and down arrow keys."
+  },
+  "shortcuts": {
+    "open": "Keyboard shortcuts",
+    "title": "Keyboard shortcuts",
+    "undo": "Undo the last change on the canvas",
+    "redo": "Redo the change you undid",
+    "nudge": "Move the selected source by 1 px, with Shift by 10 px",
+    "remove": "Remove the selected source or the focused scene",
+    "rename": "Rename the focused scene or source",
+    "reorder": "Move the focused scene or source up or down",
+    "menu": "Open the focused row's menu",
+    "cancelDrag": "Cancel moving a source on the canvas",
+    "keys": {
+      "arrows": "Arrow keys",
+      "delete": "Delete"
+    },
+    "hotkeys": "Edit hotkeys",
+    "close": "Close"
+  }
+}

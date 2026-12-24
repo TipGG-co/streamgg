@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in StreamGG does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Never paste a stream key, TipGG token or password here.
+  - type: input
+    id: version
+    attributes:
+      label: StreamGG version
+      description: Settings › General › Updates shows it. For your own build, give the commit.
+      placeholder: "0.3.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Graphics card or Mac model
+      placeholder: "NVIDIA RTX 4060, or MacBook Air M2"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Settings › General › Logs › Export logs makes a file; drag it here.

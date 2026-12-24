@@ -1,0 +1,314 @@
+{
+  "nav": {
+    "label": "StreamGG",
+    "studio": "Studio",
+    "overlays": "Overlay",
+    "tips": "Tip",
+    "clips": "Clip",
+    "recaps": "Tổng kết",
+    "settings": "Cài đặt"
+  },
+  "tipPage": {
+    "label": "Trang tip của bạn",
+    "signedOut": "Đăng nhập bằng TipGG để có trang tip",
+    "noAddress": "TipGG chưa gửi địa chỉ trang của bạn",
+    "copy": "Sao chép link",
+    "copied": "Đã sao chép",
+    "notPublic": "Trang tip của bạn chưa công khai. Tip vẫn đến với bạn.",
+    "publish": "Công khai trên TipGG"
+  },
+  "header": {
+    "home": "Về studio",
+    "dismissError": "Đóng",
+    "sceneCollections": "Bộ cảnh",
+    "tipggSignIn": "Đăng nhập bằng TipGG",
+    "tipggSigningIn": "Đang đăng nhập…",
+    "tipggSignedIn": "TipGG",
+    "tipggHandle": "TipGG · @{handle}",
+    "tipggOffline": "TipGG ngoại tuyến",
+    "tipggLiveTips": "TipGG · {count} tip",
+    "goLive": "Lên live",
+    "verticalLayout": "Sửa bố cục dọc",
+    "exitVerticalLayout": "Thoát bố cục dọc",
+    "returnToStudio": "Quay lại studio",
+    "tipggNotConnected": "Chưa kết nối TipGG",
+    "live": "LIVE",
+    "recording": "ĐANG GHI",
+    "stream": {
+      "starting": "ĐANG LÊN LIVE",
+      "delayed": "ĐANG LÊN LIVE · TRỄ {count} GIÂY",
+      "reconnecting": "ĐANG KẾT NỐI LẠI",
+      "stopping": "ĐANG KẾT THÚC",
+      "finishing": "ĐANG KẾT THÚC · CÒN {count} GIÂY"
+    },
+    "viewers": "Người xem",
+    "cpu": "CPU",
+    "noData": "Chưa có",
+    "switchFailed": "Không chuyển được bộ cảnh.",
+    "manageCollections": "Quản lý bộ cảnh…",
+    "collectionLocked": "Bị khóa khi đang phát.",
+    "endStream": "Kết thúc stream",
+    "stopNow": "Dừng ngay",
+    "stopNowHint": "Bỏ những giây trễ chưa gửi và kết thúc stream ngay",
+    "endConfirmTitle": "Kết thúc stream?",
+    "endConfirmBody": "Stream sẽ dừng với tất cả người xem. Sau đó bạn sẽ thấy phần tổng kết.",
+    "endConfirmCancel": "Stream tiếp",
+    "endFailedWith": "Không kết thúc được stream. {message}",
+    "saveFailed": "Các thay đổi không được lưu. Hãy kiểm tra ổ đĩa và thư mục dữ liệu ứng dụng.",
+    "stopRecording": "Dừng ghi hình",
+    "stopRecordingConfirmTitle": "Dừng ghi hình?",
+    "stopRecordingConfirmBody": "File ghi hình sẽ được đóng và lưu vào thư mục bản ghi của bạn.",
+    "stopRecordingConfirmCancel": "Ghi tiếp",
+    "stopRecordingFailedWith": "Không dừng ghi hình được. {message}",
+    "pauseRecording": "Tạm dừng ghi hình",
+    "resumeRecording": "Tiếp tục ghi hình",
+    "pauseRecordingFailedWith": "Không tạm dừng hoặc tiếp tục ghi hình được. {message}",
+    "collectionLabel": "Bộ cảnh: {name}",
+    "current": "Đang dùng",
+    "newScene": "Cảnh mới",
+    "newSceneName": "Cảnh",
+    "manageScenes": "Quản lý tất cả cảnh",
+    "switchTitle": "Chuyển sang {name}?",
+    "switchBody": "Bạn đang phát. Chuyển bộ cảnh sẽ tải các cảnh và nguồn khác, có thể làm gián đoạn stream hoặc bản ghi.",
+    "switchConfirm": "Chuyển bộ cảnh",
+    "switchCancel": "Ở lại đây",
+    "quitTitle": "Thoát StreamGG?",
+    "quitBodyStream": "Stream sẽ dừng với tất cả người xem.",
+    "quitBodyRecording": "File ghi hình sẽ được đóng và lưu vào thư mục bản ghi của bạn.",
+    "quitBodyBoth": "Stream sẽ dừng với tất cả người xem, còn bản ghi được đóng và lưu lại.",
+    "quitConfirm": "Thoát và dừng",
+    "quitCancel": "Không thoát"
+  },
+  "engine": {
+    "starting": "ĐANG BẬT ENGINE",
+    "ready": "OFFLINE",
+    "unavailable": "KHÔNG CÓ ENGINE",
+    "error": "LỖI ENGINE"
+  },
+  "mediaEngine": {
+    "cause": "Engine media không chạy: bản dựng này có thể không kèm engine, hoặc engine không khởi động được. Hãy khởi động lại StreamGG; nếu vẫn bị, hãy kiểm tra bản cập nhật.",
+    "notInBuild": "Bản dựng StreamGG này không có engine media nên không thể quay, stream hay ghi hình. Bạn vẫn sửa được cảnh và cài đặt; hãy cài bản dựng có engine media để lên live.",
+    "startFailed": "Engine media không khởi động được. Hãy khởi động lại StreamGG; nếu vẫn bị, hãy kiểm tra bản cập nhật."
+  },
+  "sourceUnavailable": {
+    "tag": "Không dùng được",
+    "why": "Nguồn này không chạy được trên máy tính này: loại nguồn dành cho hệ điều hành khác, hoặc cần một thành phần chưa được cài. Cài đặt của nguồn vẫn được giữ.",
+    "fix": "Hãy xóa nguồn này, hoặc thay bằng nguồn chạy được ở đây."
+  },
+  "loading": "Đang tải…",
+  "panelMove": "Kéo thanh tiêu đề hoặc nhấn phím mũi tên để di chuyển bảng này",
+  "backToStudio": "Quay lại Studio",
+  "notFound": {
+    "title": "Màn hình này không tồn tại",
+    "body": "Link này dẫn đến một màn hình không có trong StreamGG."
+  },
+  "screenError": {
+    "title": "Màn hình này đã ngừng hoạt động",
+    "body": "Stream của bạn vẫn chạy. Hãy quay lại Studio rồi mở lại màn hình này."
+  },
+  "outputs": {
+    "streamFailed": "{name} đã dừng: {reason}. {hint}",
+    "recordingFailed": "Đã dừng ghi hình: {reason}. Hãy kiểm tra Cài đặt › Đầu ra.",
+    "replayBufferFailed": "Bộ đệm clip đã dừng: {reason}. Hãy kiểm tra Cài đặt › Đầu ra.",
+    "encoderFallback": "{wanted} không dùng được — đã chuyển sang {used}. Đổi trong Cài đặt › Đầu ra.",
+    "destination": "Một đích stream",
+    "encoder": "Bộ mã hóa đã chọn",
+    "reasons": {
+      "timedOut": "máy chủ không phản hồi kịp",
+      "connectionRefused": "máy chủ từ chối kết nối",
+      "hostNotFound": "không tìm thấy địa chỉ máy chủ",
+      "unreachable": "mạng không tới được máy chủ",
+      "tlsFailed": "kết nối bảo mật tới máy chủ bị lỗi",
+      "connectionReset": "máy chủ đã đóng kết nối",
+      "invalidStream": "máy chủ từ chối stream key",
+      "disconnected": "mất kết nối",
+      "badPath": "không mở được file hoặc địa chỉ",
+      "noSpace": "ổ đĩa đã đầy",
+      "diskTooSlow": "ổ đĩa không theo kịp: hãy ghi vào ổ nhanh hơn hoặc giảm chất lượng ghi hình",
+      "encoder": "bộ mã hóa gặp lỗi",
+      "unsupported": "loại đích này chưa được hỗ trợ",
+      "failed": "đã xảy ra lỗi"
+    },
+    "streamHints": {
+      "timedOut": "Hãy kiểm tra kết nối internet rồi thử lại.",
+      "connectionRefused": "Hãy kiểm tra địa chỉ máy chủ trong Cài đặt › Stream rồi thử lại.",
+      "hostNotFound": "Hãy kiểm tra kết nối internet và địa chỉ máy chủ trong Cài đặt › Stream.",
+      "unreachable": "Hãy kiểm tra kết nối internet rồi thử lại.",
+      "tlsFailed": "Hãy kiểm tra ngày giờ trên máy tính đã đúng chưa rồi thử lại.",
+      "connectionReset": "Hãy kiểm tra stream key trong Cài đặt › Stream rồi thử lại.",
+      "invalidStream": "Hãy kiểm tra stream key trong Cài đặt › Stream.",
+      "disconnected": "Hãy kiểm tra kết nối internet rồi lên live lại.",
+      "other": "Hãy kiểm tra trong Cài đặt › Stream."
+    },
+    "youtubeBackup": "Với YouTube, bạn cũng có thể chọn máy chủ nhập dự phòng trong Cài đặt › Stream.",
+    "code": "Mã lỗi {code}"
+  },
+  "errors": {
+    "generic": "Đã xảy ra lỗi. Hãy thử lại.",
+    "mediaUnavailable": "Tính năng này cần engine media.",
+    "keychain": "Keychain của hệ thống đã từ chối. Hãy mở khóa rồi thử lại.",
+    "tipggSignedOut": "Hãy đăng nhập bằng TipGG trước.",
+    "tipgg": "Không kết nối được với TipGG. Hãy thử lại sau giây lát.",
+    "hotkeys": {
+      "invalidShortcut": "StreamGG không dùng được phím tắt \"{shortcut}\". Hãy thử phím khác.",
+      "sameShortcut": "\"{shortcut}\" và \"{other}\" là cùng một phím tắt. Hãy chọn phím khác.",
+      "actionBoundTwice": "Thao tác này đã có phím tắt: \"{other}\".",
+      "outOfRange": "Không lưu được các phím tắt này. Hãy đặt lại rồi thử lại."
+    },
+    "engine": {
+      "notFound": "Mục đó không còn nữa. Có thể nó đã bị xóa.",
+      "nameTaken": "Tên đó đã được dùng. Hãy chọn tên khác.",
+      "invalidRequest": "Engine không làm được việc này với các giá trị đó.",
+      "lastScene": "Bộ cảnh cần có ít nhất một cảnh.",
+      "notInStudioMode": "Hãy bật chế độ studio trước.",
+      "verticalCanvasDisabled": "Hãy bật canvas dọc trước.",
+      "noAudio": "Nguồn này không có âm thanh.",
+      "outputBusy": "Đầu ra đó đang khởi động hoặc đang chạy rồi.",
+      "outputNotRunning": "Đầu ra đó không chạy.",
+      "outputActive": "Hãy dừng stream, ghi hình và bộ đệm clip trước.",
+      "collectionInUse": "Không thể xóa bộ cảnh đang dùng. Hãy chuyển sang bộ khác trước.",
+      "notACollection": "File này không phải bộ cảnh mà StreamGG đọc được.",
+      "io": "StreamGG không đọc hoặc ghi được file. Hãy kiểm tra ổ đĩa và quyền của thư mục.",
+      "mediaFailed": "Engine media không làm được việc này. Hãy thử lại; nếu vẫn lỗi, hãy khởi động lại StreamGG."
+    },
+    "updateBlockedWhileLive": "Hãy dừng stream và ghi hình trước khi cài bản cập nhật.",
+    "tipggFeatureUnavailable": "Tính năng TipGG này chưa dùng được trong StreamGG."
+  },
+  "platforms": {
+    "names": {
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "connectOn": "Kết nối {name} trên TipGG",
+    "disconnectOn": "Ngắt kết nối {name} trên TipGG",
+    "checkAgain": "Kiểm tra lại",
+    "settings": {
+      "signedInAs": "{channel} · đã kết nối",
+      "connect": "Kết nối trên TipGG",
+      "reconnect": "Kết nối lại trên TipGG",
+      "disconnect": "Ngắt kết nối trên TipGG"
+    },
+    "status": {
+      "tipggSignedOut": "Các nền tảng được kết nối qua tài khoản TipGG của bạn. Đăng nhập bằng TipGG để kết nối.",
+      "checking": "Đang kiểm tra với TipGG…",
+      "notInTipgg": "TipGG không liên kết {name}. Hãy dán stream key thay thế.",
+      "notConfigured": "Chưa dùng được. TipGG chưa thiết lập kết nối {name}.",
+      "notLinked": "Chưa kết nối. Khi kết nối, TipGG sẽ mở trong trình duyệt.",
+      "linked": "Đã kết nối bằng {account}",
+      "preparing": "Đã kết nối bằng {account} · đang chuẩn bị stream…",
+      "pasteKey": "Đã kết nối bằng {account}. {name} không cấp stream key cho ứng dụng: hãy dán key vào đích stream {name}.",
+      "pasteKeyGuide": "Đã kết nối bằng {account}. {name} không cấp stream key cho ứng dụng. Mở {name} LIVE Center, sao chép Server URL và Stream Key, rồi dán vào đích {name} trong Cài đặt › Stream. {name} tạo key mới cho mỗi buổi LIVE và chỉ hiện key cho tài khoản được phép stream từ phần mềm khác."
+    },
+    "actions": {
+      "tipggSignIn": "Đăng nhập bằng TipGG",
+      "addKey": "Thêm stream key",
+      "openKeyPage": "Mở {name} LIVE Center"
+    },
+    "audience": {
+      "youtube": "{count, plural, other {# người đăng ký}}",
+      "twitch": "{count, plural, other {# người theo dõi}}"
+    },
+    "failure": {
+      "relink": "Liên kết của TipGG với {name} không còn hoạt động. Hãy kết nối lại trên TipGG.",
+      "noChannel": "Tài khoản đó không có kênh {name}. Hãy tạo kênh rồi kiểm tra lại.",
+      "liveStreamingNotEnabled": "Kênh này chưa lên live được. {name} có thể mất đến 24 giờ để bật tính năng phát trực tiếp.",
+      "streamingBlocked": "{name} chưa cho tài khoản này stream. Hãy hoàn tất những gì {name} yêu cầu trong phần cài đặt của nền tảng (như xác thực hai yếu tố) rồi kiểm tra lại.",
+      "platformUnavailable": "{name} không phản hồi TipGG. Hãy kiểm tra lại sau giây lát.",
+      "failed": "Không chuẩn bị được stream {name}. Hãy kiểm tra lại."
+    },
+    "custom": {
+      "name": "Nơi khác",
+      "note": "Dán địa chỉ máy chủ và stream key từ bất kỳ nền tảng nào khác.",
+      "action": "Thêm máy chủ tùy chỉnh"
+    }
+  },
+  "statusBar": {
+    "label": "Trạng thái",
+    "noData": "Chưa có",
+    "connection": {
+      "off": "Không stream",
+      "good": "Kết nối tốt",
+      "fair": "Kết nối chập chờn",
+      "poor": "Kết nối kém"
+    },
+    "kbps": "{kbps} kb/s",
+    "dropped": "Rớt {count} khung hình",
+    "stream": "Thời gian stream",
+    "recording": "Thời gian ghi hình",
+    "paused": "Tạm dừng",
+    "timeLeft": "còn ≈ {time}",
+    "timeLeftHelp": "Thời gian ghi hình mà dung lượng trống còn chứa được với bitrate hiện tại",
+    "cpu": "CPU:",
+    "fps": "FPS",
+    "overBudget": "Dựng hình quá chậm: {ms} ms trên mức {budget} ms mỗi khung hình",
+    "softwareEncoder": "Bộ mã hóa phần mềm",
+    "mutedMic": "Bạn đang nói nhưng mic đang tắt tiếng",
+    "disk": "Ổ đĩa: trống {free}",
+    "diskLow": "Còn ít chỗ cho bản ghi",
+    "diskFull": "Gần hết chỗ: việc ghi hình sẽ dừng",
+    "lost": {
+      "open": "Xem lý do mất khung hình",
+      "title": "Khung hình không tới được stream",
+      "network": "Mạng",
+      "networkHelp": "Kết nối của bạn không gửi kịp. Hãy giảm bitrate video trong Cài đặt › Đầu ra, hoặc bật “Giảm bitrate thay vì rớt khung hình” trong Cài đặt › Stream.",
+      "encoder": "Bộ mã hóa",
+      "encoderHelp": "Bộ mã hóa video vẫn đang bận với các khung hình trước. Hãy chọn preset Hiệu năng hoặc kích thước đầu ra nhỏ hơn trong Cài đặt › Đầu ra.",
+      "bitrateHeld": "Quá nhiều chi tiết so với bitrate",
+      "bitrateHeldHelp": "Bị bỏ qua để giữ bitrate: hình ảnh quá nhiều chi tiết so với mức này. Hãy tăng bitrate video trong Cài đặt › Đầu ra, hoặc giảm kích thước đầu ra hay tốc độ khung hình trong Cài đặt › Video.",
+      "render": "Dựng hình",
+      "renderHelp": "StreamGG không dựng kịp. Hãy đóng các ứng dụng nặng, hoặc bỏ những nguồn không cần khỏi cảnh.",
+      "bitrate": "Bitrate video: {kbps} kb/s",
+      "lowered": "Đã giảm từ {configured} kb/s vì kết nối đang yếu. Bitrate sẽ tăng lại khi kết nối ổn định."
+    }
+  },
+  "uncleanExit": {
+    "message": "Lần trước StreamGG không đóng đúng cách.",
+    "recording": "Bản ghi {name} của phiên đó vẫn được giữ.",
+    "repairing": "StreamGG đang sửa để bản ghi phát và tua được.",
+    "repaired": "Bản ghi đã được sửa.",
+    "repairFailed": "Không sửa được bản ghi nên nó được giữ nguyên.",
+    "logs": "Để báo lỗi, hãy xuất nhật ký trong Cài đặt › Chung. Nhật ký nằm ở {folder}",
+    "dismiss": "Đóng"
+  },
+  "menu": {
+    "about": "Giới thiệu về StreamGG",
+    "aboutVersion": "Phiên bản {version}",
+    "ok": "OK",
+    "settings": "Cài đặt…",
+    "services": "Dịch vụ",
+    "hide": "Ẩn StreamGG",
+    "hideOthers": "Ẩn ứng dụng khác",
+    "showAll": "Hiện tất cả",
+    "quit": "Thoát StreamGG",
+    "edit": "Sửa",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "cut": "Cắt",
+    "copy": "Sao chép",
+    "paste": "Dán",
+    "selectAll": "Chọn tất cả",
+    "window": "Cửa sổ",
+    "minimize": "Thu nhỏ",
+    "zoom": "Thu phóng",
+    "close": "Đóng cửa sổ"
+  },
+  "tray": {
+    "show": "Hiện StreamGG",
+    "startStreaming": "Bắt đầu stream",
+    "stopStreaming": "Dừng stream",
+    "startRecording": "Bắt đầu ghi hình",
+    "stopRecording": "Dừng ghi hình",
+    "saveReplay": "Lưu đoạn phát lại",
+    "quit": "Thoát StreamGG",
+    "tooltip": {
+      "idle": "StreamGG",
+      "recording": "StreamGG · Đang ghi",
+      "live": "StreamGG · Live"
+    }
+  },
+  "mutedMic": {
+    "notice": "{names} đang tắt tiếng nhưng nghe thấy bạn nói.",
+    "unmute": "Bật tiếng"
+  }
+}

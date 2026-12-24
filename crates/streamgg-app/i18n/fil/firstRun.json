@@ -1,0 +1,185 @@
+{
+  "welcome": {
+    "title": "Welcome",
+    "step": "Step {current} ng {total}",
+    "heading": "Ihanda ka na nating mag-live.",
+    "body": "Mag-sign in gamit ang TipGG at handa na ang tip alerts, goal, at chat mo bago ang una mong stream.",
+    "continueWithout": "Magpatuloy nang walang TipGG",
+    "signedIn": "Naka-sign in ka sa TipGG.",
+    "signedInAs": "Naka-sign in bilang {handle}.",
+    "continue": "Magpatuloy",
+    "steps": {
+      "label": "Mga step sa setup",
+      "account": "Account",
+      "destination": "Saan ka nag-i-stream",
+      "autoSetup": "Auto-setup",
+      "layout": "Panimulang layout",
+      "done": "tapos na"
+    },
+    "skip": "Laktawan ang setup at buksan ang studio",
+    "saveFailed": "Hindi na-save na tapos na ang unang setup. {message}",
+    "preview": {
+      "example": "Halimbawa",
+      "goal": "Pambili ng bagong mic",
+      "tip": "BAGONG TIP",
+      "message": "GG lods, push Mythic mamaya!",
+      "chat1": "grabe yung savage kanina",
+      "chat2": "lakas idol!",
+      "onAir": "ON AIR"
+    }
+  },
+  "autoSetup": {
+    "title": "Auto-setup",
+    "steps": {
+      "label": "Mga step sa setup",
+      "account": "Account",
+      "destination": "Saan ka nag-i-stream",
+      "autoSetup": "Auto-setup",
+      "layout": "Panimulang layout"
+    },
+    "step": "Step 3 ng 4",
+    "again": "I-test ulit",
+    "manual": "Ako na ang magse-set (bubukas ang Settings)",
+    "skip": "Laktawan ang setup at buksan ang studio",
+    "back": "Bumalik",
+    "heading": "Auto-setup",
+    "detecting": "Chine-check ang encoder at upload speed mo. Mga 10 segundo ito…",
+    "hardware": "Kayang i-encode ng graphics card mo ang stream, kaya iyon ang gagamitin ng StreamGG sa full quality at para sa mga game mo ang CPU.",
+    "software": "Walang nahanap na graphics card encoder. Gagamitin ng StreamGG ang software encoder ng system sa mas magaan na setting para makasabay ang computer mo.",
+    "noEncoder": "Walang gumaganang video encoder sa computer na ito, kaya hindi pa makakapag-stream o record ang StreamGG. I-check ang graphics drivers mo.",
+    "failed": "Hindi na-check ng auto-setup ang encoder mo. {message}",
+    "checks": {
+      "title": "Rekomendado para sa computer na ito",
+      "encoder": "Encoder",
+      "video": "Resolution",
+      "videoValue": "{width}×{height} · {fps} fps",
+      "bitrate": "Video bitrate",
+      "bitrateValue": "{kbps, number} kbps",
+      "upload": "Upload speed",
+      "uploadValue": "{mbps, number} Mbps",
+      "uploadUnknown": "Hindi nasukat",
+      "capPlatform": "Kaya pa ng upload mo ng mas mataas, pero hanggang {kbps, number} kbps lang ang tinatanggap ng {platform}, kaya hanggang doon lang ang bitrate.",
+      "capUsual": "Kaya pa ng upload mo ng mas mataas, pero wala pang naka-set up na destination, kaya {kbps, number} kbps muna ang bitrate, na tinatanggap ng lahat ng platform.",
+      "capSoftware": "Kaya pa ng upload mo ng mas mataas, pero hanggang {kbps, number} kbps lang ang kaya ng software encoder ng system, kaya hanggang doon lang ang bitrate."
+    },
+    "reason": "Sinusukat ang upload speed sa pagpapadala ng test data sa public speed test ng Cloudflare. Kung nagla-lag ang stream mo, babaan ang bitrate. Mapapalitan ang lahat ng ito sa Settings › Output.",
+    "apply": "I-apply at magpatuloy",
+    "saveFailed": "Hindi na-save ang settings: {message}",
+    "continue": "Magpatuloy nang walang binabago",
+    "uploadFailed": "Hindi maabot ang upload speed test, kaya karaniwang bitrate ang pinili.",
+    "uploadSlow": "Napakabagal ng upload mo para sa streaming. Puwedeng mag-lag ang stream kahit sa pinakamababang setting."
+  },
+  "platforms": {
+    "title": "Saan ka nag-i-stream",
+    "step": "Step 2 ng 4",
+    "heading": "Saan ka nag-i-stream?",
+    "body": "Dumadaan sa TipGG account mo ang mga platform. Ikonekta ang mga ito roon at ipapadala ng StreamGG ang stream mo sa bawat isa. Pumili ng higit sa isa para sabay-sabay na mag-live sa lahat.",
+    "skip": "Magpatuloy nang walang platform",
+    "manual": "Magdagdag ng server at key",
+    "skipHeader": "Laktawan ang setup at buksan ang studio",
+    "back": "Bumalik",
+    "continue": "Magpatuloy sa auto-setup",
+    "loading": "Chine-check ang mga platform mo",
+    "loadError": "Hindi na-check ang mga platform mo",
+    "loadErrorBody": "I-restart ang StreamGG at subukan ulit. Puwede mo pa ring laktawan ang step na ito at magdagdag ng destination sa Settings › Stream.",
+    "summary": {
+      "none": "Wala pang nakakonekta. Puwede ka pa ring mag-set up at kumonekta mamaya.",
+      "some": "{count, plural, =1 {Magla-live sa # platform.} other {Sabay-sabay na magla-live sa # platform.}}"
+    }
+  },
+  "layout": {
+    "title": "Panimulang layout",
+    "step": "Step 4 ng 4",
+    "heading": "Pumili ng panimulang layout.",
+    "body": "May nakahandang mga scene ang bawat isa. Puwedeng ilipat, i-rename, o alisin ang lahat mamaya.",
+    "group": "Panimulang layout",
+    "selected": "Napili",
+    "scenes": "{count, plural, other {# scene}}",
+    "steps": {
+      "label": "Mga step sa setup",
+      "account": "Account",
+      "destination": "Saan ka nag-i-stream",
+      "autoSetup": "Auto-setup",
+      "layout": "Panimulang layout"
+    },
+    "layouts": {
+      "game": {
+        "name": "Gameplay",
+        "note": "Full screen ang game, nasa sulok ang camera. Bagay sa MLBB, Valorant, at iba pang ranked."
+      },
+      "chat": {
+        "name": "Just chatting",
+        "note": "Full frame ang camera, katabi ang chat. Bagay sa kuwentuhan at reactions."
+      },
+      "phone": {
+        "name": "Phone game",
+        "note": "Nasa gitna ang phone screen, nasa gilid ang camera at widgets. Para sa mobile games."
+      },
+      "blank": {
+        "name": "Blangkong canvas",
+        "note": "Isang scene na walang laman. Ikaw ang bubuo ng lahat."
+      },
+      "import": {
+        "name": "I-import ang setup ko",
+        "note": "Dalhin ang mga scene, source, at audio filter mo mula sa OBS o Streamlabs."
+      }
+    },
+    "boxes": {
+      "game": "Game",
+      "cam": "Cam",
+      "camera": "Camera",
+      "phone": "Phone",
+      "alert": "Alert",
+      "goal": "Goal",
+      "chat": "Chat",
+      "import": "OBS · Streamlabs"
+    },
+    "names": {
+      "starting": "Magsisimula na",
+      "brb": "Babalik agad",
+      "ending": "Patapos na",
+      "cameraOnly": "Camera lang",
+      "gameplay": "Gameplay",
+      "chatting": "Just chatting",
+      "phoneGame": "Phone game",
+      "scene": "Scene",
+      "game": "Game",
+      "camera": "Camera",
+      "phoneScreen": "Phone screen"
+    },
+    "widgets": {
+      "title": "Mga TipGG widget na ilalagay para sa iyo",
+      "alert": {
+        "name": "Tip Alert",
+        "note": "Lumalabas kapag may dumating na tip"
+      },
+      "goal": {
+        "name": "Tip Goal",
+        "note": "Ang goal mo at kung gaano na kalayo"
+      },
+      "chat": {
+        "name": "Live Chat",
+        "note": "Lahat ng platform sa iisang box"
+      },
+      "ticker": {
+        "name": "Recent Tips",
+        "note": "Strip sa ibaba ng screen"
+      },
+      "signedOut": "Mag-sign in gamit ang TipGG para mailagay ang mga widget para sa iyo. Lalaktawan muna ang mga ito hanggang doon.",
+      "loading": "Chine-check ang mga TipGG widget mo…",
+      "failed": "Hindi maabot ang TipGG para basahin ang mga widget mo, kaya nilaktawan ang mga ito. Idagdag mamaya sa Magdagdag ng source.",
+      "help": "Ilalagay ang mga naka-check na widget sa main scene mo sa sarili nilang laki. Puwede mong ilipat o alisin mamaya.",
+      "notLinked": "Wala pang overlay link: gumawa sa TipGG Stream Studio",
+      "noAlert": "Wala pang tip alert na may overlay link. Gumawa sa TipGG Stream Studio; lalabas ito rito pagbalik mo.",
+      "openStudio": "Buksan ang TipGG Stream Studio"
+    },
+    "summary": "{layout}: {scenes}, {widgets, plural, =0 {walang TipGG widget} other {may # TipGG widget}}. Handa na kapag handa ka na.",
+    "back": "Bumalik",
+    "open": "Buksan ang studio",
+    "building": "Binubuo ang mga scene mo…",
+    "failed": "Hindi nabuo ang layout. {message}",
+    "skip": "Laktawan ang setup at buksan ang studio",
+    "import": "I-import ang setup ko",
+    "importSummary": "Sunod, piliin ang OBS o Streamlabs scene collection na dadalhin."
+  }
+}

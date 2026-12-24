@@ -1,0 +1,385 @@
+{
+  "main": {
+    "title": "工作室",
+    "preview": "節目預覽"
+  },
+  "preview": {
+    "starting": "正在啟動引擎…",
+    "error": "無法讀取引擎，請重新啟動 StreamGG。",
+    "noBackend": "沒有預覽：媒體引擎沒有執行（這個版本可能未包含，或無法啟動），因此沒有擷取任何內容。請重新啟動 StreamGG 再試一次。你仍可安排場景和來源。",
+    "selection": "「{name}」，已在畫布上選取",
+    "selectionHelp": "方向鍵移動 1 px，Shift+方向鍵移動 10 px。Ctrl+Z 還原，Ctrl+Shift+Z 重做（Mac 用 Cmd）。拖曳控點調整大小（在角落按住 Shift 可自由變形），或在「編輯屬性」設定大小。",
+    "selectionLocked": "已鎖定。請在來源清單解除鎖定後再移動。",
+    "lockedTag": "已鎖定",
+    "rotatedTag": "已旋轉：請在「編輯屬性」調整大小"
+  },
+  "bar": {
+    "noSelection": "選擇來源以查看和變更位置。",
+    "locked": "已鎖定。解除鎖定才能變更位置。",
+    "sizeFollowsSource": "大小由來源決定，來源執行後就會顯示。",
+    "properties": "編輯屬性",
+    "studioMode": "開啟工作室模式",
+    "vertical": "編輯直向版面",
+    "safeAreaOn": "安全區域已開啟",
+    "safeAreaOff": "安全區域已關閉",
+    "fit": "符合"
+  },
+  "scenes": {
+    "title": "場景",
+    "add": "新增場景",
+    "newName": "新場景",
+    "manage": "管理場景",
+    "loading": "正在載入場景",
+    "emptyTitle": "還沒有場景",
+    "emptyBody": "建立第一個場景，開始安排來源。",
+    "onAir": "播出中",
+    "program": "節目",
+    "preview": "預覽",
+    "reorderHint": "Alt+上/下方向鍵可調整所選場景的順序。",
+    "openStudioMode": "在工作室模式中開啟",
+    "manageAll": "管理所有場景",
+    "delete": "刪除「{name}」",
+    "cannotDeleteLast": "無法刪除唯一的場景",
+    "cannotDeleteOnAir": "無法刪除播出中的場景",
+    "renameLabel": "重新命名「{name}」"
+  },
+  "sources": {
+    "title": "來源",
+    "titleIn": "「{scene}」的來源",
+    "add": "新增來源",
+    "loading": "正在載入來源",
+    "emptyTitle": "新增第一個來源",
+    "emptyBody": "這個場景還沒有內容。新增擷取、攝影機、圖片或 TipGG 小工具。",
+    "tipgg": "TipGG",
+    "lock": "鎖定「{name}」",
+    "unlock": "解除鎖定「{name}」",
+    "hide": "隱藏「{name}」",
+    "show": "顯示「{name}」",
+    "reorderHint": "Alt+上/下方向鍵可調整所選來源或資料夾的順序。",
+    "emptySceneTitle": "「{scene}」是空的",
+    "emptySceneBody": "新增遊戲、攝影機或 TipGG 小工具，開始打造場景。",
+    "addAction": "新增來源",
+    "renameLabel": "「{name}」的新名稱",
+    "menuHint": "按右鍵或 Shift+F10 可開啟更多動作。F2 重新命名，Del 移除。",
+    "addMenu": "加到「{scene}」",
+    "addSource": "來源…",
+    "addFolder": "資料夾",
+    "newFolder": "資料夾",
+    "folderToggle": "「{name}」，資料夾，內有 {count, plural, other {# 個來源}}",
+    "folderEmpty": "空資料夾",
+    "hideFolder": "隱藏「{name}」中的所有項目",
+    "showFolder": "顯示「{name}」中的所有項目",
+    "lockFolder": "鎖定「{name}」中的所有項目",
+    "unlockFolder": "解除鎖定「{name}」中的所有項目",
+    "folderRenameLabel": "資料夾「{name}」的新名稱",
+    "folderMenu": "資料夾「{name}」的動作",
+    "renameFolder": "重新命名",
+    "removeFolder": "移除資料夾（保留來源）"
+  },
+  "mixer": {
+    "showAll": "顯示全部 {count, plural, other {# 個通道}}",
+    "mute": "將「{name}」靜音",
+    "mutedHeard": "已靜音，但收到你的聲音"
+  },
+  "aside": {
+    "tabs": "側邊面板",
+    "tab": {
+      "ready": "開播準備",
+      "tips": "贊助",
+      "chat": "聊天室"
+    },
+    "ready": "可以開播了",
+    "almostReady": "快準備好了",
+    "summary": "{total} 項檢查中有 {passed} 項通過。",
+    "canGoLive": "現在可以開播了。",
+    "cannotGoLive": "開播前，請先修正直播目的地。",
+    "alertInScenes": "場景中已有贊助通知",
+    "alertMissing": "場景中沒有贊助通知",
+    "platformsSignedIn": "{names} 已連接",
+    "platformSignInFailed": "{name} 需要處理",
+    "testTitle": "試試贊助通知",
+    "testSignedOut": "用 TipGG 登入以傳送測試通知。",
+    "testHint": "從 TipGG Stream Studio 的贊助通知小工具傳送測試通知，它會顯示在這裡的贊助通知來源上。",
+    "testOpen": "開啟 TipGG Stream Studio",
+    "noTipsTitle": "還沒有贊助",
+    "noTipsBody": "TipGG 確認後，贊助會顯示在這裡。",
+    "noTipsSignedOut": "用 TipGG 登入，即可在這裡查看贊助。",
+    "openTipControl": "開啟贊助控制",
+    "chatTitle": "聊天室還很安靜",
+    "chatBody": "直播時，YouTube 和 Twitch 的聊天室會顯示在這裡。",
+    "signIn": "登入",
+    "signInTipgg": "用 TipGG 登入",
+    "needsAttention": "需要處理：",
+    "fix": "修正",
+    "noDestination": "沒有可直播的目的地。",
+    "noKey": "還沒有任何目的地設有串流金鑰。",
+    "destinationsReady": "目的地已就緒。",
+    "tipggSignedOut": "已登出 TipGG，贊助和通知已關閉。",
+    "tipggOffline": "TipGG 離線，直播仍會繼續。",
+    "tipggConnected": "TipGG 已連接。",
+    "detach": "在視窗中開啟「{panel}」",
+    "dock": "將「{panel}」放回工作室",
+    "fold": "隱藏側邊面板",
+    "unfold": "顯示側邊面板"
+  },
+  "screenshot": {
+    "take": "截圖",
+    "help": "將節目畫面存成圖片，放到錄影資料夾",
+    "noEngine": "截圖需要影像引擎，但引擎沒有執行",
+    "saved": "截圖已儲存：{files}，位於 {folder}",
+    "failed": "無法擷取畫面：{reason}",
+    "dismiss": "關閉"
+  },
+  "clip": {
+    "label": "存最後 {seconds} 秒",
+    "labelPlain": "存片段",
+    "saved": "片段已儲存。",
+    "open": "開啟片段",
+    "bufferOff": "重播緩衝已關閉。",
+    "turnOn": "到「設定 › 輸出」開啟",
+    "bufferFailed": "片段緩衝沒有跟上輸出設定。{message}"
+  },
+  "live": {
+    "title": "工作室 · 直播中",
+    "preview": "節目預覽",
+    "onAir": "播出中",
+    "program": "節目：{scene}",
+    "stream": {
+      "starting": "連線中…",
+      "active": "直播中",
+      "reconnecting": "重新連線中…",
+      "stopping": "正在結束…"
+    },
+    "recording": "REC {time}",
+    "offAirTitle": "你沒有在直播",
+    "offAirBody": "從「開始直播」開播後，就會顯示在這個畫面。",
+    "goLive": "開始直播",
+    "aside": {
+      "label": "側邊面板",
+      "tabs": {
+        "tips": "贊助",
+        "chat": "聊天室"
+      },
+      "tipsThisStream": "本次直播的贊助",
+      "openTipControl": "開啟贊助控制",
+      "tipCount": "{count, plural, other {# 筆贊助}}",
+      "noTips": "這次直播還沒有贊助。",
+      "signedOut": "用 TipGG 登入，即可在這裡查看贊助。",
+      "alertQueue": "通知佇列"
+    }
+  },
+  "mode": {
+    "title": "工作室模式",
+    "loading": "正在載入工作室模式",
+    "offTitle": "工作室模式已關閉",
+    "offBody": "工作室模式讓你私下準備下一個場景，再用轉場播出。",
+    "turnOn": "開啟工作室模式",
+    "exit": "離開工作室模式",
+    "preview": "預覽 · {scene}",
+    "program": "節目 · {scene}",
+    "onlyYou": "只有你看得到",
+    "previewLabel": "預覽場景",
+    "programLabel": "節目場景",
+    "onAir": "播出中",
+    "transition": "轉場",
+    "kind": "轉場",
+    "duration": "時間長度",
+    "kinds": {
+      "cut": "直接切換",
+      "fade": "淡入淡出",
+      "stinger": "Stinger",
+      "move": "移動"
+    },
+    "ms": "{ms} ms",
+    "transitionLabel": "{kind} · {ms} ms",
+    "toProgram": "轉場到節目",
+    "quick": "快速轉場",
+    "quickAdd": "新增快速轉場",
+    "quickMenu": "編輯「{name}」",
+    "quickRemove": "移除",
+    "noManual": "還無法使用手動混合。",
+    "manual": "手動混合",
+    "stingerFades": "未設定 Stinger 影片，會以淡入淡出播放。",
+    "stingerChoose": "選擇 Stinger 影片…",
+    "stingerChange": "更換 Stinger 影片…",
+    "stingerFailed": "StreamGG 無法播放這個影片檔，或檔案選擇視窗沒有開啟。請試試其他檔案。",
+    "stingerPoint": "場景切換時間點"
+  },
+  "vertical": {
+    "title": "直向版面",
+    "loading": "正在載入畫布",
+    "offTitle": "直向畫布已關閉",
+    "offBody": "開啟後，每個場景都會有 9:16 版面，與主畫布一起直播和錄影。只有開啟時才會載入。",
+    "turnOn": "開啟直向畫布",
+    "turnOff": "關閉直向畫布",
+    "view": "畫布檢視",
+    "views": {
+      "horizontal": "橫向",
+      "both": "兩者",
+      "vertical": "直向"
+    },
+    "horizontal": "橫向",
+    "verticalCanvas": "直向",
+    "reflow": "依橫向重新排列直向",
+    "settings": "開啟直向設定"
+  },
+  "menu": {
+    "label": "「{name}」的動作",
+    "editProperties": "編輯屬性",
+    "centerOnCanvas": "在畫布上置中",
+    "fitToCanvas": "符合畫布",
+    "editFilters": "編輯濾鏡",
+    "editVertical": "編輯直向版面",
+    "rename": "重新命名",
+    "lock": "鎖定位置",
+    "unlock": "解除鎖定位置",
+    "hide": "在直播中隱藏",
+    "show": "在直播中顯示",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "remove": "移除「{name}」",
+    "duplicate": "再製",
+    "hideFromMixer": "在混音器中隱藏",
+    "showInMixer": "在混音器中顯示",
+    "moveToFolder": "移到資料夾「{name}」",
+    "removeFromFolder": "移出資料夾",
+    "refreshPage": "重新整理頁面"
+  },
+  "properties": {
+    "title": "「{name}」的屬性",
+    "inHorizontal": "在「{scene}」，橫向畫布",
+    "inVertical": "在「{scene}」，直向畫布",
+    "close": "關閉",
+    "name": "名稱",
+    "remove": "移除來源",
+    "autosave": "按 Enter 或離開欄位時會套用變更",
+    "none": "所選的來源已不存在。",
+    "device": {
+      "title": "裝置",
+      "camera": "攝影機",
+      "loading": "正在尋找裝置…",
+      "none": "找不到裝置。",
+      "unavailable": "裝置清單由媒體引擎提供。",
+      "error": "無法列出裝置。",
+      "captureAudio": "擷取應用程式的聲音"
+    },
+    "file": {
+      "title": "檔案",
+      "none": "未選擇檔案。",
+      "choose": "選擇檔案…",
+      "change": "更換檔案…",
+      "loop": "循環播放",
+      "restart": "顯示時從頭播放",
+      "failed": "無法開啟檔案選擇視窗，請再試一次。",
+      "filter": {
+        "image": "圖片",
+        "media": "影片和音訊檔案"
+      }
+    },
+    "text": {
+      "title": "文字",
+      "label": "顯示的文字",
+      "placeholder": "輸入要顯示的文字",
+      "font": "字型",
+      "fontSearch": "搜尋字型",
+      "size": "大小",
+      "bold": "粗體",
+      "italic": "斜體",
+      "color": "文字顏色",
+      "fromFile": "從檔案讀取",
+      "fileNote": "顯示檔案的內容，檔案變更時會跟著更新。",
+      "outline": "外框",
+      "outlineWidth": "外框寬度",
+      "outlineColor": "外框顏色",
+      "shadow": "陰影"
+    },
+    "color": {
+      "title": "顏色",
+      "label": "填滿顏色"
+    },
+    "tipgg": {
+      "title": "TipGG 小工具",
+      "note": "外觀、音效和規則都在 TipGG 設定，因此每個場景都一致。",
+      "open": "開啟 TipGG 設定"
+    },
+    "flip": {
+      "label": "水平翻轉",
+      "scaleNote": "翻轉需要寬度和高度，而這個來源的尺寸只有媒體引擎知道。"
+    },
+    "shape": {
+      "title": "形狀",
+      "radius": "圓角半徑",
+      "border": "邊框寬度",
+      "circle": "圓形",
+      "borderColor": "邊框顏色",
+      "note": "套用到這個項目的兩個畫布。"
+    },
+    "look": {
+      "title": "外觀",
+      "opacity": "不透明度",
+      "delay": "影像延遲",
+      "note": "不透明度和影像延遲屬於濾鏡，因此會套用到這個來源所在的每個場景。"
+    }
+  },
+  "chat": {
+    "placeholder": "在 YouTube 聊天室留言",
+    "send": "傳送",
+    "sendsTo": "訊息會以你的頻道身分傳送到 YouTube。最新的在前。",
+    "empty": "還沒有訊息。",
+    "actions": "管理「{name}」",
+    "delete": "刪除訊息",
+    "timeout": "禁言 5 分鐘",
+    "ban": "在聊天室封鎖",
+    "cancel": "取消",
+    "banTitle": "要在聊天室封鎖「{name}」嗎？",
+    "banBody": "對方將無法再於你的 YouTube 聊天室留言。你可以在 YouTube Studio 解除。",
+    "timedOut": "「{name}」已被禁言 5 分鐘。",
+    "banned": "已在聊天室封鎖「{name}」。",
+    "badges": {
+      "owner": "擁有者",
+      "moderator": "管理員",
+      "member": "會員"
+    },
+    "state": {
+      "connecting": "正在連接 YouTube 聊天室…",
+      "noBroadcast": "等待 YouTube 直播開始…",
+      "relink": "無法讀取 YouTube 聊天室，請到 TipGG 重新連接頻道。",
+      "limited": "已達 YouTube 的要求次數上限，聊天室會自動恢復。",
+      "retrying": "YouTube 聊天室已斷線，重新連線中…",
+      "failed": "目前無法讀取 YouTube 聊天室。"
+    },
+    "failure": {
+      "noChat": "目前沒有可留言的 YouTube 聊天室。",
+      "relink": "YouTube 拒絕了已儲存的登入資訊，請到 TipGG 重新連接頻道。",
+      "limited": "已達 YouTube 的要求次數上限，請幾分鐘後再試。",
+      "refused": "YouTube 拒絕了這項操作。聊天室可能已關閉、訊息已不存在，或無法管理該使用者。",
+      "failed": "無法連上 TipGG 或 YouTube，請再試一次。"
+    }
+  },
+  "view": {
+    "vertical": "直向版面",
+    "studioMode": "工作室模式",
+    "verticalWhileLive": "直播結束後才能開啟直向版面。"
+  },
+  "docks": {
+    "resize": "面板高度。拖曳或用上下方向鍵調整。"
+  },
+  "shortcuts": {
+    "open": "鍵盤快捷鍵",
+    "title": "鍵盤快捷鍵",
+    "undo": "還原畫布上的上一個變更",
+    "redo": "重做已還原的變更",
+    "nudge": "將所選來源移動 1 px，按住 Shift 移動 10 px",
+    "remove": "移除所選的來源或場景",
+    "rename": "重新命名所選的場景或來源",
+    "reorder": "將所選的場景或來源上移或下移",
+    "menu": "開啟所選列的選單",
+    "cancelDrag": "取消在畫布上移動來源",
+    "keys": {
+      "arrows": "方向鍵",
+      "delete": "Delete"
+    },
+    "hotkeys": "編輯快捷鍵",
+    "close": "關閉"
+  }
+}

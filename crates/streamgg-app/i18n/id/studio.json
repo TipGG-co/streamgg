@@ -1,0 +1,385 @@
+{
+  "main": {
+    "title": "Studio",
+    "preview": "Pratinjau program"
+  },
+  "preview": {
+    "starting": "Menyalakan mesin…",
+    "error": "Mesin tidak bisa dibaca. Mulai ulang StreamGG.",
+    "noBackend": "Tidak ada pratinjau: mesin media tidak berjalan (build ini mungkin tidak menyertakannya, atau mesinnya gagal dimulai), jadi belum ada yang ditangkap. Mulai ulang StreamGG untuk mencoba lagi. Kamu tetap bisa menata scene dan source.",
+    "selection": "{name}, dipilih di kanvas",
+    "selectionHelp": "Tombol panah menggeser 1 px, Shift+panah 10 px. Ctrl+Z membatalkan dan Ctrl+Shift+Z mengulangi (Cmd di Mac). Seret pegangan untuk mengubah ukuran (Shift membebaskan bentuk di sudut), atau atur ukurannya di Edit properti.",
+    "selectionLocked": "Terkunci. Buka kuncinya di daftar Source untuk menggesernya.",
+    "lockedTag": "Terkunci",
+    "rotatedTag": "Diputar: ubah ukuran di Edit properti"
+  },
+  "bar": {
+    "noSelection": "Pilih source untuk melihat dan mengubah posisinya.",
+    "locked": "Terkunci. Buka kuncinya untuk mengubah posisi.",
+    "sizeFollowsSource": "Ukuran mengikuti source. Ukurannya tampil setelah source berjalan.",
+    "properties": "Edit properti",
+    "studioMode": "Buka mode studio",
+    "vertical": "Edit tata letak vertikal",
+    "safeAreaOn": "Area aman aktif",
+    "safeAreaOff": "Area aman mati",
+    "fit": "Pas"
+  },
+  "scenes": {
+    "title": "Scene",
+    "add": "Tambah scene",
+    "newName": "Scene baru",
+    "manage": "Kelola scene",
+    "loading": "Memuat scene",
+    "emptyTitle": "Belum ada scene",
+    "emptyBody": "Buat scene pertamamu untuk mulai menata source.",
+    "onAir": "SIARAN",
+    "program": "PROGRAM",
+    "preview": "PRATINJAU",
+    "reorderHint": "Alt+panah atas/bawah mengubah urutan scene yang difokuskan.",
+    "openStudioMode": "Buka di mode studio",
+    "manageAll": "Kelola semua scene",
+    "delete": "Hapus {name}",
+    "cannotDeleteLast": "Tidak bisa menghapus satu-satunya adegan",
+    "cannotDeleteOnAir": "Tidak bisa menghapus adegan yang sedang tayang",
+    "renameLabel": "Ganti nama {name}"
+  },
+  "sources": {
+    "title": "Source",
+    "titleIn": "Source di {scene}",
+    "add": "Tambah source",
+    "loading": "Memuat source",
+    "emptyTitle": "Tambahkan source pertamamu",
+    "emptyBody": "Scene ini belum menampilkan apa pun. Tambahkan tangkapan layar, kamera, gambar, atau widget TipGG.",
+    "tipgg": "TipGG",
+    "lock": "Kunci {name}",
+    "unlock": "Buka kunci {name}",
+    "hide": "Sembunyikan {name}",
+    "show": "Tampilkan {name}",
+    "reorderHint": "Alt+panah atas/bawah mengubah urutan source atau folder yang difokuskan.",
+    "emptySceneTitle": "{scene} masih kosong",
+    "emptySceneBody": "Tambahkan game, kamera, atau widget TipGG untuk mulai menyusunnya.",
+    "addAction": "Tambah sumber",
+    "renameLabel": "Nama baru untuk {name}",
+    "menuHint": "Klik kanan atau Shift+F10 membuka aksi lain. F2 mengganti nama, Del menghapus.",
+    "addMenu": "Tambah ke {scene}",
+    "addSource": "Source…",
+    "addFolder": "Folder",
+    "newFolder": "Folder",
+    "folderToggle": "{name}, folder berisi {count} source",
+    "folderEmpty": "Folder kosong",
+    "hideFolder": "Sembunyikan semua di {name}",
+    "showFolder": "Tampilkan semua di {name}",
+    "lockFolder": "Kunci semua di {name}",
+    "unlockFolder": "Buka kunci semua di {name}",
+    "folderRenameLabel": "Nama baru untuk folder {name}",
+    "folderMenu": "Aksi untuk folder {name}",
+    "renameFolder": "Ganti nama",
+    "removeFolder": "Hapus folder (source tetap ada)"
+  },
+  "mixer": {
+    "showAll": "Tampilkan semua {count} channel",
+    "mute": "Bisukan {name}",
+    "mutedHeard": "Bisu, mendengar kamu"
+  },
+  "aside": {
+    "tabs": "Panel samping",
+    "tab": {
+      "ready": "Persiapan",
+      "tips": "Tip",
+      "chat": "Chat"
+    },
+    "ready": "Siap live",
+    "almostReady": "Hampir siap",
+    "summary": "{passed} dari {total} pemeriksaan lolos.",
+    "canGoLive": "Kamu bisa live sekarang.",
+    "cannotGoLive": "Perbaiki tujuan streaming sebelum live.",
+    "alertInScenes": "Tip Alert ada di scene-mu",
+    "alertMissing": "Belum ada Tip Alert di scene-mu",
+    "platformsSignedIn": "{names} sudah terhubung",
+    "platformSignInFailed": "{name} perlu perhatian",
+    "testTitle": "Coba alert tip",
+    "testSignedOut": "Masuk dengan TipGG untuk mengirim alert uji.",
+    "testHint": "Kirim alert uji dari widget Tip Alert-mu di TipGG Stream Studio. Alert itu tampil di source Tip Alert di sini.",
+    "testOpen": "Buka TipGG Stream Studio",
+    "noTipsTitle": "Belum ada tip",
+    "noTipsBody": "Tip muncul di sini setelah dikonfirmasi TipGG.",
+    "noTipsSignedOut": "Masuk dengan TipGG untuk melihat tip di sini.",
+    "openTipControl": "Buka kontrol tip",
+    "chatTitle": "Chat masih sepi",
+    "chatBody": "Chat dari YouTube dan Twitch muncul di sini saat kamu live.",
+    "signIn": "Masuk",
+    "signInTipgg": "Masuk dengan TipGG",
+    "needsAttention": "Perlu perhatian:",
+    "fix": "Perbaiki",
+    "noDestination": "Belum ada tujuan streaming.",
+    "noKey": "Belum ada tujuan yang punya stream key.",
+    "destinationsReady": "Tujuan streaming siap.",
+    "tipggSignedOut": "Belum masuk TipGG. Tip dan alert mati.",
+    "tipggOffline": "TipGG offline. Streaming tetap jalan.",
+    "tipggConnected": "TipGG terhubung.",
+    "detach": "Buka {panel} di jendela terpisah",
+    "dock": "Kembalikan {panel} ke Studio",
+    "fold": "Sembunyikan panel samping",
+    "unfold": "Tampilkan panel samping"
+  },
+  "screenshot": {
+    "take": "Tangkapan layar",
+    "help": "Simpan program sebagai gambar di folder rekaman",
+    "noEngine": "Tangkapan layar butuh mesin video, yang sedang tidak berjalan",
+    "saved": "Tangkapan layar disimpan: {files} di {folder}",
+    "failed": "Gagal mengambil tangkapan layar: {reason}",
+    "dismiss": "Tutup"
+  },
+  "clip": {
+    "label": "Klip {seconds} dtk terakhir",
+    "labelPlain": "Klip",
+    "saved": "Klip tersimpan.",
+    "open": "Buka klip",
+    "bufferOff": "Replay buffer mati.",
+    "turnOn": "Nyalakan di Pengaturan › Output",
+    "bufferFailed": "Buffer klip tidak ikut berjalan bersama output. {message}"
+  },
+  "live": {
+    "title": "Studio · Siaran langsung",
+    "preview": "Pratinjau program",
+    "onAir": "SIARAN",
+    "program": "Program: {scene}",
+    "stream": {
+      "starting": "Menyambung…",
+      "active": "Sedang siaran",
+      "reconnecting": "Menyambung ulang…",
+      "stopping": "Mengakhiri…"
+    },
+    "recording": "REC {time}",
+    "offAirTitle": "Kamu belum siaran",
+    "offAirBody": "Mulai siaran dari Go Live dan layar ini akan menampilkannya.",
+    "goLive": "Go Live",
+    "aside": {
+      "label": "Panel samping",
+      "tabs": {
+        "tips": "Tip",
+        "chat": "Chat"
+      },
+      "tipsThisStream": "Tip stream ini",
+      "openTipControl": "Buka kontrol tip",
+      "tipCount": "{count, plural, other {# tip}}",
+      "noTips": "Belum ada tip di stream ini.",
+      "signedOut": "Masuk dengan TipGG untuk melihat tip di sini.",
+      "alertQueue": "Antrean alert"
+    }
+  },
+  "mode": {
+    "title": "Mode studio",
+    "loading": "Memuat mode studio",
+    "offTitle": "Mode studio mati",
+    "offBody": "Mode studio memungkinkan kamu menyiapkan scene berikutnya secara privat lalu menayangkannya dengan transisi.",
+    "turnOn": "Nyalakan mode studio",
+    "exit": "Keluar dari mode studio",
+    "preview": "Pratinjau · {scene}",
+    "program": "Program · {scene}",
+    "onlyYou": "Hanya kamu yang melihat",
+    "previewLabel": "Scene pratinjau",
+    "programLabel": "Scene program",
+    "onAir": "SIARAN",
+    "transition": "Transisi",
+    "kind": "Transisi",
+    "duration": "Durasi",
+    "kinds": {
+      "cut": "Cut",
+      "fade": "Fade",
+      "stinger": "Stinger",
+      "move": "Move"
+    },
+    "ms": "{ms} md",
+    "transitionLabel": "{kind} · {ms} md",
+    "toProgram": "Transisi ke program",
+    "quick": "Transisi cepat",
+    "quickAdd": "Tambah transisi cepat",
+    "quickMenu": "Ubah {name}",
+    "quickRemove": "Hapus",
+    "noManual": "Blend manual belum tersedia.",
+    "manual": "Campuran manual",
+    "stingerFades": "Video stinger belum dipilih: transisi ini diputar sebagai fade.",
+    "stingerChoose": "Pilih video stinger…",
+    "stingerChange": "Ganti video stinger…",
+    "stingerFailed": "Berkas itu bukan video yang bisa diputar StreamGG, atau pemilih berkas tidak terbuka. Coba berkas lain.",
+    "stingerPoint": "Adegan berganti pada"
+  },
+  "vertical": {
+    "title": "Tata letak vertikal",
+    "loading": "Memuat kanvas",
+    "offTitle": "Kanvas vertikal mati",
+    "offBody": "Nyalakan untuk memberi tiap scene tata letak 9:16 yang disiarkan dan direkam bersama kanvas utama. Baru dimuat saat dinyalakan.",
+    "turnOn": "Nyalakan kanvas vertikal",
+    "turnOff": "Matikan kanvas vertikal",
+    "view": "Tampilan kanvas",
+    "views": {
+      "horizontal": "Horizontal",
+      "both": "Keduanya",
+      "vertical": "Vertikal"
+    },
+    "horizontal": "Horizontal",
+    "verticalCanvas": "Vertikal",
+    "reflow": "Susun ulang vertikal dari horizontal",
+    "settings": "Buka pengaturan vertikal"
+  },
+  "menu": {
+    "label": "Aksi untuk {name}",
+    "editProperties": "Ubah properti",
+    "centerOnCanvas": "Tengahkan di kanvas",
+    "fitToCanvas": "Pas ke kanvas",
+    "editFilters": "Ubah filter",
+    "editVertical": "Ubah tata letak vertikal",
+    "rename": "Ganti nama",
+    "lock": "Kunci posisi",
+    "unlock": "Buka kunci posisi",
+    "hide": "Sembunyikan dari siaran",
+    "show": "Tampilkan di siaran",
+    "moveUp": "Naikkan",
+    "moveDown": "Turunkan",
+    "remove": "Hapus {name}",
+    "duplicate": "Duplikat",
+    "hideFromMixer": "Sembunyikan dari mixer",
+    "showInMixer": "Tampilkan di mixer",
+    "moveToFolder": "Pindahkan ke folder “{name}”",
+    "removeFromFolder": "Keluarkan dari folder",
+    "refreshPage": "Muat ulang halaman"
+  },
+  "properties": {
+    "title": "Properti {name}",
+    "inHorizontal": "di {scene}, kanvas horizontal",
+    "inVertical": "di {scene}, kanvas vertikal",
+    "close": "Tutup",
+    "name": "Nama",
+    "remove": "Hapus sumber",
+    "autosave": "Perubahan berlaku saat menekan Enter atau keluar dari kolom",
+    "none": "Sumber yang dipilih sudah tidak ada.",
+    "device": {
+      "title": "Perangkat",
+      "camera": "Kamera",
+      "loading": "Mencari perangkat…",
+      "none": "Tidak ada perangkat.",
+      "unavailable": "Perangkat didaftar oleh mesin media.",
+      "error": "Tidak bisa mendaftar perangkat.",
+      "captureAudio": "Tangkap audio aplikasinya"
+    },
+    "file": {
+      "title": "Berkas",
+      "none": "Belum ada berkas dipilih.",
+      "choose": "Pilih berkas…",
+      "change": "Ganti berkas…",
+      "loop": "Ulangi",
+      "restart": "Mulai dari awal saat ditampilkan",
+      "failed": "Tidak bisa membuka pemilih berkas. Coba lagi.",
+      "filter": {
+        "image": "Gambar",
+        "media": "Berkas video dan audio"
+      }
+    },
+    "text": {
+      "title": "Teks",
+      "label": "Teks yang tampil",
+      "placeholder": "Ketik teks yang ditampilkan",
+      "font": "Fon",
+      "fontSearch": "Cari fon",
+      "size": "Ukuran",
+      "bold": "Tebal",
+      "italic": "Miring",
+      "color": "Warna teks",
+      "fromFile": "Baca dari berkas",
+      "fileNote": "Menampilkan isi berkas, dan ikut berubah saat berkasnya berubah.",
+      "outline": "Garis tepi",
+      "outlineWidth": "Lebar garis tepi",
+      "outlineColor": "Warna garis tepi",
+      "shadow": "Bayangan"
+    },
+    "color": {
+      "title": "Warna",
+      "label": "Warna isi"
+    },
+    "tipgg": {
+      "title": "Widget TipGG",
+      "note": "Tampilan, suara, dan aturannya diatur di TipGG, jadi sama di setiap scene.",
+      "open": "Buka pengaturan TipGG"
+    },
+    "flip": {
+      "label": "Balik horizontal",
+      "scaleNote": "Membalik butuh lebar dan tinggi, yang hanya diketahui mesin media untuk sumber ini."
+    },
+    "shape": {
+      "title": "Bentuk",
+      "radius": "Radius sudut",
+      "border": "Tebal bingkai",
+      "circle": "Lingkaran",
+      "borderColor": "Warna bingkai",
+      "note": "Berlaku untuk item ini di kedua kanvas."
+    },
+    "look": {
+      "title": "Tampilan",
+      "opacity": "Opasitas",
+      "delay": "Tunda video",
+      "note": "Opasitas dan tunda video adalah filter, jadi berlaku untuk sumber ini di setiap adegan."
+    }
+  },
+  "chat": {
+    "placeholder": "Tulis ke chat YouTube",
+    "send": "Kirim",
+    "sendsTo": "Pesan dikirim ke YouTube sebagai kanal kamu. Terbaru di atas.",
+    "empty": "Belum ada pesan.",
+    "actions": "Moderasi {name}",
+    "delete": "Hapus pesan",
+    "timeout": "Timeout 5 menit",
+    "ban": "Ban dari chat",
+    "cancel": "Batal",
+    "banTitle": "Ban {name} dari chat kamu?",
+    "banBody": "Mereka tidak bisa lagi menulis di chat YouTube kamu. Kamu bisa membatalkannya di YouTube Studio.",
+    "timedOut": "{name} kena timeout 5 menit.",
+    "banned": "{name} diban dari chat kamu.",
+    "badges": {
+      "owner": "Pemilik",
+      "moderator": "Moderator",
+      "member": "Member"
+    },
+    "state": {
+      "connecting": "Menghubungkan ke chat YouTube…",
+      "noBroadcast": "Menunggu siaran YouTube mulai live…",
+      "relink": "Chat YouTube tidak bisa dibaca. Tautkan ulang kanal di TipGG.",
+      "limited": "Batas permintaan YouTube tercapai. Chat akan kembali sendiri.",
+      "retrying": "Chat YouTube terputus. Menghubungkan ulang…",
+      "failed": "Chat YouTube tidak bisa dibaca saat ini."
+    },
+    "failure": {
+      "noChat": "Belum ada chat YouTube yang bisa ditulisi.",
+      "relink": "YouTube menolak login yang tersimpan. Tautkan ulang kanal di TipGG.",
+      "limited": "Batas permintaan YouTube tercapai. Coba lagi beberapa menit lagi.",
+      "refused": "YouTube menolak. Chat mungkin dimatikan, pesannya sudah hilang, atau pengguna itu tidak bisa dimoderasi.",
+      "failed": "TipGG atau YouTube tidak bisa dihubungi. Coba lagi."
+    }
+  },
+  "view": {
+    "vertical": "Tata letak vertikal",
+    "studioMode": "Mode studio",
+    "verticalWhileLive": "Tata letak vertikal bisa dibuka setelah stream selesai."
+  },
+  "docks": {
+    "resize": "Tinggi dock. Seret, atau pakai tombol panah atas dan bawah."
+  },
+  "shortcuts": {
+    "open": "Pintasan keyboard",
+    "title": "Pintasan keyboard",
+    "undo": "Batalkan perubahan terakhir di kanvas",
+    "redo": "Ulangi perubahan yang dibatalkan",
+    "nudge": "Geser source terpilih 1 px, dengan Shift 10 px",
+    "remove": "Hapus source terpilih atau scene yang difokuskan",
+    "rename": "Ganti nama scene atau source yang difokuskan",
+    "reorder": "Pindahkan scene atau source yang difokuskan ke atas atau ke bawah",
+    "menu": "Buka menu baris yang difokuskan",
+    "cancelDrag": "Batalkan pemindahan source di kanvas",
+    "keys": {
+      "arrows": "Tombol panah",
+      "delete": "Delete"
+    },
+    "hotkeys": "Atur hotkey",
+    "close": "Tutup"
+  }
+}

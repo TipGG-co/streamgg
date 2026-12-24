@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "Tip control",
+    "signedOutTitle": "Sign in to see your tips",
+    "signedOutBody": "Tips from TipGG show up here while you stream. You can keep streaming without signing in.",
+    "totals": {
+      "title": "Tips this session",
+      "count": "{count, plural, one {# tip} other {# tips}}",
+      "none": "Nothing received yet",
+      "capped": "Totals cover the latest {max} tips only."
+    },
+    "list": {
+      "title": "Incoming tips",
+      "label": "Incoming tips, newest first",
+      "emptyTitle": "No tips yet",
+      "emptyOnline": "New tips appear here the moment TipGG confirms them.",
+      "emptyOffline": "Tips appear here once StreamGG is connected to TipGG.",
+      "anonymous": "Anonymous",
+      "announce": "New tip from {name}: {amount}"
+    },
+    "media": {
+      "title": "Mediashare"
+    },
+    "controls": {
+      "title": "Alert controls",
+      "pause": "Pause all alerts",
+      "replay": "Replay last alert",
+      "skip": "Skip current alert",
+      "skipVideo": "Skip Mediashare video",
+      "disabled": "Not available yet: TipGG does not let StreamGG replay, skip or pause alerts or control Mediashare yet."
+    }
+  }
+}

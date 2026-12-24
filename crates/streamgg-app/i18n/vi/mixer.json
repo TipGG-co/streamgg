@@ -1,0 +1,92 @@
+{
+  "meter": {
+    "idle": "chờ"
+  },
+  "compact": {
+    "title": "Mixer",
+    "loading": "Đang tải mixer",
+    "emptyTitle": "Chưa có nguồn âm thanh",
+    "emptyBody": "Thêm micro hoặc âm thanh máy tính để thấy ở đây.",
+    "emptyAction": "Thêm nguồn âm thanh",
+    "muted": "TẮT TIẾNG",
+    "monitored": "Đang kiểm âm qua tai nghe"
+  },
+  "expanded": {
+    "title": "Mixer",
+    "emptyTitle": "Chưa có nguồn âm thanh",
+    "emptyBody": "Thêm micro, âm thanh máy tính hoặc âm thanh của ứng dụng để trộn.",
+    "add": "Thêm nguồn âm thanh",
+    "count": "{count} kênh",
+    "volume": "Âm lượng của {name} (dB)",
+    "mute": "Tắt tiếng {name}",
+    "monitoring": {
+      "label": "Kiểm âm",
+      "off": "Tắt kiểm âm",
+      "monitorOnly": "Chỉ tai nghe",
+      "monitorAndOutput": "Tai nghe và stream"
+    },
+    "editFilters": "Sửa bộ lọc của {name}",
+    "noFilters": "Chưa có bộ lọc",
+    "filterCount": "{count} bộ lọc",
+    "streamMix": "Âm thanh stream",
+    "streamMixNote": "Những gì người xem nghe",
+    "muteShort": "M",
+    "monitorToggle": "Kiểm âm {name}",
+    "streamMixSides": "L · R",
+    "streamMixListen": "Nghe",
+    "streamMixListenLabel": "Nghe âm thanh stream trên đầu ra kiểm âm",
+    "streamMixMonitorNote": "Bạn đang nghe đúng những gì người xem nghe. Kiểm âm từng kênh đang tạm dừng.",
+    "streamMixEchoWarning": "Âm thanh máy tính ghi lại những gì loa phát ra. Hãy nghe bằng tai nghe không bị âm thanh máy tính ghi lại, nếu không người xem sẽ nghe tiếng vọng.",
+    "detail": {
+      "filters": "Bộ lọc",
+      "editFilters": "Sửa bộ lọc",
+      "rename": "Đổi tên",
+      "renameLabel": "Tên của {name}",
+      "renameSave": "Lưu tên",
+      "renameCancel": "Hủy",
+      "hide": "Ẩn khỏi mixer",
+      "syncOffset": "Độ lệch đồng bộ (ms)",
+      "syncOffsetHint": "Từ -950 đến 20000. Trên 0 làm kênh này trễ lại; dưới 0 phát kênh này sớm hơn bằng cách làm trễ mọi kênh khác.",
+      "balance": "Cân bằng L / R",
+      "balanceCentre": "Giữa",
+      "balanceLeft": "L {percent} %",
+      "balanceRight": "R {percent} %",
+      "mono": "Trộn xuống mono",
+      "tracks": "Track ghi hình"
+    },
+    "groups": {
+      "label": "Nhóm kênh",
+      "all": "Tất cả",
+      "voice": "Giọng nói",
+      "game": "Game & media",
+      "tipgg": "TipGG"
+    },
+    "showHidden": "Hiện kênh ẩn ({count})",
+    "hideHidden": "Ẩn bớt kênh ({count})"
+  },
+  "filters": {
+    "title": "Bộ lọc âm thanh",
+    "mixer": "Mixer",
+    "back": "Quay lại studio",
+    "emptyTitle": "Chưa có nguồn âm thanh",
+    "emptyBody": "Thêm nguồn có tiếng để gắn bộ lọc.",
+    "add": "Thêm nguồn âm thanh",
+    "input": "Đầu vào",
+    "close": "Quay lại mixer",
+    "chain": "Chuỗi bộ lọc"
+  },
+  "hidden": {
+    "count": "{count} kênh đang ẩn",
+    "show": "Hiện các kênh ẩn",
+    "hide": "Ẩn danh sách",
+    "unhide": "Hiện {name} trong mixer"
+  },
+  "close": "Đóng mixer",
+  "fader": {
+    "silent": "Im lặng (−∞ dB)",
+    "hint": "Kéo, cuộn hoặc dùng phím mũi tên (Shift để chỉnh 0.1 dB). Nhấp đúp để về 0 dB.",
+    "edit": "Âm lượng của {name}: {value}. Nhập giá trị",
+    "entry": "Âm lượng của {name} tính bằng dB",
+    "invalid": "Nhập số từ −60 đến +12 dB, hoặc −inf để im lặng."
+  }
+}

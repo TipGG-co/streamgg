@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 5,
+  "nodeType": "RootNode",
+  "sources": {
+    "schemaVersion": 5,
+    "nodeType": "SourcesNode",
+    "items": [
+      {
+        "id": "wasapi_output_capture_3c1a",
+        "name": "Desktop Audio",
+        "type": "wasapi_output_capture",
+        "settings": { "device_id": "default" },
+        "volume": 1,
+        "channel": 1,
+        "muted": false,
+        "forceMono": false,
+        "syncOffset": { "sec": 0, "nsec": 0 },
+        "audioMixers": 255,
+        "monitoringType": 0,
+        "mixerHidden": false,
+        "filters": { "items": [] },
+        "hotkeys": { "schemaVersion": 1, "nodeType": "HotkeysNode", "items": [] },
+        "propertiesManager": "default",
+        "propertiesManagerSettings": {}
+      },
+      {
+        "id": "wasapi_input_capture_77fe",
+        "name": "Mic/Aux",
+        "type": "wasapi_input_capture",
+        "settings": { "device_id": "default" },
+        "volume": 0.7,
+        "channel": 3,
+        "muted": true,
+        "forceMono": true,
+        "syncOffset": { "sec": 0, "nsec": 20000000 },
+        "audioMixers": 255,
+        "monitoringType": 1,
+        "mixerHidden": false,
+        "filters": {
+          "items": [
+            { "name": "Noise Gate", "type": "noise_gate_filter", "settings": { "open_threshold": -26 }, "enabled": true, "visible": true, "displayType": 0 }
+          ]
+        },
+        "propertiesManager": "default",
+        "propertiesManagerSettings": {}
+      },
+      {
+        "id": "screen_capture_91aa",
+        "name": "Game",
+        "type": "screen_capture",
+        "settings": { "capture_source_list": "game:1", "auto_capture_rules_path": "C:/rules.json", "capture_cursor": true },
+        "volume": 1,
+        "muted": false,
+        "filters": { "items": [] },
+        "propertiesManager": "default",
+        "propertiesManagerSettings": {}
+      },
+      {
+        "id": "dshow_input_0b4d",
+        "name": "Webcam",
+        "type": "dshow_input",
+        "settings": { "video_device_id": "Logitech BRIO" },
+        "volume": 1,
+        "muted": false,
+        "deinterlaceMode": 0,
+        "deinterlaceFieldOrder": 0,
+        "filters": {
+          "items": [
+            { "name": "Crop/Pad", "type": "crop_filter", "settings": { "left": 100, "right": 100 }, "enabled": true, "visible": true, "displayType": 0 },
+            { "name": "Face Mask", "type": "face_mask_filter", "settings": { "mask": "cat" }, "enabled": true, "visible": true, "displayType": 0 }
+          ]
+        },
+        "propertiesManager": "default",
+        "propertiesManagerSettings": {}
+      },
+      {
+        "id": "browser_source_5e21",
+        "name": "Alert Box",
+        "type": "browser_source",
+        "settings": { "url": "https://streamlabs.com/alert-box/v3/EXAMPLE", "width": 800, "height": 600 },
+        "volume": 1,
+        "muted": false,
+        "filters": { "items": [] },
+        "propertiesManager": "widget",
+        "propertiesManagerSettings": { "widgetType": 0 }
+      },
+      {
+        "id": "image_source_1111",
+        "name": "Image",
+        "type": "image_source",
+        "settings": { "file": "C:/Streams/frame.png" },
+        "volume": 1,
+        "muted": false,
+        "filters": { "items": [] },
+        "propertiesManager": "default",
+        "propertiesManagerSettings": {}
+      },
+      {
+        "id": "image_source_2222",
+        "name": "Image",
+        "type": "image_source",
+        "settings": { "file": "C:/Streams/brb.png" },
+        "volume": 1,
+        "muted": false,
+        "filters": { "items": [] },
+        "propertiesManager": "default",
+        "propertiesManagerSettings": {}
+      },
+      {
+        "id": "mediasoupconnector_6c6c",
+        "name": "Collab Cam",
+        "type": "mediasoupconnector",
+        "settings": { "room": "abc" },
+        "volume": 1,
+        "muted": false,
+        "filters": { "items": [] },
+        "propertiesManager": "default",
+        "propertiesManagerSettings": {}
+      }
+    ]
+  },
+  "scenes": {
+    "schemaVersion": 1,
+    "nodeType": "ScenesNode",
+    "items": [
+      {
+        "id": "scene_live",
+        "name": "Live",
+        "active": true,
+        "sceneItems": {
+          "schemaVersion": 1,
+          "nodeType": "SceneItemsNode",
+          "items": [
+            {
+              "id": "item_game_h",
+              "sourceId": "screen_capture_91aa",
+              "x": 0,
+              "y": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "visible": true,
+              "crop": { "top": 0, "bottom": 0, "left": 0, "right": 0, "referenceWidth": 1920, "referenceHeight": 1080 },
+              "locked": true,
+              "rotation": 0,
+              "streamVisible": true,
+              "recordingVisible": true,
+              "sceneNodeType": "item",
+              "display": "horizontal"
+            },
+            {
+              "id": "item_cam_h",
+              "sourceId": "dshow_input_0b4d",
+              "x": 1440,
+              "y": 810,
+              "scaleX": 0.25,
+              "scaleY": 0.25,
+              "visible": true,
+              "crop": { "top": 0, "bottom": 0, "left": 100, "right": 100 },
+              "locked": false,
+              "rotation": 0,
+              "sceneNodeType": "item",
+              "display": "horizontal"
+            },
+            {
+              "id": "folder_overlays",
+              "name": "Overlays",
+              "sceneNodeType": "folder",
+              "childrenIds": ["item_alert_h", "item_frame_h"],
+              "display": "horizontal"
+            },
+            {
+              "id": "item_frame_h",
+              "sourceId": "image_source_1111",
+              "x": 0,
+              "y": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "visible": false,
+              "crop": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "locked": false,
+              "rotation": 0,
+              "sceneNodeType": "item",
+              "display": "horizontal"
+            },
+            {
+              "id": "item_alert_h",
+              "sourceId": "browser_source_5e21",
+              "x": 560,
+              "y": 40,
+              "scaleX": 1,
+              "scaleY": 1,
+              "visible": true,
+              "crop": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "locked": false,
+              "rotation": 0,
+              "sceneNodeType": "item",
+              "display": "horizontal"
+            },
+            {
+              "id": "item_cam_v",
+              "sourceId": "dshow_input_0b4d",
+              "x": 0,
+              "y": 860,
+              "scaleX": 0.375,
+              "scaleY": 0.375,
+              "visible": true,
+              "crop": { "top": 0, "bottom": 0, "left": 100, "right": 100 },
+              "locked": false,
+              "rotation": 0,
+              "sceneNodeType": "item",
+              "display": "vertical"
+            },
+            {
+              "id": "item_collab_v",
+              "sourceId": "mediasoupconnector_6c6c",
+              "x": 20,
+              "y": 30,
+              "scaleX": 0.5,
+              "scaleY": 0.5,
+              "visible": true,
+              "crop": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "locked": false,
+              "rotation": 0,
+              "sceneNodeType": "item",
+              "display": "vertical"
+            },
+            {
+              "id": "item_ghost_h",
+              "sourceId": "ffmpeg_source_gone",
+              "x": 0,
+              "y": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "visible": true,
+              "crop": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "sceneNodeType": "item",
+              "display": "horizontal"
+            }
+          ]
+        },
+        "hotkeys": { "schemaVersion": 1, "nodeType": "HotkeysNode", "items": [] },
+        "filters": { "schemaVersion": 1, "nodeType": "SceneFiltersNode", "items": [] }
+      },
+      {
+        "id": "scene_brb",
+        "name": "Image",
+        "active": false,
+        "sceneItems": {
+          "schemaVersion": 1,
+          "nodeType": "SceneItemsNode",
+          "items": [
+            {
+              "id": "item_brb",
+              "sourceId": "image_source_2222",
+              "x": 0,
+              "y": 0,
+              "scaleX": 1,
+              "scaleY": 1,
+              "visible": true,
+              "crop": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+              "locked": false,
+              "rotation": 0,
+              "sceneNodeType": "item"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "transitions": {
+    "schemaVersion": 2,
+    "nodeType": "TransitionsNode",
+    "transitions": [
+      { "id": "transition_cut", "name": "Quick cut", "type": "cut_transition", "duration": 0, "settings": {} },
+      { "id": "transition_fade", "name": "Global Transition", "type": "fade_transition", "duration": 450, "settings": {} }
+    ],
+    "connections": [],
+    "defaultTransitionId": "transition_fade"
+  },
+  "hotkeys": { "schemaVersion": 1, "nodeType": "HotkeysNode", "items": [] },
+  "nodeMap": {
+    "schemaVersion": 1,
+    "nodeType": "NodeMapNode",
+    "sceneNodeMaps": { "scene_live": { "item_cam_h": "item_cam_v", "item_game_h": "item_gone_v" } }
+  },
+  "relativeCoordinates": true,
+  "baseResolution": { "baseWidth": 1920, "baseHeight": 1080 },
+  "baseResolutions": {
+    "horizontal": { "baseWidth": 1920, "baseHeight": 1080 },
+    "vertical": { "baseWidth": 720, "baseHeight": 1280 }
+  },
+  "selectiveRecording": false,
+  "dualOutputMode": true,
+  "operatingSystem": "win32"
+}

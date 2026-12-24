@@ -1,0 +1,215 @@
+name: release
+
+# A tag vX.Y.Z (stable) or vX.Y.Z-beta.N (beta) builds the signed installers and update bundles on macOS
+# and Windows, publishes them as a release of this repository, and points the updater channels at it.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  RELEASE_REPO: TipGG-co/streamgg
+  # Where releases up to 0.3.3 were published; installed copies of those still read its channels.
+  OLD_FEED_REPO: TipGG-co/streamgg-release
+
+jobs:
+  build:
+    # Not in forks, and not while the repository is private: the updater downloads without credentials.
+    if: github.repository == 'TipGG-co/streamgg' && !github.event.repository.private
+    name: build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    # The signing secrets belong to this environment; its protection rules (required reviewers,
+    # deployment tags v*) decide who can release, not the right to push a tag.
+    environment: release
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tag is on main
+        shell: bash
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD || { echo "$GITHUB_REF_NAME is not a commit on main"; exit 1; }
+
+      - name: Tag matches the app version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME, app version $version"; exit 1; }
+
+      # Third-party actions are pinned to a commit: this job later holds the signing key.
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Cache FFmpeg
+        uses: actions/cache@v6
+        with:
+          path: third_party/ffmpeg/dist
+          key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/fetch-ffmpeg.sh') }}
+
+      - name: Fetch FFmpeg
+        shell: bash
+        run: scripts/fetch-ffmpeg.sh
+
+      # The packager of the GPUI app (packaging/README.md), pinned; rust-cache keeps the binary.
+      - name: Install cargo-packager
+        shell: bash
+        run: cargo packager --version 2>/dev/null | grep -q " 0.11.8" || cargo install cargo-packager --locked --version 0.11.8
+
+      # Self-signed until a Developer ID exists: a stable certificate keeps the code-signing requirement the
+      # same across releases, so macOS keeps the Screen Recording and camera grants after an update (ad-hoc
+      # signatures pin each build's hash, so every update asked again). The packager signs with it by name.
+      - name: Import the signing certificate
+        if: runner.os == 'macOS'
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          [ -n "$MACOS_CERTIFICATE" ] && [ -n "$MACOS_CERTIFICATE_PASSWORD" ] || { echo "signing certificate secrets missing"; exit 1; }
+          kc=$RUNNER_TEMP/signing.keychain-db
+          pw=$(openssl rand -hex 16)
+          printf %s "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$pw" "$kc"
+          security set-keychain-settings -t 3600 -u "$kc"
+          security unlock-keychain -p "$pw" "$kc"
+          security import "$RUNNER_TEMP/cert.p12" -k "$kc" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pw" "$kc" >/dev/null
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/cert.p12"
+          # Self-signed, so it is listed as not trusted; codesign still signs with it.
+          security find-identity -p codesigning "$kc" | grep -q '"StreamGG Self-Signed"'
+          # The packager reads the identity from its config only; the config says "-" (ad-hoc).
+          sed -i '' 's/^signing-identity = "-"$/signing-identity = "StreamGG Self-Signed"/' crates/streamgg-app/Cargo.toml
+          grep -q '^signing-identity = "StreamGG Self-Signed"$' crates/streamgg-app/Cargo.toml
+
+      # StreamGG's own licence, the crate licences, FFmpeg's LGPL notice and the fonts' OFL, packaged in `licenses/`.
+      - name: Licence notices
+        shell: bash
+        run: |
+          py=$(command -v python3 || command -v python)
+          "$py" -I scripts/third-party-notices.py
+
+      - name: Build installers and update bundles
+        shell: bash
+        env:
+          STREAMGG_UPDATER_PUBKEY: ${{ secrets.STREAMGG_UPDATER_PUBKEY }}
+          STREAMGG_UPDATER_STABLE_URL: https://github.com/${{ env.RELEASE_REPO }}/releases/download/channels/stable.json
+          STREAMGG_UPDATER_BETA_URL: https://github.com/${{ env.RELEASE_REPO }}/releases/download/channels/beta.json
+        run: |
+          # A build without the key would silently ship an app that can never update.
+          [ -n "$STREAMGG_UPDATER_PUBKEY" ] || { echo "updater secrets missing"; exit 1; }
+          # The secret must be the whole key file, base64 as one line.
+          printf %s "$STREAMGG_UPDATER_PUBKEY" | base64 -d 2>/dev/null | grep -q "minisign public key" ||
+            { echo "STREAMGG_UPDATER_PUBKEY is not the contents of the .key.pub file"; exit 1; }
+          version=${GITHUB_REF_NAME#v}
+          # The app reads the endpoints and the key from the variables above when it is compiled.
+          cargo build --release -p streamgg-app
+          # Absolute: the packager resolves a relative out dir against the crate's folder.
+          out=$GITHUB_WORKSPACE/target/packages
+          mkdir out
+          if [ "$RUNNER_OS" = macOS ]; then
+            cargo packager -p streamgg-app --release -f app,dmg --out-dir "$out"
+            codesign --verify --deep --strict "$out/StreamGG.app"
+            codesign -d -r- "$out/StreamGG.app" 2>&1 | grep -q "certificate root" ||
+              { echo "app is not signed with the certificate"; exit 1; }
+            # The update bundle: the .app in a gzip'd tar, no AppleDouble files.
+            COPYFILE_DISABLE=1 tar -czf out/StreamGG.app.tar.gz -C "$out" StreamGG.app
+            cp "$out"/*.dmg out/
+            bundle=out/StreamGG.app.tar.gz
+          else
+            cargo packager -p streamgg-app --release -f nsis --out-dir "$out"
+            cp "$out"/*-setup.exe out/
+            bundle=$(ls out/*_"$version"_x64-setup.exe)
+          fi
+          echo "bundle=$bundle" >> "$GITHUB_ENV"
+          # Built here, without the key; the next step only runs it.
+          cargo build --release -p streamgg-app --features signer --bin sign-update
+
+      # The key reaches only this step, which runs the signer built above and nothing else.
+      - name: Sign the update bundle
+        shell: bash
+        env:
+          # The minisign key pair made for 0.1; installed apps trust its public key.
+          STREAMGG_SIGNING_KEY: ${{ secrets.STREAMGG_SIGNING_KEY }}
+          STREAMGG_SIGNING_KEY_PASSWORD: ${{ secrets.STREAMGG_SIGNING_KEY_PASSWORD }}
+        run: |
+          printf %s "$STREAMGG_SIGNING_KEY" | base64 -d 2>/dev/null | grep -q "secret key" ||
+            { echo "STREAMGG_SIGNING_KEY is not the contents of the .key file"; exit 1; }
+          # Installed apps refuse a package whose signature does not name its version
+          # (requireSignedVersion), so the signer binds it into the trusted comment
+          # (crates/streamgg-app/src/release_signing.rs).
+          target/release/sign-update "${GITHUB_REF_NAME#v}" "$bundle"
+          ls -l out
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bundle-${{ runner.os }}
+          path: out/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Release
+        run: |
+          tag=$GITHUB_REF_NAME
+          version=${tag#v}
+          base=https://github.com/$RELEASE_REPO/releases/download
+          # Node of the runner image runs these two scripts; the repository has no npm toolchain.
+          node scripts/release-manifest.mjs "$version" out "$base/$tag" > latest.json
+          node -e "const s=require('fs').readFileSync('CHANGELOG.md','utf8').split(/^## /m).find(p=>p.startsWith('[$version]'));process.stdout.write(s.split('\n').slice(1).join('\n').trim())" > notes.md
+
+          # Fixed-name copies let the website link /releases/latest/download/<name> without knowing the version.
+          # Made after the manifest so the updater only ever sees the versioned files.
+          cp out/*.dmg out/StreamGG_aarch64.dmg
+          cp out/*-setup.exe out/StreamGG_x64-setup.exe
+
+          prerelease=$([[ "$version" == *-* ]] && echo --prerelease || echo --latest)
+          gh release create "$tag" -R "$RELEASE_REPO" --verify-tag --title "StreamGG $version" --notes-file notes.md $prerelease \
+            out/*.dmg out/*-setup.exe out/*.app.tar.gz out/*.sig
+
+          # Channels: a stable release updates both, so beta users get it too; a beta updates the beta
+          # channel only and leaves the stable manifest as it is. Until this repository has a stable
+          # manifest of its own, the current one is the old feed's.
+          gh release view channels -R "$RELEASE_REPO" >/dev/null 2>&1 ||
+            gh release create channels -R "$RELEASE_REPO" --prerelease --title "Updater channels" \
+              --notes "Update manifests read by StreamGG. Not an installer."
+          cp latest.json beta.json
+          if [[ "$version" == *-* ]]; then
+            curl -fsSL "$base/channels/stable.json" -o stable.json ||
+              curl -fsSL "https://github.com/$OLD_FEED_REPO/releases/download/channels/stable.json" -o stable.json
+          else
+            cp latest.json stable.json
+          fi
+          gh release upload channels -R "$RELEASE_REPO" --clobber beta.json stable.json
+
+      # StreamGG 0.3.3 and earlier read their channels from the old release repository. The manifests are
+      # the same files and point at the packages above, so those installs update to this release.
+      - name: Update the old feed
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: gh release upload channels -R "$OLD_FEED_REPO" --clobber beta.json stable.json

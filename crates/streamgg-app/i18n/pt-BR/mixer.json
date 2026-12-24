@@ -1,0 +1,92 @@
+{
+  "meter": {
+    "idle": "inativo"
+  },
+  "compact": {
+    "title": "Mixer",
+    "loading": "Carregando o mixer",
+    "emptyTitle": "Nenhuma fonte de áudio ainda",
+    "emptyBody": "Adicione um microfone ou o áudio do computador para ver aqui.",
+    "emptyAction": "Adicionar fonte de áudio",
+    "muted": "MUDO",
+    "monitored": "Monitorado no fone"
+  },
+  "expanded": {
+    "title": "Mixer",
+    "emptyTitle": "Nenhuma fonte de áudio ainda",
+    "emptyBody": "Adicione um microfone, o áudio do computador ou o som de um app para mixar.",
+    "add": "Adicionar fonte de áudio",
+    "count": "{count, plural, =1 {# canal} other {# canais}}",
+    "volume": "Volume de {name} (dB)",
+    "mute": "Silenciar {name}",
+    "monitoring": {
+      "label": "Monitoramento",
+      "off": "Monitoramento desativado",
+      "monitorOnly": "Só no fone",
+      "monitorAndOutput": "Fone e live"
+    },
+    "editFilters": "Editar filtros de {name}",
+    "noFilters": "Sem filtros",
+    "filterCount": "{count, plural, =1 {# filtro} other {# filtros}}",
+    "streamMix": "Mix da live",
+    "streamMixNote": "O que os espectadores ouvem",
+    "muteShort": "M",
+    "monitorToggle": "Monitorar {name}",
+    "streamMixSides": "E · D",
+    "streamMixListen": "Ouvir",
+    "streamMixListenLabel": "Ouvir o mix da live na saída de monitoramento",
+    "streamMixMonitorNote": "Você ouve o que os espectadores ouvem. O monitoramento dos canais está pausado.",
+    "streamMixEchoWarning": "O áudio do computador grava o que sai nas caixas de som. Ouça em um fone que o áudio do computador não capture, ou os espectadores vão ouvir eco.",
+    "detail": {
+      "filters": "Filtros",
+      "editFilters": "Editar filtros",
+      "rename": "Renomear",
+      "renameLabel": "Nome de {name}",
+      "renameSave": "Salvar nome",
+      "renameCancel": "Cancelar",
+      "hide": "Ocultar do mixer",
+      "syncOffset": "Ajuste de sincronia (ms)",
+      "syncOffsetHint": "De -950 a 20000. Acima de 0 atrasa este canal; abaixo de 0 o adianta, atrasando todos os outros canais.",
+      "balance": "Balanço E / D",
+      "balanceCentre": "Centro",
+      "balanceLeft": "E {percent} %",
+      "balanceRight": "D {percent} %",
+      "mono": "Converter para mono",
+      "tracks": "Faixas de gravação"
+    },
+    "groups": {
+      "label": "Grupo de canais",
+      "all": "Todos",
+      "voice": "Voz",
+      "game": "Jogo e mídia",
+      "tipgg": "TipGG"
+    },
+    "showHidden": "Mostrar ocultos ({count})",
+    "hideHidden": "Esconder ocultos ({count})"
+  },
+  "filters": {
+    "title": "Filtros de áudio",
+    "mixer": "Mixer",
+    "back": "Voltar ao estúdio",
+    "emptyTitle": "Nenhuma fonte de áudio ainda",
+    "emptyBody": "Adicione uma fonte com som para aplicar filtros.",
+    "add": "Adicionar fonte de áudio",
+    "input": "Entrada",
+    "close": "Voltar ao mixer",
+    "chain": "Cadeia de filtros"
+  },
+  "hidden": {
+    "count": "{count, plural, =1 {# canal oculto} other {# canais ocultos}}",
+    "show": "Mostrar canais ocultos",
+    "hide": "Ocultar lista",
+    "unhide": "Mostrar {name} no mixer"
+  },
+  "close": "Fechar mixer",
+  "fader": {
+    "silent": "Silêncio (−∞ dB)",
+    "hint": "Arraste, role ou use as setas (Shift para 0,1 dB). Clique duplo volta para 0 dB.",
+    "edit": "Volume de {name}: {value}. Digite um valor",
+    "entry": "Volume de {name} em dB",
+    "invalid": "Digite um número de −60 a +12 dB, ou −inf para silêncio."
+  }
+}

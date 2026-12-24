@@ -1,0 +1,2 @@
+# The bindings test compares bytes; a CRLF checkout on Windows would make them "stale".
+src/ipc/bindings.ts text eol=lf

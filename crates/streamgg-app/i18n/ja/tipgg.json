@@ -1,0 +1,140 @@
+{
+  "signIn": {
+    "button": "TipGGにログイン",
+    "waiting": "ログインを開始中…",
+    "waitingHelp": "TipGGからコードを取得しています。",
+    "unavailable": {
+      "title": "このビルドではTipGGにログインできません",
+      "body": "StreamGGはTipGGなしでもすべて使えます。配信、録画、シーンに影響はありません。",
+      "detail": "詳細：{message}"
+    },
+    "error": "ログインを開始できませんでした。{message}",
+    "failure": {
+      "expired": "コードの有効期限が切れました。準備ができたら、もう一度お試しください。",
+      "failed": "TipGGにログインを拒否されたか、接続できませんでした。もう一度お試しください。",
+      "revoked": "TipGG側でStreamGGがログアウトされました。もう一度ログインしてください。"
+    },
+    "pairing": {
+      "title": "TipGGにログイン",
+      "approve": "ブラウザでStreamGGを承認してください。次のコードが表示されていることを確認してください：",
+      "waiting": "承認を待っています…",
+      "page": "ブラウザが開かない場合は、このページを開いてください：",
+      "expires": "コードの有効期限は{time}です。",
+      "cancel": "キャンセル"
+    },
+    "newAccount": "TipGGは初めてですか？ブラウザで無料のクリエイターアカウントを作成してから、StreamGGを承認します。",
+    "tryAgain": "再試行"
+  },
+  "offline": {
+    "title": "TipGGオフライン",
+    "connecting": "TipGGに接続中…",
+    "body": "リアルタイムの投げ銭とTipGGのデータは一時停止中です。配信と録画は続き、StreamGGは自動で再接続します。",
+    "unreachable": "TipGGに接続できませんでした。配信と録画に影響はありません。"
+  },
+  "connect": {
+    "eyebrow": "STREAMGG × TIPGG",
+    "heading": "ログインして、投げ銭とTipGGウィジェットをシーンに追加しましょう。",
+    "body": "ログインすると、確認済みの投げ銭をStreamGGで受け取り、オーバーレイライブラリを使えます。StreamGGはTipGGアカウントなしでもすべて使えます。",
+    "account": {
+      "title": "TipGGアカウント",
+      "signedOutBody": "ログインしていません。投げ銭、ウィジェット、オーバーレイライブラリにはTipGGアカウントが必要です。",
+      "signedInFallback": "TipGGにログイン中",
+      "connected": "接続済み",
+      "connecting": "接続中…",
+      "offline": "TipGGオフライン",
+      "signOut": "接続を解除",
+      "signOutHelp": "ログアウトすると、このデバイスのTipGGセッションが削除されます。配信と録画に影響はありません。",
+      "confirmTitle": "StreamGGとTipGGの接続を解除しますか？",
+      "confirmBody": "TipGGに再び接続するまで、投げ銭アラート、目標、チャットのウィジェットは更新されません。TipGGアカウントと残高はそのままです。",
+      "confirmAction": "TipGGの接続を解除"
+    },
+    "can": {
+      "title": "StreamGGができること",
+      "widgets": "公開済みのウィジェット設定の読み取り",
+      "tips": "確認済みの投げ銭を、決済完了と同時に受信",
+      "session": "StreamGGの起動中に届いた投げ銭の表示"
+    },
+    "cant": {
+      "title": "StreamGGができないこと",
+      "payouts": "出金の申請や出金先情報の変更",
+      "profile": "投げ銭ページやプロフィールの編集",
+      "payments": "サポーターの支払い情報の閲覧"
+    },
+    "widgets": {
+      "title": "あなたのTipGGウィジェット",
+      "kinds": {
+        "tipAlert": "投げ銭アラート",
+        "recentTips": "アクティビティフィード",
+        "goal": "投げ銭目標",
+        "leaderboard": "ランキング",
+        "mediashare": "アラート + Mediashare",
+        "poll": "アンケート",
+        "marathon": "マラソン",
+        "spinWheel": "ルーレット",
+        "runningText": "流れるテキスト",
+        "liveChat": "ライブチャット",
+        "qrCode": "QRコード",
+        "soundboard": "サウンドボード"
+      },
+      "loading": "ウィジェットを読み込み中…",
+      "emptyTitle": "ウィジェットはまだありません",
+      "emptyBody": "TipGG Stream Studioでウィジェットを作成してから、ここに戻ってください。",
+      "errorTitle": "TipGGからウィジェットの一覧を取得できませんでした",
+      "errorBody": "しばらくしてからもう一度お試しください。",
+      "retry": "再試行",
+      "openStudio": "TipGG Stream Studioを開く",
+      "addHint": "スタジオの「ソースを追加」からシーンに追加できます。"
+    },
+    "liveChat": {
+      "title": "ライブチャット",
+      "body": "配信中、StreamGGはこのパソコンでYouTubeとTwitchのチャットを読み取り、TipGGのライブチャットウィジェットに送ります。KickのチャットはTipGG経由でウィジェットに届きます。",
+      "connect": "ライブチャットを接続",
+      "connectHelp": "TipGGがこのパソコン専用のチャットトークンを発行します。あとで接続し直すと、新しいものに置き換わります。",
+      "reconnect": "接続し直す",
+      "disconnect": "ライブチャットの接続を解除",
+      "openIntegrations": "TipGGの連携設定を開く",
+      "loading": "ライブチャットウィジェットを検索中…",
+      "emptyTitle": "ライブチャットウィジェットはまだありません",
+      "emptyBody": "TipGG Stream Studioでライブチャットウィジェットを作成してから、ここで接続してください。",
+      "errorTitle": "TipGGからウィジェットの一覧を取得できませんでした",
+      "errorBody": "しばらくしてからもう一度お試しください。",
+      "retry": "再試行",
+      "relay": "TipGGへの送信",
+      "relayState": {
+        "off": "未接続",
+        "waiting": "配信開始時に始まります",
+        "connecting": "接続中…",
+        "online": "チャットを送信中",
+        "offline": "オフライン、再試行中",
+        "revoked": "TipGGにより接続解除",
+        "replaced": "別のアプリで使用中",
+        "notConfigured": "このビルドでは利用不可"
+      },
+      "readerState": {
+        "off": "オフ",
+        "connecting": "接続中…",
+        "reading": "チャットを読み取り中",
+        "noBroadcast": "ライブ配信の開始を待機中",
+        "notLinked": "TipGGで未連携",
+        "relink": "TipGGで再連携が必要",
+        "limited": "プラットフォームの上限、再試行中",
+        "retrying": "再試行中",
+        "failed": "停止"
+      },
+      "help": {
+        "revoked": "TipGGが新しいチャットトークンを発行したか、このトークンを無効にしました。チャットの送信を続けるには、接続し直してください。",
+        "replaced": "別のアプリがこのライブチャットウィジェットに接続しました。ここで接続し直すと、そのアプリの接続は止まります。",
+        "link": "StreamGGがチャットを読み取れるように、TipGGでプラットフォームを連携または再連携してください。そのあと、もう一度配信を開始してください。"
+      }
+    }
+  },
+  "featureUnavailable": {
+    "title": "まだ利用できません",
+    "body": "このTipGGの機能は、StreamGGではまだ利用できません。"
+  },
+  "autoAdd": {
+    "added": "TipGGの投げ銭アラートを{scene}に追加しました。",
+    "undo": "元に戻す",
+    "dismiss": "閉じる"
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "main": {
+    "title": "スタジオ",
+    "preview": "プログラムのプレビュー"
+  },
+  "preview": {
+    "starting": "エンジンを起動中…",
+    "error": "エンジンを読み込めませんでした。StreamGGを再起動してください。",
+    "noBackend": "プレビューできません。メディアエンジンが動作していないため（このビルドに含まれていないか、起動できなかった可能性があります）、何もキャプチャされていません。StreamGGを再起動してお試しください。シーンとソースの配置はできます。",
+    "selection": "{name}、キャンバスで選択中",
+    "selectionHelp": "矢印キーで1 px、Shift+矢印で10 px移動します。Ctrl+Zで取り消し、Ctrl+Shift+Zでやり直します（MacではCmd）。ハンドルをドラッグするとサイズを変更できます（角ではShiftで縦横比を固定しません）。「プロパティを編集」でもサイズを設定できます。",
+    "selectionLocked": "ロック中です。移動するには、ソースの一覧でロックを解除してください。",
+    "lockedTag": "ロック中",
+    "rotatedTag": "回転中：サイズは「プロパティを編集」で変更"
+  },
+  "bar": {
+    "noSelection": "ソースを選ぶと、位置の確認と変更ができます。",
+    "locked": "ロック中です。位置を変更するにはロックを解除してください。",
+    "sizeFollowsSource": "サイズはソースに従います。ソースが動作すると表示されます。",
+    "properties": "プロパティを編集",
+    "studioMode": "スタジオモードを開く",
+    "vertical": "縦型レイアウトを編集",
+    "safeAreaOn": "セーフエリア オン",
+    "safeAreaOff": "セーフエリア オフ",
+    "fit": "合わせる"
+  },
+  "scenes": {
+    "title": "シーン",
+    "add": "シーンを追加",
+    "newName": "新しいシーン",
+    "manage": "シーンを管理",
+    "loading": "シーンを読み込み中",
+    "emptyTitle": "シーンはまだありません",
+    "emptyBody": "最初のシーンを作成して、ソースを配置しましょう。",
+    "onAir": "オンエア中",
+    "program": "プログラム",
+    "preview": "プレビュー",
+    "reorderHint": "Alt+上下矢印キーで、フォーカス中のシーンを並べ替えます。",
+    "openStudioMode": "スタジオモードで開く",
+    "manageAll": "すべてのシーンを管理",
+    "delete": "{name}を削除",
+    "cannotDeleteLast": "唯一のシーンは削除できません",
+    "cannotDeleteOnAir": "オンエア中のシーンは削除できません",
+    "renameLabel": "{name}の名前を変更"
+  },
+  "sources": {
+    "title": "ソース",
+    "titleIn": "{scene}のソース",
+    "add": "ソースを追加",
+    "loading": "ソースを読み込み中",
+    "emptyTitle": "最初のソースを追加",
+    "emptyBody": "このシーンにはまだ何も表示されていません。キャプチャ、カメラ、画像、TipGGウィジェットを追加しましょう。",
+    "tipgg": "TipGG",
+    "lock": "{name}をロック",
+    "unlock": "{name}のロックを解除",
+    "hide": "{name}を非表示",
+    "show": "{name}を表示",
+    "reorderHint": "Alt+上下矢印キーで、フォーカス中のソースまたはフォルダを並べ替えます。",
+    "emptySceneTitle": "{scene}は空です",
+    "emptySceneBody": "ゲーム、カメラ、TipGGウィジェットを追加して作り始めましょう。",
+    "addAction": "ソースを追加",
+    "renameLabel": "{name}の新しい名前",
+    "menuHint": "右クリックまたはShift+F10でその他の操作を開きます。F2で名前を変更、Delで削除します。",
+    "addMenu": "{scene}に追加",
+    "addSource": "ソース…",
+    "addFolder": "フォルダ",
+    "newFolder": "フォルダ",
+    "folderToggle": "{name}、{count, plural, other {ソース#個}}のフォルダ",
+    "folderEmpty": "空のフォルダ",
+    "hideFolder": "{name}の中身をすべて非表示",
+    "showFolder": "{name}の中身をすべて表示",
+    "lockFolder": "{name}の中身をすべてロック",
+    "unlockFolder": "{name}の中身をすべてロック解除",
+    "folderRenameLabel": "フォルダ「{name}」の新しい名前",
+    "folderMenu": "フォルダ「{name}」の操作",
+    "renameFolder": "名前を変更",
+    "removeFolder": "フォルダを削除（ソースは残ります）"
+  },
+  "mixer": {
+    "showAll": "{count, plural, other {#チャンネル}}をすべて表示",
+    "mute": "{name}をミュート",
+    "mutedHeard": "ミュート中、声を検出"
+  },
+  "aside": {
+    "tabs": "サイドパネル",
+    "tab": {
+      "ready": "準備",
+      "tips": "投げ銭",
+      "chat": "チャット"
+    },
+    "ready": "配信の準備完了",
+    "almostReady": "あと少しで準備完了",
+    "summary": "{total}項目中{passed}項目がOKです。",
+    "canGoLive": "配信を開始できます。",
+    "cannotGoLive": "配信を開始する前に、配信先を修正してください。",
+    "alertInScenes": "投げ銭アラートはシーンにあります",
+    "alertMissing": "シーンに投げ銭アラートがありません",
+    "platformsSignedIn": "{names}{count, plural, other {は連携済み}}",
+    "platformSignInFailed": "{name}の確認が必要です",
+    "testTitle": "投げ銭アラートを試す",
+    "testSignedOut": "テストアラートを送るには、TipGGにログインしてください。",
+    "testHint": "TipGG Stream Studioの投げ銭アラートウィジェットからテストアラートを送ってください。ここの投げ銭アラートソースに表示されます。",
+    "testOpen": "TipGG Stream Studioを開く",
+    "noTipsTitle": "投げ銭はまだありません",
+    "noTipsBody": "TipGGで確認された投げ銭がここに表示されます。",
+    "noTipsSignedOut": "TipGGにログインすると、ここに投げ銭が表示されます。",
+    "openTipControl": "投げ銭コントロールを開く",
+    "chatTitle": "チャットはまだ静かです",
+    "chatBody": "配信中、YouTubeとTwitchのチャットがここに表示されます。",
+    "signIn": "ログイン",
+    "signInTipgg": "TipGGにログイン",
+    "needsAttention": "要確認：",
+    "fix": "修正",
+    "noDestination": "配信先がありません。",
+    "noKey": "ストリームキーのある配信先がまだありません。",
+    "destinationsReady": "配信先の準備ができています。",
+    "tipggSignedOut": "TipGGからログアウトしています。投げ銭とアラートはオフです。",
+    "tipggOffline": "TipGGはオフラインです。配信は続けられます。",
+    "tipggConnected": "TipGGに接続済みです。",
+    "detach": "{panel}を別ウィンドウで開く",
+    "dock": "{panel}をスタジオに戻す",
+    "fold": "サイドパネルを隠す",
+    "unfold": "サイドパネルを表示"
+  },
+  "screenshot": {
+    "take": "スクリーンショット",
+    "help": "プログラム映像を画像として録画フォルダに保存",
+    "noEngine": "スクリーンショットには映像エンジンが必要ですが、動作していません",
+    "saved": "スクリーンショットを{folder}に保存しました：{files}",
+    "failed": "スクリーンショットを撮れませんでした：{reason}",
+    "dismiss": "閉じる"
+  },
+  "clip": {
+    "label": "直前の{seconds}秒をクリップ",
+    "labelPlain": "クリップ",
+    "saved": "クリップを保存しました。",
+    "open": "クリップを開く",
+    "bufferOff": "リプレイバッファはオフです。",
+    "turnOn": "設定 › 出力でオンにする",
+    "bufferFailed": "クリップバッファが出力に連動しませんでした。{message}"
+  },
+  "live": {
+    "title": "スタジオ · 配信中",
+    "preview": "プログラムのプレビュー",
+    "onAir": "オンエア中",
+    "program": "プログラム：{scene}",
+    "stream": {
+      "starting": "接続中…",
+      "active": "配信中",
+      "reconnecting": "再接続中…",
+      "stopping": "終了中…"
+    },
+    "recording": "REC {time}",
+    "offAirTitle": "配信していません",
+    "offAirBody": "「配信開始」から配信を始めると、この画面に表示されます。",
+    "goLive": "配信開始",
+    "aside": {
+      "label": "サイドパネル",
+      "tabs": {
+        "tips": "投げ銭",
+        "chat": "チャット"
+      },
+      "tipsThisStream": "この配信の投げ銭",
+      "openTipControl": "投げ銭コントロールを開く",
+      "tipCount": "{count, plural, other {投げ銭#件}}",
+      "noTips": "この配信ではまだ投げ銭がありません。",
+      "signedOut": "TipGGにログインすると、ここに投げ銭が表示されます。",
+      "alertQueue": "アラートの待機列"
+    }
+  },
+  "mode": {
+    "title": "スタジオモード",
+    "loading": "スタジオモードを読み込み中",
+    "offTitle": "スタジオモードはオフです",
+    "offBody": "スタジオモードでは、視聴者に見せずに次のシーンを準備し、トランジションでオンエアに切り替えられます。",
+    "turnOn": "スタジオモードをオンにする",
+    "exit": "スタジオモードを終了",
+    "preview": "プレビュー · {scene}",
+    "program": "プログラム · {scene}",
+    "onlyYou": "自分にだけ見えています",
+    "previewLabel": "プレビューのシーン",
+    "programLabel": "プログラムのシーン",
+    "onAir": "オンエア中",
+    "transition": "トランジション",
+    "kind": "トランジション",
+    "duration": "長さ",
+    "kinds": {
+      "cut": "カット",
+      "fade": "フェード",
+      "stinger": "スティンガー",
+      "move": "移動"
+    },
+    "ms": "{ms} ms",
+    "transitionLabel": "{kind} · {ms} ms",
+    "toProgram": "プログラムへ切り替え",
+    "quick": "クイックトランジション",
+    "quickAdd": "クイックトランジションを追加",
+    "quickMenu": "{name}を編集",
+    "quickRemove": "削除",
+    "noManual": "手動ブレンドはまだ利用できません。",
+    "manual": "手動ブレンド",
+    "stingerFades": "スティンガー動画が未設定のため、フェードになります。",
+    "stingerChoose": "スティンガー動画を選択…",
+    "stingerChange": "スティンガー動画を変更…",
+    "stingerFailed": "StreamGGで再生できない動画か、ファイル選択画面を開けませんでした。別のファイルをお試しください。",
+    "stingerPoint": "シーンが切り替わる位置"
+  },
+  "vertical": {
+    "title": "縦型レイアウト",
+    "loading": "キャンバスを読み込み中",
+    "offTitle": "縦型キャンバスはオフです",
+    "offBody": "オンにすると、各シーンに9:16のレイアウトが追加され、メインのキャンバスと同時に配信、録画できます。読み込まれるのはオンの間だけです。",
+    "turnOn": "縦型キャンバスをオンにする",
+    "turnOff": "縦型キャンバスをオフにする",
+    "view": "キャンバスの表示",
+    "views": {
+      "horizontal": "横型",
+      "both": "両方",
+      "vertical": "縦型"
+    },
+    "horizontal": "横型",
+    "verticalCanvas": "縦型",
+    "reflow": "横型から縦型を再配置",
+    "settings": "縦型の設定を開く"
+  },
+  "menu": {
+    "label": "{name}の操作",
+    "editProperties": "プロパティを編集",
+    "centerOnCanvas": "キャンバスの中央に配置",
+    "fitToCanvas": "キャンバスに合わせる",
+    "editFilters": "フィルタを編集",
+    "editVertical": "縦型レイアウトを編集",
+    "rename": "名前を変更",
+    "lock": "位置をロック",
+    "unlock": "位置のロックを解除",
+    "hide": "配信に表示しない",
+    "show": "配信に表示",
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動",
+    "remove": "{name}を削除",
+    "duplicate": "複製",
+    "hideFromMixer": "ミキサーに表示しない",
+    "showInMixer": "ミキサーに表示",
+    "moveToFolder": "フォルダ「{name}」へ移動",
+    "removeFromFolder": "フォルダから出す",
+    "refreshPage": "ページを再読み込み"
+  },
+  "properties": {
+    "title": "{name}のプロパティ",
+    "inHorizontal": "{scene}、横型キャンバス",
+    "inVertical": "{scene}、縦型キャンバス",
+    "close": "閉じる",
+    "name": "名前",
+    "remove": "ソースを削除",
+    "autosave": "Enterを押すか入力欄を離れると、変更が適用されます",
+    "none": "選択していたソースはもうありません。",
+    "device": {
+      "title": "デバイス",
+      "camera": "カメラ",
+      "loading": "デバイスを検索中…",
+      "none": "デバイスが見つかりません。",
+      "unavailable": "デバイスの一覧にはメディアエンジンが必要です。",
+      "error": "デバイスの一覧を取得できませんでした。",
+      "captureAudio": "アプリの音声もキャプチャ"
+    },
+    "file": {
+      "title": "ファイル",
+      "none": "ファイルが選択されていません。",
+      "choose": "ファイルを選択…",
+      "change": "ファイルを変更…",
+      "loop": "ループ",
+      "restart": "表示時に最初から再生",
+      "failed": "ファイル選択画面を開けませんでした。もう一度お試しください。",
+      "filter": {
+        "image": "画像",
+        "media": "動画と音声ファイル"
+      }
+    },
+    "text": {
+      "title": "テキスト",
+      "label": "表示するテキスト",
+      "placeholder": "表示するテキストを入力",
+      "font": "フォント",
+      "fontSearch": "フォントを検索",
+      "size": "サイズ",
+      "bold": "太字",
+      "italic": "斜体",
+      "color": "文字の色",
+      "fromFile": "ファイルから読み込む",
+      "fileNote": "ファイルの内容を表示し、変更されると自動で反映します。",
+      "outline": "縁取り",
+      "outlineWidth": "縁取りの太さ",
+      "outlineColor": "縁取りの色",
+      "shadow": "ドロップシャドウ"
+    },
+    "color": {
+      "title": "色",
+      "label": "塗りつぶしの色"
+    },
+    "tipgg": {
+      "title": "TipGGウィジェット",
+      "note": "見た目、音、ルールはTipGGで設定するため、どのシーンでも同じになります。",
+      "open": "TipGGの設定を開く"
+    },
+    "flip": {
+      "label": "左右反転",
+      "scaleNote": "反転には幅と高さが必要ですが、このソースではメディアエンジンにしかわかりません。"
+    },
+    "shape": {
+      "title": "形",
+      "radius": "角の丸み",
+      "border": "枠線の太さ",
+      "circle": "円形",
+      "borderColor": "枠線の色",
+      "note": "両方のキャンバスで、この項目に適用されます。"
+    },
+    "look": {
+      "title": "見た目",
+      "opacity": "不透明度",
+      "delay": "映像の遅延",
+      "note": "不透明度と映像の遅延はフィルタなので、すべてのシーンでこのソースに適用されます。"
+    }
+  },
+  "chat": {
+    "placeholder": "YouTubeのチャットに書き込む",
+    "send": "送信",
+    "sendsTo": "メッセージはあなたのチャンネルとしてYouTubeに送信されます。新しい順に表示します。",
+    "empty": "メッセージはまだありません。",
+    "actions": "{name}さんを管理",
+    "delete": "メッセージを削除",
+    "timeout": "5分間タイムアウト",
+    "ban": "チャットからBAN",
+    "cancel": "キャンセル",
+    "banTitle": "{name}さんをチャットからBANしますか？",
+    "banBody": "このユーザーはあなたのYouTubeチャットに書き込めなくなります。YouTube Studioで取り消せます。",
+    "timedOut": "{name}さんを5分間タイムアウトしました。",
+    "banned": "{name}さんをチャットからBANしました。",
+    "badges": {
+      "owner": "所有者",
+      "moderator": "モデレーター",
+      "member": "メンバー"
+    },
+    "state": {
+      "connecting": "YouTubeのチャットに接続中…",
+      "noBroadcast": "YouTubeの配信が始まるのを待っています…",
+      "relink": "YouTubeのチャットを読み取れません。TipGGでチャンネルを再連携してください。",
+      "limited": "YouTubeのリクエスト上限に達しました。チャットは自動で再開します。",
+      "retrying": "YouTubeのチャットが切断されました。再接続中…",
+      "failed": "現在、YouTubeのチャットを読み取れません。"
+    },
+    "failure": {
+      "noChat": "現在、書き込めるYouTubeのチャットがありません。",
+      "relink": "保存されたログイン情報がYouTubeに拒否されました。TipGGでチャンネルを再連携してください。",
+      "limited": "YouTubeのリクエスト上限に達しました。数分後にもう一度お試しください。",
+      "refused": "YouTubeに操作を拒否されました。チャットがオフか、メッセージがすでにないか、管理できないユーザーの可能性があります。",
+      "failed": "TipGGまたはYouTubeに接続できませんでした。もう一度お試しください。"
+    }
+  },
+  "view": {
+    "vertical": "縦型レイアウト",
+    "studioMode": "スタジオモード",
+    "verticalWhileLive": "縦型レイアウトは配信の終了後に開けます。"
+  },
+  "docks": {
+    "resize": "ドックの高さ。ドラッグするか、上下の矢印キーで変更します。"
+  },
+  "shortcuts": {
+    "open": "キーボードショートカット",
+    "title": "キーボードショートカット",
+    "undo": "キャンバスの直前の変更を取り消す",
+    "redo": "取り消した変更をやり直す",
+    "nudge": "選択中のソースを1 px移動（Shiftで10 px）",
+    "remove": "選択中のソースまたはフォーカス中のシーンを削除",
+    "rename": "フォーカス中のシーンまたはソースの名前を変更",
+    "reorder": "フォーカス中のシーンまたはソースを上下に移動",
+    "menu": "フォーカス中の行のメニューを開く",
+    "cancelDrag": "キャンバス上でのソースの移動をキャンセル",
+    "keys": {
+      "arrows": "矢印キー",
+      "delete": "Delete"
+    },
+    "hotkeys": "ホットキーを編集",
+    "close": "閉じる"
+  }
+}

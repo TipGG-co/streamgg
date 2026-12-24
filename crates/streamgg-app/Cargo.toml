@@ -1,0 +1,165 @@
+[package]
+name = "streamgg-app"
+description = "StreamGG Desktop: the native app on GPUI (ADR 0014)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "streamgg"
+path = "src/main.rs"
+
+# The release tool that signs update packages (`release_signing.rs`); the app does not link it.
+[[bin]]
+name = "sign-update"
+path = "src/bin/sign-update.rs"
+required-features = ["signer"]
+
+[features]
+signer = ["dep:minisign"]
+
+[build-dependencies]
+# The icon and version information of streamgg.exe (`build.rs`); gpui already builds it, so
+# Cargo.lock gains nothing.
+embed-resource = "3.0.12"
+
+[dependencies]
+# ADR 0014: gpui-component 1.1 builds on the official standalone gpui of Zed Industries, pinned
+# exactly, with the platform crate of the same release (Direct3D 11 on Windows, Metal on macOS) and
+# the gpui-component release that matches.
+gpui = "=0.3.0"
+# shortcut: `runtime_shaders` compiles the Metal shaders when the app starts, because building them
+# ahead needs Xcode's separate Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`).
+# Drop it once every macOS build machine has the toolchain: start-up is a benchmark number.
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "runtime_shaders"] }
+gpui-component = "=1.1.0"
+streamgg-engine = { path = "../streamgg-engine" }
+thiserror.workspace = true
+log.workspace = true
+serde_json = "1"
+# These three are already in Cargo.lock through gpui; no crate is added to the graph.
+# `futures`: the channel that carries engine events from the engine's threads to the UI thread.
+futures = "0.3.34"
+# `dirs`: the app data and Videos folders, the same ones earlier releases used, so nothing moves.
+dirs = "6.0.0"
+# `sys-locale`: the system language, for the UI copy until Settings › General overrides it.
+sys-locale = "0.3.2"
+# The crates the services use.
+serde = { version = "1", features = ["derive"] }
+keyring-core = "1.1.0"
+getrandom = "0.4.3"
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "json", "form", "http2", "blocking"] }
+sha2 = "0.11.2"
+# `rt-multi-thread`: the services' runtime.
+tokio = { version = "1.54.1", features = ["sync", "time", "macros", "net", "rt", "rt-multi-thread"] }
+tokio-tungstenite = { version = "0.30.0", features = ["native-tls"] }
+url = "2.5.9"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+midir = "0.11.2"
+# Global hotkeys and their shortcut parser (`HotKey`): bindings saved by earlier releases validate
+# as they did.
+global-hotkey = "0.8.0"
+# `jiff`: local time in the log file names, screenshot names and UI dates (already in the tree
+# through gpui-component).
+jiff = "1.0.3"
+minisign-verify = "0.3.0"
+# Signing update packages, for `sign-update` only (MIT, pure Rust).
+minisign = { version = "0.11.0", optional = true }
+base64 = "0.22.1"
+semver = "1.0.28"
+# The tray icon and its menu (`platform/tray.rs`; MIT or Apache-2.0, Tauri's). Brings `muda` (its
+# menus), `dpi` and a newer `keyboard-types` into the lock file. No default features: those are
+# the Linux tray.
+tray-icon = { version = "0.28.0", default-features = false }
+# Decodes the bundled icon the tray draws its states on. gpui's own version, already locked.
+png = "0.18.1"
+
+[target.'cfg(unix)'.dependencies]
+# `signal` and `write` for a clean quit on SIGTERM and SIGINT (`platform/termination.rs`).
+# gpui's own version, already in Cargo.lock.
+libc = "0.2.191"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-native-keyring-store = "1.1.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store = { version = "1.0.3", features = ["keychain"] }
+# The macOS update package is the .app in a gzip'd tar (services/updater.rs).
+flate2 = "1.1.11"
+tar = "0.4.46"
+# AppKit, for the native view of the preview (`preview/appkit.rs`), the camera and microphone
+# prompt (`platform/media_access.rs`) and the reduce motion setting (`platform/motion.rs`). The
+# versions gpui and the engine already resolve, so the lock file gains nothing.
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSAccessibility", "NSApplication", "NSEvent", "NSResponder", "NSView", "NSWindow", "NSWorkspace"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSGeometry", "NSNotification", "NSString"] }
+# The window's NSView, for `preview::set_hidden_from_capture`. gpui's own version, already locked.
+raw-window-handle = "0.6.2"
+
+[target.'cfg(windows)'.dependencies]
+# The current user's Run key, for launching at login (`platform/login_item.rs`). gpui's own
+# version, already in the lock file.
+windows-registry = "0.6.1"
+# The app window's handle, for the child window of the preview (`preview/win32.rs`). gpui's own
+# version, already in the lock file.
+raw-window-handle = "0.6.2"
+
+[dev-dependencies]
+minisign = "0.11.0"
+gpui = { version = "=0.3.0", features = ["test-support"] }
+gpui-component = { version = "=1.1.0", features = ["test-support"] }
+
+# Packaging with cargo-packager (`packaging/README.md`): the macOS .app and .dmg and the Windows NSIS
+# per-user installer, as earlier releases shipped them. Paths are relative to this folder; the icons,
+# Info.plist and DMG background are in `packaging/`.
+[package.metadata.packager]
+product-name = "StreamGG"
+# What Windows shows for the installed program; the package description above is for developers.
+description = "StreamGG Desktop"
+identifier = "co.streamgg.desktop"
+# The publisher earlier releases installed with (the identifier's second part): the installer's registry keys
+# stay the ones an installed StreamGG already has, so an update installs over it.
+publisher = "streamgg"
+binaries = [{ path = "streamgg", main = true }]
+icons = [
+  "../../packaging/icons/32x32.png",
+  "../../packaging/icons/128x128.png",
+  "../../packaging/icons/128x128@2x.png",
+  "../../packaging/icons/icon.icns",
+  "../../packaging/icons/icon.ico",
+]
+deep-link-protocols = [{ schemes = ["streamgg"] }]
+# Windows: FFmpeg's DLLs next to the program, where `streamgg-ffmpeg` loads them. The pattern matches
+# nothing on macOS, where the dylibs are frameworks (below).
+# Both: the licence notices `scripts/third-party-notices.py` writes, in `licenses/` (beside the
+# program on Windows, in Contents/Resources on macOS). Packaging fails if the script did not run.
+resources = [
+  { src = "../../third_party/ffmpeg/dist/windows-x64/bin/*.dll", target = "." },
+  { src = "../../target/notices", target = "licenses" },
+]
+
+[package.metadata.packager.macos]
+minimum-system-version = "13.0"
+# Ad-hoc; the release job puts the certificate's name here.
+signing-identity = "-"
+entitlements = "../../packaging/macos/entitlements.plist"
+# The camera and microphone usage descriptions, without which macOS ends the app when it opens one.
+info-plist-path = "../../packaging/macos/Info.plist"
+frameworks = [
+  "../../third_party/ffmpeg/dist/macos-arm64/lib/libavcodec.63.dylib",
+  "../../third_party/ffmpeg/dist/macos-arm64/lib/libavformat.63.dylib",
+  "../../third_party/ffmpeg/dist/macos-arm64/lib/libavutil.61.dylib",
+  "../../third_party/ffmpeg/dist/macos-arm64/lib/libswresample.7.dylib",
+  "../../third_party/ffmpeg/dist/macos-arm64/lib/libswscale.10.dylib",
+]
+
+[package.metadata.packager.dmg]
+background = "../../packaging/icons/dmg-background.tiff"
+window-size = { width = 660, height = 400 }
+app-position = { x = 170, y = 190 }
+application-folder-position = { x = 490, y = 190 }
+
+[package.metadata.packager.nsis]
+installer-mode = "currentUser"
+installer-icon = "../../packaging/icons/icon.ico"

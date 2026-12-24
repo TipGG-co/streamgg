@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "打赏控制",
+    "signedOutTitle": "登录后查看打赏",
+    "signedOutBody": "直播时，来自 TipGG 的打赏会显示在这里。不登录也可以继续直播。",
+    "totals": {
+      "title": "本次打赏",
+      "count": "{count, plural, other {# 笔打赏}}",
+      "none": "还没有收到打赏",
+      "capped": "总计只包含最近 {max} 笔打赏。"
+    },
+    "list": {
+      "title": "收到的打赏",
+      "label": "收到的打赏，最新的在前",
+      "emptyTitle": "还没有打赏",
+      "emptyOnline": "TipGG 确认后，新打赏会立即显示在这里。",
+      "emptyOffline": "StreamGG 连接到 TipGG 后，打赏会显示在这里。",
+      "anonymous": "匿名",
+      "announce": "{name} 的新打赏：{amount}"
+    },
+    "media": {
+      "title": "Mediashare"
+    },
+    "controls": {
+      "title": "提醒控制",
+      "pause": "暂停所有提醒",
+      "replay": "重播上一条提醒",
+      "skip": "跳过当前提醒",
+      "skipVideo": "跳过 Mediashare 视频",
+      "disabled": "暂不可用：TipGG 还不允许 StreamGG 重播、跳过或暂停提醒，也不允许控制 Mediashare。"
+    }
+  }
+}

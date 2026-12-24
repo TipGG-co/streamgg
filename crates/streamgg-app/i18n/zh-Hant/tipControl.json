@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "贊助控制",
+    "signedOutTitle": "登入以查看贊助",
+    "signedOutBody": "直播時，來自 TipGG 的贊助會顯示在這裡。不登入也能繼續直播。",
+    "totals": {
+      "title": "本次贊助",
+      "count": "{count, plural, other {# 筆贊助}}",
+      "none": "還沒收到贊助",
+      "capped": "總計只包含最近 {max} 筆贊助。"
+    },
+    "list": {
+      "title": "收到的贊助",
+      "label": "收到的贊助，最新的在前",
+      "emptyTitle": "還沒有贊助",
+      "emptyOnline": "TipGG 一確認新的贊助，就會顯示在這裡。",
+      "emptyOffline": "StreamGG 連上 TipGG 後，贊助會顯示在這裡。",
+      "anonymous": "匿名",
+      "announce": "{name} 的新贊助：{amount}"
+    },
+    "media": {
+      "title": "Mediashare"
+    },
+    "controls": {
+      "title": "通知控制",
+      "pause": "暫停所有通知",
+      "replay": "重播上一則通知",
+      "skip": "略過目前通知",
+      "skipVideo": "略過 Mediashare 影片",
+      "disabled": "尚無法使用：TipGG 還不允許 StreamGG 重播、略過或暫停通知，也不能控制 Mediashare。"
+    }
+  }
+}

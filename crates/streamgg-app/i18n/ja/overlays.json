@@ -1,0 +1,46 @@
+{
+  "library": {
+    "title": "オーバーレイ",
+    "subtitle": "TipGGのオーバーレイパックです。持っているパックには「所有済み」と表示されます。",
+    "filters": {
+      "label": "パックの種類",
+      "all": "すべて",
+      "full": "フルテンプレート",
+      "widget": "単品オーバーレイ"
+    },
+    "search": "オーバーレイを検索",
+    "count": "{count, plural, other {#件}}",
+    "loading": "オーバーレイを読み込み中…",
+    "emptyTitle": "一致するオーバーレイがありません",
+    "emptyBody": "別の言葉で検索するか、別のパックの種類を選んでください。",
+    "clear": "検索と絞り込みをクリア",
+    "catalogueEmptyTitle": "カタログは空です",
+    "catalogueEmptyBody": "現在、TipGGに表示できるパックがありません。",
+    "errorTitle": "TipGGからオーバーレイを読み込めませんでした",
+    "errorBody": "しばらくしてからもう一度お試しください。",
+    "retry": "再試行",
+    "showMore": "もっと見る（残り{left}件）",
+    "signedInAs": "{handle}としてログイン中。TipGGで持っているものには「所有済み」と表示されます。",
+    "signedIn": "TipGGにログイン中。TipGGで持っているものには「所有済み」と表示されます。",
+    "pack": {
+      "full": "フルテンプレート",
+      "widget": "単品オーバーレイ",
+      "meta": "作者：{by} · インストール数：{installs}",
+      "free": "無料",
+      "owned": "所有済み",
+      "includes": "内容",
+      "styles": "対象：{kinds}"
+    },
+    "actions": {
+      "open": "TipGG Stream Studioを開く",
+      "buyButton": "TipGGで購入 · {price}",
+      "use": "パックはTipGGウィジェットの見た目を変えます。TipGG Stream Studioでテーマに適用すると、シーン内のTipGGソースに反映されます。",
+      "buy": "{price}。TipGGで購入し、TipGG Stream Studioでテーマに適用してください。ここには「所有済み」と表示されます。"
+    }
+  },
+  "signIn": {
+    "title": "ログインが必要です",
+    "heading": "ログインしてオーバーレイを開きましょう。",
+    "body": "オーバーレイはTipGGアカウントに保存されます。TipGGで持っているものはここに表示され、ここで入手したものはTipGGでも使えます。"
+  }
+}

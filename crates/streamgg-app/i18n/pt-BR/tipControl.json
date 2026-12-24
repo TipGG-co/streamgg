@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "Controle de gorjetas",
+    "signedOutTitle": "Entre para ver suas gorjetas",
+    "signedOutBody": "As gorjetas do TipGG aparecem aqui durante a live. Você pode continuar transmitindo sem entrar.",
+    "totals": {
+      "title": "Gorjetas nesta sessão",
+      "count": "{count, plural, =1 {# gorjeta} other {# gorjetas}}",
+      "none": "Nada recebido ainda",
+      "capped": "Os totais incluem só as últimas {max} gorjetas."
+    },
+    "list": {
+      "title": "Gorjetas recebidas",
+      "label": "Gorjetas recebidas, mais recentes primeiro",
+      "emptyTitle": "Nenhuma gorjeta ainda",
+      "emptyOnline": "Novas gorjetas aparecem aqui assim que o TipGG as confirma.",
+      "emptyOffline": "As gorjetas aparecem aqui quando o StreamGG estiver conectado ao TipGG.",
+      "anonymous": "Anônimo",
+      "announce": "Nova gorjeta de {name}: {amount}"
+    },
+    "media": {
+      "title": "Mediashare"
+    },
+    "controls": {
+      "title": "Controles de alerta",
+      "pause": "Pausar todos os alertas",
+      "replay": "Repetir último alerta",
+      "skip": "Pular alerta atual",
+      "skipVideo": "Pular vídeo do Mediashare",
+      "disabled": "Ainda não disponível: o TipGG ainda não permite que o StreamGG repita, pule ou pause alertas nem controle o Mediashare."
+    }
+  }
+}

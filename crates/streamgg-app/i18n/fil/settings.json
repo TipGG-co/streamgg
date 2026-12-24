@@ -1,0 +1,684 @@
+{
+  "nav": {
+    "label": "Settings"
+  },
+  "autosave": "Kusang nase-save ang mga pagbabago",
+  "invalidNumber": "Maglagay ng buong number.",
+  "saved": "Na-save",
+  "done": "Isara ang settings",
+  "loading": "Nilo-load ang settings…",
+  "cancel": "Kanselahin",
+  "loadError": {
+    "title": "Hindi na-load ang settings",
+    "body": "Hindi mabasa ng StreamGG ang naka-save mong settings. Isara at buksan ulit ang app. Hindi apektado ang stream mo."
+  },
+  "reset": {
+    "button": "I-reset sa default",
+    "title": "I-reset ang {section} sa default?",
+    "body": "Babalik sa default ang bawat setting sa screen na ito. Hindi na ito mababawi.",
+    "confirm": "I-reset",
+    "live": "May tumatakbong stream o recording. Mapuputol ito kapag ni-reset ang settings na nagbabago sa encoder o canvas.",
+    "failed": "Hindi na-reset: {message}"
+  },
+  "live": {
+    "title": "Mapuputol nito ang live output mo",
+    "body": "Kapag binago ito habang live ka, magre-restart ang encoder o kokonekta ulit, at puwedeng makakita ang viewers ng maikling putol. I-apply pa rin?",
+    "confirm": "I-apply na"
+  },
+  "effect": {
+    "restartRequired": "Magkakabisa pagka-restart mo ng StreamGG.",
+    "interruptsLive": "Napuputol ang live stream o recording kapag binago."
+  },
+  "general": {
+    "title": "General",
+    "app": {
+      "title": "App"
+    },
+    "language": "Wika",
+    "languages": {
+      "en": "English",
+      "id": "Bahasa Indonesia",
+      "ms": "Bahasa Melayu",
+      "fil": "Filipino",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "pt-BR": "Português (Brasil)",
+      "es": "Español",
+      "ja": "日本語",
+      "ko": "한국어",
+      "zh-Hans": "简体中文",
+      "zh-Hant": "繁體中文",
+      "system": "Itugma sa system"
+    },
+    "theme": "Theme",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Itugma sa system"
+    },
+    "launchAtLogin": {
+      "label": "Buksan ang StreamGG pag-start ng computer ko",
+      "help": "Bubukas ang StreamGG kapag nag-log in ka. Kapag naka-on ang tray, doon ito maghihintay sa halip na magbukas ng window."
+    },
+    "tray": {
+      "label": "Ituloy sa tray kapag isinara ko ang window",
+      "help": "Ipinapakita ng StreamGG icon kung idle ka, nagre-record, o live. Kapag isinara ang window, tuloy ang StreamGG doon; mag-quit mula sa menu nito."
+    },
+    "hideFromCapture": {
+      "label": "Itago ang StreamGG sa screen capture",
+      "help": "Makikita sa mga display capture, screenshot, at screen sharing ang desktop mo nang wala ang mga window ng StreamGG."
+    },
+    "editor": {
+      "title": "Editor"
+    },
+    "snap": "I-snap ang mga source sa gilid at sa isa't isa",
+    "safeArea": {
+      "label": "Ipakita ang safe-area guides",
+      "help": "Sa editor lang. Hindi kailanman sa stream."
+    },
+    "studioMode": {
+      "label": "Studio mode",
+      "help": "Mag-edit ng scene sa preview, tapos i-cut sa program."
+    },
+    "goingLive": {
+      "title": "Pag-live"
+    },
+    "confirmGoLive": "Magtanong bago mag-live",
+    "confirmEndStream": "Magtanong bago tapusin ang stream",
+    "record": {
+      "label": "I-record ang bawat stream",
+      "help": "Kasabay ng stream ang simula at hinto ng recording."
+    },
+    "countdown": {
+      "label": "Countdown bago mag-live",
+      "off": "Naka-off",
+      "seconds": "{count} segundo"
+    },
+    "setup": {
+      "title": "Setup at data",
+      "autoSetup": {
+        "label": "Auto-setup",
+        "help": "Hinahanap ang pinakamagandang encoder at sinusukat ang upload speed mo, tapos nagmumungkahi ng output settings.",
+        "action": "I-run ang auto-setup"
+      },
+      "collections": {
+        "label": "Mga scene collection",
+        "help": "Dalhin dito ang mga scene mo mula sa OBS o Streamlabs.",
+        "action": "I-import"
+      }
+    },
+    "updates": {
+      "label": "Updates",
+      "version": "Version {version}",
+      "check": "Tingnan kung may update",
+      "install": "I-install at i-restart",
+      "checking": "Tinitingnan kung may update…",
+      "upToDate": "Up to date ang StreamGG.",
+      "available": "Available na ang version {version}.",
+      "downloading": "Dina-download ang version {version}…",
+      "installing": "Ini-install ang version {version}…",
+      "progress": "Progress ng download",
+      "ready": "Na-download na ang version {version} at handa nang i-install.",
+      "blockedWhileLive": "Ihinto ang stream at recording para ma-install ito.",
+      "failed": {
+        "check": "Hindi na-check kung may update. Subukan ulit mamaya.",
+        "download": "Pumalya ang download. Subukan ulit.",
+        "signature": "Hindi pinirmahan ng StreamGG ang update, kaya hindi ito in-install.",
+        "install": "Hindi na-install ang update. Subukan ulit."
+      },
+      "confirm": {
+        "title": "I-install ang update?",
+        "body": "Ida-download ng StreamGG ang version {version} kung kailangan, ii-install ito, at magre-restart. Walang magbabago sa mga scene at settings mo."
+      },
+      "channel": {
+        "label": "Update channel",
+        "help": "Nauuna sa Beta ang mga bagong feature at puwedeng hindi gaanong stable.",
+        "stable": "Stable",
+        "beta": "Beta"
+      }
+    },
+    "logs": {
+      "label": "Logs",
+      "help": "Sa computer na ito itinatabi ng StreamGG ang logs nito. I-export para isama sa problem report; walang kusang ina-upload.",
+      "export": "I-export ang logs",
+      "exporting": "Sine-save ang logs…",
+      "saved": "Na-save ang logs.",
+      "failed": "Hindi na-save ang logs."
+    }
+  },
+  "stream": {
+    "title": "Stream",
+    "destinations": {
+      "title": "Mga destination",
+      "services": {
+        "youtube": "YouTube",
+        "twitch": "Twitch",
+        "tiktok": "TikTok LIVE",
+        "facebook": "Facebook",
+        "kick": "Kick",
+        "restream": "Restream",
+        "customRtmp": "Custom RTMP"
+      },
+      "keySaved": "Na-save ang stream key",
+      "noKey": "Walang stream key",
+      "noServer": "Walang server address",
+      "server": "{name} server",
+      "ingest": {
+        "label": "Ingest server",
+        "primary": "Primary YouTube ingest server",
+        "backup": "Backup YouTube ingest server",
+        "primaryRtmp": "Primary YouTube ingest server (legacy RTMP)",
+        "backupRtmp": "Backup YouTube ingest server (legacy RTMP)",
+        "notOffered": "{label}: hindi ito inalok ng YouTube para sa stream na ito",
+        "legacy": "Legacy RTMP"
+      },
+      "key": "{name} stream key",
+      "keyHelp": "Nakatabi sa keychain ng system mo. Hindi na ipinapakita ulit ang naka-save na key; mapapalitan ito kapag nag-save ng bago.",
+      "keyReplace": "Mag-paste ng bagong key para palitan ang naka-save",
+      "serverPlain": "Server",
+      "keyPlain": "Stream key",
+      "hiddenHint": "Nananatiling nakatago sa stream, kahit ma-capture ang window na ito.",
+      "edit": "I-edit ang {name} destination",
+      "editShort": "I-edit",
+      "done": "Tapos na",
+      "addOther": "Magdagdag ng Facebook, Kick, Restream, o ibang platform",
+      "showKey": "Ipakita",
+      "hideKey": "Itago",
+      "saveKey": "I-save ang key",
+      "clearKey": "Alisin ang key",
+      "remove": "Alisin ang destination",
+      "removeTitle": "Alisin ang {name}?",
+      "removeBody": "Ide-delete sa computer na ito ang destination at ang naka-save na stream key nito.",
+      "keyStuck": "Hindi na-delete ng keychain ng system ang stream key ng destination na ito. Alisin pa rin ang destination? Mananatili ang key sa keychain hanggang i-delete mo ito roon.",
+      "removeAnyway": "Alisin pa rin",
+      "addService": "Magdagdag ng destination",
+      "add": "Idagdag",
+      "empty": {
+        "title": "Wala pang destination",
+        "body": "Magdagdag ng platform sa ibaba, tapos i-paste ang server at stream key nito para mag-live."
+      }
+    },
+    "connection": {
+      "title": "Koneksyon",
+      "reconnect": {
+        "label": "Awtomatikong kumonekta ulit",
+        "help": "Sinusubukan ulit kapag naputol ang koneksyon."
+      },
+      "lowerBitrate": {
+        "label": "Babaan ang bitrate sa halip na mag-drop ng frame",
+        "help": "Gumagana kapag hirap ang koneksyon mo."
+      },
+      "delay": {
+        "label": "Stream delay",
+        "help": "Ganito katagal ang pagkahuli ng lahat ng nakikita ng viewers, pati ang TipGG alerts sa canvas. Magla-live ang stream pagkalipas ng ganoong tagal mula nang simulan mo, at hindi ipinapadala ang mga huling segundo bago mo ito tapusin. Walang delay ang recordings at clips.",
+        "off": "Naka-off",
+        "seconds": "{count} segundo"
+      }
+    },
+    "every": {
+      "title": "Bawat stream",
+      "sameTitle": "Parehong title at game sa lahat",
+      "tipLink": {
+        "label": "I-post ang TipGG link ko sa chat",
+        "help": "Pino-post ang TipGG tip link mo sa chat mo.",
+        "every15Minutes": "Bawat 15 minuto",
+        "every30Minutes": "Bawat 30 minuto",
+        "onGoLive": "Kapag nag-live lang ako",
+        "never": "Hindi kailanman"
+      },
+      "mergeChat": "Pagsamahin ang chat ng lahat ng destination"
+    },
+    "platforms": {
+      "title": "Mga platform"
+    }
+  },
+  "output": {
+    "title": "Output",
+    "note": "Nagtatanong muna ang mga pagbabago sa encoder bago putulin ang live stream.",
+    "streaming": {
+      "title": "Streaming"
+    },
+    "videoEncoder": {
+      "label": "Video encoder",
+      "help": "Sa hardware, libre ang CPU mo para sa game.",
+      "hardwareH264": "Hardware · H.264",
+      "hardwareHevc": "Hardware · HEVC",
+      "hardwareAv1": "Hardware · AV1",
+      "x264": "Software · H.264 (system)",
+      "missing": "Wala sa computer na ito"
+    },
+    "rateControl": {
+      "label": "Rate control",
+      "cbr": "CBR · constant",
+      "vbr": "VBR · variable"
+    },
+    "videoBitrate": "Video bitrate",
+    "belowYoutube": "Kapag mas mababa sa {kbps} kbps sa {height}p{fps}, nagbababala ang YouTube Studio na mababa ang bitrate. Minimum lang iyon: mas mataas pa roon ang kailangan ng mabibilis na game para manatiling malinaw.",
+    "keyframe": {
+      "label": "Keyframe interval",
+      "seconds": "{count, plural, other {# segundo}}",
+      "auto": "Auto"
+    },
+    "preset": {
+      "label": "Encoder preset",
+      "quality": "Quality",
+      "balanced": "Balanced",
+      "performance": "Performance"
+    },
+    "audioBitrate": "Audio bitrate",
+    "recording": {
+      "title": "Recording",
+      "folder": "I-save ang recordings sa",
+      "format": {
+        "label": "Format",
+        "help": "Ligtas ang MKV kahit mag-crash. Ang MP4, hindi."
+      },
+      "quality": {
+        "label": "Quality",
+        "sameAsStream": "Kapareho ng stream",
+        "high": "High · mas malaking file",
+        "nearLossless": "Halos lossless · napakalaking file"
+      },
+      "tracks": {
+        "label": "Hiwalay na audio tracks",
+        "help": "May kanya-kanyang track ang mic, game, at TipGG alerts, kaya matatanggal mo ang alerts sa VOD."
+      },
+      "split": {
+        "label": "Hatiin ang recording",
+        "help": "Nagsisimula ng bagong file sa isang keyframe. Walang nawawala sa pagitan ng mga file.",
+        "off": "Naka-off",
+        "minutes": "Ayon sa oras",
+        "gigabytes": "Ayon sa laki",
+        "everyMinutes": "Minuto bawat file",
+        "everyGigabytes": "GB bawat file"
+      }
+    },
+    "clips": {
+      "title": "Clips",
+      "buffer": {
+        "label": "Replay buffer",
+        "help": "Itinatabi sa memory ang mga huling sandali para gumana agad ang \"I-clip\"."
+      },
+      "length": {
+        "label": "Haba ng clip",
+        "seconds": "{count} segundo",
+        "minutes": "{count} minuto"
+      },
+      "auto": {
+        "label": "Awtomatikong i-clip ang malalaking tip",
+        "help": "Sine-save ang sandali sa paligid ng TipGG alert. Walang pipinduting button.",
+        "from100000": "Rp100.000 pataas",
+        "from50000": "Rp50.000 pataas",
+        "everyTip": "Bawat tip",
+        "off": "Naka-off"
+      },
+      "goals": "I-clip din ang mediashare at mga naabot na goal",
+      "folder": "Folder ng clips",
+      "library": {
+        "label": "Mga clip mo",
+        "action": "Buksan ang clips"
+      }
+    }
+  },
+  "audio": {
+    "title": "Audio",
+    "devices": {
+      "title": "Mga device",
+      "note": "Maririnig sa bawat scene at lalabas sa mixer ang Desktop audio, Microphone, at Pangalawang input. Naa-apply ang mga pagbabago kapag nag-save ka.",
+      "default": "Default na device",
+      "off": "Naka-off",
+      "desktop": "Desktop audio",
+      "microphone": "Microphone",
+      "second": "Pangalawang input",
+      "monitor": {
+        "label": "Mag-monitor sa",
+        "help": "Kung saan mo maririnig ang mino-monitor mo."
+      }
+    },
+    "microphone": {
+      "title": "Microphone",
+      "noise": {
+        "label": "Noise suppression",
+        "help": "Binabawasan ang ingay ng fan, keyboard, at ugong ng kuwarto."
+      },
+      "ptt": {
+        "label": "Push-to-talk",
+        "help": "I-set ang key sa <link>Hotkeys</link>."
+      },
+      "filters": {
+        "label": "Filters at VST plugins",
+        "help": "EQ, compressor, voice effects: para sa bawat audio source.",
+        "action": "Buksan ang audio filters"
+      }
+    },
+    "format": {
+      "title": "Format",
+      "sampleRate": "Sample rate",
+      "channels": {
+        "label": "Channels",
+        "stereo": "Stereo",
+        "mono": "Mono"
+      }
+    },
+    "tipgg": {
+      "title": "TipGG sounds",
+      "alerts": "Mga tip alert",
+      "mediashare": "Mediashare",
+      "soundboard": "Soundboard",
+      "duck": "Hinaan ang game audio habang may alert",
+      "hear": {
+        "label": "Marinig ang alerts sa headphones ko",
+        "help": "Kapag naka-off, maririnig ng viewers ang mga ito pero ikaw, hindi."
+      }
+    },
+    "vst": {
+      "title": "VST plugins",
+      "folders": "Mga plugin folder",
+      "none": "Wala pang plugin folder.",
+      "remove": "Alisin ang folder na {path}",
+      "addLabel": "Plugin folder na idadagdag",
+      "placeholder": "Buong path ng folder",
+      "add": "Magdagdag ng folder",
+      "scan": "Maghanap ng bagong plugins pagbukas ng StreamGG",
+      "crash": {
+        "label": "Ituloy ang stream kapag nag-crash ang plugin",
+        "help": "Iba-bypass ang plugin at makakatanggap ka ng babala."
+      }
+    }
+  },
+  "video": {
+    "title": "Video",
+    "fps": "{count} fps",
+    "canvas": {
+      "title": "Canvas",
+      "size": {
+        "label": "Canvas size",
+        "help": "Ang laki kung saan mo binubuo ang mga scene."
+      },
+      "output": {
+        "label": "Output size",
+        "help": "Ang natatanggap ng viewers."
+      },
+      "fps": "Frame rate",
+      "filter": {
+        "label": "Downscale filter",
+        "help": "Ginagamit lang kapag mas maliit ang output kaysa canvas.",
+        "unused": "Kasinlaki ng canvas ang output, kaya walang ini-scale.",
+        "lanczos": "Lanczos · pinakamalinaw",
+        "bicubic": "Bicubic",
+        "bilinear": "Bilinear · pinakamabilis"
+      }
+    },
+    "preview": {
+      "title": "Preview",
+      "pause": {
+        "label": "I-pause ang preview kapag naka-minimize ang window",
+        "help": "Nakakatipid ng GPU para sa game. Hindi apektado ang stream."
+      },
+      "vcam": {
+        "label": "Virtual camera",
+        "help": "Gamitin ang scene mo bilang webcam sa ibang app."
+      }
+    },
+    "vertical": {
+      "title": "Vertical canvas",
+      "enable": {
+        "label": "Mag-stream din ng 9:16 version",
+        "help": "Para sa TikTok LIVE at iba pang vertical destination."
+      },
+      "horizontal": "Horizontal · {size}",
+      "vertical": "Vertical · {size}",
+      "layout": {
+        "label": "Vertical layout",
+        "cropHorizontal": "I-crop ang mga horizontal scene ko",
+        "separateScenes": "Gumawa ng hiwalay na vertical scenes",
+        "fitBlurred": "I-fit na may blurred background",
+        "splitCamera": "Screen sa itaas, camera sa ibaba"
+      },
+      "camera": {
+        "label": "Camera sa ibaba",
+        "help": "Ang camera na pupuno sa ibabang kalahati ng vertical canvas.",
+        "none": "Walang camera",
+        "missing": "Camera na wala sa collection na ito"
+      },
+      "alerts": {
+        "label": "Panatilihin ang TipGG alerts sa loob ng crop",
+        "help": "Inaayos ang puwesto ng alerts, goal, at chat para makita rin ng vertical viewers."
+      },
+      "fps": "Vertical frame rate"
+    }
+  },
+  "hotkeys": {
+    "title": "Hotkeys",
+    "search": {
+      "label": "Maghanap ng hotkey",
+      "placeholder": "Maghanap ng action o key"
+    },
+    "groups": {
+      "stream": "Stream",
+      "scenes": "Mga scene at source",
+      "tipgg": "TipGG",
+      "when": "Kailan gumagana ang hotkeys"
+    },
+    "scenesEmpty": "Lalabas dito ang mga hotkey ng scene at source kapag na-load na ang mga scene mo.",
+    "noEngine": "Kailangan ang media engine, na hindi tumatakbo.",
+    "elsewhere": "Nasa ibang scene collection ito. Gagana ulit ito kapag ginagamit ang collection na iyon.",
+    "offAir": "Wala sa scene na on air. Gumagana ito habang on air ang scene na nagpapakita ng source na ito.",
+    "unknown": {
+      "toggleMute": "I-mute o i-unmute ang isang channel",
+      "switchScene": "Lumipat sa isang scene",
+      "toggleSource": "Ipakita o itago ang isang source"
+    },
+    "noMatch": "Walang hotkey na tumugma sa search mo.",
+    "notSet": "I-click para i-set",
+    "listening": "Pindutin ang mga key…",
+    "unsupported": "Hindi suportado ang key",
+    "clear": "I-clear ang hotkey para sa {action}",
+    "actions": {
+      "toggleStream": "Simulan o ihinto ang stream",
+      "toggleRecording": "Simulan o ihinto ang recording",
+      "togglePauseRecording": "I-pause o i-resume ang recording",
+      "saveClip": "Mag-save ng clip",
+      "takeScreenshot": "Mag-screenshot",
+      "pushToTalk": "Push-to-talk",
+      "toggleMute": "I-mute o i-unmute ang {channel}",
+      "switchScene": "Lumipat sa scene na {scene}",
+      "toggleSource": "Ipakita o itago ang {source}",
+      "skipAlert": "I-skip ang nagpe-play na alert",
+      "replayLastAlert": "I-replay ang huling alert",
+      "toggleAlertsPaused": "I-pause o i-resume ang alerts",
+      "playNextMediashare": "I-play ang susunod na mediashare",
+      "skipMediashare": "I-skip ang mediashare",
+      "soundboardPad": "Soundboard pad {pad}"
+    },
+    "whileGameFocused": {
+      "label": "Habang naka-focus ang game",
+      "help": "Para hindi mo na kailangang mag-alt-tab sa gitna ng laban."
+    },
+    "ignoreWhileTyping": "Huwag pansinin ang hotkeys habang nagta-type ako sa chat",
+    "refused": "Ginagamit na ng ibang app ang mga key para sa: {actions}. Pumili ng ibang key para sa mga ito."
+  },
+  "decks": {
+    "title": "Mga control deck",
+    "intro": "Patakbuhin ang stream gamit ang mga pisikal na button. Gumagana ang kahit anong button deck o MIDI controller, at puwedeng magpakita ng live na status ang mga key.",
+    "loading": "Nilo-load ang mga control deck…",
+    "loadError": {
+      "title": "Hindi na-load ang mga control deck",
+      "body": "Hindi mabasa ng StreamGG ang mga deck mo. Isara at buksan ulit ang app. Hindi apektado ang stream mo."
+    },
+    "keysCount": "{count, plural, other {# key}}",
+    "defaultProfile": "Default",
+    "status": {
+      "connected": "Nakakonekta",
+      "offline": "Offline"
+    },
+    "yours": {
+      "title": "Mga deck mo",
+      "add": "Magdagdag ng deck",
+      "pair": "Mag-pair ng phone o tablet",
+      "remove": "Alisin ang {name}",
+      "empty": {
+        "title": "Wala pang deck",
+        "body": "Magdagdag ng button deck o MIDI controller para patakbuhin ang stream gamit ang mga key nito."
+      }
+    },
+    "phone": {
+      "unavailable": "Hindi available sa build na ito."
+    },
+    "how": {
+      "title": "Paano kumokonekta ang mga deck",
+      "button": {
+        "title": "Mga button deck",
+        "body": "Sa pamamagitan ng StreamGG plugin para sa sariling app ng deck, kaya umiilaw ang mga key ayon sa live na status."
+      },
+      "midi": {
+        "title": "Mga MIDI controller",
+        "body": "Nagti-trigger ng actions ang mga pad. Hindi pa ginagamit ang mga knob at fader."
+      },
+      "phone": {
+        "title": "Phone o tablet",
+        "body": "Touch deck sa local network mo."
+      }
+    },
+    "enabled": {
+      "title": "Remote control",
+      "label": "Payagan ang mga deck na kontrolin ang StreamGG",
+      "help": "Mga deck lang na idinagdag mo. I-off para sabay-sabay na putulin ang lahat ng deck.",
+      "off": "Naka-off: walang magagawa ang anumang deck hanggang i-on mo ito."
+    },
+    "editor": {
+      "title": "{name} · mga key",
+      "titleEmpty": "Mga key",
+      "profile": "Profile",
+      "addProfile": "Magdagdag ng profile",
+      "profileName": "Pangalan ng profile",
+      "saveProfile": "Idagdag",
+      "keys": "Mga key",
+      "litHelp": "Ipinapakita ng mga nakailaw na key kung ano ang naka-on ngayon: ang scene na on air, naka-mute na mic, tumatakbong recording.",
+      "offline": "Offline ang deck na ito. Naka-save ang mga key mo at gagana ulit kapag kumonekta ito.",
+      "disabled": "Naka-off ang mga deck, kaya walang nangyayari kapag pinindot. I-on ang \"Payagan ang mga deck na kontrolin ang StreamGG\".",
+      "empty": {
+        "title": "Walang napiling deck",
+        "body": "Magdagdag ng deck para i-set up ang mga key nito."
+      }
+    },
+    "key": {
+      "empty": "Walang laman",
+      "aria": "Key {number}: {label}",
+      "lit": "(nakailaw)",
+      "title": "Key {number}",
+      "action": "Kapag pinindot",
+      "light": "Pailawin ang key habang naka-on ito",
+      "hold": "I-hold nang isang segundo para mag-trigger",
+      "holdHelp": "Para walang mangyari kapag napindot lang nang hindi sadya.",
+      "test": "I-test ang key na ito",
+      "tested": "Na-test ang key. Gumana ang action.",
+      "testOffline": "Offline ang deck.",
+      "clear": "I-clear ang key na ito"
+    },
+    "add": {
+      "step1": "Step 1 ng 2",
+      "step2": "Step 2 ng 2",
+      "title": {
+        "type": "Magdagdag ng deck",
+        "streamDeck": "Magdagdag ng button deck",
+        "midi": "Magdagdag ng MIDI controller"
+      },
+      "found": "{count, plural, other {May nahanap na # deck na hindi pa naidadagdag.}}",
+      "none": "Walang nahanap na hindi pa naidadagdag.",
+      "this": "Idagdag ang {name}",
+      "scanning": "Nag-i-scan ng USB at Bluetooth…",
+      "noneTitle": "Walang nahanap na deck",
+      "noneCable": "I-check ang cable, o sumubok ng ibang USB port.",
+      "noneOtherApps": "Isara ang ibang app na baka gumagamit sa deck, tapos mag-scan ulit.",
+      "thisShort": "Idagdag ang deck na ito",
+      "another": "Pumili ng ibang uri",
+      "help": {
+        "streamDeck": "Wala sa listahan? I-install ang StreamGG plugin sa Stream Deck app, tapos buksan ito.",
+        "midi": "Wala sa listahan? Isaksak ang controller."
+      }
+    },
+    "transport": {
+      "streamDeck": {
+        "starting": "Sinisimulan ang paghihintay ng mga button deck…",
+        "ready": "Naghihintay ng mga button deck.",
+        "unavailable": "Hindi mabuksan ng StreamGG ang port na kinokonektahan ng mga button deck. Baka ginagamit ito ng ibang app."
+      },
+      "midi": {
+        "starting": "Naghahanap ng mga MIDI controller…",
+        "ready": "Naghahanap ng mga MIDI controller.",
+        "unavailable": "Hindi available ang MIDI sa computer na ito."
+      }
+    },
+    "remove": {
+      "title": "Alisin ang {name}?",
+      "body": "Ide-delete ang mga profile at key nito. Puwede mong idagdag ulit ang deck, pero ise-set up mo ang mga key nito mula sa umpisa.",
+      "confirm": "Alisin ang deck"
+    }
+  },
+  "advanced": {
+    "title": "Advanced",
+    "note": "Tama na ang defaults para sa karamihan ng stream.",
+    "performance": {
+      "title": "Performance",
+      "priority": {
+        "label": "Process priority",
+        "help": "Kapag mas mataas, smooth pa rin ang stream kahit mabigat ang game.",
+        "aboveNormal": "Above normal",
+        "normal": "Normal",
+        "high": "High"
+      },
+      "widgetAcceleration": {
+        "label": "Hardware acceleration para sa widgets",
+        "help": "Ginagamit ng mga TipGG widget at browser source."
+      },
+      "pauseWidgets": "I-pause ang widgets sa mga scene na hindi on air"
+    },
+    "color": {
+      "title": "Kulay",
+      "format": "Color format",
+      "space": "Color space",
+      "range": {
+        "label": "Color range",
+        "limited": "Limited",
+        "full": "Full"
+      }
+    },
+    "network": {
+      "title": "Network",
+      "label": "Ipadala ang stream gamit ang",
+      "default": "Default na koneksyon",
+      "ethernet": "Ethernet",
+      "wifi": "Wi-Fi"
+    },
+    "diagnostics": {
+      "title": "Diagnostics",
+      "stats": {
+        "label": "Ipakita ang stats sa top bar",
+        "help": "Bitrate, dropped frames, at CPU habang live."
+      }
+    },
+    "reset": {
+      "title": "I-reset",
+      "all": {
+        "label": "I-reset ang lahat ng settings",
+        "help": "Mananatili ang mga scene, source, at account. Babalik sa default ang lahat ng nasa Settings.",
+        "action": "I-reset ang settings",
+        "confirmTitle": "I-reset ang lahat ng settings?",
+        "confirmBody": "Babalik sa default ang bawat settings screen, pati ang hotkeys. Hindi na ito mababawi."
+      },
+      "signOut": {
+        "label": "Mag-sign out sa lahat sa device na ito",
+        "help": "Kakalimutan ang bawat naka-save na stream key at magsa-sign out sa TipGG dito. Mananatili ang mga destination mo at ang TipGG balance mo.",
+        "action": "Mag-sign out sa lahat ng account",
+        "none": "Walang isa-sign out: walang naka-save na stream key at hindi naka-sign in ang TipGG.",
+        "confirmTitle": "Mag-sign out sa {count, plural, other {# account}} sa device na ito?",
+        "confirmBody": "Kakailanganin mong i-paste ang mga stream key mo at mag-sign in ulit sa TipGG bago ka mag-live."
+      }
+    }
+  },
+  "tipgg": {
+    "title": "TipGG at mga account"
+  },
+  "unavailable": "Hindi available sa build na ito"
+}

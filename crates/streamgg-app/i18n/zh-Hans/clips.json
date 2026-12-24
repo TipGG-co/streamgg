@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "媒体库",
+    "clips": "片段",
+    "recordings": "录像"
+  },
+  "search": {
+    "label": "按名称搜索",
+    "placeholder": "按名称搜索",
+    "scope": "搜索整个媒体库。"
+  },
+  "common": {
+    "loading": "正在加载媒体库",
+    "dismiss": "关闭",
+    "showMore": "显示更多",
+    "showing": "显示 {shown} 个，共 {total} 个",
+    "noMatch": {
+      "title": "没有匹配结果",
+      "body": "没有名称包含“{query}”的片段或录像。请清除搜索。"
+    },
+    "loadError": {
+      "title": "无法读取媒体库",
+      "retry": "重试"
+    },
+    "fileFacts": {
+      "size": "大小",
+      "created": "保存时间",
+      "path": "文件"
+    },
+    "sizeUnknown": "大小未知",
+    "dateUnknown": "日期未知",
+    "moreFailed": "无法加载更多：{message}",
+    "retry": "重试"
+  },
+  "library": {
+    "title": "片段",
+    "clip": "保存片段",
+    "clipWithKey": "保存片段（{key}）",
+    "saving": "正在保存…",
+    "saved": "片段已保存到 {path}。",
+    "clipError": {
+      "title": "片段未保存",
+      "mediaBackend": "回放缓存需要媒体引擎，因此无法保存片段。",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "还没有片段",
+      "bodyWithKey": "按“保存片段”或 {key}，保存直播的最后一段画面。",
+      "body": "按“保存片段”，保存直播的最后一段画面。"
+    },
+    "card": {
+      "thumbnail": "正在加载预览…",
+      "open": "重命名和详情",
+      "delete": "删除片段 {name}"
+    }
+  },
+  "recordings": {
+    "title": "录像",
+    "empty": {
+      "title": "还没有录像",
+      "body": "直播的录像会显示在这里。你可以在“开始直播”页面或用录制快捷键开始录制。"
+    },
+    "columns": {
+      "name": "名称",
+      "saved": "保存时间",
+      "size": "大小",
+      "actions": "操作"
+    },
+    "makeClip": "制作片段",
+    "delete": "删除录像 {name}",
+    "settings": "打开录制设置",
+    "footer": "所有录像都保存在你在“设置”中指定的位置。",
+    "keep": {
+      "label": "保留录像",
+      "forever": "直到我手动删除"
+    },
+    "drive": {
+      "title": "录像磁盘",
+      "unavailable": "剩余空间和保留时长设置暂不可用。"
+    },
+    "deleteLabel": "删除"
+  },
+  "delete": {
+    "clipTitle": "要删除此片段吗？",
+    "recordingTitle": "要删除此录像吗？",
+    "body": "“{name}”会从媒体库中移除，其文件也会从磁盘中删除：{path}。此操作无法撤销。",
+    "confirm": "永久删除",
+    "cancel": "保留",
+    "failed": "“{name}”未删除：{message}"
+  },
+  "editor": {
+    "title": "剪辑与导出",
+    "back": "显示所有片段",
+    "empty": {
+      "title": "没有打开的片段",
+      "body": "从媒体库中选择一个片段或录像，在这里打开。",
+      "action": "前往片段"
+    },
+    "unavailable": "此版本还不能更改画面比例：导出时会保留录制时的画面和声音。",
+    "name": {
+      "label": "标题",
+      "error": "无法保存标题：{message}"
+    },
+    "trim": {
+      "label": "剪辑",
+      "play": "播放片段",
+      "start": "在此设为开头",
+      "end": "在此设为结尾",
+      "pause": "暂停",
+      "scrub": "播放头",
+      "position": "{at} / {length}",
+      "range": "从 {start} 到 {end}（{length}）"
+    },
+    "shape": {
+      "label": "画面比例",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "竖屏布局"
+    },
+    "sound": {
+      "label": "此片段中的声音",
+      "mic": "麦克风",
+      "game": "游戏",
+      "alerts": "打赏提醒",
+      "music": "音乐"
+    },
+    "quality": {
+      "label": "质量"
+    },
+    "export": "导出片段",
+    "previewLoading": "正在加载画面…",
+    "previewNote": "预览是播放头处的静态画面：播放时每秒约四张，没有声音。导出的文件包含所有帧和声音。",
+    "previewError": {
+      "missing": "文件已不在原处：{path}。它已被移动或删除；请打开其他片段。",
+      "noVideo": "此文件没有可显示的画面。你仍可以剪辑和导出。",
+      "failed": "无法读取此文件的画面：文件可能不完整，或此版本无法解码它的视频格式。"
+    },
+    "exporting": "正在导出…",
+    "exported": "已保存为新片段：{path}",
+    "exportError": "片段未导出：{message}"
+  }
+}

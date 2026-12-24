@@ -1,0 +1,185 @@
+{
+  "welcome": {
+    "title": "Selamat datang",
+    "step": "Langkah {current} dari {total}",
+    "heading": "Yuk, siap live.",
+    "body": "Masuk dengan TipGG, dan alert tip, target, dan chat-mu siap sebelum streaming pertama. Atau lewati saja: StreamGG berfungsi penuh tanpa akun.",
+    "continueWithout": "Lanjut tanpa TipGG",
+    "signedIn": "Kamu sudah masuk ke TipGG.",
+    "signedInAs": "Masuk sebagai {handle}.",
+    "continue": "Lanjut",
+    "steps": {
+      "label": "Langkah penyiapan",
+      "account": "Akun",
+      "destination": "Tempat streaming",
+      "autoSetup": "Penyiapan otomatis",
+      "layout": "Tata letak awal",
+      "done": "selesai"
+    },
+    "skip": "Lewati penyiapan dan buka studio",
+    "saveFailed": "Gagal menyimpan bahwa penyiapan awal selesai. {message}",
+    "preview": {
+      "example": "Contoh",
+      "goal": "Dana mic baru",
+      "tip": "TIP BARU",
+      "message": "GG bang, push Mythic malam ini!",
+      "chat1": "savage tadi gila",
+      "chat2": "lakas idol!",
+      "onAir": "ON AIR"
+    }
+  },
+  "autoSetup": {
+    "title": "Penyiapan otomatis",
+    "steps": {
+      "label": "Langkah penyiapan",
+      "account": "Akun",
+      "destination": "Tempat kamu siaran",
+      "autoSetup": "Penyiapan otomatis",
+      "layout": "Tata letak awal"
+    },
+    "step": "Langkah 3 dari 4",
+    "again": "Tes ulang",
+    "manual": "Atur sendiri (membuka Pengaturan)",
+    "skip": "Lewati penyiapan dan buka studio",
+    "back": "Kembali",
+    "heading": "Penyiapan otomatis",
+    "detecting": "Memeriksa encoder dan kecepatan upload. Butuh sekitar 10 detik…",
+    "hardware": "Kartu grafismu bisa meng-encode siaran, jadi StreamGG memakainya dengan kualitas penuh dan CPU tetap untuk game.",
+    "software": "Encoder kartu grafis tidak ditemukan. StreamGG akan memakai encoder software bawaan sistem dengan pengaturan lebih ringan supaya komputermu kuat.",
+    "noEncoder": "Tidak ada encoder video yang bisa dipakai di komputer ini, jadi StreamGG belum bisa siaran atau merekam. Periksa driver kartu grafismu.",
+    "failed": "Penyiapan otomatis tidak bisa memeriksa encoder. {message}",
+    "checks": {
+      "title": "Rekomendasi untuk komputer ini",
+      "encoder": "Encoder",
+      "video": "Resolusi",
+      "videoValue": "{width}×{height} · {fps} fps",
+      "bitrate": "Bitrate video",
+      "bitrateValue": "{kbps, number} kbps",
+      "upload": "Kecepatan upload",
+      "uploadValue": "{mbps, number} Mbps",
+      "uploadUnknown": "Tidak terukur",
+      "capPlatform": "Upload-mu sebenarnya cukup untuk lebih, tapi {platform} menerima paling tinggi {kbps, number} kbps, jadi bitrate berhenti di situ.",
+      "capUsual": "Upload-mu sebenarnya cukup untuk lebih, tapi belum ada tujuan siaran, jadi bitrate tetap {kbps, number} kbps, yang diterima semua platform.",
+      "capSoftware": "Upload-mu sebenarnya cukup untuk lebih, tapi encoder software sistem paling kuat {kbps, number} kbps, jadi bitrate berhenti di situ."
+    },
+    "reason": "Kecepatan upload diukur dengan mengirim data uji ke tes kecepatan publik Cloudflare. Kalau siaranmu patah-patah, turunkan bitrate. Semuanya bisa diubah nanti di Pengaturan › Output.",
+    "apply": "Terapkan dan lanjut",
+    "saveFailed": "Pengaturan tidak bisa disimpan: {message}",
+    "continue": "Lanjut tanpa perubahan",
+    "uploadFailed": "Tes kecepatan upload tidak bisa dihubungi, jadi dipakai bitrate yang umum.",
+    "uploadSlow": "Upload-mu sangat lambat untuk siaran. Siaran bisa patah-patah walau di pengaturan terendah."
+  },
+  "platforms": {
+    "title": "Tempat kamu siaran",
+    "step": "Langkah 2 dari 4",
+    "heading": "Di mana kamu siaran?",
+    "body": "Platform datang lewat akun TipGG-mu. Hubungkan di sana dan StreamGG mengirim siaran ke tiap platform. Pilih lebih dari satu untuk siaran bersamaan.",
+    "skip": "Lanjut tanpa platform",
+    "manual": "Tambah server dan kunci",
+    "skipHeader": "Lewati penyiapan dan buka studio",
+    "back": "Kembali",
+    "continue": "Lanjut ke auto-setup",
+    "loading": "Memeriksa platformmu",
+    "loadError": "Platformmu tidak bisa diperiksa",
+    "loadErrorBody": "Mulai ulang StreamGG dan coba lagi. Kamu tetap bisa melewati langkah ini dan menambah tujuan di Pengaturan › Stream.",
+    "summary": {
+      "none": "Belum ada yang terhubung. Kamu tetap bisa menyiapkan dan menghubungkan nanti.",
+      "some": "{count, plural, other {Siaran ke # platform sekaligus.}}"
+    }
+  },
+  "layout": {
+    "title": "Tata letak awal",
+    "step": "Langkah 4 dari 4",
+    "heading": "Pilih tata letak awal.",
+    "body": "Masing-masing sudah berisi scene yang siap pakai. Semuanya bisa dipindah, diganti nama, atau dihapus nanti.",
+    "group": "Tata letak awal",
+    "selected": "Dipilih",
+    "scenes": "{count, plural, other {# scene}}",
+    "steps": {
+      "label": "Langkah penyiapan",
+      "account": "Akun",
+      "destination": "Tempat kamu siaran",
+      "autoSetup": "Penyiapan otomatis",
+      "layout": "Tata letak awal"
+    },
+    "layouts": {
+      "game": {
+        "name": "Gameplay",
+        "note": "Game layar penuh, kamera di pojok. Cocok untuk MLBB, Valorant, dan malam ranked lainnya."
+      },
+      "chat": {
+        "name": "Ngobrol santai",
+        "note": "Kamera layar penuh dengan chat di samping. Cocok untuk siaran ngobrol dan reaksi."
+      },
+      "phone": {
+        "name": "Game ponsel",
+        "note": "Layar ponsel di tengah, kamera dan widget di samping. Dibuat untuk game mobile."
+      },
+      "blank": {
+        "name": "Kanvas kosong",
+        "note": "Satu scene kosong. Susun semuanya sendiri."
+      },
+      "import": {
+        "name": "Impor setup-ku",
+        "note": "Bawa scene, source, dan filter audiomu dari OBS atau Streamlabs."
+      }
+    },
+    "boxes": {
+      "game": "Game",
+      "cam": "Kam",
+      "camera": "Kamera",
+      "phone": "Ponsel",
+      "alert": "Alert",
+      "goal": "Target",
+      "chat": "Chat",
+      "import": "OBS · Streamlabs"
+    },
+    "names": {
+      "starting": "Segera mulai",
+      "brb": "Segera kembali",
+      "ending": "Penutup",
+      "cameraOnly": "Hanya kamera",
+      "gameplay": "Gameplay",
+      "chatting": "Ngobrol santai",
+      "phoneGame": "Game ponsel",
+      "scene": "Scene",
+      "game": "Game",
+      "camera": "Kamera",
+      "phoneScreen": "Layar ponsel"
+    },
+    "widgets": {
+      "title": "Widget TipGG yang ditempatkan untukmu",
+      "alert": {
+        "name": "Tip Alert",
+        "note": "Muncul saat ada tip"
+      },
+      "goal": {
+        "name": "Tip Goal",
+        "note": "Targetmu dan sudah sejauh mana"
+      },
+      "chat": {
+        "name": "Live Chat",
+        "note": "Semua platform dalam satu kotak"
+      },
+      "ticker": {
+        "name": "Tip Terbaru",
+        "note": "Strip di bagian bawah"
+      },
+      "signedOut": "Masuk dengan TipGG agar widget ditempatkan untukmu. Sebelum itu widget dilewati.",
+      "loading": "Memeriksa widget TipGG-mu…",
+      "failed": "Tidak bisa menghubungi TipGG untuk membaca widgetmu, jadi widget dilewati. Tambahkan nanti dari Tambah sumber.",
+      "help": "Widget yang dicentang ditaruh di scene utamamu dengan ukurannya sendiri. Kamu bisa memindahkan atau menghapusnya nanti.",
+      "notLinked": "Belum ada link overlay: buat di TipGG Stream Studio",
+      "noAlert": "Belum ada alert tip dengan link overlay. Buat di TipGG Stream Studio; alert akan muncul di sini saat kamu kembali.",
+      "openStudio": "Buka TipGG Stream Studio"
+    },
+    "summary": "{layout}: {scenes}, {widgets, plural, =0 {tanpa widget TipGG} other {dengan # widget TipGG}}. Siap kapan pun kamu siap.",
+    "back": "Kembali",
+    "open": "Buka studio",
+    "building": "Menyusun scene-mu…",
+    "failed": "Tidak bisa menyusun tata letak. {message}",
+    "skip": "Lewati penyiapan dan buka studio",
+    "import": "Impor setup-ku",
+    "importSummary": "Berikutnya, pilih koleksi scene OBS atau Streamlabs yang mau dibawa."
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "welcome": {
+    "title": "Welcome",
+    "step": "Step {current} of {total}",
+    "heading": "Let’s get you live.",
+    "body": "Sign in with TipGG and your tip alerts, goal and chat are ready before your first stream.",
+    "continueWithout": "Continue without TipGG",
+    "signedIn": "You are signed in to TipGG.",
+    "signedInAs": "Signed in as {handle}.",
+    "continue": "Continue",
+    "steps": {
+      "label": "Setup steps",
+      "account": "Account",
+      "destination": "Where you stream",
+      "autoSetup": "Auto-setup",
+      "layout": "Starting layout",
+      "done": "done"
+    },
+    "skip": "Skip setup and open the studio",
+    "saveFailed": "Could not save that first run is done. {message}",
+    "preview": {
+      "example": "Example",
+      "goal": "New mic fund",
+      "tip": "NEW TIP",
+      "message": "GG bang, push Mythic malam ini!",
+      "chat1": "savage tadi gila",
+      "chat2": "lakas idol!",
+      "onAir": "ON AIR"
+    }
+  },
+  "autoSetup": {
+    "title": "Auto-setup",
+    "steps": {
+      "label": "Setup steps",
+      "account": "Account",
+      "destination": "Where you stream",
+      "autoSetup": "Auto-setup",
+      "layout": "Starting layout"
+    },
+    "step": "Step 3 of 4",
+    "again": "Test again",
+    "manual": "Set them myself (opens Settings)",
+    "skip": "Skip setup and open the studio",
+    "back": "Go back",
+    "heading": "Auto-setup",
+    "detecting": "Checking your encoder and upload speed. This takes about 10 seconds…",
+    "hardware": "Your graphics card can encode the stream, so StreamGG uses it at full quality and your games keep the CPU.",
+    "software": "No graphics card encoder was found. StreamGG will use the system’s software encoder at a lighter setting so your computer keeps up.",
+    "noEncoder": "No video encoder works on this computer, so StreamGG can’t stream or record yet. Check your graphics drivers.",
+    "failed": "Auto-setup couldn’t check your encoder. {message}",
+    "checks": {
+      "title": "Recommended for this computer",
+      "encoder": "Encoder",
+      "video": "Resolution",
+      "videoValue": "{width}×{height} · {fps} fps",
+      "bitrate": "Video bitrate",
+      "bitrateValue": "{kbps, number} kbps",
+      "upload": "Upload speed",
+      "uploadValue": "{mbps, number} Mbps",
+      "uploadUnknown": "Not measured",
+      "capPlatform": "Your upload could carry more, but {platform} takes at most {kbps, number} kbps, so the bitrate stops there.",
+      "capUsual": "Your upload could carry more, but no destination is set up yet, so the bitrate stays at {kbps, number} kbps, what every platform takes.",
+      "capSoftware": "Your upload could carry more, but the system’s software encoder keeps up at {kbps, number} kbps at most, so the bitrate stops there."
+    },
+    "reason": "Upload speed is measured by sending test data to Cloudflare’s public speed test. If your stream stutters, lower the bitrate. Everything can be changed later in Settings › Output.",
+    "apply": "Apply and continue",
+    "saveFailed": "Couldn’t save the settings: {message}",
+    "continue": "Continue without changes",
+    "uploadFailed": "The upload speed test couldn’t be reached, so a usual bitrate was picked.",
+    "uploadSlow": "Your upload is very slow for streaming. The stream may stutter even at the lowest setting."
+  },
+  "platforms": {
+    "title": "Where you stream",
+    "step": "Step 2 of 4",
+    "heading": "Where do you stream?",
+    "body": "Platforms come through your TipGG account. Connect them there and StreamGG sends your stream to each one. Pick more than one to go live on all of them together.",
+    "skip": "Continue without a platform",
+    "manual": "Add a server and key",
+    "skipHeader": "Skip setup and open the studio",
+    "back": "Go back",
+    "continue": "Continue to auto-setup",
+    "loading": "Checking your platforms",
+    "loadError": "Could not check your platforms",
+    "loadErrorBody": "Restart StreamGG and try again. You can still skip this step and add a destination in Settings › Stream.",
+    "summary": {
+      "none": "Nothing connected yet. You can still set up and connect later.",
+      "some": "{count, plural, one {Going live on # platform.} other {Going live on # platforms at once.}}"
+    }
+  },
+  "layout": {
+    "title": "Starting layout",
+    "step": "Step 4 of 4",
+    "heading": "Pick a starting layout.",
+    "body": "Each one comes with scenes already built. Everything can be moved, renamed or removed later.",
+    "group": "Starting layout",
+    "selected": "Selected",
+    "scenes": "{count, plural, one {# scene} other {# scenes}}",
+    "steps": {
+      "label": "Setup steps",
+      "account": "Account",
+      "destination": "Where you stream",
+      "autoSetup": "Auto-setup",
+      "layout": "Starting layout"
+    },
+    "layouts": {
+      "game": {
+        "name": "Gameplay",
+        "note": "Game full screen, camera in the corner. Best for MLBB, Valorant and other ranked nights."
+      },
+      "chat": {
+        "name": "Just chatting",
+        "note": "Camera full frame with chat beside you. Good for talk streams and reactions."
+      },
+      "phone": {
+        "name": "Phone game",
+        "note": "Phone screen in the middle, camera and widgets at the sides. Made for mobile titles."
+      },
+      "blank": {
+        "name": "Empty canvas",
+        "note": "One empty scene. Build everything yourself."
+      },
+      "import": {
+        "name": "Import my setup",
+        "note": "Bring your scenes, sources and audio filters from OBS or Streamlabs."
+      }
+    },
+    "boxes": {
+      "game": "Game",
+      "cam": "Cam",
+      "camera": "Camera",
+      "phone": "Phone",
+      "alert": "Alert",
+      "goal": "Goal",
+      "chat": "Chat",
+      "import": "OBS · Streamlabs"
+    },
+    "names": {
+      "starting": "Starting soon",
+      "brb": "Be right back",
+      "ending": "Ending",
+      "cameraOnly": "Camera only",
+      "gameplay": "Gameplay",
+      "chatting": "Just chatting",
+      "phoneGame": "Phone game",
+      "scene": "Scene",
+      "game": "Game",
+      "camera": "Camera",
+      "phoneScreen": "Phone screen"
+    },
+    "widgets": {
+      "title": "TipGG widgets to place for you",
+      "alert": {
+        "name": "Tip Alert",
+        "note": "Pops up when a tip lands"
+      },
+      "goal": {
+        "name": "Tip Goal",
+        "note": "Your goal and how far along it is"
+      },
+      "chat": {
+        "name": "Live Chat",
+        "note": "All platforms in one box"
+      },
+      "ticker": {
+        "name": "Recent Tips",
+        "note": "A strip along the bottom"
+      },
+      "signedOut": "Sign in with TipGG to have widgets placed for you. Until then they are skipped.",
+      "loading": "Checking your TipGG widgets…",
+      "failed": "Could not reach TipGG to read your widgets, so they are skipped. Add them later from Add source.",
+      "help": "Ticked widgets go in your main scene at their own size. You can move or remove them later.",
+      "notLinked": "No overlay link yet: make one in TipGG Stream Studio",
+      "noAlert": "No tip alert with an overlay link yet. Make one in TipGG Stream Studio; it shows up here when you come back.",
+      "openStudio": "Open TipGG Stream Studio"
+    },
+    "summary": "{layout}: {scenes} with {widgets, plural, =0 {no TipGG widgets} one {# TipGG widget} other {# TipGG widgets}}. Ready when you are.",
+    "back": "Go back",
+    "open": "Open the studio",
+    "building": "Building your scenes…",
+    "failed": "Could not build the layout. {message}",
+    "skip": "Skip setup and open the studio",
+    "import": "Import my setup",
+    "importSummary": "Next, pick the OBS or Streamlabs scene collection to bring in."
+  }
+}

@@ -1,0 +1,110 @@
+name: ci
+
+# Run once per change (the PR, then main), never twice for a branch that also has a PR, and not for
+# docs-only changes.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md"]
+  pull_request:
+    paths-ignore: ["**/*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Licences, sources and bans of the Rust dependencies (deny.toml): no GPL, AGPL or LGPL crate,
+  # crates.io only. It reads Cargo.lock and the manifests and builds nothing, so it needs neither
+  # FFmpeg nor a desktop. Advisories are checked weekly instead (advisories.yml).
+  deny:
+    name: cargo deny
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          command: check
+          command-arguments: bans licenses sources
+
+  check:
+    name: check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      # The native engine links FFmpeg (ADR 0008), so every cargo step below needs it. On macOS
+      # the script builds it from the pinned release tarball, on Windows it downloads the pinned
+      # LGPL build; both are cached on the script, which holds the pins.
+      - name: Cache FFmpeg
+        uses: actions/cache@v6
+        with:
+          path: third_party/ffmpeg/dist
+          key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/fetch-ffmpeg.sh') }}
+
+      - name: Fetch FFmpeg
+        shell: bash
+        run: scripts/fetch-ffmpeg.sh
+
+      # The RTMP server the streaming part of native_outputs sends to, in the runner's temp
+      # folder; the test starts, kills and restarts it itself. macOS only: the fetch script has
+      # no Windows pin yet.
+      - name: Fetch MediaMTX
+        if: runner.os == 'macOS'
+        run: |
+          scripts/fetch-mediamtx.sh "$RUNNER_TEMP/mediamtx"
+          echo "STREAMGG_TEST_MEDIAMTX=$RUNNER_TEMP/mediamtx/mediamtx" >> "$GITHUB_ENV"
+
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      # The release tool that signs update packages, which the app build leaves out.
+      - run: cargo clippy -p streamgg-app --features signer --bin sign-update -- -D warnings
+      - name: Test
+        if: runner.os == 'macOS'
+        run: cargo test --workspace
+
+      # The engine's integration tests need a signed-in desktop session with a graphics adapter
+      # (CLAUDE.md, Testing). The hosted runner draws on Microsoft Basic Render Driver, which has no
+      # video processor to feed an encoder, so they are only built here and run on a real desktop.
+      - name: Test (Windows)
+        if: runner.os == 'Windows'
+        run: cargo test --workspace --exclude streamgg-engine
+      - name: Test the engine library (Windows)
+        if: runner.os == 'Windows'
+        run: cargo test -p streamgg-engine --lib
+      - name: Build the engine's integration tests (Windows)
+        if: runner.os == 'Windows'
+        run: cargo test -p streamgg-engine --tests --no-run
+
+      # The GPUI app packages the way the release job packages it (packaging/README.md): debug,
+      # ad-hoc signed on macOS, no updater key. The packager is pinned; rust-cache keeps the binary.
+      # Packaging is the slowest step; release.yml packages every tag, so PRs skip it.
+      - name: Install cargo-packager
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: cargo packager --version 2>/dev/null | grep -q " 0.11.8" || cargo install cargo-packager --locked --version 0.11.8
+      - name: Package the GPUI app
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          cargo build -p streamgg-app
+          # The licence notices the packages carry (packaging/README.md).
+          py=$(command -v python3 || command -v python)
+          "$py" -I scripts/third-party-notices.py
+          if [ "$RUNNER_OS" = macOS ]; then formats=app; else formats=nsis; fi
+          cargo packager -p streamgg-app -f "$formats" --out-dir "$GITHUB_WORKSPACE/target/packages"

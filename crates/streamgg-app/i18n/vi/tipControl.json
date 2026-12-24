@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "Điều khiển tip",
+    "signedOutTitle": "Đăng nhập để xem tip của bạn",
+    "signedOutBody": "Tip từ TipGG sẽ hiện ở đây khi bạn stream. Bạn vẫn có thể stream mà không cần đăng nhập.",
+    "totals": {
+      "title": "Tip trong phiên này",
+      "count": "{count} tip",
+      "none": "Chưa nhận được gì",
+      "capped": "Tổng chỉ tính {max} tip mới nhất."
+    },
+    "list": {
+      "title": "Tip đang đến",
+      "label": "Tip đang đến, mới nhất trước",
+      "emptyTitle": "Chưa có tip nào",
+      "emptyOnline": "Tip mới hiện ở đây ngay khi TipGG xác nhận.",
+      "emptyOffline": "Tip sẽ hiện ở đây khi StreamGG kết nối với TipGG.",
+      "anonymous": "Ẩn danh",
+      "announce": "Tip mới từ {name}: {amount}"
+    },
+    "media": {
+      "title": "Mediashare"
+    },
+    "controls": {
+      "title": "Điều khiển alert",
+      "pause": "Tạm dừng mọi alert",
+      "replay": "Phát lại alert gần nhất",
+      "skip": "Bỏ qua alert hiện tại",
+      "skipVideo": "Bỏ qua video Mediashare",
+      "disabled": "Chưa dùng được: TipGG chưa cho StreamGG phát lại, bỏ qua hay tạm dừng alert, hoặc điều khiển Mediashare."
+    }
+  }
+}

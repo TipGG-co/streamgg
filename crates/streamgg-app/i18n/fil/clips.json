@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "Library",
+    "clips": "Clips",
+    "recordings": "Recordings"
+  },
+  "search": {
+    "label": "Maghanap ayon sa pangalan",
+    "placeholder": "Maghanap ayon sa pangalan",
+    "scope": "Hinahanap sa buong library."
+  },
+  "common": {
+    "loading": "Nilo-load ang library",
+    "dismiss": "Isara",
+    "showMore": "Magpakita pa",
+    "showing": "Ipinapakita ang {shown} sa {total}",
+    "noMatch": {
+      "title": "Walang tumugma",
+      "body": "Walang clip o recording na may “{query}” sa pangalan. I-clear ang search."
+    },
+    "loadError": {
+      "title": "Hindi mabasa ang library",
+      "retry": "Subukan ulit"
+    },
+    "fileFacts": {
+      "size": "Laki",
+      "created": "Na-save",
+      "path": "File"
+    },
+    "sizeUnknown": "Hindi alam ang laki",
+    "dateUnknown": "Hindi alam ang petsa",
+    "moreFailed": "Hindi makapag-load ng iba pa: {message}",
+    "retry": "Subukan ulit"
+  },
+  "library": {
+    "title": "Clips",
+    "clip": "I-clip",
+    "clipWithKey": "I-clip ({key})",
+    "saving": "Sine-save…",
+    "saved": "Na-save ang clip sa {path}.",
+    "clipError": {
+      "title": "Hindi na-save ang clip",
+      "mediaBackend": "Kailangan ng replay buffer ang media engine, kaya walang na-save na clip.",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "Wala pang clip",
+      "bodyWithKey": "Pindutin ang I-clip o {key} para i-save ang mga huling sandali ng stream mo.",
+      "body": "Pindutin ang I-clip para i-save ang mga huling sandali ng stream mo."
+    },
+    "card": {
+      "thumbnail": "Nilo-load ang preview…",
+      "open": "I-rename at mga detalye",
+      "delete": "I-delete ang clip na {name}"
+    }
+  },
+  "recordings": {
+    "title": "Recordings",
+    "empty": {
+      "title": "Wala pang recording",
+      "body": "Dito lalabas ang mga recording ng mga stream mo. Magsimula ng isa sa Mag-live screen o gamit ang recording hotkey mo."
+    },
+    "columns": {
+      "name": "Pangalan",
+      "saved": "Na-save",
+      "size": "Laki",
+      "actions": "Actions"
+    },
+    "makeClip": "Gumawa ng clip",
+    "delete": "I-delete ang recording na {name}",
+    "settings": "Buksan ang recording settings",
+    "footer": "Sine-save ang bawat recording sa lugar na itinakda mo sa Settings.",
+    "keep": {
+      "label": "Panatilihin ang recordings",
+      "forever": "Hanggang i-delete ko"
+    },
+    "drive": {
+      "title": "Drive ng recording",
+      "unavailable": "Hindi pa available ang libreng space at ang settings kung gaano katagal pananatilihin."
+    },
+    "deleteLabel": "I-delete"
+  },
+  "delete": {
+    "clipTitle": "I-delete ang clip na ito?",
+    "recordingTitle": "I-delete ang recording na ito?",
+    "body": "Aalisin ang “{name}” sa library at ide-delete ang file nito sa disk mo: {path}. Hindi na ito mababawi.",
+    "confirm": "Permanenteng i-delete",
+    "cancel": "Huwag i-delete",
+    "failed": "Hindi na-delete ang “{name}”: {message}"
+  },
+  "editor": {
+    "title": "I-trim at i-export",
+    "back": "Ipakita ang lahat ng clip",
+    "empty": {
+      "title": "Walang nakabukas na clip",
+      "body": "Pumili ng clip sa library o ng recording para buksan dito.",
+      "action": "Pumunta sa clips"
+    },
+    "unavailable": "Wala pa sa build na ito ang pagpapalit ng hugis: pinapanatili ng export ang picture at sound kung paano na-record.",
+    "name": {
+      "label": "Title",
+      "error": "Hindi na-save ang title: {message}"
+    },
+    "trim": {
+      "label": "I-trim",
+      "play": "I-play ang clip",
+      "start": "Dito ang simula",
+      "end": "Dito ang dulo",
+      "pause": "I-pause",
+      "scrub": "Playhead",
+      "position": "{at} sa {length}",
+      "range": "Mula {start} hanggang {end} ({length})"
+    },
+    "shape": {
+      "label": "Hugis",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "Vertical layout"
+    },
+    "sound": {
+      "label": "Sound sa clip na ito",
+      "mic": "Mic",
+      "game": "Game",
+      "alerts": "Mga tip alert",
+      "music": "Music"
+    },
+    "quality": {
+      "label": "Quality"
+    },
+    "export": "I-export ang clip",
+    "previewLoading": "Nilo-load ang picture…",
+    "previewNote": "Still image sa playhead ang preview: mga apat bawat segundo habang nagpe-play, at walang sound. Kumpleto ang lahat ng frame at ang sound sa export.",
+    "previewError": {
+      "missing": "Wala na roon ang file: {path}. Inilipat o na-delete ito; magbukas ng ibang clip.",
+      "noVideo": "Walang picture na maipapakita ang file na ito. Puwede mo pa rin itong i-trim at i-export.",
+      "failed": "Hindi mabasa ang picture mula sa file na ito: baka putol ito, o hindi kayang i-decode ng build na ito ang video format nito."
+    },
+    "exporting": "Ine-export…",
+    "exported": "Na-save bilang bagong clip: {path}",
+    "exportError": "Hindi na-export ang clip: {message}"
+  }
+}

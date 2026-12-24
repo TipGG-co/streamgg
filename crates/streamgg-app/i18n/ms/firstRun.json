@@ -1,0 +1,185 @@
+{
+  "welcome": {
+    "title": "Selamat datang",
+    "step": "Langkah {current} daripada {total}",
+    "heading": "Jom mula live.",
+    "body": "Log masuk dengan TipGG dan alert tip, goal serta chat anda sedia sebelum stream pertama.",
+    "continueWithout": "Teruskan tanpa TipGG",
+    "signedIn": "Anda sudah log masuk ke TipGG.",
+    "signedInAs": "Dilog masuk sebagai {handle}.",
+    "continue": "Teruskan",
+    "steps": {
+      "label": "Langkah persediaan",
+      "account": "Akaun",
+      "destination": "Tempat anda stream",
+      "autoSetup": "Persediaan auto",
+      "layout": "Susun atur awal",
+      "done": "selesai"
+    },
+    "skip": "Langkau persediaan dan buka studio",
+    "saveFailed": "Tidak dapat menyimpan bahawa persediaan pertama sudah selesai. {message}",
+    "preview": {
+      "example": "Contoh",
+      "goal": "Tabung mik baharu",
+      "tip": "TIP BAHARU",
+      "message": "GG bang, push Mythic malam ni!",
+      "chat1": "savage tadi gila",
+      "chat2": "lakas idol!",
+      "onAir": "KE UDARA"
+    }
+  },
+  "autoSetup": {
+    "title": "Persediaan auto",
+    "steps": {
+      "label": "Langkah persediaan",
+      "account": "Akaun",
+      "destination": "Tempat anda stream",
+      "autoSetup": "Persediaan auto",
+      "layout": "Susun atur awal"
+    },
+    "step": "Langkah 3 daripada 4",
+    "again": "Uji semula",
+    "manual": "Tetapkan sendiri (membuka Tetapan)",
+    "skip": "Langkau persediaan dan buka studio",
+    "back": "Kembali",
+    "heading": "Persediaan auto",
+    "detecting": "Menyemak encoder dan kelajuan muat naik anda. Ini mengambil masa kira-kira 10 saat…",
+    "hardware": "Kad grafik anda boleh mengekod stream, jadi StreamGG menggunakannya pada kualiti penuh dan CPU kekal untuk game anda.",
+    "software": "Tiada encoder kad grafik ditemui. StreamGG akan menggunakan encoder perisian sistem pada tetapan yang lebih ringan supaya komputer anda mampu.",
+    "noEncoder": "Tiada encoder video yang berfungsi pada komputer ini, jadi StreamGG belum boleh stream atau merakam. Semak pemacu grafik anda.",
+    "failed": "Persediaan auto tidak dapat menyemak encoder anda. {message}",
+    "checks": {
+      "title": "Disyorkan untuk komputer ini",
+      "encoder": "Encoder",
+      "video": "Resolusi",
+      "videoValue": "{width}×{height} · {fps} fps",
+      "bitrate": "Bitrate video",
+      "bitrateValue": "{kbps, number} kbps",
+      "upload": "Kelajuan muat naik",
+      "uploadValue": "{mbps, number} Mbps",
+      "uploadUnknown": "Tidak diukur",
+      "capPlatform": "Muat naik anda mampu lebih tinggi, tetapi {platform} menerima paling banyak {kbps, number} kbps, jadi bitrate berhenti di situ.",
+      "capUsual": "Muat naik anda mampu lebih tinggi, tetapi belum ada destinasi, jadi bitrate kekal pada {kbps, number} kbps, kadar yang diterima semua platform.",
+      "capSoftware": "Muat naik anda mampu lebih tinggi, tetapi encoder perisian sistem hanya mampu {kbps, number} kbps paling banyak, jadi bitrate berhenti di situ."
+    },
+    "reason": "Kelajuan muat naik diukur dengan menghantar data ujian ke ujian kelajuan awam Cloudflare. Jika stream anda tersekat-sekat, rendahkan bitrate. Semuanya boleh diubah kemudian dalam Tetapan › Output.",
+    "apply": "Guna dan teruskan",
+    "saveFailed": "Tidak dapat menyimpan tetapan: {message}",
+    "continue": "Teruskan tanpa perubahan",
+    "uploadFailed": "Ujian kelajuan muat naik tidak dapat dihubungi, jadi bitrate biasa dipilih.",
+    "uploadSlow": "Muat naik anda sangat perlahan untuk stream. Stream mungkin tersekat-sekat walaupun pada tetapan terendah."
+  },
+  "platforms": {
+    "title": "Tempat anda stream",
+    "step": "Langkah 2 daripada 4",
+    "heading": "Anda stream di mana?",
+    "body": "Platform disambungkan melalui akaun TipGG anda. Sambungkan di sana dan StreamGG menghantar stream anda ke setiap satu. Pilih lebih daripada satu untuk live di semuanya serentak.",
+    "skip": "Teruskan tanpa platform",
+    "manual": "Tambah pelayan dan key",
+    "skipHeader": "Langkau persediaan dan buka studio",
+    "back": "Kembali",
+    "continue": "Teruskan ke persediaan auto",
+    "loading": "Menyemak platform anda",
+    "loadError": "Tidak dapat menyemak platform anda",
+    "loadErrorBody": "Mulakan semula StreamGG dan cuba lagi. Anda masih boleh melangkau langkah ini dan menambah destinasi dalam Tetapan › Stream.",
+    "summary": {
+      "none": "Belum ada yang disambungkan. Anda masih boleh membuat persediaan dan menyambung kemudian.",
+      "some": "{count, plural, =1 {Akan live di # platform.} other {Akan live di # platform serentak.}}"
+    }
+  },
+  "layout": {
+    "title": "Susun atur awal",
+    "step": "Langkah 4 daripada 4",
+    "heading": "Pilih susun atur awal.",
+    "body": "Setiap satu disertakan dengan scene yang sudah siap. Semuanya boleh dialihkan, dinamakan semula atau dibuang kemudian.",
+    "group": "Susun atur awal",
+    "selected": "Dipilih",
+    "scenes": "{count} scene",
+    "steps": {
+      "label": "Langkah persediaan",
+      "account": "Akaun",
+      "destination": "Tempat anda stream",
+      "autoSetup": "Persediaan auto",
+      "layout": "Susun atur awal"
+    },
+    "layouts": {
+      "game": {
+        "name": "Gameplay",
+        "note": "Game skrin penuh, kamera di penjuru. Paling sesuai untuk MLBB, Valorant dan malam ranked yang lain."
+      },
+      "chat": {
+        "name": "Sembang santai",
+        "note": "Kamera penuh dengan chat di sebelah anda. Sesuai untuk stream sembang dan reaksi."
+      },
+      "phone": {
+        "name": "Game telefon",
+        "note": "Skrin telefon di tengah, kamera dan widget di sisi. Dibuat untuk game mudah alih."
+      },
+      "blank": {
+        "name": "Kanvas kosong",
+        "note": "Satu scene kosong. Bina semuanya sendiri."
+      },
+      "import": {
+        "name": "Import persediaan saya",
+        "note": "Bawa scene, sumber dan penapis audio anda daripada OBS atau Streamlabs."
+      }
+    },
+    "boxes": {
+      "game": "Game",
+      "cam": "Kam",
+      "camera": "Kamera",
+      "phone": "Telefon",
+      "alert": "Alert",
+      "goal": "Goal",
+      "chat": "Chat",
+      "import": "OBS · Streamlabs"
+    },
+    "names": {
+      "starting": "Akan bermula",
+      "brb": "Kembali sebentar lagi",
+      "ending": "Penutup",
+      "cameraOnly": "Kamera sahaja",
+      "gameplay": "Gameplay",
+      "chatting": "Sembang santai",
+      "phoneGame": "Game telefon",
+      "scene": "Scene",
+      "game": "Game",
+      "camera": "Kamera",
+      "phoneScreen": "Skrin telefon"
+    },
+    "widgets": {
+      "title": "Widget TipGG untuk diletakkan bagi anda",
+      "alert": {
+        "name": "Tip Alert",
+        "note": "Muncul apabila tip masuk"
+      },
+      "goal": {
+        "name": "Tip Goal",
+        "note": "Sasaran anda dan sejauh mana pencapaiannya"
+      },
+      "chat": {
+        "name": "Live Chat",
+        "note": "Semua platform dalam satu kotak"
+      },
+      "ticker": {
+        "name": "Tip Terkini",
+        "note": "Jalur di bahagian bawah"
+      },
+      "signedOut": "Log masuk dengan TipGG supaya widget diletakkan untuk anda. Sebelum itu, widget dilangkau.",
+      "loading": "Menyemak widget TipGG anda…",
+      "failed": "TipGG tidak dapat dihubungi untuk membaca widget anda, jadi widget dilangkau. Tambahkannya kemudian dari Tambah sumber.",
+      "help": "Widget yang ditanda diletakkan dalam scene utama anda pada saiznya sendiri. Anda boleh mengalihkan atau membuangnya kemudian.",
+      "notLinked": "Belum ada pautan overlay: buat di TipGG Stream Studio",
+      "noAlert": "Belum ada alert tip dengan pautan overlay. Buat di TipGG Stream Studio; ia muncul di sini apabila anda kembali.",
+      "openStudio": "Buka TipGG Stream Studio"
+    },
+    "summary": "{layout}: {scenes} dengan {widgets, plural, =0 {tiada widget TipGG} other {# widget TipGG}}. Sedia apabila anda sedia.",
+    "back": "Kembali",
+    "open": "Buka studio",
+    "building": "Membina scene anda…",
+    "failed": "Tidak dapat membina susun atur. {message}",
+    "skip": "Langkau persediaan dan buka studio",
+    "import": "Import persediaan saya",
+    "importSummary": "Seterusnya, pilih koleksi scene OBS atau Streamlabs untuk dibawa masuk."
+  }
+}

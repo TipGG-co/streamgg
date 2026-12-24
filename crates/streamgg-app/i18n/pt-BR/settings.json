@@ -1,0 +1,684 @@
+{
+  "nav": {
+    "label": "Ajustes"
+  },
+  "autosave": "As alterações são salvas na hora",
+  "invalidNumber": "Digite um número inteiro.",
+  "saved": "Salvo",
+  "done": "Fechar ajustes",
+  "loading": "Carregando ajustes…",
+  "cancel": "Cancelar",
+  "loadError": {
+    "title": "Não foi possível carregar os ajustes",
+    "body": "O StreamGG não conseguiu ler seus ajustes salvos. Feche e abra o app de novo. Sua live não é afetada."
+  },
+  "reset": {
+    "button": "Restaurar padrões",
+    "title": "Restaurar os padrões de {section}?",
+    "body": "Todos os ajustes desta tela voltam ao padrão. Isso não pode ser desfeito.",
+    "confirm": "Restaurar",
+    "live": "Há uma live ou gravação rodando. Restaurar ajustes que mudam o codificador ou o canvas vai interrompê-la.",
+    "failed": "Não foi possível restaurar: {message}"
+  },
+  "live": {
+    "title": "Isto interrompe sua saída ao vivo",
+    "body": "Mudar isto enquanto você está ao vivo reinicia o codificador ou reconecta, e os espectadores podem notar uma breve interrupção. Aplicar mesmo assim?",
+    "confirm": "Aplicar agora"
+  },
+  "effect": {
+    "restartRequired": "Vale depois que você reiniciar o StreamGG.",
+    "interruptsLive": "Interrompe uma live ou gravação em andamento quando alterado."
+  },
+  "general": {
+    "title": "Geral",
+    "app": {
+      "title": "App"
+    },
+    "language": "Idioma",
+    "languages": {
+      "en": "English",
+      "id": "Bahasa Indonesia",
+      "ms": "Bahasa Melayu",
+      "fil": "Filipino",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "pt-BR": "Português (Brasil)",
+      "es": "Español",
+      "ja": "日本語",
+      "ko": "한국어",
+      "zh-Hans": "简体中文",
+      "zh-Hant": "繁體中文",
+      "system": "Igual ao sistema"
+    },
+    "theme": "Tema",
+    "themes": {
+      "dark": "Escuro",
+      "light": "Claro",
+      "system": "Igual ao sistema"
+    },
+    "launchAtLogin": {
+      "label": "Abrir o StreamGG quando o computador iniciar",
+      "help": "O StreamGG inicia quando você faz login no computador. Com a bandeja ativada, ele espera lá em vez de abrir uma janela."
+    },
+    "tray": {
+      "label": "Continuar rodando na bandeja quando eu fechar a janela",
+      "help": "Um ícone do StreamGG mostra se você está parado, gravando ou ao vivo. Fechar a janela mantém o StreamGG rodando lá; encerre pelo menu do ícone."
+    },
+    "hideFromCapture": {
+      "label": "Ocultar o StreamGG da captura de tela",
+      "help": "Capturas de monitor, capturas de tela e compartilhamento de tela mostram sua área de trabalho sem as janelas do StreamGG."
+    },
+    "editor": {
+      "title": "Editor"
+    },
+    "snap": "Encaixar fontes nas bordas e umas nas outras",
+    "safeArea": {
+      "label": "Mostrar guias de área segura",
+      "help": "Só no editor. Nunca na live."
+    },
+    "studioMode": {
+      "label": "Modo estúdio",
+      "help": "Edite uma cena na prévia e depois mande para o programa."
+    },
+    "goingLive": {
+      "title": "Início da live"
+    },
+    "confirmGoLive": "Perguntar antes de iniciar a live",
+    "confirmEndStream": "Perguntar antes de encerrar a live",
+    "record": {
+      "label": "Gravar todas as lives",
+      "help": "A gravação começa e termina com a live."
+    },
+    "countdown": {
+      "label": "Contagem regressiva antes da live",
+      "off": "Desativada",
+      "seconds": "{count} segundos"
+    },
+    "setup": {
+      "title": "Configuração e dados",
+      "autoSetup": {
+        "label": "Configuração automática",
+        "help": "Encontra o melhor codificador, mede sua velocidade de upload e sugere ajustes de saída.",
+        "action": "Configurar"
+      },
+      "collections": {
+        "label": "Coleções de cenas",
+        "help": "Traga suas cenas do OBS ou do Streamlabs.",
+        "action": "Importar"
+      }
+    },
+    "updates": {
+      "label": "Atualizações",
+      "version": "Versão {version}",
+      "check": "Buscar atualizações",
+      "install": "Instalar e reiniciar",
+      "checking": "Buscando atualizações…",
+      "upToDate": "O StreamGG está atualizado.",
+      "available": "A versão {version} está disponível.",
+      "downloading": "Baixando a versão {version}…",
+      "installing": "Instalando a versão {version}…",
+      "progress": "Progresso do download",
+      "ready": "A versão {version} foi baixada e está pronta para instalar.",
+      "blockedWhileLive": "Pare a live e a gravação para instalar.",
+      "failed": {
+        "check": "Não foi possível buscar atualizações. Tente de novo mais tarde.",
+        "download": "O download falhou. Tente de novo.",
+        "signature": "A atualização não está assinada pelo StreamGG, por isso não foi instalada.",
+        "install": "Não foi possível instalar a atualização. Tente de novo."
+      },
+      "confirm": {
+        "title": "Instalar a atualização?",
+        "body": "O StreamGG baixa a versão {version} se necessário, instala e reinicia. Suas cenas e seus ajustes continuam como estão."
+      },
+      "channel": {
+        "label": "Canal de atualização",
+        "help": "O Beta recebe novidades primeiro e pode ser menos estável.",
+        "stable": "Estável",
+        "beta": "Beta"
+      }
+    },
+    "logs": {
+      "label": "Logs",
+      "help": "O StreamGG guarda os logs neste computador. Exporte-os para enviar junto com um relato de problema; nada é enviado sozinho.",
+      "export": "Exportar logs",
+      "exporting": "Salvando os logs…",
+      "saved": "Os logs foram salvos.",
+      "failed": "Não foi possível salvar os logs."
+    }
+  },
+  "stream": {
+    "title": "Transmissão",
+    "destinations": {
+      "title": "Destinos",
+      "services": {
+        "youtube": "YouTube",
+        "twitch": "Twitch",
+        "tiktok": "TikTok LIVE",
+        "facebook": "Facebook",
+        "kick": "Kick",
+        "restream": "Restream",
+        "customRtmp": "RTMP próprio"
+      },
+      "keySaved": "Chave de transmissão salva",
+      "noKey": "Sem chave de transmissão",
+      "noServer": "Sem endereço do servidor",
+      "server": "Servidor de {name}",
+      "ingest": {
+        "label": "Servidor de ingestão",
+        "primary": "Servidor de ingestão principal do YouTube",
+        "backup": "Servidor de ingestão reserva do YouTube",
+        "primaryRtmp": "Servidor de ingestão principal do YouTube (RTMP legado)",
+        "backupRtmp": "Servidor de ingestão reserva do YouTube (RTMP legado)",
+        "notOffered": "{label}: o YouTube não ofereceu esta opção para esta live",
+        "legacy": "RTMP legado"
+      },
+      "key": "Chave de transmissão de {name}",
+      "keyHelp": "Guardada no cofre de senhas do sistema. Uma chave salva nunca é mostrada de novo; salvar uma nova a substitui.",
+      "keyReplace": "Cole uma nova chave para substituir a salva",
+      "serverPlain": "Servidor",
+      "keyPlain": "Chave de transmissão",
+      "hiddenHint": "Fica oculta na live, mesmo que esta janela seja capturada.",
+      "edit": "Editar destino {name}",
+      "editShort": "Editar",
+      "done": "Concluir",
+      "addOther": "Adicionar Facebook, Kick, Restream ou outra plataforma",
+      "showKey": "Mostrar",
+      "hideKey": "Ocultar",
+      "saveKey": "Salvar chave",
+      "clearKey": "Remover chave",
+      "remove": "Remover destino",
+      "removeTitle": "Remover {name}?",
+      "removeBody": "O destino e a chave de transmissão salva são excluídos deste computador.",
+      "keyStuck": "O cofre de senhas do sistema não excluiu a chave de transmissão deste destino. Remover o destino mesmo assim? A chave continua no cofre até você excluí-la por lá.",
+      "removeAnyway": "Remover mesmo assim",
+      "addService": "Adicionar um destino",
+      "add": "Adicionar",
+      "empty": {
+        "title": "Nenhum destino ainda",
+        "body": "Adicione uma plataforma abaixo e cole o servidor e a chave de transmissão dela para fazer live."
+      }
+    },
+    "connection": {
+      "title": "Conexão",
+      "reconnect": {
+        "label": "Reconectar automaticamente",
+        "help": "Tenta de novo quando a conexão cai."
+      },
+      "lowerBitrate": {
+        "label": "Diminuir o bitrate em vez de perder quadros",
+        "help": "Entra em ação quando sua conexão tem dificuldade."
+      },
+      "delay": {
+        "label": "Atraso da live",
+        "help": "Os espectadores veem tudo com este atraso, inclusive os alertas do TipGG no canvas. A live entra no ar esse tempo depois que você inicia, e os últimos segundos antes de você encerrar não são enviados. Gravações e clipes não têm atraso.",
+        "off": "Desativado",
+        "seconds": "{count} segundos"
+      }
+    },
+    "every": {
+      "title": "Todas as lives",
+      "sameTitle": "Mesmo título e jogo em todo lugar",
+      "tipLink": {
+        "label": "Postar meu link do TipGG no chat",
+        "help": "Posta seu link de gorjetas do TipGG no seu chat.",
+        "every15Minutes": "A cada 15 minutos",
+        "every30Minutes": "A cada 30 minutos",
+        "onGoLive": "Só quando eu iniciar a live",
+        "never": "Nunca"
+      },
+      "mergeChat": "Juntar o chat de todos os destinos"
+    },
+    "platforms": {
+      "title": "Plataformas"
+    }
+  },
+  "output": {
+    "title": "Saída",
+    "note": "Mudanças no codificador pedem confirmação antes de interromper uma live.",
+    "streaming": {
+      "title": "Transmissão"
+    },
+    "videoEncoder": {
+      "label": "Codificador de vídeo",
+      "help": "O hardware deixa a CPU livre para o jogo.",
+      "hardwareH264": "Hardware · H.264",
+      "hardwareHevc": "Hardware · HEVC",
+      "hardwareAv1": "Hardware · AV1",
+      "x264": "Software · H.264 (sistema)",
+      "missing": "Não encontrado neste computador"
+    },
+    "rateControl": {
+      "label": "Controle de taxa",
+      "cbr": "CBR · constante",
+      "vbr": "VBR · variável"
+    },
+    "videoBitrate": "Bitrate do vídeo",
+    "belowYoutube": "Abaixo de {kbps} kbps em {height}p{fps}, o YouTube Studio avisa que o bitrate está baixo. Esse é só o mínimo: jogos rápidos precisam de bem mais para ficar nítidos.",
+    "keyframe": {
+      "label": "Intervalo de keyframes",
+      "seconds": "{count, plural, =1 {# segundo} other {# segundos}}",
+      "auto": "Automático"
+    },
+    "preset": {
+      "label": "Predefinição do codificador",
+      "quality": "Qualidade",
+      "balanced": "Equilibrado",
+      "performance": "Desempenho"
+    },
+    "audioBitrate": "Bitrate do áudio",
+    "recording": {
+      "title": "Gravação",
+      "folder": "Salvar gravações em",
+      "format": {
+        "label": "Formato",
+        "help": "O MKV sobrevive a uma falha. O MP4, não."
+      },
+      "quality": {
+        "label": "Qualidade",
+        "sameAsStream": "Igual à live",
+        "high": "Alta · arquivos maiores",
+        "nearLossless": "Quase sem perdas · arquivos enormes"
+      },
+      "tracks": {
+        "label": "Faixas de áudio separadas",
+        "help": "Microfone, jogo e alertas do TipGG ganham uma faixa cada, para você poder tirar os alertas de um VOD."
+      },
+      "split": {
+        "label": "Dividir gravação",
+        "help": "Começa um novo arquivo em um keyframe. Nada se perde entre os arquivos.",
+        "off": "Desativado",
+        "minutes": "Por tempo",
+        "gigabytes": "Por tamanho",
+        "everyMinutes": "Minutos por arquivo",
+        "everyGigabytes": "GB por arquivo"
+      }
+    },
+    "clips": {
+      "title": "Clipes",
+      "buffer": {
+        "label": "Buffer de replay",
+        "help": "Mantém os últimos momentos na memória para que \"Clipar\" funcione na hora."
+      },
+      "length": {
+        "label": "Duração do clipe",
+        "seconds": "{count} segundos",
+        "minutes": "{count} minutos"
+      },
+      "auto": {
+        "label": "Clipar gorjetas altas automaticamente",
+        "help": "Salva o momento em volta de um alerta do TipGG. Sem apertar botão.",
+        "from100000": "A partir de Rp100.000",
+        "from50000": "A partir de Rp50.000",
+        "everyTip": "Toda gorjeta",
+        "off": "Desativado"
+      },
+      "goals": "Clipar também mediashare e metas atingidas",
+      "folder": "Pasta de clipes",
+      "library": {
+        "label": "Seus clipes",
+        "action": "Abrir clipes"
+      }
+    }
+  },
+  "audio": {
+    "title": "Áudio",
+    "devices": {
+      "title": "Dispositivos",
+      "note": "Áudio do computador, Microfone e Segunda entrada são ouvidos em todas as cenas e aparecem no mixer. As alterações valem quando você salva.",
+      "default": "Dispositivo padrão",
+      "off": "Desativado",
+      "desktop": "Áudio do computador",
+      "microphone": "Microfone",
+      "second": "Segunda entrada",
+      "monitor": {
+        "label": "Monitorar em",
+        "help": "Onde você ouve o que está monitorando."
+      }
+    },
+    "microphone": {
+      "title": "Microfone",
+      "noise": {
+        "label": "Supressão de ruído",
+        "help": "Corta ventiladores, teclados e zumbido do ambiente."
+      },
+      "ptt": {
+        "label": "Apertar para falar",
+        "help": "Defina a tecla em <link>Atalhos</link>."
+      },
+      "filters": {
+        "label": "Filtros e plugins VST",
+        "help": "EQ, compressor, efeitos de voz, por fonte de áudio.",
+        "action": "Abrir filtros de áudio"
+      }
+    },
+    "format": {
+      "title": "Formato",
+      "sampleRate": "Taxa de amostragem",
+      "channels": {
+        "label": "Canais",
+        "stereo": "Estéreo",
+        "mono": "Mono"
+      }
+    },
+    "tipgg": {
+      "title": "Sons do TipGG",
+      "alerts": "Alertas de gorjeta",
+      "mediashare": "Mediashare",
+      "soundboard": "Soundboard",
+      "duck": "Baixar o áudio do jogo enquanto um alerta toca",
+      "hear": {
+        "label": "Ouvir os alertas no meu fone",
+        "help": "Desativado: os espectadores ouvem e você não."
+      }
+    },
+    "vst": {
+      "title": "Plugins VST",
+      "folders": "Pastas de plugins",
+      "none": "Nenhuma pasta de plugins ainda.",
+      "remove": "Remover pasta {path}",
+      "addLabel": "Pasta de plugins para adicionar",
+      "placeholder": "Caminho completo de uma pasta",
+      "add": "Adicionar pasta",
+      "scan": "Procurar novos plugins quando o StreamGG iniciar",
+      "crash": {
+        "label": "Manter a live rodando se um plugin falhar",
+        "help": "O plugin é ignorado e você recebe um aviso."
+      }
+    }
+  },
+  "video": {
+    "title": "Vídeo",
+    "fps": "{count} fps",
+    "canvas": {
+      "title": "Canvas",
+      "size": {
+        "label": "Tamanho do canvas",
+        "help": "O tamanho em que você monta as cenas."
+      },
+      "output": {
+        "label": "Tamanho de saída",
+        "help": "O que os espectadores recebem."
+      },
+      "fps": "Taxa de quadros",
+      "filter": {
+        "label": "Filtro de redução",
+        "help": "Usado só quando a saída é menor que o canvas.",
+        "unused": "A saída tem o tamanho do canvas, então nada é redimensionado.",
+        "lanczos": "Lanczos · mais nítido",
+        "bicubic": "Bicúbico",
+        "bilinear": "Bilinear · mais rápido"
+      }
+    },
+    "preview": {
+      "title": "Prévia",
+      "pause": {
+        "label": "Pausar a prévia quando a janela estiver minimizada",
+        "help": "Economiza GPU para o jogo. A live não é afetada."
+      },
+      "vcam": {
+        "label": "Câmera virtual",
+        "help": "Use sua cena como webcam em outros apps."
+      }
+    },
+    "vertical": {
+      "title": "Canvas vertical",
+      "enable": {
+        "label": "Transmitir também uma versão 9:16",
+        "help": "Para TikTok LIVE e outros destinos verticais."
+      },
+      "horizontal": "Horizontal · {size}",
+      "vertical": "Vertical · {size}",
+      "layout": {
+        "label": "Layout vertical",
+        "cropHorizontal": "Recortar minhas cenas horizontais",
+        "separateScenes": "Montar cenas verticais separadas",
+        "fitBlurred": "Encaixar com fundo desfocado",
+        "splitCamera": "Tela em cima, câmera embaixo"
+      },
+      "camera": {
+        "label": "Câmera embaixo",
+        "help": "A câmera que preenche a metade de baixo do canvas vertical.",
+        "none": "Sem câmera",
+        "missing": "Uma câmera que não está nesta coleção"
+      },
+      "alerts": {
+        "label": "Manter os alertas do TipGG dentro do recorte",
+        "help": "Alertas, meta e chat são reposicionados para que quem assiste na vertical também veja."
+      },
+      "fps": "Taxa de quadros vertical"
+    }
+  },
+  "hotkeys": {
+    "title": "Atalhos",
+    "search": {
+      "label": "Buscar atalhos",
+      "placeholder": "Buscar ações ou teclas"
+    },
+    "groups": {
+      "stream": "Live",
+      "scenes": "Cenas e fontes",
+      "tipgg": "TipGG",
+      "when": "Quando os atalhos funcionam"
+    },
+    "scenesEmpty": "Os atalhos de cenas e fontes aparecem aqui quando suas cenas terminarem de carregar.",
+    "noEngine": "Precisa do motor de mídia, que não está rodando.",
+    "elsewhere": "Pertence a outra coleção de cenas. Volta a funcionar quando essa coleção estiver em uso.",
+    "offAir": "Não está na cena no ar. Funciona enquanto uma cena que mostra esta fonte estiver no ar.",
+    "unknown": {
+      "toggleMute": "Silenciar ou ativar o som de um canal",
+      "switchScene": "Trocar para uma cena",
+      "toggleSource": "Mostrar ou ocultar uma fonte"
+    },
+    "noMatch": "Nenhum atalho corresponde à sua busca.",
+    "notSet": "Clique para definir",
+    "listening": "Aperte as teclas…",
+    "unsupported": "Tecla não compatível",
+    "clear": "Limpar atalho de {action}",
+    "actions": {
+      "toggleStream": "Iniciar ou encerrar a live",
+      "toggleRecording": "Iniciar ou parar a gravação",
+      "togglePauseRecording": "Pausar ou retomar a gravação",
+      "saveClip": "Salvar um clipe",
+      "takeScreenshot": "Fazer uma captura de tela",
+      "pushToTalk": "Apertar para falar",
+      "toggleMute": "Silenciar ou ativar o som de {channel}",
+      "switchScene": "Trocar para a cena {scene}",
+      "toggleSource": "Mostrar ou ocultar {source}",
+      "skipAlert": "Pular o alerta que está tocando",
+      "replayLastAlert": "Repetir o último alerta",
+      "toggleAlertsPaused": "Pausar ou retomar os alertas",
+      "playNextMediashare": "Reproduzir o próximo mediashare",
+      "skipMediashare": "Pular o mediashare",
+      "soundboardPad": "Pad {pad} do soundboard"
+    },
+    "whileGameFocused": {
+      "label": "Enquanto um jogo está em foco",
+      "help": "Para você nunca precisar dar alt-tab no meio da partida."
+    },
+    "ignoreWhileTyping": "Ignorar atalhos enquanto digito no chat",
+    "refused": "Outro app já usa as teclas de: {actions}. Escolha outras teclas para estas ações."
+  },
+  "decks": {
+    "title": "Decks de controle",
+    "intro": "Comande a live com botões físicos. Qualquer deck de botões ou controlador MIDI funciona, e as teclas podem mostrar o estado ao vivo.",
+    "loading": "Carregando decks de controle…",
+    "loadError": {
+      "title": "Não foi possível carregar os decks de controle",
+      "body": "O StreamGG não conseguiu ler seus decks. Feche e abra o app de novo. Sua live não é afetada."
+    },
+    "keysCount": "{count, plural, =1 {# tecla} other {# teclas}}",
+    "defaultProfile": "Padrão",
+    "status": {
+      "connected": "Conectado",
+      "offline": "Offline"
+    },
+    "yours": {
+      "title": "Seus decks",
+      "add": "Adicionar deck",
+      "pair": "Parear celular ou tablet",
+      "remove": "Remover {name}",
+      "empty": {
+        "title": "Nenhum deck ainda",
+        "body": "Adicione um deck de botões ou um controlador MIDI para comandar a live pelas teclas."
+      }
+    },
+    "phone": {
+      "unavailable": "Não disponível nesta versão."
+    },
+    "how": {
+      "title": "Como os decks se conectam",
+      "button": {
+        "title": "Decks de botões",
+        "body": "Pelo plugin do StreamGG para o app do próprio deck, para as teclas acenderem com o estado ao vivo."
+      },
+      "midi": {
+        "title": "Controladores MIDI",
+        "body": "Os pads acionam ações. Knobs e faders ainda não são usados."
+      },
+      "phone": {
+        "title": "Celular ou tablet",
+        "body": "Um deck de toque pela sua rede local."
+      }
+    },
+    "enabled": {
+      "title": "Controle remoto",
+      "label": "Permitir que decks controlem o StreamGG",
+      "help": "Só os decks que você adicionou. Desative para cortar todos os decks de uma vez.",
+      "off": "Desativado: nenhum deck pode fazer nada até você ativar isto."
+    },
+    "editor": {
+      "title": "{name} · teclas",
+      "titleEmpty": "Teclas",
+      "profile": "Perfil",
+      "addProfile": "Adicionar perfil",
+      "profileName": "Nome do perfil",
+      "saveProfile": "Adicionar",
+      "keys": "Teclas",
+      "litHelp": "Teclas acesas mostram o que está ativo agora: a cena no ar, um microfone no mudo, uma gravação em andamento.",
+      "offline": "Este deck está offline. Suas teclas estão salvas e voltam a funcionar quando ele reconectar.",
+      "disabled": "Os decks estão desativados, então apertar as teclas não faz nada. Ative \"Permitir que decks controlem o StreamGG\".",
+      "empty": {
+        "title": "Nenhum deck selecionado",
+        "body": "Adicione um deck para configurar as teclas dele."
+      }
+    },
+    "key": {
+      "empty": "Vazia",
+      "aria": "Tecla {number}: {label}",
+      "lit": "(acesa)",
+      "title": "Tecla {number}",
+      "action": "Ao apertar",
+      "light": "Acender a tecla enquanto estiver ativo",
+      "hold": "Segurar por um segundo para acionar",
+      "holdHelp": "Para que um toque sem querer não faça nada.",
+      "test": "Testar esta tecla",
+      "tested": "Tecla testada. A ação foi executada.",
+      "testOffline": "O deck está offline.",
+      "clear": "Limpar esta tecla"
+    },
+    "add": {
+      "step1": "Etapa 1 de 2",
+      "step2": "Etapa 2 de 2",
+      "title": {
+        "type": "Adicionar deck",
+        "streamDeck": "Adicionar deck de botões",
+        "midi": "Adicionar controlador MIDI"
+      },
+      "found": "{count, plural, =1 {# deck encontrado que ainda não foi adicionado.} other {# decks encontrados que ainda não foram adicionados.}}",
+      "none": "Nada encontrado que ainda não tenha sido adicionado.",
+      "this": "Adicionar {name}",
+      "scanning": "Procurando em USB e Bluetooth…",
+      "noneTitle": "Nenhum deck encontrado",
+      "noneCable": "Verifique o cabo ou tente outra porta USB.",
+      "noneOtherApps": "Feche outros apps que possam estar usando o deck e procure de novo.",
+      "thisShort": "Adicionar este deck",
+      "another": "Escolher outro tipo",
+      "help": {
+        "streamDeck": "Não apareceu? Instale o plugin do StreamGG no app Stream Deck e abra-o.",
+        "midi": "Não apareceu? Conecte o controlador."
+      }
+    },
+    "transport": {
+      "streamDeck": {
+        "starting": "Começando a aguardar decks de botões…",
+        "ready": "Aguardando decks de botões.",
+        "unavailable": "O StreamGG não conseguiu abrir a porta em que os decks de botões se conectam. Outro app pode estar usando essa porta."
+      },
+      "midi": {
+        "starting": "Procurando controladores MIDI…",
+        "ready": "Procurando controladores MIDI.",
+        "unavailable": "MIDI não está disponível neste computador."
+      }
+    },
+    "remove": {
+      "title": "Remover {name}?",
+      "body": "Os perfis e as teclas dele são excluídos. Você pode adicionar o deck de novo, mas vai configurar as teclas do zero.",
+      "confirm": "Remover deck"
+    }
+  },
+  "advanced": {
+    "title": "Avançado",
+    "note": "Os padrões servem para a maioria das lives.",
+    "performance": {
+      "title": "Desempenho",
+      "priority": {
+        "label": "Prioridade do processo",
+        "help": "Mais alta mantém a live fluida quando o jogo é pesado.",
+        "aboveNormal": "Acima do normal",
+        "normal": "Normal",
+        "high": "Alta"
+      },
+      "widgetAcceleration": {
+        "label": "Aceleração de hardware para widgets",
+        "help": "Usada pelos widgets do TipGG e pelas fontes de navegador."
+      },
+      "pauseWidgets": "Pausar widgets em cenas que não estão no ar"
+    },
+    "color": {
+      "title": "Cor",
+      "format": "Formato de cor",
+      "space": "Espaço de cor",
+      "range": {
+        "label": "Faixa de cor",
+        "limited": "Limitada",
+        "full": "Completa"
+      }
+    },
+    "network": {
+      "title": "Rede",
+      "label": "Enviar a live por",
+      "default": "Conexão padrão",
+      "ethernet": "Ethernet",
+      "wifi": "Wi-Fi"
+    },
+    "diagnostics": {
+      "title": "Diagnóstico",
+      "stats": {
+        "label": "Mostrar estatísticas na barra superior",
+        "help": "Bitrate, quadros perdidos e CPU durante a live."
+      }
+    },
+    "reset": {
+      "title": "Restaurar",
+      "all": {
+        "label": "Restaurar todos os ajustes",
+        "help": "Cenas, fontes e contas continuam. Tudo em Ajustes volta ao padrão.",
+        "action": "Restaurar ajustes",
+        "confirmTitle": "Restaurar todos os ajustes?",
+        "confirmBody": "Todas as telas de ajustes voltam ao padrão, inclusive os atalhos. Isso não pode ser desfeito."
+      },
+      "signOut": {
+        "label": "Sair de tudo neste dispositivo",
+        "help": "Apaga todas as chaves de transmissão salvas e sai do TipGG aqui. Seus destinos e seu saldo do TipGG continuam.",
+        "action": "Sair de todas as contas",
+        "none": "Não há de onde sair: nenhuma chave de transmissão está salva e você não entrou no TipGG.",
+        "confirmTitle": "Sair de {count, plural, =1 {# conta} other {# contas}} neste dispositivo?",
+        "confirmBody": "Você vai precisar colar suas chaves de transmissão e entrar no TipGG de novo antes de iniciar uma live."
+      }
+    }
+  },
+  "tipgg": {
+    "title": "TipGG e contas"
+  },
+  "unavailable": "Não disponível nesta versão"
+}

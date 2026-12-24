@@ -1,0 +1,140 @@
+{
+  "signIn": {
+    "button": "Iniciar sesión con TipGG",
+    "waiting": "Iniciando sesión…",
+    "waitingHelp": "Obteniendo tu código de TipGG.",
+    "unavailable": {
+      "title": "El inicio de sesión con TipGG no está disponible en esta versión",
+      "body": "StreamGG funciona por completo sin TipGG. La transmisión, la grabación y tus escenas no se ven afectadas.",
+      "detail": "Detalles: {message}"
+    },
+    "error": "No se pudo iniciar sesión. {message}",
+    "failure": {
+      "expired": "El código venció. Inténtalo de nuevo cuando quieras.",
+      "failed": "TipGG rechazó el inicio de sesión o no se pudo conectar. Inténtalo de nuevo.",
+      "revoked": "La sesión de StreamGG se cerró en TipGG. Inicia sesión de nuevo."
+    },
+    "pairing": {
+      "title": "Iniciar sesión con TipGG",
+      "approve": "Aprueba StreamGG en tu navegador. Asegúrate de que muestre este código:",
+      "waiting": "Esperando aprobación…",
+      "page": "Abre esta página si tu navegador no se abrió:",
+      "expires": "El código vence a las {time}.",
+      "cancel": "Cancelar"
+    },
+    "newAccount": "¿Es tu primera vez en TipGG? Crearás una cuenta de creador gratis en tu navegador y luego aprobarás StreamGG.",
+    "tryAgain": "Reintentar"
+  },
+  "offline": {
+    "title": "TipGG sin conexión",
+    "connecting": "Conectando con TipGG…",
+    "body": "Las propinas en vivo y los datos de TipGG están en pausa. La transmisión y la grabación siguen funcionando, y StreamGG se reconecta solo.",
+    "unreachable": "No se pudo conectar con TipGG. La transmisión y la grabación no se ven afectadas."
+  },
+  "connect": {
+    "eyebrow": "STREAMGG × TIPGG",
+    "heading": "Inicia sesión para tener propinas y widgets de TipGG en tus escenas.",
+    "body": "Inicia sesión para recibir propinas verificadas en StreamGG y usar la biblioteca de Overlays. StreamGG funciona por completo sin una cuenta de TipGG.",
+    "account": {
+      "title": "Cuenta de TipGG",
+      "signedOutBody": "No has iniciado sesión. Las propinas, los widgets y la biblioteca de Overlays necesitan una cuenta de TipGG.",
+      "signedInFallback": "Sesión iniciada en TipGG",
+      "connected": "Conectado",
+      "connecting": "Conectando…",
+      "offline": "TipGG sin conexión",
+      "signOut": "Desconectar",
+      "signOutHelp": "Al cerrar sesión se elimina la sesión de TipGG de este dispositivo. La transmisión y la grabación no se ven afectadas.",
+      "confirmTitle": "¿Desconectar TipGG de StreamGG?",
+      "confirmBody": "Las alertas de propina y los widgets de meta y chat dejan de actualizarse hasta que TipGG se conecte de nuevo. La cuenta y el saldo de TipGG quedan como están.",
+      "confirmAction": "Desconectar TipGG"
+    },
+    "can": {
+      "title": "StreamGG puede",
+      "widgets": "Leer los ajustes de tus widgets publicados",
+      "tips": "Recibir propinas verificadas en cuanto se confirman",
+      "session": "Mostrar las propinas recibidas mientras StreamGG está abierto"
+    },
+    "cant": {
+      "title": "StreamGG no puede",
+      "payouts": "Solicitar retiros ni cambiar los datos de retiro",
+      "profile": "Editar tu página de propinas ni tu perfil",
+      "payments": "Ver los datos de pago de quienes te apoyan"
+    },
+    "widgets": {
+      "title": "Tus widgets de TipGG",
+      "kinds": {
+        "tipAlert": "Tip Alert",
+        "recentTips": "Activity Feed",
+        "goal": "Tip Goal",
+        "leaderboard": "Leaderboard",
+        "mediashare": "Alert + Mediashare",
+        "poll": "Poll",
+        "marathon": "Marathon",
+        "spinWheel": "Spin Wheel",
+        "runningText": "Running Text",
+        "liveChat": "Live Chat",
+        "qrCode": "QR Code",
+        "soundboard": "Soundboard"
+      },
+      "loading": "Cargando tus widgets…",
+      "emptyTitle": "Aún no hay widgets",
+      "emptyBody": "Crea widgets en TipGG Stream Studio y luego vuelve aquí.",
+      "errorTitle": "TipGG no pudo mostrar tus widgets",
+      "errorBody": "Inténtalo de nuevo en un momento.",
+      "retry": "Reintentar",
+      "openStudio": "Abrir TipGG Stream Studio",
+      "addHint": "Agrégalos a una escena con Agregar fuente en el Estudio."
+    },
+    "liveChat": {
+      "title": "Live Chat",
+      "body": "Mientras estás en vivo, StreamGG lee tu chat de YouTube y Twitch en este equipo y lo envía a tu widget Live Chat de TipGG. El chat de Kick llega al widget a través de TipGG.",
+      "connect": "Conectar Live Chat",
+      "connectHelp": "TipGG le da a este equipo su propio token de chat. Si vuelves a conectar más adelante, se reemplaza.",
+      "reconnect": "Conectar de nuevo",
+      "disconnect": "Desconectar Live Chat",
+      "openIntegrations": "Abrir integraciones de TipGG",
+      "loading": "Buscando tu widget Live Chat…",
+      "emptyTitle": "Aún no hay widget Live Chat",
+      "emptyBody": "Crea un widget Live Chat en TipGG Stream Studio y luego conéctalo aquí.",
+      "errorTitle": "TipGG no pudo mostrar tus widgets",
+      "errorBody": "Inténtalo de nuevo en un momento.",
+      "retry": "Reintentar",
+      "relay": "Envío a TipGG",
+      "relayState": {
+        "off": "No conectado",
+        "waiting": "Empieza cuando transmites",
+        "connecting": "Conectando…",
+        "online": "Enviando chat",
+        "offline": "Sin conexión, reintentando",
+        "revoked": "Desconectado por TipGG",
+        "replaced": "En uso por otra app",
+        "notConfigured": "No disponible en esta versión"
+      },
+      "readerState": {
+        "off": "Desactivado",
+        "connecting": "Conectando…",
+        "reading": "Leyendo chat",
+        "noBroadcast": "Esperando tu transmisión en vivo",
+        "notLinked": "Sin vincular en TipGG",
+        "relink": "Vuelve a vincular en TipGG",
+        "limited": "Límite de la plataforma, reintentando",
+        "retrying": "Reintentando",
+        "failed": "Detenido"
+      },
+      "help": {
+        "revoked": "TipGG emitió un token de chat nuevo o revocó este. Conecta de nuevo para seguir enviando el chat.",
+        "replaced": "Otra app se conectó a este widget Live Chat. Si conectas de nuevo aquí, la otra app se detiene.",
+        "link": "Vincula la plataforma en TipGG, o vuelve a vincularla para que StreamGG pueda leer su chat. Luego transmite de nuevo."
+      }
+    }
+  },
+  "featureUnavailable": {
+    "title": "Aún no disponible",
+    "body": "Esta función de TipGG aún no está disponible para StreamGG."
+  },
+  "autoAdd": {
+    "added": "Tu alerta de propina de TipGG se agregó a {scene}.",
+    "undo": "Deshacer",
+    "dismiss": "Descartar"
+  }
+}

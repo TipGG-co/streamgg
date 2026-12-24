@@ -1,0 +1,92 @@
+{
+  "meter": {
+    "idle": "待機中"
+  },
+  "compact": {
+    "title": "ミキサー",
+    "loading": "ミキサーを読み込み中",
+    "emptyTitle": "音声ソースはまだありません",
+    "emptyBody": "マイクやデスクトップ音声を追加すると、ここに表示されます。",
+    "emptyAction": "音声ソースを追加",
+    "muted": "ミュート中",
+    "monitored": "ヘッドホンでモニタリング中"
+  },
+  "expanded": {
+    "title": "ミキサー",
+    "emptyTitle": "音声ソースはまだありません",
+    "emptyBody": "マイク、デスクトップ音声、アプリの音声を追加してミックスしましょう。",
+    "add": "音声ソースを追加",
+    "count": "{count, plural, other {#チャンネル}}",
+    "volume": "{name}の音量（dB）",
+    "mute": "{name}をミュート",
+    "monitoring": {
+      "label": "モニタリング",
+      "off": "モニタリングオフ",
+      "monitorOnly": "ヘッドホンのみ",
+      "monitorAndOutput": "ヘッドホンと配信"
+    },
+    "editFilters": "{name}のフィルタを編集",
+    "noFilters": "フィルタなし",
+    "filterCount": "{count, plural, other {フィルタ#個}}",
+    "streamMix": "配信ミックス",
+    "streamMixNote": "視聴者に聞こえる音",
+    "muteShort": "M",
+    "monitorToggle": "{name}をモニタリング",
+    "streamMixSides": "L · R",
+    "streamMixListen": "聴く",
+    "streamMixListenLabel": "配信ミックスをモニター出力で聴く",
+    "streamMixMonitorNote": "視聴者と同じ音を聴いています。チャンネルのモニタリングは一時停止中です。",
+    "streamMixEchoWarning": "デスクトップ音声はスピーカーから出る音を録音します。デスクトップ音声に入らないヘッドホンで聴かないと、視聴者にエコーが聞こえます。",
+    "detail": {
+      "filters": "フィルタ",
+      "editFilters": "フィルタを編集",
+      "rename": "名前を変更",
+      "renameLabel": "{name}の名前",
+      "renameSave": "名前を保存",
+      "renameCancel": "キャンセル",
+      "hide": "ミキサーに表示しない",
+      "syncOffset": "同期オフセット（ms）",
+      "syncOffsetHint": "-950～20000。0より大きいとこのチャンネルを遅らせ、0より小さいと他の全チャンネルを遅らせてこのチャンネルを早めます。",
+      "balance": "バランス L / R",
+      "balanceCentre": "中央",
+      "balanceLeft": "L {percent} %",
+      "balanceRight": "R {percent} %",
+      "mono": "モノラルにダウンミックス",
+      "tracks": "録画トラック"
+    },
+    "groups": {
+      "label": "チャンネルグループ",
+      "all": "すべて",
+      "voice": "ボイス",
+      "game": "ゲームとメディア",
+      "tipgg": "TipGG"
+    },
+    "showHidden": "非表示分を表示（{count}）",
+    "hideHidden": "非表示分を隠す（{count}）"
+  },
+  "filters": {
+    "title": "音声フィルタ",
+    "mixer": "ミキサー",
+    "back": "スタジオに戻る",
+    "emptyTitle": "音声ソースはまだありません",
+    "emptyBody": "音声のあるソースを追加すると、フィルタを設定できます。",
+    "add": "音声ソースを追加",
+    "input": "入力",
+    "close": "ミキサーに戻る",
+    "chain": "フィルタチェーン"
+  },
+  "hidden": {
+    "count": "{count, plural, other {#チャンネルが非表示}}",
+    "show": "非表示のチャンネルを表示",
+    "hide": "一覧を隠す",
+    "unhide": "{name}をミキサーに表示"
+  },
+  "close": "ミキサーを閉じる",
+  "fader": {
+    "silent": "無音（−∞ dB）",
+    "hint": "ドラッグ、スクロール、矢印キーで調整します（Shiftで0.1 dB単位）。ダブルクリックで0 dBに戻ります。",
+    "edit": "{name}の音量：{value}。値を入力できます",
+    "entry": "{name}の音量（dB）",
+    "invalid": "−60～+12 dBの数値を入力してください。無音にするには−infと入力します。"
+  }
+}

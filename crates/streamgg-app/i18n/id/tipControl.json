@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "Kontrol tip",
+    "signedOutTitle": "Masuk untuk melihat tip-mu",
+    "signedOutBody": "Tip dari TipGG muncul di sini saat kamu streaming. Kamu tetap bisa streaming tanpa masuk.",
+    "totals": {
+      "title": "Tip sesi ini",
+      "count": "{count, plural, other {# tip}}",
+      "none": "Belum ada yang diterima",
+      "capped": "Total hanya mencakup {max} tip terbaru."
+    },
+    "list": {
+      "title": "Tip masuk",
+      "label": "Tip masuk, terbaru di atas",
+      "emptyTitle": "Belum ada tip",
+      "emptyOnline": "Tip baru muncul di sini begitu TipGG mengonfirmasinya.",
+      "emptyOffline": "Tip muncul di sini setelah StreamGG tersambung ke TipGG.",
+      "anonymous": "Anonim",
+      "announce": "Tip baru dari {name}: {amount}"
+    },
+    "media": {
+      "title": "Mediashare"
+    },
+    "controls": {
+      "title": "Kontrol alert",
+      "pause": "Jeda semua alert",
+      "replay": "Putar ulang alert terakhir",
+      "skip": "Lewati alert yang sedang tampil",
+      "skipVideo": "Lewati video Mediashare",
+      "disabled": "Belum tersedia: TipGG belum mengizinkan StreamGG memutar ulang, melewati, atau menjeda alert, atau mengontrol Mediashare."
+    }
+  }
+}

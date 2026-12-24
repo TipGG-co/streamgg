@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- cargo-packager signs the app with the hardened runtime, which notarisation needs. Under it, each
+     of these keeps something working that earlier releases (signed without the hardened runtime)
+     had; nothing else is granted. -->
+<plist version="1.0">
+<dict>
+	<!-- Camera sources: without it the hardened runtime ends the app when it opens a camera. -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<!-- Audio input sources (microphones): the same, for the microphone. -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<!-- FFmpeg's dylibs in Contents/Frameworks: library validation only loads libraries signed by
+	     the same team, and the self-signed certificate has no team. Drop it once the app is signed
+	     with a Developer ID, which signs the dylibs as the same team. -->
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+</dict>
+</plist>

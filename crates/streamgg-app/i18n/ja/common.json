@@ -1,0 +1,314 @@
+{
+  "nav": {
+    "label": "StreamGG",
+    "studio": "スタジオ",
+    "overlays": "オーバーレイ",
+    "tips": "投げ銭",
+    "clips": "クリップ",
+    "recaps": "まとめ",
+    "settings": "設定"
+  },
+  "tipPage": {
+    "label": "あなたの投げ銭ページ",
+    "signedOut": "TipGGにログインすると作成できます",
+    "noAddress": "TipGGからページのアドレスがまだ届いていません",
+    "copy": "リンクをコピー",
+    "copied": "コピーしました",
+    "notPublic": "投げ銭ページはまだ公開されていません。投げ銭は届きます。",
+    "publish": "TipGGで公開"
+  },
+  "header": {
+    "home": "スタジオへ移動",
+    "dismissError": "閉じる",
+    "sceneCollections": "シーンコレクション",
+    "tipggSignIn": "TipGGにログイン",
+    "tipggSigningIn": "ログイン中…",
+    "tipggSignedIn": "TipGG",
+    "tipggHandle": "TipGG · @{handle}",
+    "tipggOffline": "TipGGオフライン",
+    "tipggLiveTips": "TipGG · {count, plural, other {投げ銭#件}}",
+    "goLive": "配信開始",
+    "verticalLayout": "縦型レイアウトを編集",
+    "exitVerticalLayout": "縦型レイアウトを終了",
+    "returnToStudio": "スタジオに戻る",
+    "tipggNotConnected": "TipGG未接続",
+    "live": "LIVE",
+    "recording": "録画中",
+    "stream": {
+      "starting": "配信開始中",
+      "delayed": "配信開始中 · 遅延{count}秒",
+      "reconnecting": "再接続中",
+      "stopping": "配信終了中",
+      "finishing": "配信終了中 · 残り{count}秒"
+    },
+    "viewers": "視聴者数",
+    "cpu": "CPU",
+    "noData": "まだ表示できません",
+    "switchFailed": "コレクションを切り替えられませんでした。",
+    "manageCollections": "コレクションを管理…",
+    "collectionLocked": "オンエア中は変更できません。",
+    "endStream": "配信を終了",
+    "stopNow": "今すぐ停止",
+    "stopNowHint": "未送信の遅延分を破棄して、今すぐ配信を終了します",
+    "endConfirmTitle": "配信を終了しますか？",
+    "endConfirmBody": "すべての視聴者への配信が停止します。このあと配信のまとめが表示されます。",
+    "endConfirmCancel": "配信を続ける",
+    "endFailedWith": "配信を終了できませんでした。{message}",
+    "saveFailed": "変更が保存されていません。ディスクとアプリのデータフォルダを確認してください。",
+    "stopRecording": "録画を停止",
+    "stopRecordingConfirmTitle": "録画を停止しますか？",
+    "stopRecordingConfirmBody": "録画ファイルを閉じて、録画フォルダに保存します。",
+    "stopRecordingConfirmCancel": "録画を続ける",
+    "stopRecordingFailedWith": "録画を停止できませんでした。{message}",
+    "pauseRecording": "録画を一時停止",
+    "resumeRecording": "録画を再開",
+    "pauseRecordingFailedWith": "録画を一時停止または再開できませんでした。{message}",
+    "collectionLabel": "シーンコレクション：{name}",
+    "current": "使用中",
+    "newScene": "新しいシーン",
+    "newSceneName": "シーン",
+    "manageScenes": "すべてのシーンを管理",
+    "switchTitle": "{name}に切り替えますか？",
+    "switchBody": "オンエア中です。切り替えると別のシーンとソースが読み込まれ、配信や録画が途切れることがあります。",
+    "switchConfirm": "コレクションを切り替え",
+    "switchCancel": "切り替えない",
+    "quitTitle": "StreamGGを終了しますか？",
+    "quitBodyStream": "すべての視聴者への配信が停止します。",
+    "quitBodyRecording": "録画ファイルを閉じて、録画フォルダに保存します。",
+    "quitBodyBoth": "すべての視聴者への配信が停止し、録画は閉じて保存されます。",
+    "quitConfirm": "停止して終了",
+    "quitCancel": "終了しない"
+  },
+  "engine": {
+    "starting": "エンジン起動中",
+    "ready": "オフライン",
+    "unavailable": "エンジンなし",
+    "error": "エンジンエラー"
+  },
+  "mediaEngine": {
+    "cause": "メディアエンジンが動作していません。このビルドに含まれていないか、起動できなかった可能性があります。StreamGGを再起動し、それでも直らない場合はアップデートを確認してください。",
+    "notInBuild": "このビルドのStreamGGにはメディアエンジンがないため、キャプチャ、配信、録画ができません。シーンと設定の編集はできます。配信するには、メディアエンジンを含むビルドをインストールしてください。",
+    "startFailed": "メディアエンジンを起動できませんでした。StreamGGを再起動し、それでも直らない場合はアップデートを確認してください。"
+  },
+  "sourceUnavailable": {
+    "tag": "利用不可",
+    "why": "このソースはこのパソコンでは動作しません。別のOS用の種類か、必要なコンポーネントがインストールされていません。設定は保持されます。",
+    "fix": "削除するか、このパソコンで使えるソースに置き換えてください。"
+  },
+  "loading": "読み込み中…",
+  "panelMove": "タイトルバーをドラッグするか、矢印キーでこのパネルを移動できます",
+  "backToStudio": "スタジオに戻る",
+  "notFound": {
+    "title": "この画面は存在しません",
+    "body": "リンク先の画面はStreamGGにありません。"
+  },
+  "screenError": {
+    "title": "この画面が動作しなくなりました",
+    "body": "配信は続いています。スタジオに戻って、もう一度この画面を開いてください。"
+  },
+  "outputs": {
+    "streamFailed": "{name}が停止しました：{reason}。{hint}",
+    "recordingFailed": "録画が停止しました：{reason}。設定 › 出力を確認してください。",
+    "replayBufferFailed": "クリップバッファが停止しました：{reason}。設定 › 出力を確認してください。",
+    "encoderFallback": "{wanted}を利用できないため、{used}に切り替えました。設定 › 出力で変更できます。",
+    "destination": "配信先",
+    "encoder": "選択したエンコーダ",
+    "reasons": {
+      "timedOut": "サーバーが時間内に応答しませんでした",
+      "connectionRefused": "サーバーに接続を拒否されました",
+      "hostNotFound": "サーバーのアドレスが見つかりませんでした",
+      "unreachable": "ネットワークからサーバーに到達できませんでした",
+      "tlsFailed": "サーバーとの安全な接続に失敗しました",
+      "connectionReset": "サーバーが接続を切断しました",
+      "invalidStream": "サーバーにストリームキーを拒否されました",
+      "disconnected": "接続が切れました",
+      "badPath": "ファイルまたはアドレスを開けませんでした",
+      "noSpace": "ディスクの空き容量がありません",
+      "diskTooSlow": "ディスクの書き込みが追いつきませんでした（より速いドライブに録画するか、録画の画質を下げてください）",
+      "encoder": "エンコーダでエラーが発生しました",
+      "unsupported": "この種類の配信先にはまだ対応していません",
+      "failed": "問題が発生しました"
+    },
+    "streamHints": {
+      "timedOut": "インターネット接続を確認して、もう一度お試しください。",
+      "connectionRefused": "設定 › 配信でサーバーのアドレスを確認して、もう一度お試しください。",
+      "hostNotFound": "インターネット接続と、設定 › 配信のサーバーのアドレスを確認してください。",
+      "unreachable": "インターネット接続を確認して、もう一度お試しください。",
+      "tlsFailed": "パソコンの日付と時刻が正しいか確認して、もう一度お試しください。",
+      "connectionReset": "設定 › 配信でストリームキーを確認して、もう一度お試しください。",
+      "invalidStream": "設定 › 配信でストリームキーを確認してください。",
+      "disconnected": "インターネット接続を確認して、もう一度配信を開始してください。",
+      "other": "設定 › 配信で確認してください。"
+    },
+    "youtubeBackup": "YouTubeの場合は、設定 › 配信でバックアップの取り込みサーバーも選べます。",
+    "code": "エラーコード {code}"
+  },
+  "errors": {
+    "generic": "問題が発生しました。もう一度お試しください。",
+    "mediaUnavailable": "この操作にはメディアエンジンが必要です。",
+    "keychain": "OSのキーチェーンにアクセスを拒否されました。ロックを解除して、もう一度お試しください。",
+    "tipggSignedOut": "先にTipGGにログインしてください。",
+    "tipgg": "TipGGに接続できませんでした。しばらくしてからもう一度お試しください。",
+    "hotkeys": {
+      "invalidShortcut": "「{shortcut}」はStreamGGで使えないショートカットです。別のキーをお試しください。",
+      "sameShortcut": "「{shortcut}」と「{other}」は同じショートカットです。別のキーを選んでください。",
+      "actionBoundTwice": "この操作にはすでにショートカットがあります：「{other}」。",
+      "outOfRange": "ホットキーを保存できませんでした。リセットして、もう一度お試しください。"
+    },
+    "engine": {
+      "notFound": "この項目はもうありません。削除された可能性があります。",
+      "nameTaken": "この名前はすでに使われています。別の名前にしてください。",
+      "invalidRequest": "この値ではエンジンが処理できません。",
+      "lastScene": "シーンコレクションには1つ以上のシーンが必要です。",
+      "notInStudioMode": "先にスタジオモードをオンにしてください。",
+      "verticalCanvasDisabled": "先に縦型キャンバスをオンにしてください。",
+      "noAudio": "このソースには音声がありません。",
+      "outputBusy": "この出力はすでに開始中か、動作中です。",
+      "outputNotRunning": "この出力は動作していません。",
+      "outputActive": "先に配信、録画、クリップバッファを停止してください。",
+      "collectionInUse": "使用中のシーンコレクションは削除できません。先に別のコレクションに切り替えてください。",
+      "notACollection": "このファイルは、StreamGGで読み込めるシーンコレクションではありません。",
+      "io": "ファイルを読み書きできませんでした。ディスクとフォルダのアクセス権を確認してください。",
+      "mediaFailed": "メディアエンジンで処理できませんでした。もう一度試し、それでも失敗する場合はStreamGGを再起動してください。"
+    },
+    "updateBlockedWhileLive": "アップデートをインストールする前に、配信と録画を停止してください。",
+    "tipggFeatureUnavailable": "このTipGGの機能は、StreamGGではまだ利用できません。"
+  },
+  "platforms": {
+    "names": {
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "connectOn": "TipGGで{name}を連携",
+    "disconnectOn": "TipGGで{name}の連携を解除",
+    "checkAgain": "再確認",
+    "settings": {
+      "signedInAs": "{channel} · 連携済み",
+      "connect": "TipGGで連携",
+      "reconnect": "TipGGで再連携",
+      "disconnect": "TipGGで連携を解除"
+    },
+    "status": {
+      "tipggSignedOut": "プラットフォームはTipGGアカウント経由で連携します。TipGGにログインして連携してください。",
+      "checking": "TipGGに確認中…",
+      "notInTipgg": "TipGGは{name}の連携に対応していません。代わりにストリームキーを貼り付けてください。",
+      "notConfigured": "まだ利用できません。TipGGに{name}との連携が用意されていません。",
+      "notLinked": "未連携です。連携するとブラウザでTipGGが開きます。",
+      "linked": "{account}として連携済み",
+      "preparing": "{account}として連携済み · 配信を準備中…",
+      "pasteKey": "{account}として連携済み。{name}はアプリにストリームキーを提供しないため、配信先に貼り付けてください。",
+      "pasteKeyGuide": "{account}として連携済み。{name}はアプリにストリームキーを提供しません。{name} LIVE Centerを開いてサーバーURLとストリームキーをコピーし、設定 › 配信の{name}の配信先に貼り付けてください。{name}のキーはLIVEごとに新しくなり、他のソフトからの配信を許可されたアカウントにだけ表示されます。"
+    },
+    "actions": {
+      "tipggSignIn": "TipGGにログイン",
+      "addKey": "ストリームキーを追加",
+      "openKeyPage": "{name} LIVE Centerを開く"
+    },
+    "audience": {
+      "youtube": "{count, plural, other {登録者#人}}",
+      "twitch": "{count, plural, other {フォロワー#人}}"
+    },
+    "failure": {
+      "relink": "TipGGと{name}の連携が切れました。TipGGで再連携してください。",
+      "noChannel": "このアカウントには{name}チャンネルがありません。作成してから再確認してください。",
+      "liveStreamingNotEnabled": "このチャンネルはまだライブ配信できません。{name}でライブ配信が有効になるまで、最大24時間かかることがあります。",
+      "streamingBlocked": "{name}では、このアカウントの配信がまだ許可されていません。{name}の設定で求められている手続き（2段階認証など）を済ませてから、再確認してください。",
+      "platformUnavailable": "{name}からTipGGへの応答がありませんでした。しばらくしてから再確認してください。",
+      "failed": "{name}の配信を準備できませんでした。再確認してください。"
+    },
+    "custom": {
+      "name": "その他の配信先",
+      "note": "他のプラットフォームのサーバーアドレスとストリームキーを貼り付けます。",
+      "action": "カスタムサーバーを追加"
+    }
+  },
+  "statusBar": {
+    "label": "ステータス",
+    "noData": "まだ表示できません",
+    "connection": {
+      "off": "配信していません",
+      "good": "接続は良好",
+      "fair": "接続が不安定",
+      "poor": "接続が悪い"
+    },
+    "kbps": "{kbps} kb/s",
+    "dropped": "{count, plural, other {ドロップフレーム：#}}",
+    "stream": "配信時間",
+    "recording": "録画時間",
+    "paused": "一時停止中",
+    "timeLeft": "残り約{time}",
+    "timeLeftHelp": "現在のビットレートで、ディスクの空き容量に録画できる時間",
+    "cpu": "CPU：",
+    "fps": "FPS",
+    "overBudget": "描画が遅れています：1フレーム{budget} msのところ{ms} ms",
+    "softwareEncoder": "ソフトウェアエンコーダ",
+    "mutedMic": "話していますが、マイクがミュートになっています",
+    "disk": "ディスク：空き{free}",
+    "diskLow": "録画用の空き容量が少なくなっています",
+    "diskFull": "空き容量がほとんどありません。録画が停止します",
+    "lost": {
+      "open": "フレームが失われた原因を表示",
+      "title": "配信に届かなかったフレーム",
+      "network": "ネットワーク",
+      "networkHelp": "回線の送信が間に合いませんでした。設定 › 出力で映像ビットレートを下げるか、設定 › 配信で「フレームを落とさずビットレートを下げる」をオンにしてください。",
+      "encoder": "エンコーダ",
+      "encoderHelp": "映像エンコーダが前のフレームの処理中でした。設定 › 出力でパフォーマンスのプリセットを選ぶか、出力サイズを小さくしてください。",
+      "bitrateHeld": "ビットレートに対して映像が細かすぎる",
+      "bitrateHeldHelp": "映像が細かすぎるため、ビットレートを守るためにスキップしました。設定 › 出力で映像ビットレートを上げるか、設定 › 映像で出力サイズまたはフレームレートを下げてください。",
+      "render": "描画",
+      "renderHelp": "StreamGGの描画が間に合いませんでした。重いアプリを閉じるか、不要なソースをシーンから外してください。",
+      "bitrate": "映像ビットレート：{kbps} kb/s",
+      "lowered": "回線が不安定なため、{configured} kb/sから下げています。回線が安定すると元に戻ります。"
+    }
+  },
+  "uncleanExit": {
+    "message": "前回、StreamGGが正常に終了しませんでした。",
+    "recording": "そのときの録画{name}は残っています。",
+    "repairing": "再生とシークができるように修復しています。",
+    "repaired": "修復しました。",
+    "repairFailed": "修復できなかったため、元のまま残しています。",
+    "logs": "報告する場合は、設定 › 一般でログを書き出してください。保存場所：{folder}",
+    "dismiss": "閉じる"
+  },
+  "menu": {
+    "about": "StreamGGについて",
+    "aboutVersion": "バージョン {version}",
+    "ok": "OK",
+    "settings": "設定…",
+    "services": "サービス",
+    "hide": "StreamGGを非表示",
+    "hideOthers": "ほかを非表示",
+    "showAll": "すべてを表示",
+    "quit": "StreamGGを終了",
+    "edit": "編集",
+    "undo": "取り消す",
+    "redo": "やり直す",
+    "cut": "カット",
+    "copy": "コピー",
+    "paste": "ペースト",
+    "selectAll": "すべてを選択",
+    "window": "ウインドウ",
+    "minimize": "しまう",
+    "zoom": "拡大／縮小",
+    "close": "ウインドウを閉じる"
+  },
+  "tray": {
+    "show": "StreamGGを表示",
+    "startStreaming": "配信を開始",
+    "stopStreaming": "配信を停止",
+    "startRecording": "録画を開始",
+    "stopRecording": "録画を停止",
+    "saveReplay": "リプレイを保存",
+    "quit": "StreamGGを終了",
+    "tooltip": {
+      "idle": "StreamGG",
+      "recording": "StreamGG · 録画中",
+      "live": "StreamGG · 配信中"
+    }
+  },
+  "mutedMic": {
+    "notice": "{names}はミュート中ですが、{count, plural, other {あなたの声}}を拾っています。",
+    "unmute": "ミュート解除"
+  }
+}

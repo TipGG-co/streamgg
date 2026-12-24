@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "Kawalan tip",
+    "signedOutTitle": "Log masuk untuk melihat tip anda",
+    "signedOutBody": "Tip daripada TipGG muncul di sini semasa anda stream. Anda boleh terus stream tanpa log masuk.",
+    "totals": {
+      "title": "Tip sesi ini",
+      "count": "{count} tip",
+      "none": "Belum ada yang diterima",
+      "capped": "Jumlah meliputi {max} tip terkini sahaja."
+    },
+    "list": {
+      "title": "Tip masuk",
+      "label": "Tip masuk, terbaharu dahulu",
+      "emptyTitle": "Belum ada tip",
+      "emptyOnline": "Tip baharu muncul di sini sebaik sahaja TipGG mengesahkannya.",
+      "emptyOffline": "Tip muncul di sini setelah StreamGG disambungkan ke TipGG.",
+      "anonymous": "Tanpa nama",
+      "announce": "Tip baharu daripada {name}: {amount}"
+    },
+    "media": {
+      "title": "Mediashare"
+    },
+    "controls": {
+      "title": "Kawalan alert",
+      "pause": "Jeda semua alert",
+      "replay": "Main semula alert terakhir",
+      "skip": "Langkau alert semasa",
+      "skipVideo": "Langkau video Mediashare",
+      "disabled": "Belum tersedia: TipGG belum membenarkan StreamGG memainkan semula, melangkau atau menjeda alert, atau mengawal Mediashare."
+    }
+  }
+}

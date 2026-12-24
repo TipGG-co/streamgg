@@ -1,0 +1,140 @@
+{
+  "signIn": {
+    "button": "登录 TipGG",
+    "waiting": "正在开始登录…",
+    "waitingHelp": "正在从 TipGG 获取代码。",
+    "unavailable": {
+      "title": "此版本不支持登录 TipGG",
+      "body": "没有 TipGG，StreamGG 也能完整使用。直播、录制和场景都不受影响。",
+      "detail": "详情：{message}"
+    },
+    "error": "无法开始登录。{message}",
+    "failure": {
+      "expired": "代码已过期。准备好后请重试。",
+      "failed": "TipGG 拒绝了登录，或无法连接。请重试。",
+      "revoked": "StreamGG 已在 TipGG 上被退出登录。请重新登录。"
+    },
+    "pairing": {
+      "title": "登录 TipGG",
+      "approve": "请在浏览器中批准 StreamGG，并确认页面显示的是此代码：",
+      "waiting": "正在等待批准…",
+      "page": "如果浏览器没有打开，请打开此页面：",
+      "expires": "代码将于 {time} 过期。",
+      "cancel": "取消"
+    },
+    "newAccount": "第一次使用 TipGG？你会先在浏览器中创建免费的创作者账号，再批准 StreamGG。",
+    "tryAgain": "重试"
+  },
+  "offline": {
+    "title": "TipGG 离线",
+    "connecting": "正在连接 TipGG…",
+    "body": "实时打赏和 TipGG 数据已暂停。直播和录制照常进行，StreamGG 会自动重新连接。",
+    "unreachable": "无法连接 TipGG。直播和录制不受影响。"
+  },
+  "connect": {
+    "eyebrow": "STREAMGG × TIPGG",
+    "heading": "登录后，场景中就能显示打赏和 TipGG 组件。",
+    "body": "登录后可在 StreamGG 中接收已验证的打赏，并使用叠加层库。没有 TipGG 账号，StreamGG 也能完整使用。",
+    "account": {
+      "title": "TipGG 账号",
+      "signedOutBody": "你尚未登录。打赏、组件和叠加层库需要 TipGG 账号。",
+      "signedInFallback": "已登录 TipGG",
+      "connected": "已连接",
+      "connecting": "正在连接…",
+      "offline": "TipGG 离线",
+      "signOut": "断开连接",
+      "signOutHelp": "退出登录会移除此设备上的 TipGG 会话。直播和录制不受影响。",
+      "confirmTitle": "要断开 TipGG 与 StreamGG 的连接吗？",
+      "confirmBody": "在重新连接 TipGG 之前，打赏提醒、目标和聊天组件会停止更新。TipGG 账号和余额保持不变。",
+      "confirmAction": "断开 TipGG"
+    },
+    "can": {
+      "title": "StreamGG 可以",
+      "widgets": "读取你已发布的组件设置",
+      "tips": "在打赏到账时立即接收已验证的打赏",
+      "session": "显示 StreamGG 打开期间收到的打赏"
+    },
+    "cant": {
+      "title": "StreamGG 不能",
+      "payouts": "申请提现或更改提现信息",
+      "profile": "编辑你的打赏页或个人资料",
+      "payments": "查看支持者的付款信息"
+    },
+    "widgets": {
+      "title": "你的 TipGG 组件",
+      "kinds": {
+        "tipAlert": "打赏提醒",
+        "recentTips": "动态列表",
+        "goal": "打赏目标",
+        "leaderboard": "排行榜",
+        "mediashare": "提醒 + Mediashare",
+        "poll": "投票",
+        "marathon": "马拉松",
+        "spinWheel": "幸运转盘",
+        "runningText": "滚动文字",
+        "liveChat": "直播聊天",
+        "qrCode": "二维码",
+        "soundboard": "音效板"
+      },
+      "loading": "正在加载你的组件…",
+      "emptyTitle": "还没有组件",
+      "emptyBody": "请在 TipGG Stream Studio 中创建组件，然后回到这里。",
+      "errorTitle": "TipGG 无法列出你的组件",
+      "errorBody": "请稍后重试。",
+      "retry": "重试",
+      "openStudio": "打开 TipGG Stream Studio",
+      "addHint": "在工作室中用“添加来源”将它们加入场景。"
+    },
+    "liveChat": {
+      "title": "直播聊天",
+      "body": "直播期间，StreamGG 会在这台电脑上读取你的 YouTube 和 Twitch 聊天，并发送到你的 TipGG 直播聊天组件。Kick 聊天通过 TipGG 送达该组件。",
+      "connect": "连接直播聊天",
+      "connectHelp": "TipGG 会给这台电脑一个专用的聊天令牌。以后重新连接会替换它。",
+      "reconnect": "重新连接",
+      "disconnect": "断开直播聊天",
+      "openIntegrations": "打开 TipGG 集成",
+      "loading": "正在查找你的直播聊天组件…",
+      "emptyTitle": "还没有直播聊天组件",
+      "emptyBody": "请在 TipGG Stream Studio 中创建直播聊天组件，然后在这里连接。",
+      "errorTitle": "TipGG 无法列出你的组件",
+      "errorBody": "请稍后重试。",
+      "retry": "重试",
+      "relay": "发送到 TipGG",
+      "relayState": {
+        "off": "未连接",
+        "waiting": "开播后启动",
+        "connecting": "正在连接…",
+        "online": "正在发送聊天",
+        "offline": "离线，正在重试",
+        "revoked": "已被 TipGG 断开",
+        "replaced": "正被其他应用使用",
+        "notConfigured": "此版本不可用"
+      },
+      "readerState": {
+        "off": "关闭",
+        "connecting": "正在连接…",
+        "reading": "正在读取聊天",
+        "noBroadcast": "正在等待你开播",
+        "notLinked": "未在 TipGG 上关联",
+        "relink": "请在 TipGG 上重新关联",
+        "limited": "平台限制，正在重试",
+        "retrying": "正在重试",
+        "failed": "已停止"
+      },
+      "help": {
+        "revoked": "TipGG 签发了新的聊天令牌，或撤销了当前令牌。请重新连接以继续发送聊天。",
+        "replaced": "另一个应用连接了此直播聊天组件。在这里重新连接会停止那个应用的连接。",
+        "link": "请在 TipGG 上关联该平台，或重新关联，以允许 StreamGG 读取聊天。然后重新开播。"
+      }
+    }
+  },
+  "featureUnavailable": {
+    "title": "暂不可用",
+    "body": "StreamGG 暂时还不能使用这项 TipGG 功能。"
+  },
+  "autoAdd": {
+    "added": "你的 TipGG 打赏提醒已添加到 {scene}。",
+    "undo": "撤销",
+    "dismiss": "关闭"
+  }
+}

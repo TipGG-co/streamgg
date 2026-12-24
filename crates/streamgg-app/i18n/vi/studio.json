@@ -1,0 +1,385 @@
+{
+  "main": {
+    "title": "Studio",
+    "preview": "Xem trước chương trình"
+  },
+  "preview": {
+    "starting": "Đang bật engine…",
+    "error": "Không đọc được engine. Hãy khởi động lại StreamGG.",
+    "noBackend": "Không có xem trước: engine media không chạy (bản dựng này có thể không kèm engine, hoặc engine không khởi động được) nên không quay được gì. Hãy khởi động lại StreamGG để thử lại. Bạn vẫn có thể sắp xếp cảnh và nguồn.",
+    "selection": "{name}, đang chọn trên canvas",
+    "selectionHelp": "Phím mũi tên di chuyển 1 px, Shift+mũi tên 10 px. Ctrl+Z hoàn tác và Ctrl+Shift+Z làm lại (Cmd trên Mac). Kéo tay nắm để đổi kích thước (giữ Shift để đổi tự do ở các góc), hoặc đặt kích thước trong Sửa thuộc tính.",
+    "selectionLocked": "Đang khóa. Mở khóa trong danh sách Nguồn để di chuyển.",
+    "lockedTag": "Đang khóa",
+    "rotatedTag": "Đã xoay: đổi kích thước trong Sửa thuộc tính"
+  },
+  "bar": {
+    "noSelection": "Chọn một nguồn để xem và đổi vị trí.",
+    "locked": "Đang khóa. Mở khóa để đổi vị trí.",
+    "sizeFollowsSource": "Kích thước theo nguồn. Nó sẽ hiện khi nguồn chạy.",
+    "properties": "Sửa thuộc tính",
+    "studioMode": "Mở chế độ studio",
+    "vertical": "Sửa bố cục dọc",
+    "safeAreaOn": "Vùng an toàn: bật",
+    "safeAreaOff": "Vùng an toàn: tắt",
+    "fit": "Vừa khung"
+  },
+  "scenes": {
+    "title": "Cảnh",
+    "add": "Thêm cảnh",
+    "newName": "Cảnh mới",
+    "manage": "Quản lý cảnh",
+    "loading": "Đang tải cảnh",
+    "emptyTitle": "Chưa có cảnh nào",
+    "emptyBody": "Tạo cảnh đầu tiên để bắt đầu sắp xếp nguồn.",
+    "onAir": "ĐANG PHÁT",
+    "program": "CHƯƠNG TRÌNH",
+    "preview": "XEM TRƯỚC",
+    "reorderHint": "Alt+mũi tên lên/xuống đổi thứ tự cảnh đang chọn.",
+    "openStudioMode": "Mở trong chế độ studio",
+    "manageAll": "Quản lý tất cả cảnh",
+    "delete": "Xóa {name}",
+    "cannotDeleteLast": "Không thể xóa cảnh duy nhất",
+    "cannotDeleteOnAir": "Không thể xóa cảnh đang phát",
+    "renameLabel": "Đổi tên {name}"
+  },
+  "sources": {
+    "title": "Nguồn",
+    "titleIn": "Nguồn trong {scene}",
+    "add": "Thêm nguồn",
+    "loading": "Đang tải nguồn",
+    "emptyTitle": "Thêm nguồn đầu tiên của bạn",
+    "emptyBody": "Cảnh này chưa hiện gì. Hãy thêm nguồn quay, camera, ảnh hoặc widget TipGG.",
+    "tipgg": "TipGG",
+    "lock": "Khóa {name}",
+    "unlock": "Mở khóa {name}",
+    "hide": "Ẩn {name}",
+    "show": "Hiện {name}",
+    "reorderHint": "Alt+mũi tên lên/xuống đổi thứ tự nguồn hoặc thư mục đang chọn.",
+    "emptySceneTitle": "{scene} đang trống",
+    "emptySceneBody": "Thêm game, camera hoặc widget TipGG để bắt đầu dựng.",
+    "addAction": "Thêm nguồn",
+    "renameLabel": "Tên mới cho {name}",
+    "menuHint": "Nhấp chuột phải hoặc Shift+F10 mở thêm thao tác. F2 đổi tên, Del xóa.",
+    "addMenu": "Thêm vào {scene}",
+    "addSource": "Nguồn…",
+    "addFolder": "Thư mục",
+    "newFolder": "Thư mục",
+    "folderToggle": "{name}, thư mục có {count} nguồn",
+    "folderEmpty": "Thư mục trống",
+    "hideFolder": "Ẩn mọi thứ trong {name}",
+    "showFolder": "Hiện mọi thứ trong {name}",
+    "lockFolder": "Khóa mọi thứ trong {name}",
+    "unlockFolder": "Mở khóa mọi thứ trong {name}",
+    "folderRenameLabel": "Tên mới cho thư mục {name}",
+    "folderMenu": "Thao tác cho thư mục {name}",
+    "renameFolder": "Đổi tên",
+    "removeFolder": "Xóa thư mục (giữ lại các nguồn)"
+  },
+  "mixer": {
+    "showAll": "Hiện tất cả {count} kênh",
+    "mute": "Tắt tiếng {name}",
+    "mutedHeard": "Đang tắt tiếng, nghe thấy bạn"
+  },
+  "aside": {
+    "tabs": "Bảng bên",
+    "tab": {
+      "ready": "Chuẩn bị",
+      "tips": "Tip",
+      "chat": "Chat"
+    },
+    "ready": "Sẵn sàng lên live",
+    "almostReady": "Gần xong rồi",
+    "summary": "Đạt {passed}/{total} mục kiểm tra.",
+    "canGoLive": "Bạn có thể lên live ngay.",
+    "cannotGoLive": "Hãy sửa đích stream trước khi lên live.",
+    "alertInScenes": "Đã có Tip Alert trong các cảnh",
+    "alertMissing": "Chưa có Tip Alert trong các cảnh",
+    "platformsSignedIn": "Đã kết nối {names}",
+    "platformSignInFailed": "{name} cần chú ý",
+    "testTitle": "Thử alert tip",
+    "testSignedOut": "Đăng nhập bằng TipGG để gửi alert thử.",
+    "testHint": "Gửi alert thử từ widget Tip Alert của bạn trong TipGG Stream Studio. Alert sẽ hiện trên nguồn Tip Alert ở đây.",
+    "testOpen": "Mở TipGG Stream Studio",
+    "noTipsTitle": "Chưa có tip nào",
+    "noTipsBody": "Tip hiện ở đây sau khi TipGG xác nhận.",
+    "noTipsSignedOut": "Đăng nhập bằng TipGG để xem tip ở đây.",
+    "openTipControl": "Mở điều khiển tip",
+    "chatTitle": "Chat đang yên ắng",
+    "chatBody": "Chat từ YouTube và Twitch hiện ở đây khi bạn đang live.",
+    "signIn": "Đăng nhập",
+    "signInTipgg": "Đăng nhập bằng TipGG",
+    "needsAttention": "Cần chú ý:",
+    "fix": "Sửa",
+    "noDestination": "Chưa có đích để stream.",
+    "noKey": "Chưa đích nào có stream key.",
+    "destinationsReady": "Các đích stream đã sẵn sàng.",
+    "tipggSignedOut": "Chưa đăng nhập TipGG. Tip và alert đang tắt.",
+    "tipggOffline": "TipGG ngoại tuyến. Stream vẫn chạy.",
+    "tipggConnected": "TipGG đã kết nối.",
+    "detach": "Mở {panel} trong cửa sổ riêng",
+    "dock": "Đưa {panel} về lại Studio",
+    "fold": "Ẩn bảng bên",
+    "unfold": "Hiện bảng bên"
+  },
+  "screenshot": {
+    "take": "Chụp màn hình",
+    "help": "Lưu chương trình thành ảnh trong thư mục bản ghi",
+    "noEngine": "Chụp màn hình cần engine video, hiện engine không chạy",
+    "saved": "Đã lưu ảnh chụp: {files} trong {folder}",
+    "failed": "Không chụp được màn hình: {reason}",
+    "dismiss": "Đóng"
+  },
+  "clip": {
+    "label": "Lưu {seconds} giây cuối",
+    "labelPlain": "Lưu clip",
+    "saved": "Đã lưu clip.",
+    "open": "Mở clip",
+    "bufferOff": "Bộ đệm phát lại đang tắt.",
+    "turnOn": "Bật trong Cài đặt › Đầu ra",
+    "bufferFailed": "Bộ đệm clip không chạy theo đầu ra. {message}"
+  },
+  "live": {
+    "title": "Studio · Live",
+    "preview": "Xem trước chương trình",
+    "onAir": "ĐANG PHÁT",
+    "program": "Chương trình: {scene}",
+    "stream": {
+      "starting": "Đang kết nối…",
+      "active": "Đang stream",
+      "reconnecting": "Đang kết nối lại…",
+      "stopping": "Đang kết thúc…"
+    },
+    "recording": "REC {time}",
+    "offAirTitle": "Bạn chưa live",
+    "offAirBody": "Bắt đầu stream từ Lên live và màn hình này sẽ hiện stream đó.",
+    "goLive": "Lên live",
+    "aside": {
+      "label": "Bảng bên",
+      "tabs": {
+        "tips": "Tip",
+        "chat": "Chat"
+      },
+      "tipsThisStream": "Tip trong stream này",
+      "openTipControl": "Mở điều khiển tip",
+      "tipCount": "{count} tip",
+      "noTips": "Stream này chưa có tip.",
+      "signedOut": "Đăng nhập bằng TipGG để xem tip ở đây.",
+      "alertQueue": "Hàng chờ alert"
+    }
+  },
+  "mode": {
+    "title": "Chế độ studio",
+    "loading": "Đang tải chế độ studio",
+    "offTitle": "Chế độ studio đang tắt",
+    "offBody": "Chế độ studio cho bạn chuẩn bị cảnh tiếp theo ở chỗ riêng rồi đưa lên sóng bằng hiệu ứng chuyển cảnh.",
+    "turnOn": "Bật chế độ studio",
+    "exit": "Thoát chế độ studio",
+    "preview": "Xem trước · {scene}",
+    "program": "Chương trình · {scene}",
+    "onlyYou": "Chỉ bạn thấy",
+    "previewLabel": "Cảnh xem trước",
+    "programLabel": "Cảnh chương trình",
+    "onAir": "ĐANG PHÁT",
+    "transition": "Chuyển cảnh",
+    "kind": "Chuyển cảnh",
+    "duration": "Thời lượng",
+    "kinds": {
+      "cut": "Cắt",
+      "fade": "Mờ dần",
+      "stinger": "Stinger",
+      "move": "Di chuyển"
+    },
+    "ms": "{ms} ms",
+    "transitionLabel": "{kind} · {ms} ms",
+    "toProgram": "Chuyển sang chương trình",
+    "quick": "Chuyển cảnh nhanh",
+    "quickAdd": "Thêm chuyển cảnh nhanh",
+    "quickMenu": "Sửa {name}",
+    "quickRemove": "Xóa",
+    "noManual": "Chưa có hòa trộn thủ công.",
+    "manual": "Hòa trộn thủ công",
+    "stingerFades": "Chưa đặt video stinger: hiệu ứng này sẽ phát như mờ dần.",
+    "stingerChoose": "Chọn video stinger…",
+    "stingerChange": "Đổi video stinger…",
+    "stingerFailed": "StreamGG không phát được file đó dưới dạng video, hoặc trình chọn file không mở. Hãy thử file khác.",
+    "stingerPoint": "Cảnh đổi tại"
+  },
+  "vertical": {
+    "title": "Bố cục dọc",
+    "loading": "Đang tải canvas",
+    "offTitle": "Canvas dọc đang tắt",
+    "offBody": "Bật để mỗi cảnh có thêm bố cục 9:16, được stream và ghi hình cùng canvas chính. Chỉ tải khi đang bật.",
+    "turnOn": "Bật canvas dọc",
+    "turnOff": "Tắt canvas dọc",
+    "view": "Chế độ xem canvas",
+    "views": {
+      "horizontal": "Ngang",
+      "both": "Cả hai",
+      "vertical": "Dọc"
+    },
+    "horizontal": "Ngang",
+    "verticalCanvas": "Dọc",
+    "reflow": "Sắp lại bản dọc từ bản ngang",
+    "settings": "Mở cài đặt dọc"
+  },
+  "menu": {
+    "label": "Thao tác cho {name}",
+    "editProperties": "Sửa thuộc tính",
+    "centerOnCanvas": "Căn giữa canvas",
+    "fitToCanvas": "Vừa canvas",
+    "editFilters": "Sửa bộ lọc",
+    "editVertical": "Sửa bố cục dọc",
+    "rename": "Đổi tên",
+    "lock": "Khóa vị trí",
+    "unlock": "Mở khóa vị trí",
+    "hide": "Ẩn khỏi stream",
+    "show": "Hiện trên stream",
+    "moveUp": "Chuyển lên",
+    "moveDown": "Chuyển xuống",
+    "remove": "Xóa {name}",
+    "duplicate": "Nhân bản",
+    "hideFromMixer": "Ẩn khỏi mixer",
+    "showInMixer": "Hiện trong mixer",
+    "moveToFolder": "Chuyển vào thư mục “{name}”",
+    "removeFromFolder": "Đưa ra khỏi thư mục",
+    "refreshPage": "Tải lại trang"
+  },
+  "properties": {
+    "title": "Thuộc tính {name}",
+    "inHorizontal": "trong {scene}, canvas ngang",
+    "inVertical": "trong {scene}, canvas dọc",
+    "close": "Đóng",
+    "name": "Tên",
+    "remove": "Xóa nguồn",
+    "autosave": "Thay đổi có hiệu lực khi bạn nhấn Enter hoặc rời khỏi ô",
+    "none": "Nguồn đã chọn không còn nữa.",
+    "device": {
+      "title": "Thiết bị",
+      "camera": "Camera",
+      "loading": "Đang tìm thiết bị…",
+      "none": "Không tìm thấy thiết bị nào.",
+      "unavailable": "Danh sách thiết bị do engine media cung cấp.",
+      "error": "Không liệt kê được thiết bị.",
+      "captureAudio": "Thu âm thanh của ứng dụng"
+    },
+    "file": {
+      "title": "File",
+      "none": "Chưa chọn file.",
+      "choose": "Chọn file…",
+      "change": "Đổi file…",
+      "loop": "Lặp lại",
+      "restart": "Phát từ đầu khi được hiện",
+      "failed": "Không mở được trình chọn file. Hãy thử lại.",
+      "filter": {
+        "image": "Hình ảnh",
+        "media": "File video và âm thanh"
+      }
+    },
+    "text": {
+      "title": "Chữ",
+      "label": "Chữ hiển thị",
+      "placeholder": "Nhập chữ cần hiện",
+      "font": "Phông chữ",
+      "fontSearch": "Tìm phông chữ",
+      "size": "Cỡ chữ",
+      "bold": "Đậm",
+      "italic": "Nghiêng",
+      "color": "Màu chữ",
+      "fromFile": "Đọc từ file",
+      "fileNote": "Hiện nội dung của file và cập nhật khi file thay đổi.",
+      "outline": "Viền chữ",
+      "outlineWidth": "Độ dày viền chữ",
+      "outlineColor": "Màu viền chữ",
+      "shadow": "Đổ bóng"
+    },
+    "color": {
+      "title": "Màu",
+      "label": "Màu tô"
+    },
+    "tipgg": {
+      "title": "Widget TipGG",
+      "note": "Giao diện, âm thanh và quy tắc được đặt trong TipGG nên giống nhau ở mọi cảnh.",
+      "open": "Mở cài đặt TipGG"
+    },
+    "flip": {
+      "label": "Lật ngang",
+      "scaleNote": "Lật cần có chiều rộng và chiều cao, với nguồn này chỉ engine media mới biết."
+    },
+    "shape": {
+      "title": "Hình dạng",
+      "radius": "Bo góc",
+      "border": "Độ dày viền",
+      "circle": "Hình tròn",
+      "borderColor": "Màu viền",
+      "note": "Áp dụng cho mục này trên cả hai canvas."
+    },
+    "look": {
+      "title": "Hiển thị",
+      "opacity": "Độ mờ đục",
+      "delay": "Trễ video",
+      "note": "Độ mờ đục và trễ video là bộ lọc nên áp dụng cho nguồn này trong mọi cảnh."
+    }
+  },
+  "chat": {
+    "placeholder": "Viết vào chat YouTube",
+    "send": "Gửi",
+    "sendsTo": "Tin nhắn được gửi lên YouTube bằng kênh của bạn. Mới nhất ở trên.",
+    "empty": "Chưa có tin nhắn nào.",
+    "actions": "Kiểm duyệt {name}",
+    "delete": "Xóa tin nhắn",
+    "timeout": "Tạm cấm chat 5 phút",
+    "ban": "Cấm khỏi chat",
+    "cancel": "Hủy",
+    "banTitle": "Cấm {name} khỏi chat của bạn?",
+    "banBody": "Người này không thể viết trong chat YouTube của bạn nữa. Bạn có thể hoàn tác trong YouTube Studio.",
+    "timedOut": "{name} bị tạm cấm chat 5 phút.",
+    "banned": "{name} đã bị cấm khỏi chat của bạn.",
+    "badges": {
+      "owner": "Chủ kênh",
+      "moderator": "Người kiểm duyệt",
+      "member": "Hội viên"
+    },
+    "state": {
+      "connecting": "Đang kết nối với chat YouTube…",
+      "noBroadcast": "Đang chờ buổi phát YouTube lên live…",
+      "relink": "Không đọc được chat YouTube. Hãy liên kết lại kênh trên TipGG.",
+      "limited": "Đã chạm giới hạn yêu cầu của YouTube. Chat sẽ tự trở lại.",
+      "retrying": "Chat YouTube bị ngắt. Đang kết nối lại…",
+      "failed": "Hiện không đọc được chat YouTube."
+    },
+    "failure": {
+      "noChat": "Hiện không có chat YouTube nào để viết.",
+      "relink": "YouTube từ chối phiên đăng nhập đã lưu. Hãy liên kết lại kênh trên TipGG.",
+      "limited": "Đã chạm giới hạn yêu cầu của YouTube. Hãy thử lại sau vài phút.",
+      "refused": "YouTube đã từ chối. Có thể chat đang tắt, tin nhắn đã bị xóa, hoặc không thể kiểm duyệt người dùng đó.",
+      "failed": "Không kết nối được với TipGG hoặc YouTube. Hãy thử lại."
+    }
+  },
+  "view": {
+    "vertical": "Bố cục dọc",
+    "studioMode": "Chế độ studio",
+    "verticalWhileLive": "Bố cục dọc sẽ mở được sau khi stream kết thúc."
+  },
+  "docks": {
+    "resize": "Chiều cao khu bảng. Kéo, hoặc dùng phím mũi tên lên và xuống."
+  },
+  "shortcuts": {
+    "open": "Phím tắt bàn phím",
+    "title": "Phím tắt bàn phím",
+    "undo": "Hoàn tác thay đổi gần nhất trên canvas",
+    "redo": "Làm lại thay đổi vừa hoàn tác",
+    "nudge": "Di chuyển nguồn đã chọn 1 px, giữ Shift thì 10 px",
+    "remove": "Xóa nguồn đã chọn hoặc cảnh đang chọn",
+    "rename": "Đổi tên cảnh hoặc nguồn đang chọn",
+    "reorder": "Chuyển cảnh hoặc nguồn đang chọn lên hoặc xuống",
+    "menu": "Mở menu của hàng đang chọn",
+    "cancelDrag": "Hủy di chuyển nguồn trên canvas",
+    "keys": {
+      "arrows": "Phím mũi tên",
+      "delete": "Delete"
+    },
+    "hotkeys": "Sửa phím tắt",
+    "close": "Đóng"
+  }
+}

@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["crates/streamgg-app", "crates/streamgg-engine", "crates/streamgg-ffmpeg"]
+# Patched copies of gpui crates (`vendor/PATCHES.md`): built as dependencies, not linted as ours.
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.3.3"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+# Measured on the GPUI app (macOS arm64, clean build of `streamgg`, 2026-12-12): no profile 48.0 MB;
+# strip 36.0 MB in 188 s; + thin LTO, one codegen unit 31.0 MB in 239 s; + fat LTO 28.1 MB in 323 s.
+# Fat LTO: release builds are tag builds only, so the minutes are paid once per release. Panics
+# still unwind: the panic hook logs them and locks recover from poisoning (`services/logging.rs`).
+# Stripped, the backtraces in that log are addresses without function names; the panic's own
+# file and line stay.
+[profile.release]
+strip = "symbols"
+lto = "fat"
+codegen-units = 1
+
+[workspace.dependencies]
+thiserror = "2"
+# Messages for the log file (`services/logging.rs` of the app).
+log = "0.4.35"
+
+# Native views on Windows for the preview (ADR 0014, `vendor/PATCHES.md`): gpui 0.3.0 composites
+# them on macOS only. Drop these once upstream gpui supports native views on Windows.
+[patch.crates-io]
+gpui_renderer_d3d11 = { path = "vendor/gpui_renderer_d3d11" }
+gpui_platform_windows = { path = "vendor/gpui_platform_windows" }

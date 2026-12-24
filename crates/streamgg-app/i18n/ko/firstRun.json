@@ -1,0 +1,185 @@
+{
+  "welcome": {
+    "title": "환영합니다",
+    "step": "{total}단계 중 {current}단계",
+    "heading": "방송을 준비해 볼까요?",
+    "body": "TipGG로 로그인하면 첫 방송 전에 후원 알림, 후원 목표, 채팅이 준비돼요.",
+    "continueWithout": "TipGG 없이 계속",
+    "signedIn": "TipGG에 로그인되어 있어요.",
+    "signedInAs": "{handle} 계정으로 로그인했어요.",
+    "continue": "계속",
+    "steps": {
+      "label": "설정 단계",
+      "account": "계정",
+      "destination": "방송할 곳",
+      "autoSetup": "자동 설정",
+      "layout": "시작 레이아웃",
+      "done": "완료"
+    },
+    "skip": "설정을 건너뛰고 스튜디오 열기",
+    "saveFailed": "첫 실행 완료 상태를 저장하지 못했어요. {message}",
+    "preview": {
+      "example": "예시",
+      "goal": "새 마이크 구매",
+      "tip": "새 후원",
+      "message": "오늘 밤 마스터까지 가즈아",
+      "chat1": "방금 플레이 미쳤다",
+      "chat2": "역시 믿고 보는 방송 ㅋㅋ",
+      "onAir": "송출 중"
+    }
+  },
+  "autoSetup": {
+    "title": "자동 설정",
+    "steps": {
+      "label": "설정 단계",
+      "account": "계정",
+      "destination": "방송할 곳",
+      "autoSetup": "자동 설정",
+      "layout": "시작 레이아웃"
+    },
+    "step": "4단계 중 3단계",
+    "again": "다시 테스트",
+    "manual": "직접 설정하기 (설정 열기)",
+    "skip": "설정을 건너뛰고 스튜디오 열기",
+    "back": "뒤로",
+    "heading": "자동 설정",
+    "detecting": "인코더와 업로드 속도를 확인하고 있어요. 약 10초 걸려요…",
+    "hardware": "그래픽 카드로 방송을 인코딩할 수 있어서 StreamGG가 최고 품질로 사용해요. CPU는 게임에 쓸 수 있어요.",
+    "software": "그래픽 카드 인코더를 찾지 못했어요. 컴퓨터가 무리하지 않도록 시스템의 소프트웨어 인코더를 더 가벼운 설정으로 사용해요.",
+    "noEncoder": "이 컴퓨터에서 작동하는 비디오 인코더가 없어서 아직 방송이나 녹화를 할 수 없어요. 그래픽 드라이버를 확인하세요.",
+    "failed": "자동 설정에서 인코더를 확인하지 못했어요. {message}",
+    "checks": {
+      "title": "이 컴퓨터에 추천하는 설정",
+      "encoder": "인코더",
+      "video": "해상도",
+      "videoValue": "{width}×{height} · {fps} fps",
+      "bitrate": "비디오 비트레이트",
+      "bitrateValue": "{kbps, number} kbps",
+      "upload": "업로드 속도",
+      "uploadValue": "{mbps, number} Mbps",
+      "uploadUnknown": "측정 안 됨",
+      "capPlatform": "업로드 속도는 더 여유가 있지만 {platform} 최대치가 {kbps, number} kbps라서 비트레이트를 여기까지만 올렸어요.",
+      "capUsual": "업로드 속도는 더 여유가 있지만 아직 송출 대상이 없어서, 모든 플랫폼에서 쓸 수 있는 {kbps, number} kbps로 맞췄어요.",
+      "capSoftware": "업로드 속도는 더 여유가 있지만 시스템의 소프트웨어 인코더가 감당할 수 있는 최대치가 {kbps, number} kbps라서 비트레이트를 여기까지만 올렸어요."
+    },
+    "reason": "업로드 속도는 Cloudflare의 공개 속도 테스트에 테스트 데이터를 보내서 측정해요. 방송이 끊기면 비트레이트를 낮추세요. 모든 항목은 나중에 설정 › 출력에서 바꿀 수 있어요.",
+    "apply": "적용하고 계속",
+    "saveFailed": "설정을 저장하지 못했어요: {message}",
+    "continue": "변경 없이 계속",
+    "uploadFailed": "업로드 속도 테스트에 연결하지 못해서 일반적인 비트레이트로 정했어요.",
+    "uploadSlow": "방송하기에는 업로드 속도가 매우 느려요. 가장 낮은 설정에서도 방송이 끊길 수 있어요."
+  },
+  "platforms": {
+    "title": "방송할 곳",
+    "step": "4단계 중 2단계",
+    "heading": "어디에서 방송하나요?",
+    "body": "플랫폼은 TipGG 계정을 통해 연결돼요. TipGG에서 연결하면 StreamGG가 각 플랫폼으로 방송을 보내요. 여러 개를 선택하면 동시에 방송할 수 있어요.",
+    "skip": "플랫폼 없이 계속",
+    "manual": "서버와 키 추가",
+    "skipHeader": "설정을 건너뛰고 스튜디오 열기",
+    "back": "뒤로",
+    "continue": "자동 설정으로 계속",
+    "loading": "플랫폼 확인 중",
+    "loadError": "플랫폼을 확인하지 못했어요",
+    "loadErrorBody": "StreamGG를 다시 시작한 뒤 다시 시도하세요. 이 단계를 건너뛰고 나중에 설정 › 방송에서 송출 대상을 추가할 수도 있어요.",
+    "summary": {
+      "none": "아직 연결된 플랫폼이 없어요. 설정을 계속하고 나중에 연결해도 돼요.",
+      "some": "{count, plural, =1 {플랫폼 1곳에서 방송해요.} other {플랫폼 #곳에서 동시에 방송해요.}}"
+    }
+  },
+  "layout": {
+    "title": "시작 레이아웃",
+    "step": "4단계 중 4단계",
+    "heading": "시작 레이아웃을 고르세요.",
+    "body": "레이아웃마다 장면이 미리 만들어져 있어요. 나중에 모두 옮기거나 이름을 바꾸거나 제거할 수 있어요.",
+    "group": "시작 레이아웃",
+    "selected": "선택됨",
+    "scenes": "장면 {count, plural, other {#개}}",
+    "steps": {
+      "label": "설정 단계",
+      "account": "계정",
+      "destination": "방송할 곳",
+      "autoSetup": "자동 설정",
+      "layout": "시작 레이아웃"
+    },
+    "layouts": {
+      "game": {
+        "name": "게임 플레이",
+        "note": "게임은 전체 화면, 카메라는 구석에. MLBB, Valorant 같은 랭크 게임에 잘 맞아요."
+      },
+      "chat": {
+        "name": "저스트 채팅",
+        "note": "카메라는 전체 화면, 채팅은 옆에. 토크 방송과 리액션에 좋아요."
+      },
+      "phone": {
+        "name": "모바일 게임",
+        "note": "휴대폰 화면은 가운데, 카메라와 위젯은 양옆에. 모바일 게임용이에요."
+      },
+      "blank": {
+        "name": "빈 캔버스",
+        "note": "빈 장면 하나로 시작해요. 모두 직접 구성하세요."
+      },
+      "import": {
+        "name": "내 설정 가져오기",
+        "note": "OBS나 Streamlabs에서 장면, 소스, 오디오 필터를 가져와요."
+      }
+    },
+    "boxes": {
+      "game": "게임",
+      "cam": "캠",
+      "camera": "카메라",
+      "phone": "휴대폰",
+      "alert": "알림",
+      "goal": "목표",
+      "chat": "채팅",
+      "import": "OBS · Streamlabs"
+    },
+    "names": {
+      "starting": "곧 시작",
+      "brb": "잠시 자리 비움",
+      "ending": "방송 종료",
+      "cameraOnly": "카메라만",
+      "gameplay": "게임 플레이",
+      "chatting": "저스트 채팅",
+      "phoneGame": "모바일 게임",
+      "scene": "장면",
+      "game": "게임",
+      "camera": "카메라",
+      "phoneScreen": "휴대폰 화면"
+    },
+    "widgets": {
+      "title": "자동으로 배치할 TipGG 위젯",
+      "alert": {
+        "name": "후원 알림",
+        "note": "후원이 들어오면 나타나요"
+      },
+      "goal": {
+        "name": "후원 목표",
+        "note": "목표와 달성 정도를 보여줘요"
+      },
+      "chat": {
+        "name": "실시간 채팅",
+        "note": "모든 플랫폼을 한곳에"
+      },
+      "ticker": {
+        "name": "최근 후원",
+        "note": "화면 아래쪽 띠에 표시돼요"
+      },
+      "signedOut": "위젯을 자동으로 배치하려면 TipGG로 로그인하세요. 로그인하기 전에는 건너뛰어요.",
+      "loading": "TipGG 위젯 확인 중…",
+      "failed": "TipGG에 연결해 위젯을 읽지 못해서 건너뛰어요. 나중에 소스 추가에서 추가하세요.",
+      "help": "선택한 위젯은 메인 장면에 원래 크기로 들어가요. 나중에 옮기거나 제거할 수 있어요.",
+      "notLinked": "아직 오버레이 링크가 없어요. TipGG Stream Studio에서 만드세요",
+      "noAlert": "오버레이 링크가 있는 후원 알림이 아직 없어요. TipGG Stream Studio에서 만들고 돌아오면 여기에 표시돼요.",
+      "openStudio": "TipGG Stream Studio 열기"
+    },
+    "summary": "{layout}: {scenes}, {widgets, plural, =0 {TipGG 위젯 없음} other {TipGG 위젯 #개}}. 이제 시작할 수 있어요.",
+    "back": "뒤로",
+    "open": "스튜디오 열기",
+    "building": "장면 만드는 중…",
+    "failed": "레이아웃을 만들지 못했어요. {message}",
+    "skip": "설정을 건너뛰고 스튜디오 열기",
+    "import": "내 설정 가져오기",
+    "importSummary": "다음 단계에서 가져올 OBS 또는 Streamlabs 장면 모음을 선택하세요."
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "Thư viện",
+    "clips": "Clip",
+    "recordings": "Bản ghi"
+  },
+  "search": {
+    "label": "Tìm theo tên",
+    "placeholder": "Tìm theo tên",
+    "scope": "Tìm trong toàn bộ thư viện."
+  },
+  "common": {
+    "loading": "Đang tải thư viện",
+    "dismiss": "Đóng",
+    "showMore": "Xem thêm",
+    "showing": "Hiện {shown} trên {total}",
+    "noMatch": {
+      "title": "Không có kết quả",
+      "body": "Không có clip hay bản ghi nào có “{query}” trong tên. Hãy xóa từ khóa tìm kiếm."
+    },
+    "loadError": {
+      "title": "Không đọc được thư viện",
+      "retry": "Thử lại"
+    },
+    "fileFacts": {
+      "size": "Dung lượng",
+      "created": "Đã lưu",
+      "path": "File"
+    },
+    "sizeUnknown": "Không rõ dung lượng",
+    "dateUnknown": "Không rõ ngày",
+    "moreFailed": "Không tải thêm được: {message}",
+    "retry": "Thử lại"
+  },
+  "library": {
+    "title": "Clip",
+    "clip": "Lưu clip",
+    "clipWithKey": "Lưu clip ({key})",
+    "saving": "Đang lưu…",
+    "saved": "Đã lưu clip vào {path}.",
+    "clipError": {
+      "title": "Chưa lưu được clip",
+      "mediaBackend": "Bộ đệm phát lại cần engine media nên không lưu được clip.",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "Chưa có clip nào",
+      "bodyWithKey": "Nhấn Lưu clip hoặc {key} để lưu những khoảnh khắc vừa qua của stream.",
+      "body": "Nhấn Lưu clip để lưu những khoảnh khắc vừa qua của stream."
+    },
+    "card": {
+      "thumbnail": "Đang tải bản xem trước…",
+      "open": "Đổi tên và chi tiết",
+      "delete": "Xóa clip {name}"
+    }
+  },
+  "recordings": {
+    "title": "Bản ghi",
+    "empty": {
+      "title": "Chưa có bản ghi nào",
+      "body": "Bản ghi từ các buổi stream sẽ hiện ở đây. Bắt đầu ghi từ màn hình Lên live hoặc bằng phím tắt ghi hình."
+    },
+    "columns": {
+      "name": "Tên",
+      "saved": "Đã lưu",
+      "size": "Dung lượng",
+      "actions": "Thao tác"
+    },
+    "makeClip": "Tạo clip",
+    "delete": "Xóa bản ghi {name}",
+    "settings": "Mở cài đặt ghi hình",
+    "footer": "Mọi bản ghi được lưu ở nơi bạn đã chọn trong Cài đặt.",
+    "keep": {
+      "label": "Giữ bản ghi",
+      "forever": "Đến khi tôi xóa"
+    },
+    "drive": {
+      "title": "Ổ đĩa ghi hình",
+      "unavailable": "Chưa có thông tin dung lượng trống và cài đặt thời gian giữ."
+    },
+    "deleteLabel": "Xóa"
+  },
+  "delete": {
+    "clipTitle": "Xóa clip này?",
+    "recordingTitle": "Xóa bản ghi này?",
+    "body": "“{name}” sẽ bị gỡ khỏi thư viện và file sẽ bị xóa khỏi ổ đĩa: {path}. Không thể hoàn tác.",
+    "confirm": "Xóa vĩnh viễn",
+    "cancel": "Giữ lại",
+    "failed": "Chưa xóa được “{name}”: {message}"
+  },
+  "editor": {
+    "title": "Cắt và xuất",
+    "back": "Xem tất cả clip",
+    "empty": {
+      "title": "Chưa mở clip nào",
+      "body": "Chọn một clip trong thư viện hoặc một bản ghi để mở ở đây.",
+      "action": "Đến phần clip"
+    },
+    "unavailable": "Bản dựng này chưa đổi được khung hình: khi xuất, hình và tiếng giữ nguyên như lúc ghi.",
+    "name": {
+      "label": "Tiêu đề",
+      "error": "Không lưu được tiêu đề: {message}"
+    },
+    "trim": {
+      "label": "Cắt",
+      "play": "Phát clip",
+      "start": "Đặt điểm đầu ở đây",
+      "end": "Đặt điểm cuối ở đây",
+      "pause": "Tạm dừng",
+      "scrub": "Đầu phát",
+      "position": "{at} / {length}",
+      "range": "Từ {start} đến {end} ({length})"
+    },
+    "shape": {
+      "label": "Tỷ lệ",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "Bố cục dọc"
+    },
+    "sound": {
+      "label": "Âm thanh trong clip này",
+      "mic": "Mic",
+      "game": "Game",
+      "alerts": "Alert tip",
+      "music": "Nhạc"
+    },
+    "quality": {
+      "label": "Chất lượng"
+    },
+    "export": "Xuất clip",
+    "previewLoading": "Đang tải hình…",
+    "previewNote": "Bản xem trước là ảnh tĩnh tại đầu phát: khoảng bốn ảnh mỗi giây khi đang phát và không có tiếng. File xuất có đủ mọi khung hình và âm thanh.",
+    "previewError": {
+      "missing": "File không còn ở đó nữa: {path}. File đã bị chuyển đi hoặc xóa; hãy mở clip khác.",
+      "noVideo": "File này không có hình để hiện. Bạn vẫn cắt và xuất được.",
+      "failed": "Không đọc được hình từ file này: file có thể bị cụt, hoặc bản dựng này không giải mã được định dạng video đó."
+    },
+    "exporting": "Đang xuất…",
+    "exported": "Đã lưu thành clip mới: {path}",
+    "exportError": "Chưa xuất được clip: {message}"
+  }
+}

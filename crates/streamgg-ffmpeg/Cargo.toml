@@ -1,0 +1,17 @@
+[package]
+name = "streamgg-ffmpeg"
+description = "Muxing and network protocols through an LGPL FFmpeg, behind a C shim (ADR 0008)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+# Lets a dependent's build script read where the FFmpeg libraries are
+# (`DEP_STREAMGG_FFMPEG_LIB_DIR`, `DEP_STREAMGG_FFMPEG_DELAYLOAD`); see `build.rs`.
+links = "streamgg_ffmpeg"
+
+[dependencies]
+thiserror.workspace = true
+log.workspace = true
+
+[build-dependencies]
+cc = "1"

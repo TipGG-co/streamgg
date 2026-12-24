@@ -1,0 +1,140 @@
+{
+  "signIn": {
+    "button": "Masuk dengan TipGG",
+    "waiting": "Memulai proses masuk…",
+    "waitingHelp": "Mengambil kodemu dari TipGG.",
+    "unavailable": {
+      "title": "Masuk dengan TipGG belum tersedia di versi ini",
+      "body": "StreamGG berfungsi penuh tanpa TipGG. Streaming, rekaman, dan scene-mu tidak terpengaruh.",
+      "detail": "Detail: {message}"
+    },
+    "error": "Tidak bisa memulai proses masuk. {message}",
+    "failure": {
+      "expired": "Kode kedaluwarsa. Coba lagi saat kamu siap.",
+      "failed": "TipGG menolak proses masuk atau tidak bisa dijangkau. Coba lagi.",
+      "revoked": "StreamGG dikeluarkan dari akun di TipGG. Masuk lagi."
+    },
+    "pairing": {
+      "title": "Masuk dengan TipGG",
+      "approve": "Setujui StreamGG di browser. Pastikan browser menampilkan kode ini:",
+      "waiting": "Menunggu persetujuan…",
+      "page": "Buka halaman ini jika browser tidak terbuka:",
+      "expires": "Kode berlaku sampai {time}.",
+      "cancel": "Batal"
+    },
+    "newAccount": "Baru di TipGG? Kamu akan membuat akun kreator gratis di browser, lalu menyetujui StreamGG.",
+    "tryAgain": "Coba lagi"
+  },
+  "offline": {
+    "title": "TipGG offline",
+    "connecting": "Menghubungkan ke TipGG…",
+    "body": "Tip langsung dan data TipGG dijeda. Streaming dan rekaman tetap jalan, dan StreamGG akan tersambung lagi sendiri.",
+    "unreachable": "TipGG tidak bisa dijangkau. Streaming dan rekaman tidak terpengaruh."
+  },
+  "connect": {
+    "eyebrow": "STREAMGG × TIPGG",
+    "heading": "Masuk untuk menerima tip dan memakai widget TipGG di scene-mu.",
+    "body": "Masuk untuk menerima tip terverifikasi di StreamGG dan memakai pustaka Overlay. StreamGG berfungsi penuh tanpa akun TipGG.",
+    "account": {
+      "title": "Akun TipGG",
+      "signedOutBody": "Kamu belum masuk. Tip, widget, dan pustaka Overlay membutuhkan akun TipGG.",
+      "signedInFallback": "Sudah masuk ke TipGG",
+      "connected": "Tersambung",
+      "connecting": "Menghubungkan…",
+      "offline": "TipGG offline",
+      "signOut": "Putuskan",
+      "signOutHelp": "Keluar menghapus sesi TipGG di perangkat ini. Streaming dan rekaman tidak terpengaruh.",
+      "confirmTitle": "Putuskan TipGG dari StreamGG?",
+      "confirmBody": "Tip alert, goal, dan widget chat berhenti diperbarui sampai TipGG tersambung lagi. Akun dan saldo TipGG tetap seperti semula.",
+      "confirmAction": "Putuskan TipGG"
+    },
+    "can": {
+      "title": "StreamGG bisa",
+      "widgets": "Membaca pengaturan widget yang sudah kamu publikasikan",
+      "tips": "Menerima tip terverifikasi begitu tip masuk",
+      "session": "Menampilkan tip yang diterima selama StreamGG terbuka"
+    },
+    "cant": {
+      "title": "StreamGG tidak bisa",
+      "payouts": "Meminta penarikan atau mengubah data penarikan",
+      "profile": "Mengubah halaman tip atau profilmu",
+      "payments": "Melihat detail pembayaran supporter"
+    },
+    "widgets": {
+      "title": "Widget TipGG-mu",
+      "kinds": {
+        "tipAlert": "Tip Alert",
+        "recentTips": "Activity Feed",
+        "goal": "Tip Goal",
+        "leaderboard": "Leaderboard",
+        "mediashare": "Alert + Mediashare",
+        "poll": "Poll",
+        "marathon": "Marathon",
+        "spinWheel": "Spin Wheel",
+        "runningText": "Running Text",
+        "liveChat": "Live Chat",
+        "qrCode": "QR Code",
+        "soundboard": "Soundboard"
+      },
+      "loading": "Memuat widget-mu…",
+      "emptyTitle": "Belum ada widget",
+      "emptyBody": "Buat widget di TipGG Stream Studio, lalu kembali ke sini.",
+      "errorTitle": "TipGG tidak bisa menampilkan widget-mu",
+      "errorBody": "Coba lagi sebentar lagi.",
+      "retry": "Coba lagi",
+      "openStudio": "Buka TipGG Stream Studio",
+      "addHint": "Tambahkan ke scene lewat Tambah source di Studio."
+    },
+    "liveChat": {
+      "title": "Live Chat",
+      "body": "Selama kamu live, StreamGG membaca chat YouTube dan Twitch di komputer ini lalu mengirimnya ke widget Live Chat TipGG kamu. Chat Kick sampai ke widget lewat TipGG.",
+      "connect": "Hubungkan Live Chat",
+      "connectHelp": "TipGG memberi komputer ini token chat sendiri. Menghubungkan lagi nanti akan menggantinya.",
+      "reconnect": "Hubungkan lagi",
+      "disconnect": "Putuskan Live Chat",
+      "openIntegrations": "Buka integrasi TipGG",
+      "loading": "Mencari widget Live Chat kamu…",
+      "emptyTitle": "Belum ada widget Live Chat",
+      "emptyBody": "Buat widget Live Chat di TipGG Stream Studio, lalu hubungkan di sini.",
+      "errorTitle": "TipGG tidak bisa menampilkan widget kamu",
+      "errorBody": "Coba lagi sebentar lagi.",
+      "retry": "Coba lagi",
+      "relay": "Kirim ke TipGG",
+      "relayState": {
+        "off": "Belum terhubung",
+        "waiting": "Mulai saat kamu live",
+        "connecting": "Menghubungkan…",
+        "online": "Mengirim chat",
+        "offline": "Offline, mencoba lagi",
+        "revoked": "Diputus oleh TipGG",
+        "replaced": "Dipakai aplikasi lain",
+        "notConfigured": "Tidak tersedia di build ini"
+      },
+      "readerState": {
+        "off": "Mati",
+        "connecting": "Menghubungkan…",
+        "reading": "Membaca chat",
+        "noBroadcast": "Menunggu siaran live kamu",
+        "notLinked": "Belum ditautkan di TipGG",
+        "relink": "Tautkan lagi di TipGG",
+        "limited": "Batas platform, mencoba lagi",
+        "retrying": "Mencoba lagi",
+        "failed": "Berhenti"
+      },
+      "help": {
+        "revoked": "TipGG menerbitkan token chat baru atau mencabut yang ini. Hubungkan lagi agar chat tetap terkirim.",
+        "replaced": "Aplikasi lain terhubung ke widget Live Chat ini. Menghubungkan lagi di sini akan menghentikan aplikasi itu.",
+        "link": "Tautkan platform di TipGG, atau tautkan lagi agar StreamGG boleh membaca chatnya. Lalu live lagi."
+      }
+    }
+  },
+  "featureUnavailable": {
+    "title": "Belum tersedia",
+    "body": "Fitur TipGG ini belum tersedia untuk StreamGG."
+  },
+  "autoAdd": {
+    "added": "Alert tip TipGG-mu ditambahkan ke {scene}.",
+    "undo": "Urungkan",
+    "dismiss": "Tutup"
+  }
+}

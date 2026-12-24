@@ -1,0 +1,684 @@
+{
+  "nav": {
+    "label": "Cài đặt"
+  },
+  "autosave": "Thay đổi được lưu ngay khi bạn chỉnh",
+  "invalidNumber": "Hãy nhập một số nguyên.",
+  "saved": "Đã lưu",
+  "done": "Đóng cài đặt",
+  "loading": "Đang tải cài đặt…",
+  "cancel": "Hủy",
+  "loadError": {
+    "title": "Không tải được cài đặt",
+    "body": "StreamGG không đọc được cài đặt đã lưu. Hãy đóng rồi mở lại ứng dụng. Stream của bạn không bị ảnh hưởng."
+  },
+  "reset": {
+    "button": "Đặt lại mặc định",
+    "title": "Đặt lại {section} về mặc định?",
+    "body": "Mọi cài đặt trên màn hình này sẽ về mặc định. Không thể hoàn tác.",
+    "confirm": "Đặt lại",
+    "live": "Đang stream hoặc ghi hình. Đặt lại các cài đặt làm thay đổi bộ mã hóa hoặc canvas sẽ gây gián đoạn.",
+    "failed": "Không đặt lại được: {message}"
+  },
+  "live": {
+    "title": "Thao tác này làm gián đoạn đầu ra đang live",
+    "body": "Thay đổi mục này khi đang live sẽ khởi động lại bộ mã hóa hoặc kết nối lại, và người xem có thể thấy gián đoạn ngắn. Vẫn áp dụng?",
+    "confirm": "Áp dụng ngay"
+  },
+  "effect": {
+    "restartRequired": "Có hiệu lực sau khi bạn khởi động lại StreamGG.",
+    "interruptsLive": "Làm gián đoạn stream hoặc bản ghi đang chạy khi thay đổi."
+  },
+  "general": {
+    "title": "Chung",
+    "app": {
+      "title": "Ứng dụng"
+    },
+    "language": "Ngôn ngữ",
+    "languages": {
+      "en": "English",
+      "id": "Bahasa Indonesia",
+      "ms": "Bahasa Melayu",
+      "fil": "Filipino",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "pt-BR": "Português (Brasil)",
+      "es": "Español",
+      "ja": "日本語",
+      "ko": "한국어",
+      "zh-Hans": "简体中文",
+      "zh-Hant": "繁體中文",
+      "system": "Theo hệ thống"
+    },
+    "theme": "Giao diện",
+    "themes": {
+      "dark": "Tối",
+      "light": "Sáng",
+      "system": "Theo hệ thống"
+    },
+    "launchAtLogin": {
+      "label": "Mở StreamGG khi máy tính khởi động",
+      "help": "StreamGG khởi động khi bạn đăng nhập máy. Nếu bật khay hệ thống, ứng dụng sẽ chờ ở đó thay vì mở cửa sổ."
+    },
+    "tray": {
+      "label": "Tiếp tục chạy ở khay hệ thống khi tôi đóng cửa sổ",
+      "help": "Biểu tượng StreamGG cho biết bạn đang rảnh, ghi hình hay live. Đóng cửa sổ thì StreamGG vẫn chạy ở đó; thoát từ menu của biểu tượng."
+    },
+    "hideFromCapture": {
+      "label": "Ẩn StreamGG khi quay màn hình",
+      "help": "Quay màn hình, ảnh chụp và chia sẻ màn hình sẽ hiện desktop mà không có cửa sổ StreamGG."
+    },
+    "editor": {
+      "title": "Trình chỉnh sửa"
+    },
+    "snap": "Hút nguồn vào các cạnh và vào nhau",
+    "safeArea": {
+      "label": "Hiện đường gióng vùng an toàn",
+      "help": "Chỉ trong trình chỉnh sửa. Không bao giờ lên stream."
+    },
+    "studioMode": {
+      "label": "Chế độ studio",
+      "help": "Sửa cảnh trong phần xem trước, rồi chuyển sang chương trình."
+    },
+    "goingLive": {
+      "title": "Lên live"
+    },
+    "confirmGoLive": "Hỏi trước khi lên live",
+    "confirmEndStream": "Hỏi trước khi kết thúc stream",
+    "record": {
+      "label": "Ghi hình mọi buổi stream",
+      "help": "Ghi hình bắt đầu và dừng cùng stream."
+    },
+    "countdown": {
+      "label": "Đếm ngược trước khi lên live",
+      "off": "Tắt",
+      "seconds": "{count} giây"
+    },
+    "setup": {
+      "title": "Thiết lập & dữ liệu",
+      "autoSetup": {
+        "label": "Tự động thiết lập",
+        "help": "Tìm bộ mã hóa tốt nhất, đo tốc độ tải lên rồi đề xuất cài đặt đầu ra.",
+        "action": "Chạy tự động thiết lập"
+      },
+      "collections": {
+        "label": "Bộ cảnh",
+        "help": "Mang các cảnh từ OBS hoặc Streamlabs sang.",
+        "action": "Nhập"
+      }
+    },
+    "updates": {
+      "label": "Cập nhật",
+      "version": "Phiên bản {version}",
+      "check": "Kiểm tra cập nhật",
+      "install": "Cài và khởi động lại",
+      "checking": "Đang kiểm tra cập nhật…",
+      "upToDate": "StreamGG đang ở bản mới nhất.",
+      "available": "Đã có phiên bản {version}.",
+      "downloading": "Đang tải phiên bản {version}…",
+      "installing": "Đang cài phiên bản {version}…",
+      "progress": "Tiến độ tải xuống",
+      "ready": "Phiên bản {version} đã tải xong và sẵn sàng cài.",
+      "blockedWhileLive": "Hãy dừng stream và ghi hình để cài.",
+      "failed": {
+        "check": "Không kiểm tra được cập nhật. Hãy thử lại sau.",
+        "download": "Tải xuống thất bại. Hãy thử lại.",
+        "signature": "Bản cập nhật không có chữ ký của StreamGG nên không được cài.",
+        "install": "Không cài được bản cập nhật. Hãy thử lại."
+      },
+      "confirm": {
+        "title": "Cài bản cập nhật?",
+        "body": "StreamGG tải phiên bản {version} nếu cần, cài đặt rồi khởi động lại. Cảnh và cài đặt của bạn vẫn giữ nguyên."
+      },
+      "channel": {
+        "label": "Kênh cập nhật",
+        "help": "Beta có tính năng mới trước và có thể kém ổn định hơn.",
+        "stable": "Ổn định",
+        "beta": "Beta"
+      }
+    },
+    "logs": {
+      "label": "Nhật ký",
+      "help": "StreamGG giữ nhật ký trên máy tính này. Xuất ra để gửi kèm báo cáo sự cố; không có gì được tự động tải lên.",
+      "export": "Xuất nhật ký",
+      "exporting": "Đang lưu nhật ký…",
+      "saved": "Đã lưu nhật ký.",
+      "failed": "Không lưu được nhật ký."
+    }
+  },
+  "stream": {
+    "title": "Stream",
+    "destinations": {
+      "title": "Đích stream",
+      "services": {
+        "youtube": "YouTube",
+        "twitch": "Twitch",
+        "tiktok": "TikTok LIVE",
+        "facebook": "Facebook",
+        "kick": "Kick",
+        "restream": "Restream",
+        "customRtmp": "RTMP tùy chỉnh"
+      },
+      "keySaved": "Đã lưu stream key",
+      "noKey": "Chưa có stream key",
+      "noServer": "Chưa có địa chỉ máy chủ",
+      "server": "Máy chủ {name}",
+      "ingest": {
+        "label": "Máy chủ nhập",
+        "primary": "Máy chủ nhập YouTube chính",
+        "backup": "Máy chủ nhập YouTube dự phòng",
+        "primaryRtmp": "Máy chủ nhập YouTube chính (RTMP cũ)",
+        "backupRtmp": "Máy chủ nhập YouTube dự phòng (RTMP cũ)",
+        "notOffered": "{label}: YouTube không cung cấp cho stream này",
+        "legacy": "RTMP cũ"
+      },
+      "key": "Stream key {name}",
+      "keyHelp": "Được giữ trong keychain của hệ thống. Key đã lưu không bao giờ hiện lại; lưu key mới sẽ thay key cũ.",
+      "keyReplace": "Dán key mới để thay key đã lưu",
+      "serverPlain": "Máy chủ",
+      "keyPlain": "Stream key",
+      "hiddenHint": "Luôn ẩn trên stream, kể cả khi cửa sổ này bị quay.",
+      "edit": "Sửa đích {name}",
+      "editShort": "Sửa",
+      "done": "Xong",
+      "addOther": "Thêm Facebook, Kick, Restream hoặc nền tảng khác",
+      "showKey": "Hiện",
+      "hideKey": "Ẩn",
+      "saveKey": "Lưu key",
+      "clearKey": "Xóa key",
+      "remove": "Xóa đích stream",
+      "removeTitle": "Xóa {name}?",
+      "removeBody": "Đích này và stream key đã lưu của nó sẽ bị xóa khỏi máy tính này.",
+      "keyStuck": "Keychain của hệ thống không xóa được stream key của đích này. Vẫn xóa đích? Key sẽ còn trong keychain cho đến khi bạn xóa ở đó.",
+      "removeAnyway": "Vẫn xóa",
+      "addService": "Thêm đích stream",
+      "add": "Thêm",
+      "empty": {
+        "title": "Chưa có đích stream",
+        "body": "Thêm một nền tảng bên dưới, rồi dán máy chủ và stream key của nó để lên live."
+      }
+    },
+    "connection": {
+      "title": "Kết nối",
+      "reconnect": {
+        "label": "Tự động kết nối lại",
+        "help": "Thử lại khi mất kết nối."
+      },
+      "lowerBitrate": {
+        "label": "Giảm bitrate thay vì rớt khung hình",
+        "help": "Hoạt động khi kết nối của bạn yếu."
+      },
+      "delay": {
+        "label": "Độ trễ stream",
+        "help": "Người xem thấy mọi thứ trễ đúng chừng này, kể cả alert TipGG trên canvas. Stream lên live sau khi bạn bắt đầu đúng khoảng đó, và những giây cuối trước khi bạn kết thúc sẽ không được gửi. Bản ghi và clip không bị trễ.",
+        "off": "Tắt",
+        "seconds": "{count} giây"
+      }
+    },
+    "every": {
+      "title": "Mọi buổi stream",
+      "sameTitle": "Cùng tiêu đề và game ở mọi nơi",
+      "tipLink": {
+        "label": "Đăng link TipGG của tôi vào chat",
+        "help": "Đăng link tip TipGG của bạn vào chat.",
+        "every15Minutes": "Mỗi 15 phút",
+        "every30Minutes": "Mỗi 30 phút",
+        "onGoLive": "Chỉ khi tôi lên live",
+        "never": "Không bao giờ"
+      },
+      "mergeChat": "Gộp chat từ mọi đích"
+    },
+    "platforms": {
+      "title": "Nền tảng"
+    }
+  },
+  "output": {
+    "title": "Đầu ra",
+    "note": "Thay đổi bộ mã hóa sẽ hỏi trước khi làm gián đoạn stream đang live.",
+    "streaming": {
+      "title": "Stream"
+    },
+    "videoEncoder": {
+      "label": "Bộ mã hóa video",
+      "help": "Phần cứng giúp để dành CPU cho game.",
+      "hardwareH264": "Phần cứng · H.264",
+      "hardwareHevc": "Phần cứng · HEVC",
+      "hardwareAv1": "Phần cứng · AV1",
+      "x264": "Phần mềm · H.264 (hệ thống)",
+      "missing": "Không có trên máy tính này"
+    },
+    "rateControl": {
+      "label": "Kiểm soát bitrate",
+      "cbr": "CBR · cố định",
+      "vbr": "VBR · thay đổi"
+    },
+    "videoBitrate": "Bitrate video",
+    "belowYoutube": "Dưới {kbps} kbps ở {height}p{fps}, YouTube Studio sẽ cảnh báo bitrate thấp. Đó chỉ là mức tối thiểu: game nhịp nhanh cần cao hơn nhiều để giữ hình sắc nét.",
+    "keyframe": {
+      "label": "Khoảng cách keyframe",
+      "seconds": "{count} giây",
+      "auto": "Tự động"
+    },
+    "preset": {
+      "label": "Preset bộ mã hóa",
+      "quality": "Chất lượng",
+      "balanced": "Cân bằng",
+      "performance": "Hiệu năng"
+    },
+    "audioBitrate": "Bitrate âm thanh",
+    "recording": {
+      "title": "Ghi hình",
+      "folder": "Lưu bản ghi vào",
+      "format": {
+        "label": "Định dạng",
+        "help": "MKV vẫn đọc được sau khi sập. MP4 thì không."
+      },
+      "quality": {
+        "label": "Chất lượng",
+        "sameAsStream": "Giống stream",
+        "high": "Cao · file lớn hơn",
+        "nearLossless": "Gần lossless · file rất lớn"
+      },
+      "tracks": {
+        "label": "Tách track âm thanh",
+        "help": "Mic, game và alert TipGG mỗi thứ có một track riêng, nên bạn có thể cắt alert khỏi VOD."
+      },
+      "split": {
+        "label": "Chia nhỏ bản ghi",
+        "help": "Bắt đầu file mới tại một keyframe. Không mất gì giữa các file.",
+        "off": "Tắt",
+        "minutes": "Theo thời gian",
+        "gigabytes": "Theo dung lượng",
+        "everyMinutes": "Số phút mỗi file",
+        "everyGigabytes": "Số GB mỗi file"
+      }
+    },
+    "clips": {
+      "title": "Clip",
+      "buffer": {
+        "label": "Bộ đệm phát lại",
+        "help": "Giữ những khoảnh khắc vừa qua trong bộ nhớ để \"Lưu clip\" có tác dụng ngay."
+      },
+      "length": {
+        "label": "Độ dài clip",
+        "seconds": "{count} giây",
+        "minutes": "{count} phút"
+      },
+      "auto": {
+        "label": "Tự động lưu clip khi có tip lớn",
+        "help": "Lưu khoảnh khắc quanh một alert TipGG. Không cần bấm nút.",
+        "from100000": "Từ Rp100.000",
+        "from50000": "Từ Rp50.000",
+        "everyTip": "Mọi tip",
+        "off": "Tắt"
+      },
+      "goals": "Lưu clip cả khi có mediashare và đạt mục tiêu",
+      "folder": "Thư mục clip",
+      "library": {
+        "label": "Clip của bạn",
+        "action": "Mở clip"
+      }
+    }
+  },
+  "audio": {
+    "title": "Âm thanh",
+    "devices": {
+      "title": "Thiết bị",
+      "note": "Âm thanh máy tính, Micro và Đầu vào thứ hai có tiếng trong mọi cảnh và hiện trong mixer. Thay đổi có hiệu lực khi bạn lưu.",
+      "default": "Thiết bị mặc định",
+      "off": "Tắt",
+      "desktop": "Âm thanh máy tính",
+      "microphone": "Micro",
+      "second": "Đầu vào thứ hai",
+      "monitor": {
+        "label": "Kiểm âm qua",
+        "help": "Nơi bạn nghe những gì đang kiểm âm."
+      }
+    },
+    "microphone": {
+      "title": "Micro",
+      "noise": {
+        "label": "Khử tiếng ồn",
+        "help": "Giảm tiếng quạt, bàn phím và tiếng ù trong phòng."
+      },
+      "ptt": {
+        "label": "Nhấn để nói",
+        "help": "Đặt phím trong <link>Phím tắt</link>."
+      },
+      "filters": {
+        "label": "Bộ lọc và plugin VST",
+        "help": "EQ, compressor, hiệu ứng giọng cho từng nguồn âm thanh.",
+        "action": "Mở bộ lọc âm thanh"
+      }
+    },
+    "format": {
+      "title": "Định dạng",
+      "sampleRate": "Tần số lấy mẫu",
+      "channels": {
+        "label": "Số kênh",
+        "stereo": "Stereo",
+        "mono": "Mono"
+      }
+    },
+    "tipgg": {
+      "title": "Âm thanh TipGG",
+      "alerts": "Alert tip",
+      "mediashare": "Mediashare",
+      "soundboard": "Soundboard",
+      "duck": "Giảm tiếng game khi alert đang phát",
+      "hear": {
+        "label": "Nghe alert trong tai nghe của tôi",
+        "help": "Khi tắt, người xem nghe thấy còn bạn thì không."
+      }
+    },
+    "vst": {
+      "title": "Plugin VST",
+      "folders": "Thư mục plugin",
+      "none": "Chưa có thư mục plugin.",
+      "remove": "Gỡ thư mục {path}",
+      "addLabel": "Thư mục plugin cần thêm",
+      "placeholder": "Đường dẫn đầy đủ đến thư mục",
+      "add": "Thêm thư mục",
+      "scan": "Tìm plugin mới khi StreamGG khởi động",
+      "crash": {
+        "label": "Giữ stream chạy nếu plugin bị sập",
+        "help": "Plugin sẽ bị bỏ qua và bạn nhận được cảnh báo."
+      }
+    }
+  },
+  "video": {
+    "title": "Video",
+    "fps": "{count} fps",
+    "canvas": {
+      "title": "Canvas",
+      "size": {
+        "label": "Kích thước canvas",
+        "help": "Kích thước bạn dùng để dựng cảnh."
+      },
+      "output": {
+        "label": "Kích thước đầu ra",
+        "help": "Những gì người xem nhận được."
+      },
+      "fps": "Tốc độ khung hình",
+      "filter": {
+        "label": "Bộ lọc thu nhỏ",
+        "help": "Chỉ dùng khi đầu ra nhỏ hơn canvas.",
+        "unused": "Đầu ra bằng kích thước canvas nên không cần co giãn.",
+        "lanczos": "Lanczos · nét nhất",
+        "bicubic": "Bicubic",
+        "bilinear": "Bilinear · nhanh nhất"
+      }
+    },
+    "preview": {
+      "title": "Xem trước",
+      "pause": {
+        "label": "Tạm dừng xem trước khi thu nhỏ cửa sổ",
+        "help": "Để dành GPU cho game. Stream không bị ảnh hưởng."
+      },
+      "vcam": {
+        "label": "Camera ảo",
+        "help": "Dùng cảnh của bạn làm webcam trong ứng dụng khác."
+      }
+    },
+    "vertical": {
+      "title": "Canvas dọc",
+      "enable": {
+        "label": "Stream thêm bản 9:16",
+        "help": "Cho TikTok LIVE và các đích stream dọc khác."
+      },
+      "horizontal": "Ngang · {size}",
+      "vertical": "Dọc · {size}",
+      "layout": {
+        "label": "Bố cục dọc",
+        "cropHorizontal": "Cắt từ các cảnh ngang của tôi",
+        "separateScenes": "Dựng cảnh dọc riêng",
+        "fitBlurred": "Vừa khung với nền mờ",
+        "splitCamera": "Màn hình ở trên, camera ở dưới"
+      },
+      "camera": {
+        "label": "Camera bên dưới",
+        "help": "Camera lấp đầy nửa dưới của canvas dọc.",
+        "none": "Không có camera",
+        "missing": "Camera không có trong bộ cảnh này"
+      },
+      "alerts": {
+        "label": "Giữ alert TipGG trong vùng cắt",
+        "help": "Alert, mục tiêu và chat được sắp xếp lại để người xem màn hình dọc cũng thấy."
+      },
+      "fps": "Tốc độ khung hình dọc"
+    }
+  },
+  "hotkeys": {
+    "title": "Phím tắt",
+    "search": {
+      "label": "Tìm phím tắt",
+      "placeholder": "Tìm thao tác hoặc phím"
+    },
+    "groups": {
+      "stream": "Stream",
+      "scenes": "Cảnh và nguồn",
+      "tipgg": "TipGG",
+      "when": "Khi nào phím tắt hoạt động"
+    },
+    "scenesEmpty": "Phím tắt của cảnh và nguồn sẽ hiện ở đây khi các cảnh đã tải xong.",
+    "noEngine": "Cần engine media, hiện engine không chạy.",
+    "elsewhere": "Thuộc bộ cảnh khác. Phím hoạt động lại khi bộ cảnh đó được dùng.",
+    "offAir": "Không nằm trong cảnh đang phát. Phím hoạt động khi cảnh có nguồn này đang phát.",
+    "unknown": {
+      "toggleMute": "Tắt hoặc bật tiếng một kênh",
+      "switchScene": "Chuyển sang một cảnh",
+      "toggleSource": "Hiện hoặc ẩn một nguồn"
+    },
+    "noMatch": "Không có phím tắt nào khớp với tìm kiếm.",
+    "notSet": "Nhấp để đặt",
+    "listening": "Nhấn các phím…",
+    "unsupported": "Phím không được hỗ trợ",
+    "clear": "Xóa phím tắt của {action}",
+    "actions": {
+      "toggleStream": "Bắt đầu hoặc dừng stream",
+      "toggleRecording": "Bắt đầu hoặc dừng ghi hình",
+      "togglePauseRecording": "Tạm dừng hoặc tiếp tục ghi hình",
+      "saveClip": "Lưu clip",
+      "takeScreenshot": "Chụp ảnh màn hình",
+      "pushToTalk": "Nhấn để nói",
+      "toggleMute": "Tắt hoặc bật tiếng {channel}",
+      "switchScene": "Chuyển sang cảnh {scene}",
+      "toggleSource": "Hiện hoặc ẩn {source}",
+      "skipAlert": "Bỏ qua alert đang phát",
+      "replayLastAlert": "Phát lại alert gần nhất",
+      "toggleAlertsPaused": "Tạm dừng hoặc tiếp tục alert",
+      "playNextMediashare": "Phát mediashare tiếp theo",
+      "skipMediashare": "Bỏ qua mediashare",
+      "soundboardPad": "Pad soundboard {pad}"
+    },
+    "whileGameFocused": {
+      "label": "Khi đang ở trong game",
+      "help": "Để bạn không phải alt-tab giữa trận."
+    },
+    "ignoreWhileTyping": "Bỏ qua phím tắt khi tôi đang gõ chat",
+    "refused": "Ứng dụng khác đã dùng các phím của: {actions}. Hãy chọn phím khác cho những thao tác này."
+  },
+  "decks": {
+    "title": "Deck điều khiển",
+    "intro": "Điều khiển stream bằng nút bấm thật. Mọi deck nút bấm hoặc bộ điều khiển MIDI đều dùng được, và phím có thể hiện trạng thái trực tiếp.",
+    "loading": "Đang tải deck điều khiển…",
+    "loadError": {
+      "title": "Không tải được deck điều khiển",
+      "body": "StreamGG không đọc được các deck của bạn. Hãy đóng rồi mở lại ứng dụng. Stream của bạn không bị ảnh hưởng."
+    },
+    "keysCount": "{count} phím",
+    "defaultProfile": "Mặc định",
+    "status": {
+      "connected": "Đã kết nối",
+      "offline": "Ngoại tuyến"
+    },
+    "yours": {
+      "title": "Deck của bạn",
+      "add": "Thêm deck",
+      "pair": "Ghép nối điện thoại hoặc máy tính bảng",
+      "remove": "Gỡ {name}",
+      "empty": {
+        "title": "Chưa có deck nào",
+        "body": "Thêm deck nút bấm hoặc bộ điều khiển MIDI để điều khiển stream bằng phím."
+      }
+    },
+    "phone": {
+      "unavailable": "Không có trong bản dựng này."
+    },
+    "how": {
+      "title": "Cách deck kết nối",
+      "button": {
+        "title": "Deck nút bấm",
+        "body": "Qua plugin StreamGG cho ứng dụng của chính deck đó, nên phím sáng theo trạng thái trực tiếp."
+      },
+      "midi": {
+        "title": "Bộ điều khiển MIDI",
+        "body": "Pad kích hoạt thao tác. Núm xoay và cần gạt chưa được dùng."
+      },
+      "phone": {
+        "title": "Điện thoại hoặc máy tính bảng",
+        "body": "Deck cảm ứng qua mạng nội bộ của bạn."
+      }
+    },
+    "enabled": {
+      "title": "Điều khiển từ xa",
+      "label": "Cho phép deck điều khiển StreamGG",
+      "help": "Chỉ những deck bạn đã thêm. Tắt để ngắt mọi deck cùng lúc.",
+      "off": "Đang tắt: không deck nào làm được gì cho đến khi bạn bật mục này."
+    },
+    "editor": {
+      "title": "{name} · phím",
+      "titleEmpty": "Phím",
+      "profile": "Hồ sơ",
+      "addProfile": "Thêm hồ sơ",
+      "profileName": "Tên hồ sơ",
+      "saveProfile": "Thêm",
+      "keys": "Phím",
+      "litHelp": "Phím sáng cho biết những gì đang bật: cảnh đang phát, mic đang tắt tiếng, bản ghi đang chạy.",
+      "offline": "Deck này đang ngoại tuyến. Các phím đã được lưu và sẽ dùng lại được khi deck kết nối lại.",
+      "disabled": "Deck đang tắt nên bấm phím không có tác dụng. Hãy bật \"Cho phép deck điều khiển StreamGG\".",
+      "empty": {
+        "title": "Chưa chọn deck",
+        "body": "Thêm deck để thiết lập các phím."
+      }
+    },
+    "key": {
+      "empty": "Trống",
+      "aria": "Phím {number}: {label}",
+      "lit": "(sáng)",
+      "title": "Phím {number}",
+      "action": "Khi nhấn",
+      "light": "Làm sáng phím khi đang bật",
+      "hold": "Giữ một giây để kích hoạt",
+      "holdHelp": "Để lỡ chạm tay cũng không sao.",
+      "test": "Thử phím này",
+      "tested": "Đã thử phím. Thao tác đã chạy.",
+      "testOffline": "Deck đang ngoại tuyến.",
+      "clear": "Xóa gán phím này"
+    },
+    "add": {
+      "step1": "Bước 1/2",
+      "step2": "Bước 2/2",
+      "title": {
+        "type": "Thêm deck",
+        "streamDeck": "Thêm deck nút bấm",
+        "midi": "Thêm bộ điều khiển MIDI"
+      },
+      "found": "Tìm thấy {count} deck chưa được thêm.",
+      "none": "Không tìm thấy deck nào chưa được thêm.",
+      "this": "Thêm {name}",
+      "scanning": "Đang quét USB và Bluetooth…",
+      "noneTitle": "Không tìm thấy deck",
+      "noneCable": "Kiểm tra cáp, hoặc thử cổng USB khác.",
+      "noneOtherApps": "Đóng các ứng dụng khác có thể đang chiếm deck rồi quét lại.",
+      "thisShort": "Thêm deck này",
+      "another": "Chọn loại khác",
+      "help": {
+        "streamDeck": "Không thấy? Hãy cài plugin StreamGG trong ứng dụng Stream Deck rồi mở ứng dụng đó.",
+        "midi": "Không thấy? Hãy cắm bộ điều khiển vào."
+      }
+    },
+    "transport": {
+      "streamDeck": {
+        "starting": "Đang bắt đầu chờ deck nút bấm…",
+        "ready": "Đang chờ deck nút bấm kết nối.",
+        "unavailable": "StreamGG không mở được cổng mà deck nút bấm kết nối tới. Có thể ứng dụng khác đang dùng cổng này."
+      },
+      "midi": {
+        "starting": "Đang tìm bộ điều khiển MIDI…",
+        "ready": "Đang tìm bộ điều khiển MIDI.",
+        "unavailable": "Máy tính này không dùng được MIDI."
+      }
+    },
+    "remove": {
+      "title": "Gỡ {name}?",
+      "body": "Các hồ sơ và phím của deck sẽ bị xóa. Bạn có thể thêm lại deck, nhưng phải thiết lập phím từ đầu.",
+      "confirm": "Gỡ deck"
+    }
+  },
+  "advanced": {
+    "title": "Nâng cao",
+    "note": "Mặc định đã phù hợp với hầu hết các stream.",
+    "performance": {
+      "title": "Hiệu năng",
+      "priority": {
+        "label": "Mức ưu tiên tiến trình",
+        "help": "Mức cao hơn giúp stream mượt khi game nặng.",
+        "aboveNormal": "Trên bình thường",
+        "normal": "Bình thường",
+        "high": "Cao"
+      },
+      "widgetAcceleration": {
+        "label": "Tăng tốc phần cứng cho widget",
+        "help": "Dùng cho widget TipGG và nguồn trình duyệt."
+      },
+      "pauseWidgets": "Tạm dừng widget trong các cảnh không phát"
+    },
+    "color": {
+      "title": "Màu sắc",
+      "format": "Định dạng màu",
+      "space": "Không gian màu",
+      "range": {
+        "label": "Dải màu",
+        "limited": "Giới hạn",
+        "full": "Đầy đủ"
+      }
+    },
+    "network": {
+      "title": "Mạng",
+      "label": "Gửi stream qua",
+      "default": "Kết nối mặc định",
+      "ethernet": "Ethernet",
+      "wifi": "Wi-Fi"
+    },
+    "diagnostics": {
+      "title": "Chẩn đoán",
+      "stats": {
+        "label": "Hiện số liệu trên thanh trên cùng",
+        "help": "Bitrate, khung hình bị rớt và CPU khi đang live."
+      }
+    },
+    "reset": {
+      "title": "Đặt lại",
+      "all": {
+        "label": "Đặt lại tất cả cài đặt",
+        "help": "Cảnh, nguồn và tài khoản được giữ lại. Mọi thứ trong Cài đặt sẽ về mặc định.",
+        "action": "Đặt lại cài đặt",
+        "confirmTitle": "Đặt lại tất cả cài đặt?",
+        "confirmBody": "Mọi màn hình cài đặt sẽ về mặc định, kể cả phím tắt. Không thể hoàn tác."
+      },
+      "signOut": {
+        "label": "Đăng xuất tất cả trên thiết bị này",
+        "help": "Xóa mọi stream key đã lưu và đăng xuất TipGG tại đây. Các đích stream và số dư TipGG của bạn được giữ lại.",
+        "action": "Đăng xuất mọi tài khoản",
+        "none": "Không có gì để đăng xuất: không có stream key nào được lưu và TipGG chưa đăng nhập.",
+        "confirmTitle": "Đăng xuất {count} tài khoản trên thiết bị này?",
+        "confirmBody": "Bạn sẽ phải dán lại stream key và đăng nhập lại TipGG trước khi lên live."
+      }
+    }
+  },
+  "tipgg": {
+    "title": "TipGG & tài khoản"
+  },
+  "unavailable": "Không có trong bản dựng này"
+}

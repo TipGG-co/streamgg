@@ -1,0 +1,92 @@
+{
+  "meter": {
+    "idle": "idle"
+  },
+  "compact": {
+    "title": "Mixer",
+    "loading": "Loading the mixer",
+    "emptyTitle": "No audio sources yet",
+    "emptyBody": "Add a microphone or desktop audio to see it here.",
+    "emptyAction": "Add an audio source",
+    "muted": "MUTED",
+    "monitored": "Monitored in headphones"
+  },
+  "expanded": {
+    "title": "Mixer",
+    "emptyTitle": "No audio sources yet",
+    "emptyBody": "Add a microphone, desktop audio or an app's sound to mix it.",
+    "add": "Add audio source",
+    "count": "{count, plural, one {# channel} other {# channels}}",
+    "volume": "Volume of {name} (dB)",
+    "mute": "Mute {name}",
+    "monitoring": {
+      "label": "Monitoring",
+      "off": "Monitoring off",
+      "monitorOnly": "Headphones only",
+      "monitorAndOutput": "Headphones and stream"
+    },
+    "editFilters": "Edit filters of {name}",
+    "noFilters": "No filters",
+    "filterCount": "{count, plural, one {# filter} other {# filters}}",
+    "streamMix": "Stream mix",
+    "streamMixNote": "What viewers hear",
+    "muteShort": "M",
+    "monitorToggle": "Monitor {name}",
+    "streamMixSides": "L · R",
+    "streamMixListen": "Listen",
+    "streamMixListenLabel": "Listen to the stream mix on the monitor output",
+    "streamMixMonitorNote": "You hear what viewers hear. Channel monitoring is paused.",
+    "streamMixEchoWarning": "Desktop audio records what your speakers play. Listen on headphones that desktop audio does not capture, or viewers hear an echo.",
+    "detail": {
+      "filters": "Filters",
+      "editFilters": "Edit filters",
+      "rename": "Rename",
+      "renameLabel": "Name of {name}",
+      "renameSave": "Save name",
+      "renameCancel": "Cancel",
+      "hide": "Hide from mixer",
+      "syncOffset": "Sync offset (ms)",
+      "syncOffsetHint": "From -950 to 20000. Above 0 holds this channel back; below 0 plays it early by holding every other channel back.",
+      "balance": "Balance L / R",
+      "balanceCentre": "Centre",
+      "balanceLeft": "L {percent} %",
+      "balanceRight": "R {percent} %",
+      "mono": "Downmix to mono",
+      "tracks": "Recording tracks"
+    },
+    "groups": {
+      "label": "Channel group",
+      "all": "All",
+      "voice": "Voice",
+      "game": "Game & media",
+      "tipgg": "TipGG"
+    },
+    "showHidden": "Show hidden ({count})",
+    "hideHidden": "Hide hidden ({count})"
+  },
+  "filters": {
+    "title": "Audio filters",
+    "mixer": "Mixer",
+    "back": "Return to studio",
+    "emptyTitle": "No audio sources yet",
+    "emptyBody": "Add a source with sound to give it filters.",
+    "add": "Add audio source",
+    "input": "Input",
+    "close": "Return to mixer",
+    "chain": "Filter chain"
+  },
+  "hidden": {
+    "count": "{count, plural, one {# channel hidden} other {# channels hidden}}",
+    "show": "Show hidden channels",
+    "hide": "Hide list",
+    "unhide": "Show {name} in mixer"
+  },
+  "close": "Close mixer",
+  "fader": {
+    "silent": "Silent (−∞ dB)",
+    "hint": "Drag, scroll or use the arrow keys (Shift for 0.1 dB). Double-click resets to 0 dB.",
+    "edit": "Volume of {name}: {value}. Type a value",
+    "entry": "Volume of {name} in dB",
+    "invalid": "Enter a number from −60 to +12 dB, or −inf for silence."
+  }
+}

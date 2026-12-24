@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "Biblioteca",
+    "clips": "Clipes",
+    "recordings": "Gravações"
+  },
+  "search": {
+    "label": "Buscar por nome",
+    "placeholder": "Buscar por nome",
+    "scope": "Busca em toda a biblioteca."
+  },
+  "common": {
+    "loading": "Carregando a biblioteca",
+    "dismiss": "Fechar",
+    "showMore": "Mostrar mais",
+    "showing": "Mostrando {shown} de {total}",
+    "noMatch": {
+      "title": "Nada encontrado",
+      "body": "Nenhum clipe ou gravação tem “{query}” no nome. Limpe a busca."
+    },
+    "loadError": {
+      "title": "Não foi possível ler a biblioteca",
+      "retry": "Tentar de novo"
+    },
+    "fileFacts": {
+      "size": "Tamanho",
+      "created": "Salvo em",
+      "path": "Arquivo"
+    },
+    "sizeUnknown": "Tamanho desconhecido",
+    "dateUnknown": "Data desconhecida",
+    "moreFailed": "Não foi possível carregar mais: {message}",
+    "retry": "Tentar de novo"
+  },
+  "library": {
+    "title": "Clipes",
+    "clip": "Clipar",
+    "clipWithKey": "Clipar ({key})",
+    "saving": "Salvando…",
+    "saved": "Clipe salvo em {path}.",
+    "clipError": {
+      "title": "Clipe não salvo",
+      "mediaBackend": "O buffer de replay precisa do motor de mídia, então nenhum clipe pôde ser salvo.",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "Nenhum clipe ainda",
+      "bodyWithKey": "Aperte Clipar ou {key} para salvar os últimos momentos da sua live.",
+      "body": "Aperte Clipar para salvar os últimos momentos da sua live."
+    },
+    "card": {
+      "thumbnail": "Carregando a prévia…",
+      "open": "Renomear e detalhes",
+      "delete": "Excluir clipe {name}"
+    }
+  },
+  "recordings": {
+    "title": "Gravações",
+    "empty": {
+      "title": "Nenhuma gravação ainda",
+      "body": "As gravações das suas lives aparecem aqui. Comece uma na tela Iniciar live ou com seu atalho de gravação."
+    },
+    "columns": {
+      "name": "Nome",
+      "saved": "Salva em",
+      "size": "Tamanho",
+      "actions": "Ações"
+    },
+    "makeClip": "Criar clipe",
+    "delete": "Excluir gravação {name}",
+    "settings": "Abrir ajustes de gravação",
+    "footer": "Toda gravação é salva onde você definiu em Ajustes.",
+    "keep": {
+      "label": "Manter gravações",
+      "forever": "Até eu excluir"
+    },
+    "drive": {
+      "title": "Unidade de gravação",
+      "unavailable": "O espaço livre e o tempo de retenção ainda não estão disponíveis."
+    },
+    "deleteLabel": "Excluir"
+  },
+  "delete": {
+    "clipTitle": "Excluir este clipe?",
+    "recordingTitle": "Excluir esta gravação?",
+    "body": "“{name}” sai da biblioteca e o arquivo é excluído do seu disco: {path}. Isso não pode ser desfeito.",
+    "confirm": "Excluir para sempre",
+    "cancel": "Manter",
+    "failed": "“{name}” não foi excluído: {message}"
+  },
+  "editor": {
+    "title": "Cortar e exportar",
+    "back": "Mostrar todos os clipes",
+    "empty": {
+      "title": "Nenhum clipe aberto",
+      "body": "Escolha um clipe da biblioteca ou uma gravação para abrir aqui.",
+      "action": "Ir para os clipes"
+    },
+    "unavailable": "Ainda não dá para mudar o formato nesta versão: a exportação mantém a imagem e o som como foram gravados.",
+    "name": {
+      "label": "Título",
+      "error": "Não foi possível salvar o título: {message}"
+    },
+    "trim": {
+      "label": "Cortar",
+      "play": "Reproduzir clipe",
+      "start": "Definir início aqui",
+      "end": "Definir fim aqui",
+      "pause": "Pausar",
+      "scrub": "Posição de reprodução",
+      "position": "{at} de {length}",
+      "range": "De {start} a {end} ({length})"
+    },
+    "shape": {
+      "label": "Formato",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "Layout vertical"
+    },
+    "sound": {
+      "label": "Som neste clipe",
+      "mic": "Microfone",
+      "game": "Jogo",
+      "alerts": "Alertas de gorjeta",
+      "music": "Música"
+    },
+    "quality": {
+      "label": "Qualidade"
+    },
+    "export": "Exportar clipe",
+    "previewLoading": "Carregando a imagem…",
+    "previewNote": "A prévia é uma imagem parada da posição atual: cerca de quatro por segundo durante a reprodução, sem som. A exportação tem todos os quadros e o som.",
+    "previewError": {
+      "missing": "O arquivo não está mais lá: {path}. Ele foi movido ou excluído; abra outro clipe.",
+      "noVideo": "Este arquivo não tem imagem para mostrar. Você ainda pode cortar e exportar.",
+      "failed": "Não foi possível ler a imagem deste arquivo: ele pode estar incompleto ou em um formato de vídeo que esta versão não decodifica."
+    },
+    "exporting": "Exportando…",
+    "exported": "Salvo como novo clipe: {path}",
+    "exportError": "O clipe não foi exportado: {message}"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "library": {
+    "title": "Overlay",
+    "subtitle": "Paket overlay dari TipGG. Paket yang kamu miliki tampil sebagai Dimiliki.",
+    "filters": {
+      "label": "Jenis paket",
+      "all": "Semua",
+      "full": "Template lengkap",
+      "widget": "Overlay satuan"
+    },
+    "search": "Cari overlay",
+    "count": "{count, plural, other {# item}}",
+    "loading": "Memuat overlay…",
+    "emptyTitle": "Tidak ada overlay yang cocok",
+    "emptyBody": "Coba kata kunci lain atau pilih jenis paket yang berbeda.",
+    "clear": "Hapus pencarian dan filter",
+    "catalogueEmptyTitle": "Katalog masih kosong",
+    "catalogueEmptyBody": "TipGG belum punya paket untuk ditampilkan.",
+    "errorTitle": "TipGG tidak bisa memuat overlay",
+    "errorBody": "Coba lagi sebentar lagi.",
+    "retry": "Coba lagi",
+    "showMore": "Tampilkan lebih banyak ({left} lagi)",
+    "signedInAs": "Masuk sebagai {handle}. Yang sudah kamu miliki di TipGG tampil sebagai Dimiliki.",
+    "signedIn": "Sudah masuk ke TipGG. Yang sudah kamu miliki di TipGG tampil sebagai Dimiliki.",
+    "pack": {
+      "full": "Template lengkap",
+      "widget": "Overlay satuan",
+      "meta": "oleh {by} · {installs} pemasangan",
+      "free": "Gratis",
+      "owned": "Dimiliki",
+      "includes": "Isi paket",
+      "styles": "Menata {kinds}"
+    },
+    "actions": {
+      "open": "Buka TipGG Stream Studio",
+      "buyButton": "Beli di TipGG · {price}",
+      "use": "Paket menata widget TipGG-mu. Pasang di temamu lewat TipGG Stream Studio, lalu source TipGG di scene-mu ikut memakainya.",
+      "buy": "{price}. Beli di TipGG, lalu pasang di temamu lewat TipGG Stream Studio. Paket tampil di sini sebagai Dimiliki."
+    }
+  },
+  "signIn": {
+    "title": "Perlu masuk",
+    "heading": "Masuk untuk membuka Overlay.",
+    "body": "Overlay ada di akun TipGG-mu. Yang sudah kamu miliki di sana muncul di sini, dan apa pun yang kamu dapat di sini ikut ke akunmu."
+  }
+}

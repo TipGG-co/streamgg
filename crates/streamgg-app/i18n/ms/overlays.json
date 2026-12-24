@@ -1,0 +1,46 @@
+{
+  "library": {
+    "title": "Overlay",
+    "subtitle": "Pek overlay daripada TipGG. Pek milik anda ditunjukkan sebagai Dimiliki.",
+    "filters": {
+      "label": "Jenis pek",
+      "all": "Semua",
+      "full": "Templat penuh",
+      "widget": "Overlay tunggal"
+    },
+    "search": "Cari overlay",
+    "count": "{count} item",
+    "loading": "Memuatkan overlay…",
+    "emptyTitle": "Tiada overlay yang sepadan",
+    "emptyBody": "Cuba carian lain atau pilih jenis pek lain.",
+    "clear": "Kosongkan carian dan penapis",
+    "catalogueEmptyTitle": "Katalog kosong",
+    "catalogueEmptyBody": "TipGG tiada pek untuk ditunjukkan sekarang.",
+    "errorTitle": "TipGG tidak dapat memuatkan overlay",
+    "errorBody": "Cuba lagi sebentar lagi.",
+    "retry": "Cuba lagi",
+    "showMore": "Tunjuk lagi ({left} lagi)",
+    "signedInAs": "Dilog masuk sebagai {handle}. Milik anda di TipGG ditunjukkan sebagai Dimiliki.",
+    "signedIn": "Sudah log masuk ke TipGG. Milik anda di TipGG ditunjukkan sebagai Dimiliki.",
+    "pack": {
+      "full": "Templat penuh",
+      "widget": "Overlay tunggal",
+      "meta": "oleh {by} · {installs} pemasangan",
+      "free": "Percuma",
+      "owned": "Dimiliki",
+      "includes": "Termasuk",
+      "styles": "Menggayakan {kinds}"
+    },
+    "actions": {
+      "open": "Buka TipGG Stream Studio",
+      "buyButton": "Beli di TipGG · {price}",
+      "use": "Pek menggayakan widget TipGG anda. Gunakannya pada tema anda di TipGG Stream Studio, dan sumber TipGG dalam scene anda akan memaparkannya.",
+      "buy": "{price}. Beli di TipGG, kemudian gunakannya pada tema anda di TipGG Stream Studio. Ia ditunjukkan di sini sebagai Dimiliki."
+    }
+  },
+  "signIn": {
+    "title": "Perlu log masuk",
+    "heading": "Log masuk untuk membuka Overlay.",
+    "body": "Overlay berada dalam akaun TipGG anda. Yang sudah anda miliki di sana muncul di sini, dan apa-apa yang anda dapatkan di sini turut ada di sana."
+  }
+}

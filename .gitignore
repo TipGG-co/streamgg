@@ -1,0 +1,42 @@
+# Secrets and signing
+.env
+.env.*
+*.pfx
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Node (the Stream Deck plugin in integrations/ only)
+node_modules/
+
+# Rust
+target/
+
+# FFmpeg placed by scripts/fetch-ffmpeg.sh
+third_party/ffmpeg/dist/
+
+# Kept on each machine, not in the repository: documentation and the benchmark
+/docs/
+/bench/
+/.claude/
+
+# Recordings produced locally
+*.mkv
+*.mp4
+*.flv
+
+# Logs and crash dumps
+*.log
+*.dmp
+
+# Design canvas export (downloaded from the StreamGG Design artifact; reference only)
+/design/
+/graphify-out/

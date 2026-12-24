@@ -1,0 +1,314 @@
+{
+  "nav": {
+    "label": "StreamGG",
+    "studio": "Studio",
+    "overlays": "Overlays",
+    "tips": "Tips",
+    "clips": "Clips",
+    "recaps": "Recaps",
+    "settings": "Settings"
+  },
+  "tipPage": {
+    "label": "Your tip page",
+    "signedOut": "Sign in with TipGG to get one",
+    "noAddress": "TipGG has not sent your page address yet",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "notPublic": "Your tip page is not public yet. Tips still reach you.",
+    "publish": "Publish it on TipGG"
+  },
+  "header": {
+    "home": "Go to the studio",
+    "dismissError": "Dismiss",
+    "sceneCollections": "Scene collections",
+    "tipggSignIn": "Sign in with TipGG",
+    "tipggSigningIn": "Signing in…",
+    "tipggSignedIn": "TipGG",
+    "tipggHandle": "TipGG · @{handle}",
+    "tipggOffline": "TipGG offline",
+    "tipggLiveTips": "TipGG · {count, plural, one {# tip} other {# tips}}",
+    "goLive": "Go Live",
+    "verticalLayout": "Edit vertical layout",
+    "exitVerticalLayout": "Exit vertical layout",
+    "returnToStudio": "Return to studio",
+    "tipggNotConnected": "TipGG not connected",
+    "live": "LIVE",
+    "recording": "RECORDING",
+    "stream": {
+      "starting": "GOING LIVE",
+      "delayed": "GOING LIVE · {count} S DELAY",
+      "reconnecting": "RECONNECTING",
+      "stopping": "ENDING",
+      "finishing": "ENDING · {count} S LEFT"
+    },
+    "viewers": "Viewers",
+    "cpu": "CPU",
+    "noData": "Not available yet",
+    "switchFailed": "Could not switch collection.",
+    "manageCollections": "Manage collections…",
+    "collectionLocked": "Locked while on air.",
+    "endStream": "End stream",
+    "stopNow": "Stop now",
+    "stopNowHint": "Drop the delayed seconds not sent yet and end the stream now",
+    "endConfirmTitle": "End the stream?",
+    "endConfirmBody": "Your stream stops for everyone watching. You will see a recap next.",
+    "endConfirmCancel": "Keep streaming",
+    "endFailedWith": "Could not end the stream. {message}",
+    "saveFailed": "Changes are not being saved. Check the disk and the app data folder.",
+    "stopRecording": "Stop recording",
+    "stopRecordingConfirmTitle": "Stop the recording?",
+    "stopRecordingConfirmBody": "The recording file is closed and saved to your recordings folder.",
+    "stopRecordingConfirmCancel": "Keep recording",
+    "stopRecordingFailedWith": "Could not stop the recording. {message}",
+    "pauseRecording": "Pause recording",
+    "resumeRecording": "Resume recording",
+    "pauseRecordingFailedWith": "Could not pause or resume the recording. {message}",
+    "collectionLabel": "Scene collection: {name}",
+    "current": "Current",
+    "newScene": "New scene",
+    "newSceneName": "Scene",
+    "manageScenes": "Manage all scenes",
+    "switchTitle": "Switch to {name}?",
+    "switchBody": "You are on air. Switching loads another set of scenes and sources and can interrupt your stream or recording.",
+    "switchConfirm": "Switch collection",
+    "switchCancel": "Stay here",
+    "quitTitle": "Quit StreamGG?",
+    "quitBodyStream": "Your stream stops for everyone watching.",
+    "quitBodyRecording": "The recording file is closed and saved to your recordings folder.",
+    "quitBodyBoth": "Your stream stops for everyone watching and the recording is closed and saved.",
+    "quitConfirm": "Quit and stop",
+    "quitCancel": "Stay open"
+  },
+  "engine": {
+    "starting": "STARTING ENGINE",
+    "ready": "OFFLINE",
+    "unavailable": "NO ENGINE",
+    "error": "ENGINE ERROR"
+  },
+  "mediaEngine": {
+    "cause": "The media engine is not running: this build may not include it, or it could not start. Restart StreamGG; if it keeps happening, check for an update.",
+    "notInBuild": "This build of StreamGG has no media engine, so it cannot capture, stream or record. Scenes and settings can still be edited; install a build that includes the media engine to go live.",
+    "startFailed": "The media engine could not start. Restart StreamGG; if it keeps happening, check for an update."
+  },
+  "sourceUnavailable": {
+    "tag": "Unavailable",
+    "why": "This source can’t run on this computer: its type is for another operating system, or it needs a component that isn’t installed. Its settings are kept.",
+    "fix": "Remove it, or replace it with a source that works here."
+  },
+  "loading": "Loading…",
+  "panelMove": "Drag the title bar or press the arrow keys to move this panel",
+  "backToStudio": "Back to Studio",
+  "notFound": {
+    "title": "This screen does not exist",
+    "body": "The link points to a screen StreamGG does not have."
+  },
+  "screenError": {
+    "title": "This screen stopped working",
+    "body": "Your stream keeps running. Go back to the Studio and open the screen again."
+  },
+  "outputs": {
+    "streamFailed": "{name} stopped: {reason}. {hint}",
+    "recordingFailed": "Recording stopped: {reason}. Check Settings › Output.",
+    "replayBufferFailed": "Clip buffer stopped: {reason}. Check Settings › Output.",
+    "encoderFallback": "{wanted} unavailable — switched to {used}. Change in Settings › Output.",
+    "destination": "A destination",
+    "encoder": "The chosen encoder",
+    "reasons": {
+      "timedOut": "the server did not answer in time",
+      "connectionRefused": "the server refused the connection",
+      "hostNotFound": "the server's address was not found",
+      "unreachable": "the network could not reach the server",
+      "tlsFailed": "the secure connection to the server failed",
+      "connectionReset": "the server closed the connection",
+      "invalidStream": "the server refused the stream key",
+      "disconnected": "the connection was lost",
+      "badPath": "the file or address could not be opened",
+      "noSpace": "the disk is full",
+      "diskTooSlow": "the disk could not keep up: record to a faster drive or lower the recording quality",
+      "encoder": "the encoder failed",
+      "unsupported": "this kind of destination is not supported yet",
+      "failed": "something went wrong"
+    },
+    "streamHints": {
+      "timedOut": "Check your internet connection, then try again.",
+      "connectionRefused": "Check the server address in Settings › Stream, then try again.",
+      "hostNotFound": "Check your internet connection and the server address in Settings › Stream.",
+      "unreachable": "Check your internet connection, then try again.",
+      "tlsFailed": "Check that your computer's date and time are right, then try again.",
+      "connectionReset": "Check the stream key in Settings › Stream, then try again.",
+      "invalidStream": "Check the stream key in Settings › Stream.",
+      "disconnected": "Check your internet connection, then go live again.",
+      "other": "Check it in Settings › Stream."
+    },
+    "youtubeBackup": "On YouTube you can also pick the backup ingest server in Settings › Stream.",
+    "code": "Error code {code}"
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "mediaUnavailable": "This needs the media engine.",
+    "keychain": "The system keychain refused. Unlock it and try again.",
+    "tipggSignedOut": "Sign in with TipGG first.",
+    "tipgg": "TipGG could not be reached. Try again in a moment.",
+    "hotkeys": {
+      "invalidShortcut": "\"{shortcut}\" is not a shortcut StreamGG can use. Try another key.",
+      "sameShortcut": "\"{shortcut}\" and \"{other}\" are the same shortcut. Pick a different key.",
+      "actionBoundTwice": "This action already has a shortcut: \"{other}\".",
+      "outOfRange": "These hotkeys could not be saved. Reset them and try again."
+    },
+    "engine": {
+      "notFound": "That item no longer exists. It may have been removed.",
+      "nameTaken": "That name is already in use. Pick another one.",
+      "invalidRequest": "The engine cannot do that with these values.",
+      "lastScene": "A scene collection needs at least one scene.",
+      "notInStudioMode": "Turn on studio mode first.",
+      "verticalCanvasDisabled": "Turn on the vertical canvas first.",
+      "noAudio": "This source has no audio.",
+      "outputBusy": "That output is already starting or running.",
+      "outputNotRunning": "That output is not running.",
+      "outputActive": "Stop streaming, recording and the clip buffer first.",
+      "collectionInUse": "The scene collection in use cannot be deleted. Switch to another one first.",
+      "notACollection": "This file is not a scene collection StreamGG can read.",
+      "io": "StreamGG could not read or write the file. Check the disk and the folder permissions.",
+      "mediaFailed": "The media engine could not do this. Try again; if it keeps failing, restart StreamGG."
+    },
+    "updateBlockedWhileLive": "Stop streaming and recording before installing the update.",
+    "tipggFeatureUnavailable": "This TipGG feature isn't available to StreamGG yet."
+  },
+  "platforms": {
+    "names": {
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "connectOn": "Connect {name} on TipGG",
+    "disconnectOn": "Disconnect {name} on TipGG",
+    "checkAgain": "Check again",
+    "settings": {
+      "signedInAs": "{channel} · connected",
+      "connect": "Connect on TipGG",
+      "reconnect": "Reconnect on TipGG",
+      "disconnect": "Disconnect on TipGG"
+    },
+    "status": {
+      "tipggSignedOut": "Platforms come through your TipGG account. Sign in with TipGG to connect them.",
+      "checking": "Checking with TipGG…",
+      "notInTipgg": "TipGG does not link {name}. Paste a stream key instead.",
+      "notConfigured": "Not available yet. TipGG has no {name} connection set up.",
+      "notLinked": "Not connected. Connecting opens TipGG in your browser.",
+      "linked": "Connected as {account}",
+      "preparing": "Connected as {account} · getting the stream ready…",
+      "pasteKey": "Connected as {account}. {name} gives apps no stream key: paste one in its destination.",
+      "pasteKeyGuide": "Connected as {account}. {name} gives apps no stream key. Open {name} LIVE Center, copy the Server URL and Stream Key, then paste them in the {name} destination in Settings › Stream. {name} makes a new key for each LIVE, and only shows one to accounts it lets stream from other software."
+    },
+    "actions": {
+      "tipggSignIn": "Sign in with TipGG",
+      "addKey": "Add a stream key",
+      "openKeyPage": "Open {name} LIVE Center"
+    },
+    "audience": {
+      "youtube": "{count, plural, one {# subscriber} other {# subscribers}}",
+      "twitch": "{count, plural, one {# follower} other {# followers}}"
+    },
+    "failure": {
+      "relink": "TipGG's link to {name} stopped working. Reconnect it on TipGG.",
+      "noChannel": "That account has no {name} channel. Create one, then check again.",
+      "liveStreamingNotEnabled": "This channel cannot go live yet. {name} can take up to 24 hours to turn live streaming on.",
+      "streamingBlocked": "{name} does not let this account stream yet. Finish what {name} asks for in its settings (such as two-factor authentication), then check again.",
+      "platformUnavailable": "{name} did not answer TipGG. Check again in a moment.",
+      "failed": "Could not get the {name} stream ready. Check again."
+    },
+    "custom": {
+      "name": "Somewhere else",
+      "note": "Paste a server address and stream key from any other platform.",
+      "action": "Add a custom server"
+    }
+  },
+  "statusBar": {
+    "label": "Status",
+    "noData": "Not available yet",
+    "connection": {
+      "off": "Not streaming",
+      "good": "Connection good",
+      "fair": "Connection unsteady",
+      "poor": "Connection poor"
+    },
+    "kbps": "{kbps} kb/s",
+    "dropped": "{count, plural, one {# dropped frame} other {# dropped frames}}",
+    "stream": "Stream time",
+    "recording": "Recording time",
+    "paused": "Paused",
+    "timeLeft": "≈ {time} left",
+    "timeLeftHelp": "Recording time the free disk space holds at the current bitrate",
+    "cpu": "CPU:",
+    "fps": "FPS",
+    "overBudget": "Drawing too slow: {ms} ms of {budget} ms a frame",
+    "softwareEncoder": "Software encoder",
+    "mutedMic": "You're talking, but your mic is muted",
+    "disk": "Disk: {free} free",
+    "diskLow": "Little space left for recordings",
+    "diskFull": "Almost no space left: recordings will stop",
+    "lost": {
+      "open": "Show why frames were lost",
+      "title": "Frames that did not reach the stream",
+      "network": "Network",
+      "networkHelp": "Your connection could not send them in time. Lower the video bitrate in Settings › Output, or turn on “Lower bitrate instead of dropping frames” in Settings › Stream.",
+      "encoder": "Encoder",
+      "encoderHelp": "The video encoder was still busy with earlier frames. Pick the Performance preset or a smaller output size in Settings › Output.",
+      "bitrateHeld": "Too detailed for the bitrate",
+      "bitrateHeldHelp": "Skipped to hold the bitrate: the picture is too detailed for it. Raise the video bitrate in Settings › Output, or lower the output size or frame rate in Settings › Video.",
+      "render": "Drawing",
+      "renderHelp": "StreamGG could not draw them in time. Close heavy apps, or take sources you don't need out of the scene.",
+      "bitrate": "Video bitrate: {kbps} kb/s",
+      "lowered": "Lowered from {configured} kb/s while your connection struggles. It goes back up once the connection keeps up."
+    }
+  },
+  "uncleanExit": {
+    "message": "StreamGG did not close properly last time.",
+    "recording": "The recording {name} from that session was kept.",
+    "repairing": "StreamGG is repairing it so it can be played and seeked.",
+    "repaired": "It was repaired.",
+    "repairFailed": "It could not be repaired and was left as it was.",
+    "logs": "To report it, export the logs in Settings › General. They are in {folder}",
+    "dismiss": "Dismiss"
+  },
+  "menu": {
+    "about": "About StreamGG",
+    "aboutVersion": "Version {version}",
+    "ok": "OK",
+    "settings": "Settings…",
+    "services": "Services",
+    "hide": "Hide StreamGG",
+    "hideOthers": "Hide Others",
+    "showAll": "Show All",
+    "quit": "Quit StreamGG",
+    "edit": "Edit",
+    "undo": "Undo",
+    "redo": "Redo",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select All",
+    "window": "Window",
+    "minimize": "Minimize",
+    "zoom": "Zoom",
+    "close": "Close Window"
+  },
+  "tray": {
+    "show": "Show StreamGG",
+    "startStreaming": "Start streaming",
+    "stopStreaming": "Stop streaming",
+    "startRecording": "Start recording",
+    "stopRecording": "Stop recording",
+    "saveReplay": "Save replay",
+    "quit": "Quit StreamGG",
+    "tooltip": {
+      "idle": "StreamGG",
+      "recording": "StreamGG · Recording",
+      "live": "StreamGG · Live"
+    }
+  },
+  "mutedMic": {
+    "notice": "{names} {count, plural, one {is muted but hears} other {are muted but hear}} you talking.",
+    "unmute": "Unmute"
+  }
+}

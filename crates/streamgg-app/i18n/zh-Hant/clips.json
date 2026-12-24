@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "媒體庫",
+    "clips": "片段",
+    "recordings": "錄影"
+  },
+  "search": {
+    "label": "依名稱搜尋",
+    "placeholder": "依名稱搜尋",
+    "scope": "搜尋整個媒體庫。"
+  },
+  "common": {
+    "loading": "正在載入媒體庫",
+    "dismiss": "關閉",
+    "showMore": "顯示更多",
+    "showing": "顯示 {shown} 個，共 {total} 個",
+    "noMatch": {
+      "title": "沒有相符的項目",
+      "body": "沒有名稱包含「{query}」的片段或錄影。請清除搜尋。"
+    },
+    "loadError": {
+      "title": "無法讀取媒體庫",
+      "retry": "再試一次"
+    },
+    "fileFacts": {
+      "size": "大小",
+      "created": "儲存時間",
+      "path": "檔案"
+    },
+    "sizeUnknown": "大小不明",
+    "dateUnknown": "日期不明",
+    "moreFailed": "無法載入更多：{message}",
+    "retry": "再試一次"
+  },
+  "library": {
+    "title": "片段",
+    "clip": "存片段",
+    "clipWithKey": "存片段（{key}）",
+    "saving": "儲存中…",
+    "saved": "片段已儲存到 {path}。",
+    "clipError": {
+      "title": "片段未儲存",
+      "mediaBackend": "重播緩衝需要媒體引擎，因此無法儲存片段。",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "還沒有片段",
+      "bodyWithKey": "按「存片段」或 {key}，就能儲存直播的最後片刻。",
+      "body": "按「存片段」，就能儲存直播的最後片刻。"
+    },
+    "card": {
+      "thumbnail": "正在載入預覽…",
+      "open": "重新命名與詳細資訊",
+      "delete": "刪除片段「{name}」"
+    }
+  },
+  "recordings": {
+    "title": "錄影",
+    "empty": {
+      "title": "還沒有錄影",
+      "body": "你的直播錄影會顯示在這裡。可以從「開始直播」畫面或用錄影快捷鍵開始錄影。"
+    },
+    "columns": {
+      "name": "名稱",
+      "saved": "儲存時間",
+      "size": "大小",
+      "actions": "動作"
+    },
+    "makeClip": "製作片段",
+    "delete": "刪除錄影「{name}」",
+    "settings": "開啟錄影設定",
+    "footer": "所有錄影都會存到你在設定中指定的位置。",
+    "keep": {
+      "label": "保留錄影",
+      "forever": "直到我刪除"
+    },
+    "drive": {
+      "title": "錄影磁碟",
+      "unavailable": "尚無法使用剩餘空間和保留期限設定。"
+    },
+    "deleteLabel": "刪除"
+  },
+  "delete": {
+    "clipTitle": "要刪除這個片段嗎？",
+    "recordingTitle": "要刪除這個錄影嗎？",
+    "body": "「{name}」會從媒體庫移除，檔案也會從磁碟刪除：{path}。此操作無法復原。",
+    "confirm": "永久刪除",
+    "cancel": "保留",
+    "failed": "「{name}」未刪除：{message}"
+  },
+  "editor": {
+    "title": "修剪與匯出",
+    "back": "顯示所有片段",
+    "empty": {
+      "title": "沒有開啟的片段",
+      "body": "從媒體庫選擇片段或錄影，在這裡開啟。",
+      "action": "前往片段"
+    },
+    "unavailable": "這個版本還不能變更畫面比例：匯出時會保留原本錄下的畫面和聲音。",
+    "name": {
+      "label": "標題",
+      "error": "無法儲存標題：{message}"
+    },
+    "trim": {
+      "label": "修剪",
+      "play": "播放片段",
+      "start": "設為起點",
+      "end": "設為終點",
+      "pause": "暫停",
+      "scrub": "播放位置",
+      "position": "{at} / {length}",
+      "range": "從 {start} 到 {end}（{length}）"
+    },
+    "shape": {
+      "label": "畫面比例",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "直向版面"
+    },
+    "sound": {
+      "label": "片段中的聲音",
+      "mic": "麥克風",
+      "game": "遊戲",
+      "alerts": "贊助通知",
+      "music": "音樂"
+    },
+    "quality": {
+      "label": "畫質"
+    },
+    "export": "匯出片段",
+    "previewLoading": "正在載入畫面…",
+    "previewNote": "預覽是播放位置的靜態畫面：播放時每秒約四張，沒有聲音。匯出的檔案會包含所有影格和聲音。",
+    "previewError": {
+      "missing": "檔案已不在原位：{path}。它已被移動或刪除，請開啟其他片段。",
+      "noVideo": "這個檔案沒有畫面可顯示，但你仍可修剪和匯出。",
+      "failed": "無法讀取這個檔案的畫面：檔案可能不完整，或這個版本無法解碼它的影片格式。"
+    },
+    "exporting": "匯出中…",
+    "exported": "已另存為新片段：{path}",
+    "exportError": "片段未匯出：{message}"
+  }
+}

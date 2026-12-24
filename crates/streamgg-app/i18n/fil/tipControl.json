@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "Tip control",
+    "signedOutTitle": "Mag-sign in para makita ang tips mo",
+    "signedOutBody": "Lalabas dito ang tips mula sa TipGG habang nag-i-stream ka. Puwede kang mag-stream kahit hindi naka-sign in.",
+    "totals": {
+      "title": "Tips sa session na ito",
+      "count": "{count, plural, other {# tip}}",
+      "none": "Wala pang natatanggap",
+      "capped": "Ang huling {max} tip lang ang kasama sa total."
+    },
+    "list": {
+      "title": "Mga dumarating na tip",
+      "label": "Mga dumarating na tip, pinakabago muna",
+      "emptyTitle": "Wala pang tip",
+      "emptyOnline": "Lalabas dito ang mga bagong tip sa sandaling makumpirma ng TipGG.",
+      "emptyOffline": "Lalabas dito ang mga tip kapag nakakonekta na ang StreamGG sa TipGG.",
+      "anonymous": "Anonymous",
+      "announce": "Bagong tip mula kay {name}: {amount}"
+    },
+    "media": {
+      "title": "Mediashare"
+    },
+    "controls": {
+      "title": "Mga alert control",
+      "pause": "I-pause ang lahat ng alert",
+      "replay": "I-replay ang huling alert",
+      "skip": "I-skip ang kasalukuyang alert",
+      "skipVideo": "I-skip ang Mediashare video",
+      "disabled": "Hindi pa available: hindi pa pinapayagan ng TipGG ang StreamGG na mag-replay, mag-skip, o mag-pause ng mga alert o kontrolin ang Mediashare."
+    }
+  }
+}

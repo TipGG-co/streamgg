@@ -1,0 +1,385 @@
+{
+  "main": {
+    "title": "Studio",
+    "preview": "Program preview"
+  },
+  "preview": {
+    "starting": "Sinisimulan ang engine…",
+    "error": "Hindi mabasa ang engine. I-restart ang StreamGG.",
+    "noBackend": "Walang preview: hindi tumatakbo ang media engine (baka wala ito sa build na ito, o hindi ito nakapagsimula), kaya walang kina-capture. I-restart ang StreamGG para subukan ulit. Puwede mo pa ring ayusin ang mga scene at source.",
+    "selection": "{name}, napili sa canvas",
+    "selectionHelp": "Inililipat ito ng mga arrow key nang 1 px, ng Shift+Arrow nang 10 px. I-undo gamit ang Ctrl+Z at i-redo gamit ang Ctrl+Shift+Z (Cmd sa Mac). I-drag ang handle para baguhin ang laki (sa mga sulok, malaya ang hugis kapag may Shift), o i-set ang laki sa I-edit ang properties.",
+    "selectionLocked": "Naka-lock. I-unlock ito sa listahan ng Sources para mailipat.",
+    "lockedTag": "Naka-lock",
+    "rotatedTag": "Naka-rotate: baguhin ang laki sa I-edit ang properties"
+  },
+  "bar": {
+    "noSelection": "Pumili ng source para makita at mabago ang posisyon nito.",
+    "locked": "Naka-lock. I-unlock para mabago ang posisyon nito.",
+    "sizeFollowsSource": "Sumusunod sa source ang laki. Lalabas ito kapag tumatakbo na ang source.",
+    "properties": "I-edit ang properties",
+    "studioMode": "Buksan ang studio mode",
+    "vertical": "I-edit ang vertical layout",
+    "safeAreaOn": "Naka-on ang safe area",
+    "safeAreaOff": "Naka-off ang safe area",
+    "fit": "I-fit"
+  },
+  "scenes": {
+    "title": "Scenes",
+    "add": "Magdagdag ng scene",
+    "newName": "Bagong scene",
+    "manage": "I-manage ang mga scene",
+    "loading": "Nilo-load ang mga scene",
+    "emptyTitle": "Wala pang scene",
+    "emptyBody": "Gawin ang una mong scene para makapag-ayos ng mga source.",
+    "onAir": "ON AIR",
+    "program": "PROGRAM",
+    "preview": "PREVIEW",
+    "reorderHint": "Alt+Up/Down arrow para baguhin ang puwesto ng naka-focus na scene.",
+    "openStudioMode": "Buksan sa studio mode",
+    "manageAll": "I-manage ang lahat ng scene",
+    "delete": "I-delete ang {name}",
+    "cannotDeleteLast": "Hindi puwedeng i-delete ang nag-iisang scene",
+    "cannotDeleteOnAir": "Hindi puwedeng i-delete ang scene na on air",
+    "renameLabel": "I-rename ang {name}"
+  },
+  "sources": {
+    "title": "Sources",
+    "titleIn": "Sources sa {scene}",
+    "add": "Magdagdag ng source",
+    "loading": "Nilo-load ang mga source",
+    "emptyTitle": "Idagdag ang una mong source",
+    "emptyBody": "Wala pang ipinapakita ang scene na ito. Magdagdag ng capture, camera, image, o TipGG widget.",
+    "tipgg": "TipGG",
+    "lock": "I-lock ang {name}",
+    "unlock": "I-unlock ang {name}",
+    "hide": "Itago ang {name}",
+    "show": "Ipakita ang {name}",
+    "reorderHint": "Alt+Up/Down arrow para baguhin ang puwesto ng naka-focus na source o folder.",
+    "emptySceneTitle": "Walang laman ang {scene}",
+    "emptySceneBody": "Magdagdag ng game, camera, o TipGG widget para simulan itong buuin.",
+    "addAction": "Magdagdag ng source",
+    "renameLabel": "Bagong pangalan ng {name}",
+    "menuHint": "Mag-right-click o Shift+F10 para sa iba pang action. F2 para i-rename, Del para alisin.",
+    "addMenu": "Idagdag sa {scene}",
+    "addSource": "Source…",
+    "addFolder": "Folder",
+    "newFolder": "Folder",
+    "folderToggle": "{name}, folder na may {count, plural, other {# source}}",
+    "folderEmpty": "Walang laman ang folder",
+    "hideFolder": "Itago ang lahat sa {name}",
+    "showFolder": "Ipakita ang lahat sa {name}",
+    "lockFolder": "I-lock ang lahat sa {name}",
+    "unlockFolder": "I-unlock ang lahat sa {name}",
+    "folderRenameLabel": "Bagong pangalan ng folder na {name}",
+    "folderMenu": "Mga action para sa folder na {name}",
+    "renameFolder": "I-rename",
+    "removeFolder": "Alisin ang folder (mananatili ang mga source)"
+  },
+  "mixer": {
+    "showAll": "Ipakita ang lahat ng {count, plural, other {# channel}}",
+    "mute": "I-mute ang {name}",
+    "mutedHeard": "Naka-mute, naririnig ka"
+  },
+  "aside": {
+    "tabs": "Side panel",
+    "tab": {
+      "ready": "Maghanda",
+      "tips": "Tips",
+      "chat": "Chat"
+    },
+    "ready": "Handa nang mag-live",
+    "almostReady": "Malapit nang maging handa",
+    "summary": "{passed} sa {total} check ang pasado.",
+    "canGoLive": "Puwede ka nang mag-live.",
+    "cannotGoLive": "Ayusin ang destination ng stream bago mag-live.",
+    "alertInScenes": "Nasa mga scene mo ang Tip Alert",
+    "alertMissing": "Walang Tip Alert sa mga scene mo",
+    "platformsSignedIn": "{names}: {count, plural, other {nakakonekta}}",
+    "platformSignInFailed": "Kailangang ayusin ang {name}",
+    "testTitle": "Subukan ang tip alert",
+    "testSignedOut": "Mag-sign in gamit ang TipGG para magpadala ng test alert.",
+    "testHint": "Magpadala ng test alert mula sa Tip Alert widget mo sa TipGG Stream Studio. Lalabas ito sa Tip Alert source mo rito.",
+    "testOpen": "Buksan ang TipGG Stream Studio",
+    "noTipsTitle": "Wala pang tip",
+    "noTipsBody": "Lalabas dito ang mga tip kapag nakumpirma na ng TipGG.",
+    "noTipsSignedOut": "Mag-sign in gamit ang TipGG para makita ang tips dito.",
+    "openTipControl": "Buksan ang tip control",
+    "chatTitle": "Tahimik ang chat",
+    "chatBody": "Lalabas dito ang chat mula sa YouTube at Twitch habang live ka.",
+    "signIn": "Mag-sign in",
+    "signInTipgg": "Mag-sign in gamit ang TipGG",
+    "needsAttention": "Kailangang ayusin:",
+    "fix": "Ayusin",
+    "noDestination": "Walang destination na pag-i-stream-an.",
+    "noKey": "Wala pang destination na may stream key.",
+    "destinationsReady": "Handa na ang mga destination.",
+    "tipggSignedOut": "Naka-sign out sa TipGG. Naka-off ang tips at alerts.",
+    "tipggOffline": "Offline ang TipGG. Tuloy ang streaming.",
+    "tipggConnected": "Nakakonekta ang TipGG.",
+    "detach": "Buksan ang {panel} sa sariling window",
+    "dock": "Ibalik ang {panel} sa Studio",
+    "fold": "Itago ang side panel",
+    "unfold": "Ipakita ang side panel"
+  },
+  "screenshot": {
+    "take": "Screenshot",
+    "help": "I-save ang program bilang picture sa recording folder mo",
+    "noEngine": "Kailangan ng screenshot ang video engine, na hindi tumatakbo",
+    "saved": "Na-save ang screenshot: {files} sa {folder}",
+    "failed": "Hindi nakapag-screenshot: {reason}",
+    "dismiss": "Isara"
+  },
+  "clip": {
+    "label": "I-clip ang huling {seconds} s",
+    "labelPlain": "I-clip",
+    "saved": "Na-save ang clip.",
+    "open": "Buksan ang clips",
+    "bufferOff": "Naka-off ang replay buffer.",
+    "turnOn": "I-on sa Settings › Output",
+    "bufferFailed": "Hindi sumunod ang clip buffer sa output. {message}"
+  },
+  "live": {
+    "title": "Studio · Live",
+    "preview": "Program preview",
+    "onAir": "ON AIR",
+    "program": "Program: {scene}",
+    "stream": {
+      "starting": "Kumokonekta…",
+      "active": "Naka-stream",
+      "reconnecting": "Kumokonekta ulit…",
+      "stopping": "Tinatapos…"
+    },
+    "recording": "REC {time}",
+    "offAirTitle": "Hindi ka live",
+    "offAirBody": "Magsimula ng stream sa Mag-live at ipapakita ito ng screen na ito.",
+    "goLive": "Mag-live",
+    "aside": {
+      "label": "Side panel",
+      "tabs": {
+        "tips": "Tips",
+        "chat": "Chat"
+      },
+      "tipsThisStream": "Tips sa stream na ito",
+      "openTipControl": "Buksan ang tip control",
+      "tipCount": "{count, plural, other {# tip}}",
+      "noTips": "Wala pang tip sa stream na ito.",
+      "signedOut": "Mag-sign in gamit ang TipGG para makita ang tips dito.",
+      "alertQueue": "Alert queue"
+    }
+  },
+  "mode": {
+    "title": "Studio mode",
+    "loading": "Nilo-load ang studio mode",
+    "offTitle": "Naka-off ang studio mode",
+    "offBody": "Sa studio mode, maihahanda mo ang susunod na scene nang ikaw lang ang nakakakita, tapos ilalabas ito on air na may transition.",
+    "turnOn": "I-on ang studio mode",
+    "exit": "Lumabas sa studio mode",
+    "preview": "Preview · {scene}",
+    "program": "Program · {scene}",
+    "onlyYou": "Ikaw lang ang nakakakita nito",
+    "previewLabel": "Preview scene",
+    "programLabel": "Program scene",
+    "onAir": "ON AIR",
+    "transition": "Transition",
+    "kind": "Transition",
+    "duration": "Tagal",
+    "kinds": {
+      "cut": "Cut",
+      "fade": "Fade",
+      "stinger": "Stinger",
+      "move": "Move"
+    },
+    "ms": "{ms} ms",
+    "transitionLabel": "{kind} · {ms} ms",
+    "toProgram": "I-transition sa program",
+    "quick": "Quick transitions",
+    "quickAdd": "Magdagdag ng quick transition",
+    "quickMenu": "I-edit ang {name}",
+    "quickRemove": "Alisin",
+    "noManual": "Hindi pa available ang manual blending.",
+    "manual": "Manual blend",
+    "stingerFades": "Walang naka-set na stinger video: magpe-play ito bilang fade.",
+    "stingerChoose": "Pumili ng stinger video…",
+    "stingerChange": "Palitan ang stinger video…",
+    "stingerFailed": "Hindi video na kayang i-play ng StreamGG ang file na iyon, o hindi bumukas ang file picker. Sumubok ng ibang file.",
+    "stingerPoint": "Lilipat ang scene sa"
+  },
+  "vertical": {
+    "title": "Vertical layout",
+    "loading": "Nilo-load ang mga canvas",
+    "offTitle": "Naka-off ang vertical canvas",
+    "offBody": "I-on ito para magkaroon ng 9:16 layout ang bawat scene, na ini-stream at nire-record kasabay ng main canvas. Naglo-load lang ito habang naka-on.",
+    "turnOn": "I-on ang vertical canvas",
+    "turnOff": "I-off ang vertical canvas",
+    "view": "Canvas view",
+    "views": {
+      "horizontal": "Horizontal",
+      "both": "Pareho",
+      "vertical": "Vertical"
+    },
+    "horizontal": "Horizontal",
+    "verticalCanvas": "Vertical",
+    "reflow": "I-reflow ang vertical mula sa horizontal",
+    "settings": "Buksan ang vertical settings"
+  },
+  "menu": {
+    "label": "Mga action para sa {name}",
+    "editProperties": "I-edit ang properties",
+    "centerOnCanvas": "Igitna sa canvas",
+    "fitToCanvas": "I-fit sa canvas",
+    "editFilters": "I-edit ang filters",
+    "editVertical": "I-edit ang vertical layout",
+    "rename": "I-rename",
+    "lock": "I-lock ang posisyon",
+    "unlock": "I-unlock ang posisyon",
+    "hide": "Itago sa stream",
+    "show": "Ipakita sa stream",
+    "moveUp": "Itaas",
+    "moveDown": "Ibaba",
+    "remove": "Alisin ang {name}",
+    "duplicate": "I-duplicate",
+    "hideFromMixer": "Itago sa mixer",
+    "showInMixer": "Ipakita sa mixer",
+    "moveToFolder": "Ilipat sa folder na “{name}”",
+    "removeFromFolder": "Alisin sa folder",
+    "refreshPage": "I-reload ang page"
+  },
+  "properties": {
+    "title": "Properties ng {name}",
+    "inHorizontal": "sa {scene}, horizontal canvas",
+    "inVertical": "sa {scene}, vertical canvas",
+    "close": "Isara",
+    "name": "Pangalan",
+    "remove": "Alisin ang source",
+    "autosave": "Naa-apply ang mga pagbabago kapag pinindot mo ang Enter o umalis ka sa field",
+    "none": "Wala na ang napiling source.",
+    "device": {
+      "title": "Device",
+      "camera": "Camera",
+      "loading": "Naghahanap ng mga device…",
+      "none": "Walang nahanap na device.",
+      "unavailable": "Ang media engine ang naglilista ng mga device.",
+      "error": "Hindi mailista ang mga device.",
+      "captureAudio": "I-capture ang audio ng application"
+    },
+    "file": {
+      "title": "File",
+      "none": "Walang napiling file.",
+      "choose": "Pumili ng file…",
+      "change": "Palitan ang file…",
+      "loop": "I-loop",
+      "restart": "Magsimula sa umpisa kapag ipinakita",
+      "failed": "Hindi mabuksan ang file picker. Subukan ulit.",
+      "filter": {
+        "image": "Mga image",
+        "media": "Mga video at audio file"
+      }
+    },
+    "text": {
+      "title": "Text",
+      "label": "Ipapakitang text",
+      "placeholder": "I-type ang text na ipapakita",
+      "font": "Font",
+      "fontSearch": "Maghanap ng font",
+      "size": "Laki",
+      "bold": "Bold",
+      "italic": "Italic",
+      "color": "Kulay ng text",
+      "fromFile": "Basahin mula sa file",
+      "fileNote": "Ipinapakita ang laman ng file, at sumusunod kapag nagbago ito.",
+      "outline": "Outline",
+      "outlineWidth": "Kapal ng outline",
+      "outlineColor": "Kulay ng outline",
+      "shadow": "Drop shadow"
+    },
+    "color": {
+      "title": "Kulay",
+      "label": "Fill color"
+    },
+    "tipgg": {
+      "title": "TipGG widget",
+      "note": "Sa TipGG naka-set ang itsura, sounds, at rules nito, kaya pareho ito sa bawat scene.",
+      "open": "Buksan ang TipGG settings"
+    },
+    "flip": {
+      "label": "I-flip nang pahalang",
+      "scaleNote": "Kailangan ng flip ang width at height, na media engine lang ang nakakaalam para sa source na ito."
+    },
+    "shape": {
+      "title": "Hugis",
+      "radius": "Corner radius",
+      "border": "Kapal ng border",
+      "circle": "Bilog",
+      "borderColor": "Kulay ng border",
+      "note": "Naa-apply sa item na ito sa parehong canvas."
+    },
+    "look": {
+      "title": "Itsura",
+      "opacity": "Opacity",
+      "delay": "Video delay",
+      "note": "Mga filter ang opacity at video delay, kaya naa-apply ang mga ito sa source na ito sa bawat scene."
+    }
+  },
+  "chat": {
+    "placeholder": "Mag-chat sa YouTube",
+    "send": "Ipadala",
+    "sendsTo": "Ipinapadala ang mga message sa YouTube bilang channel mo. Pinakabago muna.",
+    "empty": "Wala pang message.",
+    "actions": "I-moderate si {name}",
+    "delete": "I-delete ang message",
+    "timeout": "I-time out nang 5 minuto",
+    "ban": "I-ban sa chat",
+    "cancel": "Kanselahin",
+    "banTitle": "I-ban si {name} sa chat mo?",
+    "banBody": "Hindi na siya makakapagsulat sa YouTube chat mo. Puwede mo itong bawiin sa YouTube Studio.",
+    "timedOut": "Naka-time out si {name} nang 5 minuto.",
+    "banned": "Naka-ban si {name} sa chat mo.",
+    "badges": {
+      "owner": "Owner",
+      "moderator": "Moderator",
+      "member": "Member"
+    },
+    "state": {
+      "connecting": "Kumokonekta sa YouTube chat…",
+      "noBroadcast": "Hinihintay na mag-live ang YouTube broadcast…",
+      "relink": "Hindi mabasa ang YouTube chat. I-link ulit ang channel sa TipGG.",
+      "limited": "Naabot na ang request limit ng YouTube. Kusang babalik ang chat.",
+      "retrying": "Naputol ang YouTube chat. Kumokonekta ulit…",
+      "failed": "Hindi mabasa ang YouTube chat ngayon."
+    },
+    "failure": {
+      "noChat": "Walang YouTube chat na mapagsusulatan ngayon.",
+      "relink": "Tinanggihan ng YouTube ang naka-save na sign-in. I-link ulit ang channel sa TipGG.",
+      "limited": "Naabot na ang request limit ng YouTube. Subukan ulit pagkalipas ng ilang minuto.",
+      "refused": "Tinanggihan iyon ng YouTube. Baka naka-off ang chat, wala na ang message, o hindi puwedeng i-moderate ang user na iyon.",
+      "failed": "Hindi maabot ang TipGG o YouTube. Subukan ulit."
+    }
+  },
+  "view": {
+    "vertical": "Vertical layout",
+    "studioMode": "Studio mode",
+    "verticalWhileLive": "Mabubuksan ang vertical layout kapag tapos na ang stream."
+  },
+  "docks": {
+    "resize": "Taas ng dock. I-drag, o gamitin ang pataas at pababang arrow key."
+  },
+  "shortcuts": {
+    "open": "Mga keyboard shortcut",
+    "title": "Mga keyboard shortcut",
+    "undo": "I-undo ang huling pagbabago sa canvas",
+    "redo": "I-redo ang in-undo mong pagbabago",
+    "nudge": "Ilipat ang napiling source nang 1 px, kapag may Shift nang 10 px",
+    "remove": "Alisin ang napiling source o ang naka-focus na scene",
+    "rename": "I-rename ang naka-focus na scene o source",
+    "reorder": "Itaas o ibaba ang naka-focus na scene o source",
+    "menu": "Buksan ang menu ng naka-focus na row",
+    "cancelDrag": "Kanselahin ang paglipat ng source sa canvas",
+    "keys": {
+      "arrows": "Mga arrow key",
+      "delete": "Delete"
+    },
+    "hotkeys": "I-edit ang hotkeys",
+    "close": "Isara"
+  }
+}

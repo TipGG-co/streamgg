@@ -1,0 +1,35 @@
+SecureTransport TLS: pass the non-blocking flag on to the socket, as the OpenSSL, GnuTLS,
+Schannel and mbedTLS backends do.
+
+RTMP checks for a message from the server after every few packets it sends with a one-byte read
+in non-blocking mode. The SecureTransport backend ignored the flag, so over rtmps:// on macOS
+that read blocked until the server spoke or `rw_timeout` ran out: the stream sent next to
+nothing and YouTube reset the connection about a minute in (SecureTransport error -9806).
+
+Applied by scripts/fetch-ffmpeg.sh to the FFmpeg 9.1 release before the macOS build.
+
+--- a/libavformat/tls_securetransport.c
++++ b/libavformat/tls_securetransport.c
+@@ -367,6 +367,9 @@
+     TLSContext *c = h->priv_data;
+     size_t available = 0, processed = 0;
+     int ret;
++    // Set or clear the AVIO_FLAG_NONBLOCK on the underlying socket
++    c->tls_shared.tcp->flags &= ~AVIO_FLAG_NONBLOCK;
++    c->tls_shared.tcp->flags |= h->flags & AVIO_FLAG_NONBLOCK;
+     SSLGetBufferedReadSize(c->ssl_context, &available);
+     if (available)
+         size = FFMIN(available, size);
+@@ -383,7 +386,11 @@
+ {
+     TLSContext *c = h->priv_data;
+     size_t processed = 0;
+-    int ret = SSLWrite(c->ssl_context, buf, size, &processed);
++    int ret;
++    // Set or clear the AVIO_FLAG_NONBLOCK on the underlying socket
++    c->tls_shared.tcp->flags &= ~AVIO_FLAG_NONBLOCK;
++    c->tls_shared.tcp->flags |= h->flags & AVIO_FLAG_NONBLOCK;
++    ret = SSLWrite(c->ssl_context, buf, size, &processed);
+     ret = map_ssl_error(ret, processed);
+     if (ret > 0)
+         return ret;

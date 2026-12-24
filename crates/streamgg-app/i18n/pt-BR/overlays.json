@@ -1,0 +1,46 @@
+{
+  "library": {
+    "title": "Overlays",
+    "subtitle": "Pacotes de overlays do TipGG. Os que você tem aparecem como Adquirido.",
+    "filters": {
+      "label": "Tipo de pacote",
+      "all": "Todos",
+      "full": "Modelos completos",
+      "widget": "Overlays avulsos"
+    },
+    "search": "Buscar overlays",
+    "count": "{count, plural, =1 {# item} other {# itens}}",
+    "loading": "Carregando overlays…",
+    "emptyTitle": "Nenhum overlay encontrado",
+    "emptyBody": "Tente outra busca ou escolha outro tipo de pacote.",
+    "clear": "Limpar busca e filtro",
+    "catalogueEmptyTitle": "O catálogo está vazio",
+    "catalogueEmptyBody": "O TipGG não tem pacotes para mostrar agora.",
+    "errorTitle": "O TipGG não conseguiu carregar os overlays",
+    "errorBody": "Tente de novo daqui a pouco.",
+    "retry": "Tentar de novo",
+    "showMore": "Mostrar mais (restam {left})",
+    "signedInAs": "Você entrou como {handle}. O que você tem no TipGG aparece como Adquirido.",
+    "signedIn": "Você entrou no TipGG. O que você tem no TipGG aparece como Adquirido.",
+    "pack": {
+      "full": "Modelo completo",
+      "widget": "Overlay avulso",
+      "meta": "por {by} · {installs} instalações",
+      "free": "Grátis",
+      "owned": "Adquirido",
+      "includes": "Inclui",
+      "styles": "Estiliza {kinds}"
+    },
+    "actions": {
+      "open": "Abrir TipGG Stream Studio",
+      "buyButton": "Comprar no TipGG · {price}",
+      "use": "Um pacote muda o visual dos seus widgets do TipGG. Aplique-o ao seu tema no TipGG Stream Studio, e as fontes do TipGG nas suas cenas mostram o resultado.",
+      "buy": "{price}. Compre no TipGG e aplique ao seu tema no TipGG Stream Studio. Aqui ele aparece como Adquirido."
+    }
+  },
+  "signIn": {
+    "title": "É preciso entrar",
+    "heading": "Entre para abrir os Overlays.",
+    "body": "Os overlays ficam na sua conta do TipGG. O que você já tem lá aparece aqui, e o que você conseguir aqui também vai para lá."
+  }
+}

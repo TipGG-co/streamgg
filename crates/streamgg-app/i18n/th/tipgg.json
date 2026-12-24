@@ -1,0 +1,140 @@
+{
+  "signIn": {
+    "button": "เข้าสู่ระบบด้วย TipGG",
+    "waiting": "กำลังเริ่มเข้าสู่ระบบ…",
+    "waitingHelp": "กำลังขอรหัสจาก TipGG",
+    "unavailable": {
+      "title": "เวอร์ชันนี้เข้าสู่ระบบ TipGG ไม่ได้",
+      "body": "StreamGG ใช้งานได้เต็มที่โดยไม่ต้องมี TipGG ไม่กระทบการไลฟ์ การอัด และฉากของคุณ",
+      "detail": "รายละเอียด: {message}"
+    },
+    "error": "เริ่มเข้าสู่ระบบไม่ได้ {message}",
+    "failure": {
+      "expired": "รหัสหมดอายุแล้ว ลองอีกครั้งเมื่อคุณพร้อม",
+      "failed": "TipGG ปฏิเสธการเข้าสู่ระบบหรือติดต่อไม่ได้ ลองอีกครั้ง",
+      "revoked": "StreamGG ถูกออกจากระบบบน TipGG เข้าสู่ระบบอีกครั้ง"
+    },
+    "pairing": {
+      "title": "เข้าสู่ระบบด้วย TipGG",
+      "approve": "อนุมัติ StreamGG ในเบราว์เซอร์ ตรวจดูให้แน่ใจว่าแสดงรหัสนี้:",
+      "waiting": "กำลังรอการอนุมัติ…",
+      "page": "ถ้าเบราว์เซอร์ไม่เปิด ให้เปิดหน้านี้:",
+      "expires": "รหัสหมดอายุเวลา {time}",
+      "cancel": "ยกเลิก"
+    },
+    "newAccount": "เพิ่งใช้ TipGG ใช่ไหม คุณจะได้สร้างบัญชีครีเอเตอร์ฟรีในเบราว์เซอร์ แล้วอนุมัติ StreamGG",
+    "tryAgain": "ลองอีกครั้ง"
+  },
+  "offline": {
+    "title": "TipGG ออฟไลน์",
+    "connecting": "กำลังเชื่อมต่อกับ TipGG…",
+    "body": "ทิปสดและข้อมูล TipGG หยุดชั่วคราว การไลฟ์และการอัดยังทำงานต่อ และ StreamGG จะเชื่อมต่อใหม่เอง",
+    "unreachable": "ติดต่อ TipGG ไม่ได้ ไม่กระทบการไลฟ์และการอัด"
+  },
+  "connect": {
+    "eyebrow": "STREAMGG × TIPGG",
+    "heading": "เข้าสู่ระบบเพื่อรับทิปและใช้วิดเจ็ต TipGG ในฉากของคุณ",
+    "body": "เข้าสู่ระบบเพื่อรับทิปที่ยืนยันแล้วใน StreamGG และใช้คลังโอเวอร์เลย์ StreamGG ใช้งานได้เต็มที่โดยไม่ต้องมีบัญชี TipGG",
+    "account": {
+      "title": "บัญชี TipGG",
+      "signedOutBody": "คุณยังไม่ได้เข้าสู่ระบบ ทิป วิดเจ็ต และคลังโอเวอร์เลย์ต้องใช้บัญชี TipGG",
+      "signedInFallback": "เข้าสู่ระบบ TipGG แล้ว",
+      "connected": "เชื่อมต่อแล้ว",
+      "connecting": "กำลังเชื่อมต่อ…",
+      "offline": "TipGG ออฟไลน์",
+      "signOut": "ยกเลิกการเชื่อมต่อ",
+      "signOutHelp": "การออกจากระบบจะลบเซสชัน TipGG ของอุปกรณ์นี้ ไม่กระทบการไลฟ์และการอัด",
+      "confirmTitle": "ยกเลิกการเชื่อมต่อ TipGG กับ StreamGG ไหม",
+      "confirmBody": "วิดเจ็ตแจ้งเตือนทิป เป้าหมาย และแชทจะหยุดอัปเดตจนกว่าจะเชื่อมต่อ TipGG อีกครั้ง บัญชีและยอดเงิน TipGG ยังเหมือนเดิม",
+      "confirmAction": "ยกเลิกการเชื่อมต่อ TipGG"
+    },
+    "can": {
+      "title": "StreamGG ทำได้",
+      "widgets": "อ่านการตั้งค่าวิดเจ็ตที่คุณเผยแพร่แล้ว",
+      "tips": "รับทิปที่ยืนยันแล้วทันทีที่ชำระเสร็จ",
+      "session": "แสดงทิปที่ได้รับขณะเปิด StreamGG อยู่"
+    },
+    "cant": {
+      "title": "StreamGG ทำไม่ได้",
+      "payouts": "ขอถอนเงินหรือเปลี่ยนข้อมูลการรับเงิน",
+      "profile": "แก้ไขหน้าทิปหรือโปรไฟล์ของคุณ",
+      "payments": "ดูข้อมูลการชำระเงินของผู้สนับสนุน"
+    },
+    "widgets": {
+      "title": "วิดเจ็ต TipGG ของคุณ",
+      "kinds": {
+        "tipAlert": "Tip Alert",
+        "recentTips": "Activity Feed",
+        "goal": "Tip Goal",
+        "leaderboard": "Leaderboard",
+        "mediashare": "Alert + Mediashare",
+        "poll": "Poll",
+        "marathon": "Marathon",
+        "spinWheel": "Spin Wheel",
+        "runningText": "Running Text",
+        "liveChat": "Live Chat",
+        "qrCode": "QR Code",
+        "soundboard": "Soundboard"
+      },
+      "loading": "กำลังโหลดวิดเจ็ตของคุณ…",
+      "emptyTitle": "ยังไม่มีวิดเจ็ต",
+      "emptyBody": "สร้างวิดเจ็ตใน TipGG Stream Studio แล้วกลับมาที่นี่",
+      "errorTitle": "TipGG แสดงรายการวิดเจ็ตของคุณไม่ได้",
+      "errorBody": "รอสักครู่แล้วลองอีกครั้ง",
+      "retry": "ลองอีกครั้ง",
+      "openStudio": "เปิด TipGG Stream Studio",
+      "addHint": "เพิ่มลงในฉากได้ด้วย “เพิ่มแหล่งที่มา” ในสตูดิโอ"
+    },
+    "liveChat": {
+      "title": "Live Chat",
+      "body": "ขณะคุณไลฟ์ StreamGG จะอ่านแชท YouTube และ Twitch ของคุณบนคอมพิวเตอร์เครื่องนี้ แล้วส่งไปยังวิดเจ็ต Live Chat ของ TipGG ส่วนแชท Kick จะส่งถึงวิดเจ็ตผ่าน TipGG",
+      "connect": "เชื่อมต่อ Live Chat",
+      "connectHelp": "TipGG จะให้โทเค็นแชทเฉพาะของคอมพิวเตอร์เครื่องนี้ การเชื่อมต่ออีกครั้งภายหลังจะแทนที่โทเค็นเดิม",
+      "reconnect": "เชื่อมต่ออีกครั้ง",
+      "disconnect": "ยกเลิกการเชื่อมต่อ Live Chat",
+      "openIntegrations": "เปิดการเชื่อมต่อของ TipGG",
+      "loading": "กำลังค้นหาวิดเจ็ต Live Chat ของคุณ…",
+      "emptyTitle": "ยังไม่มีวิดเจ็ต Live Chat",
+      "emptyBody": "สร้างวิดเจ็ต Live Chat ใน TipGG Stream Studio แล้วเชื่อมต่อที่นี่",
+      "errorTitle": "TipGG แสดงรายการวิดเจ็ตของคุณไม่ได้",
+      "errorBody": "รอสักครู่แล้วลองอีกครั้ง",
+      "retry": "ลองอีกครั้ง",
+      "relay": "ส่งไปยัง TipGG",
+      "relayState": {
+        "off": "ยังไม่ได้เชื่อมต่อ",
+        "waiting": "เริ่มเมื่อคุณเริ่มไลฟ์",
+        "connecting": "กำลังเชื่อมต่อ…",
+        "online": "กำลังส่งแชท",
+        "offline": "ออฟไลน์ กำลังลองใหม่",
+        "revoked": "TipGG ยกเลิกการเชื่อมต่อ",
+        "replaced": "แอปอื่นใช้อยู่",
+        "notConfigured": "เวอร์ชันนี้ใช้ไม่ได้"
+      },
+      "readerState": {
+        "off": "ปิด",
+        "connecting": "กำลังเชื่อมต่อ…",
+        "reading": "กำลังอ่านแชท",
+        "noBroadcast": "กำลังรอการถ่ายทอดสดของคุณ",
+        "notLinked": "ยังไม่ได้เชื่อมบน TipGG",
+        "relink": "เชื่อมใหม่บน TipGG",
+        "limited": "ติดขีดจำกัดแพลตฟอร์ม กำลังลองใหม่",
+        "retrying": "กำลังลองใหม่",
+        "failed": "หยุดแล้ว"
+      },
+      "help": {
+        "revoked": "TipGG ออกโทเค็นแชทใหม่หรือเพิกถอนโทเค็นนี้ เชื่อมต่ออีกครั้งเพื่อส่งแชทต่อ",
+        "replaced": "แอปอื่นเชื่อมต่อกับวิดเจ็ต Live Chat นี้ การเชื่อมต่ออีกครั้งที่นี่จะทำให้แอปนั้นหยุด",
+        "link": "เชื่อมแพลตฟอร์มบน TipGG หรือเชื่อมใหม่เพื่อให้ StreamGG อ่านแชทได้ แล้วเริ่มไลฟ์อีกครั้ง"
+      }
+    }
+  },
+  "featureUnavailable": {
+    "title": "ยังใช้ไม่ได้",
+    "body": "StreamGG ยังใช้ฟีเจอร์นี้ของ TipGG ไม่ได้"
+  },
+  "autoAdd": {
+    "added": "เพิ่มแจ้งเตือนทิป TipGG ของคุณลงใน {scene} แล้ว",
+    "undo": "เลิกทำ",
+    "dismiss": "ปิด"
+  }
+}

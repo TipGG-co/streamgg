@@ -1,0 +1,314 @@
+{
+  "nav": {
+    "label": "StreamGG",
+    "studio": "Estudio",
+    "overlays": "Overlays",
+    "tips": "Propinas",
+    "clips": "Clips",
+    "recaps": "Resúmenes",
+    "settings": "Ajustes"
+  },
+  "tipPage": {
+    "label": "Tu página de propinas",
+    "signedOut": "Inicia sesión con TipGG para tener una",
+    "noAddress": "TipGG aún no ha enviado la dirección de tu página",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "notPublic": "Tu página de propinas aún no es pública. Las propinas te llegan igual.",
+    "publish": "Publicarla en TipGG"
+  },
+  "header": {
+    "home": "Ir al estudio",
+    "dismissError": "Descartar",
+    "sceneCollections": "Colecciones de escenas",
+    "tipggSignIn": "Iniciar sesión con TipGG",
+    "tipggSigningIn": "Iniciando sesión…",
+    "tipggSignedIn": "TipGG",
+    "tipggHandle": "TipGG · @{handle}",
+    "tipggOffline": "TipGG sin conexión",
+    "tipggLiveTips": "TipGG · {count, plural, =1 {# propina} other {# propinas}}",
+    "goLive": "Transmitir",
+    "verticalLayout": "Editar diseño vertical",
+    "exitVerticalLayout": "Salir del diseño vertical",
+    "returnToStudio": "Volver al estudio",
+    "tipggNotConnected": "TipGG no conectado",
+    "live": "EN VIVO",
+    "recording": "GRABANDO",
+    "stream": {
+      "starting": "INICIANDO",
+      "delayed": "INICIANDO · RETRASO DE {count} S",
+      "reconnecting": "RECONECTANDO",
+      "stopping": "FINALIZANDO",
+      "finishing": "FINALIZANDO · QUEDAN {count} S"
+    },
+    "viewers": "Espectadores",
+    "cpu": "CPU",
+    "noData": "Aún no disponible",
+    "switchFailed": "No se pudo cambiar de colección.",
+    "manageCollections": "Administrar colecciones…",
+    "collectionLocked": "Bloqueado mientras estás al aire.",
+    "endStream": "Finalizar transmisión",
+    "stopNow": "Detener ahora",
+    "stopNowHint": "Descarta los segundos con retraso que aún no se enviaron y finaliza la transmisión ahora",
+    "endConfirmTitle": "¿Finalizar la transmisión?",
+    "endConfirmBody": "La transmisión se detiene para todos los que la están viendo. Después verás un resumen.",
+    "endConfirmCancel": "Seguir transmitiendo",
+    "endFailedWith": "No se pudo finalizar la transmisión. {message}",
+    "saveFailed": "Los cambios no se están guardando. Revisa el disco y la carpeta de datos de la app.",
+    "stopRecording": "Detener grabación",
+    "stopRecordingConfirmTitle": "¿Detener la grabación?",
+    "stopRecordingConfirmBody": "El archivo de la grabación se cierra y se guarda en tu carpeta de grabaciones.",
+    "stopRecordingConfirmCancel": "Seguir grabando",
+    "stopRecordingFailedWith": "No se pudo detener la grabación. {message}",
+    "pauseRecording": "Pausar grabación",
+    "resumeRecording": "Reanudar grabación",
+    "pauseRecordingFailedWith": "No se pudo pausar o reanudar la grabación. {message}",
+    "collectionLabel": "Colección de escenas: {name}",
+    "current": "Actual",
+    "newScene": "Nueva escena",
+    "newSceneName": "Escena",
+    "manageScenes": "Administrar todas las escenas",
+    "switchTitle": "¿Cambiar a {name}?",
+    "switchBody": "Estás al aire. Al cambiar se carga otro conjunto de escenas y fuentes, y eso puede interrumpir tu transmisión o grabación.",
+    "switchConfirm": "Cambiar colección",
+    "switchCancel": "Quedarme aquí",
+    "quitTitle": "¿Salir de StreamGG?",
+    "quitBodyStream": "La transmisión se detiene para todos los que la están viendo.",
+    "quitBodyRecording": "El archivo de la grabación se cierra y se guarda en tu carpeta de grabaciones.",
+    "quitBodyBoth": "La transmisión se detiene para todos los que la están viendo y la grabación se cierra y se guarda.",
+    "quitConfirm": "Salir y detener",
+    "quitCancel": "No salir"
+  },
+  "engine": {
+    "starting": "INICIANDO MOTOR",
+    "ready": "SIN TRANSMITIR",
+    "unavailable": "SIN MOTOR",
+    "error": "ERROR DEL MOTOR"
+  },
+  "mediaEngine": {
+    "cause": "El motor multimedia no está en marcha: puede que esta versión no lo incluya o que no haya podido iniciarse. Reinicia StreamGG; si sigue pasando, busca una actualización.",
+    "notInBuild": "Esta versión de StreamGG no tiene motor multimedia, así que no puede capturar, transmitir ni grabar. Aún puedes editar las escenas y los ajustes; para transmitir, instala una versión que incluya el motor multimedia.",
+    "startFailed": "El motor multimedia no pudo iniciarse. Reinicia StreamGG; si sigue pasando, busca una actualización."
+  },
+  "sourceUnavailable": {
+    "tag": "No disponible",
+    "why": "Esta fuente no puede funcionar en este equipo: su tipo es de otro sistema operativo o necesita un componente que no está instalado. Sus ajustes se conservan.",
+    "fix": "Quítala o reemplázala por una fuente que funcione aquí."
+  },
+  "loading": "Cargando…",
+  "panelMove": "Arrastra la barra de título o presiona las teclas de flecha para mover este panel",
+  "backToStudio": "Volver al Estudio",
+  "notFound": {
+    "title": "Esta pantalla no existe",
+    "body": "El enlace lleva a una pantalla que StreamGG no tiene."
+  },
+  "screenError": {
+    "title": "Esta pantalla dejó de funcionar",
+    "body": "Tu transmisión sigue en marcha. Vuelve al Estudio y abre la pantalla otra vez."
+  },
+  "outputs": {
+    "streamFailed": "{name} se detuvo: {reason}. {hint}",
+    "recordingFailed": "La grabación se detuvo: {reason}. Revisa Ajustes › Salida.",
+    "replayBufferFailed": "El búfer de clips se detuvo: {reason}. Revisa Ajustes › Salida.",
+    "encoderFallback": "{wanted} no disponible — se cambió a {used}. Cámbialo en Ajustes › Salida.",
+    "destination": "Un destino",
+    "encoder": "El codificador elegido",
+    "reasons": {
+      "timedOut": "el servidor no respondió a tiempo",
+      "connectionRefused": "el servidor rechazó la conexión",
+      "hostNotFound": "no se encontró la dirección del servidor",
+      "unreachable": "la red no pudo llegar al servidor",
+      "tlsFailed": "falló la conexión segura con el servidor",
+      "connectionReset": "el servidor cerró la conexión",
+      "invalidStream": "el servidor rechazó la clave de transmisión",
+      "disconnected": "se perdió la conexión",
+      "badPath": "no se pudo abrir el archivo o la dirección",
+      "noSpace": "el disco está lleno",
+      "diskTooSlow": "el disco no dio abasto: graba en una unidad más rápida o baja la calidad de grabación",
+      "encoder": "falló el codificador",
+      "unsupported": "este tipo de destino aún no es compatible",
+      "failed": "algo salió mal"
+    },
+    "streamHints": {
+      "timedOut": "Revisa tu conexión a internet e inténtalo de nuevo.",
+      "connectionRefused": "Revisa la dirección del servidor en Ajustes › Transmisión e inténtalo de nuevo.",
+      "hostNotFound": "Revisa tu conexión a internet y la dirección del servidor en Ajustes › Transmisión.",
+      "unreachable": "Revisa tu conexión a internet e inténtalo de nuevo.",
+      "tlsFailed": "Comprueba que la fecha y la hora de tu equipo sean correctas e inténtalo de nuevo.",
+      "connectionReset": "Revisa la clave de transmisión en Ajustes › Transmisión e inténtalo de nuevo.",
+      "invalidStream": "Revisa la clave de transmisión en Ajustes › Transmisión.",
+      "disconnected": "Revisa tu conexión a internet y vuelve a transmitir.",
+      "other": "Revísalo en Ajustes › Transmisión."
+    },
+    "youtubeBackup": "En YouTube también puedes elegir el servidor de ingesta de respaldo en Ajustes › Transmisión.",
+    "code": "Código de error {code}"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "mediaUnavailable": "Esto necesita el motor multimedia.",
+    "keychain": "El llavero del sistema rechazó el acceso. Desbloquéalo e inténtalo de nuevo.",
+    "tipggSignedOut": "Primero inicia sesión con TipGG.",
+    "tipgg": "No se pudo conectar con TipGG. Inténtalo de nuevo en un momento.",
+    "hotkeys": {
+      "invalidShortcut": "\"{shortcut}\" no es un atajo que StreamGG pueda usar. Prueba otra tecla.",
+      "sameShortcut": "\"{shortcut}\" y \"{other}\" son el mismo atajo. Elige otra tecla.",
+      "actionBoundTwice": "Esta acción ya tiene un atajo: \"{other}\".",
+      "outOfRange": "No se pudieron guardar estos atajos. Restablécelos e inténtalo de nuevo."
+    },
+    "engine": {
+      "notFound": "Ese elemento ya no existe. Puede que se haya eliminado.",
+      "nameTaken": "Ese nombre ya está en uso. Elige otro.",
+      "invalidRequest": "El motor no puede hacer eso con estos valores.",
+      "lastScene": "Una colección de escenas necesita al menos una escena.",
+      "notInStudioMode": "Primero activa el modo estudio.",
+      "verticalCanvasDisabled": "Primero activa el lienzo vertical.",
+      "noAudio": "Esta fuente no tiene audio.",
+      "outputBusy": "Esa salida ya se está iniciando o está en marcha.",
+      "outputNotRunning": "Esa salida no está en marcha.",
+      "outputActive": "Primero detén la transmisión, la grabación y el búfer de clips.",
+      "collectionInUse": "No se puede eliminar la colección de escenas en uso. Primero cambia a otra.",
+      "notACollection": "Este archivo no es una colección de escenas que StreamGG pueda leer.",
+      "io": "StreamGG no pudo leer o escribir el archivo. Revisa el disco y los permisos de la carpeta.",
+      "mediaFailed": "El motor multimedia no pudo hacer esto. Inténtalo de nuevo; si sigue fallando, reinicia StreamGG."
+    },
+    "updateBlockedWhileLive": "Detén la transmisión y la grabación antes de instalar la actualización.",
+    "tipggFeatureUnavailable": "Esta función de TipGG aún no está disponible para StreamGG."
+  },
+  "platforms": {
+    "names": {
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "connectOn": "Conectar {name} en TipGG",
+    "disconnectOn": "Desconectar {name} en TipGG",
+    "checkAgain": "Comprobar de nuevo",
+    "settings": {
+      "signedInAs": "{channel} · conectado",
+      "connect": "Conectar en TipGG",
+      "reconnect": "Reconectar en TipGG",
+      "disconnect": "Desconectar en TipGG"
+    },
+    "status": {
+      "tipggSignedOut": "Las plataformas llegan a través de tu cuenta de TipGG. Inicia sesión con TipGG para conectarlas.",
+      "checking": "Comprobando con TipGG…",
+      "notInTipgg": "TipGG no vincula {name}. Pega una clave de transmisión en su lugar.",
+      "notConfigured": "Aún no disponible. TipGG no tiene configurada una conexión con {name}.",
+      "notLinked": "No conectado. Al conectar se abre TipGG en tu navegador.",
+      "linked": "Conectado como {account}",
+      "preparing": "Conectado como {account} · preparando la transmisión…",
+      "pasteKey": "Conectado como {account}. {name} no da claves de transmisión a las apps: pega una en su destino.",
+      "pasteKeyGuide": "Conectado como {account}. {name} no da claves de transmisión a las apps. Abre {name} LIVE Center, copia la URL del servidor y la clave de transmisión, y pégalas en el destino de {name} en Ajustes › Transmisión. {name} crea una clave nueva para cada LIVE y solo la muestra a las cuentas que permite transmitir desde otro software."
+    },
+    "actions": {
+      "tipggSignIn": "Iniciar sesión con TipGG",
+      "addKey": "Agregar clave de transmisión",
+      "openKeyPage": "Abrir {name} LIVE Center"
+    },
+    "audience": {
+      "youtube": "{count, plural, =1 {# suscriptor} other {# suscriptores}}",
+      "twitch": "{count, plural, =1 {# seguidor} other {# seguidores}}"
+    },
+    "failure": {
+      "relink": "El vínculo de TipGG con {name} dejó de funcionar. Reconéctalo en TipGG.",
+      "noChannel": "Esa cuenta no tiene un canal de {name}. Crea uno y comprueba de nuevo.",
+      "liveStreamingNotEnabled": "Este canal aún no puede transmitir en vivo. {name} puede tardar hasta 24 horas en activar las transmisiones en vivo.",
+      "streamingBlocked": "{name} aún no permite que esta cuenta transmita. Completa lo que {name} pide en sus ajustes (como la autenticación en dos pasos) y comprueba de nuevo.",
+      "platformUnavailable": "{name} no respondió a TipGG. Comprueba de nuevo en un momento.",
+      "failed": "No se pudo preparar la transmisión de {name}. Comprueba de nuevo."
+    },
+    "custom": {
+      "name": "Otro lugar",
+      "note": "Pega la dirección del servidor y la clave de transmisión de cualquier otra plataforma.",
+      "action": "Agregar servidor propio"
+    }
+  },
+  "statusBar": {
+    "label": "Estado",
+    "noData": "Aún no disponible",
+    "connection": {
+      "off": "Sin transmitir",
+      "good": "Conexión buena",
+      "fair": "Conexión inestable",
+      "poor": "Conexión mala"
+    },
+    "kbps": "{kbps} kb/s",
+    "dropped": "{count, plural, =1 {# fotograma perdido} other {# fotogramas perdidos}}",
+    "stream": "Tiempo de transmisión",
+    "recording": "Tiempo de grabación",
+    "paused": "En pausa",
+    "timeLeft": "≈ {time} restantes",
+    "timeLeftHelp": "Tiempo de grabación que cabe en el espacio libre del disco con el bitrate actual",
+    "cpu": "CPU:",
+    "fps": "FPS",
+    "overBudget": "Dibujo demasiado lento: {ms} ms de {budget} ms por fotograma",
+    "softwareEncoder": "Codificador por software",
+    "mutedMic": "Estás hablando, pero tu micrófono está silenciado",
+    "disk": "Disco: {free} libres",
+    "diskLow": "Queda poco espacio para grabaciones",
+    "diskFull": "Casi no queda espacio: las grabaciones se detendrán",
+    "lost": {
+      "open": "Mostrar por qué se perdieron fotogramas",
+      "title": "Fotogramas que no llegaron a la transmisión",
+      "network": "Red",
+      "networkHelp": "Tu conexión no pudo enviarlos a tiempo. Baja el bitrate de video en Ajustes › Salida o activa “Bajar el bitrate en vez de perder fotogramas” en Ajustes › Transmisión.",
+      "encoder": "Codificador",
+      "encoderHelp": "El codificador de video seguía ocupado con fotogramas anteriores. Elige el preajuste Rendimiento o un tamaño de salida menor en Ajustes › Salida.",
+      "bitrateHeld": "Demasiado detalle para el bitrate",
+      "bitrateHeldHelp": "Se omitieron para mantener el bitrate: la imagen tiene demasiado detalle. Sube el bitrate de video en Ajustes › Salida, o baja el tamaño de salida o los fotogramas por segundo en Ajustes › Video.",
+      "render": "Dibujo",
+      "renderHelp": "StreamGG no pudo dibujarlos a tiempo. Cierra las apps pesadas o quita de la escena las fuentes que no necesites.",
+      "bitrate": "Bitrate de video: {kbps} kb/s",
+      "lowered": "Bajó desde {configured} kb/s porque tu conexión tiene problemas. Volverá a subir cuando la conexión dé abasto."
+    }
+  },
+  "uncleanExit": {
+    "message": "StreamGG no se cerró correctamente la última vez.",
+    "recording": "Se conservó la grabación {name} de esa sesión.",
+    "repairing": "StreamGG la está reparando para que se pueda reproducir y adelantar.",
+    "repaired": "Se reparó.",
+    "repairFailed": "No se pudo reparar y se dejó como estaba.",
+    "logs": "Para informar del problema, exporta los registros en Ajustes › General. Están en {folder}",
+    "dismiss": "Descartar"
+  },
+  "menu": {
+    "about": "Acerca de StreamGG",
+    "aboutVersion": "Versión {version}",
+    "ok": "OK",
+    "settings": "Ajustes…",
+    "services": "Servicios",
+    "hide": "Ocultar StreamGG",
+    "hideOthers": "Ocultar otros",
+    "showAll": "Mostrar todo",
+    "quit": "Salir de StreamGG",
+    "edit": "Edición",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "cut": "Cortar",
+    "copy": "Copiar",
+    "paste": "Pegar",
+    "selectAll": "Seleccionar todo",
+    "window": "Ventana",
+    "minimize": "Minimizar",
+    "zoom": "Zoom",
+    "close": "Cerrar ventana"
+  },
+  "tray": {
+    "show": "Mostrar StreamGG",
+    "startStreaming": "Iniciar transmisión",
+    "stopStreaming": "Detener transmisión",
+    "startRecording": "Iniciar grabación",
+    "stopRecording": "Detener grabación",
+    "saveReplay": "Guardar repetición",
+    "quit": "Salir de StreamGG",
+    "tooltip": {
+      "idle": "StreamGG",
+      "recording": "StreamGG · Grabando",
+      "live": "StreamGG · En vivo"
+    }
+  },
+  "mutedMic": {
+    "notice": "{names} {count, plural, =1 {está en silencio, pero te oye} other {están en silencio, pero te oyen}} hablar.",
+    "unmute": "Activar sonido"
+  }
+}

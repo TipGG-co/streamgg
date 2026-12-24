@@ -1,0 +1,314 @@
+{
+  "nav": {
+    "label": "StreamGG",
+    "studio": "Studio",
+    "overlays": "Overlay",
+    "tips": "Tip",
+    "clips": "Klip",
+    "recaps": "Imbasan",
+    "settings": "Tetapan"
+  },
+  "tipPage": {
+    "label": "Halaman tip anda",
+    "signedOut": "Log masuk dengan TipGG untuk mendapatkannya",
+    "noAddress": "TipGG belum menghantar alamat halaman anda",
+    "copy": "Salin pautan",
+    "copied": "Disalin",
+    "notPublic": "Halaman tip anda belum umum. Tip tetap sampai kepada anda.",
+    "publish": "Terbitkan di TipGG"
+  },
+  "header": {
+    "home": "Pergi ke studio",
+    "dismissError": "Tutup",
+    "sceneCollections": "Koleksi scene",
+    "tipggSignIn": "Log masuk dengan TipGG",
+    "tipggSigningIn": "Sedang log masuk…",
+    "tipggSignedIn": "TipGG",
+    "tipggHandle": "TipGG · @{handle}",
+    "tipggOffline": "TipGG luar talian",
+    "tipggLiveTips": "TipGG · {count} tip",
+    "goLive": "Mula Live",
+    "verticalLayout": "Edit susun atur menegak",
+    "exitVerticalLayout": "Keluar dari susun atur menegak",
+    "returnToStudio": "Kembali ke studio",
+    "tipggNotConnected": "TipGG tidak disambungkan",
+    "live": "LIVE",
+    "recording": "MERAKAM",
+    "stream": {
+      "starting": "MEMULAKAN LIVE",
+      "delayed": "MEMULAKAN LIVE · LEWAT {count} S",
+      "reconnecting": "MENYAMBUNG SEMULA",
+      "stopping": "MENAMATKAN",
+      "finishing": "MENAMATKAN · BAKI {count} S"
+    },
+    "viewers": "Penonton",
+    "cpu": "CPU",
+    "noData": "Belum tersedia",
+    "switchFailed": "Tidak dapat menukar koleksi.",
+    "manageCollections": "Urus koleksi…",
+    "collectionLocked": "Dikunci semasa ke udara.",
+    "endStream": "Tamatkan stream",
+    "stopNow": "Hentikan sekarang",
+    "stopNowHint": "Buang saat tertangguh yang belum dihantar dan tamatkan stream sekarang",
+    "endConfirmTitle": "Tamatkan stream?",
+    "endConfirmBody": "Stream anda berhenti untuk semua yang menonton. Selepas ini anda akan melihat imbasan.",
+    "endConfirmCancel": "Terus stream",
+    "endFailedWith": "Tidak dapat menamatkan stream. {message}",
+    "saveFailed": "Perubahan tidak disimpan. Semak cakera dan folder data aplikasi.",
+    "stopRecording": "Hentikan rakaman",
+    "stopRecordingConfirmTitle": "Hentikan rakaman?",
+    "stopRecordingConfirmBody": "Fail rakaman ditutup dan disimpan dalam folder rakaman anda.",
+    "stopRecordingConfirmCancel": "Terus merakam",
+    "stopRecordingFailedWith": "Tidak dapat menghentikan rakaman. {message}",
+    "pauseRecording": "Jeda rakaman",
+    "resumeRecording": "Sambung rakaman",
+    "pauseRecordingFailedWith": "Tidak dapat menjeda atau menyambung rakaman. {message}",
+    "collectionLabel": "Koleksi scene: {name}",
+    "current": "Semasa",
+    "newScene": "Scene baharu",
+    "newSceneName": "Scene",
+    "manageScenes": "Urus semua scene",
+    "switchTitle": "Tukar ke {name}?",
+    "switchBody": "Anda sedang ke udara. Pertukaran memuatkan set scene dan sumber lain dan boleh mengganggu stream atau rakaman anda.",
+    "switchConfirm": "Tukar koleksi",
+    "switchCancel": "Kekal di sini",
+    "quitTitle": "Keluar dari StreamGG?",
+    "quitBodyStream": "Stream anda berhenti untuk semua yang menonton.",
+    "quitBodyRecording": "Fail rakaman ditutup dan disimpan dalam folder rakaman anda.",
+    "quitBodyBoth": "Stream anda berhenti untuk semua yang menonton dan rakaman ditutup serta disimpan.",
+    "quitConfirm": "Keluar dan hentikan",
+    "quitCancel": "Kekal buka"
+  },
+  "engine": {
+    "starting": "MEMULAKAN ENJIN",
+    "ready": "LUAR TALIAN",
+    "unavailable": "TIADA ENJIN",
+    "error": "RALAT ENJIN"
+  },
+  "mediaEngine": {
+    "cause": "Enjin media tidak berjalan: binaan ini mungkin tidak menyertakannya, atau enjin tidak dapat dimulakan. Mulakan semula StreamGG; jika masih berlaku, semak kemas kini.",
+    "notInBuild": "Binaan StreamGG ini tiada enjin media, jadi ia tidak boleh menangkap, stream atau merakam. Scene dan tetapan masih boleh diedit; pasang binaan yang menyertakan enjin media untuk mula live.",
+    "startFailed": "Enjin media tidak dapat dimulakan. Mulakan semula StreamGG; jika masih berlaku, semak kemas kini."
+  },
+  "sourceUnavailable": {
+    "tag": "Tidak tersedia",
+    "why": "Sumber ini tidak boleh berjalan pada komputer ini: jenisnya untuk sistem pengendalian lain, atau ia memerlukan komponen yang belum dipasang. Tetapannya dikekalkan.",
+    "fix": "Buang, atau gantikan dengan sumber yang berfungsi di sini."
+  },
+  "loading": "Memuatkan…",
+  "panelMove": "Seret bar tajuk atau tekan kekunci anak panah untuk mengalihkan panel ini",
+  "backToStudio": "Kembali ke Studio",
+  "notFound": {
+    "title": "Skrin ini tidak wujud",
+    "body": "Pautan ini menuju ke skrin yang tiada dalam StreamGG."
+  },
+  "screenError": {
+    "title": "Skrin ini berhenti berfungsi",
+    "body": "Stream anda terus berjalan. Kembali ke Studio dan buka skrin ini semula."
+  },
+  "outputs": {
+    "streamFailed": "{name} terhenti: {reason}. {hint}",
+    "recordingFailed": "Rakaman terhenti: {reason}. Semak Tetapan › Output.",
+    "replayBufferFailed": "Buffer klip terhenti: {reason}. Semak Tetapan › Output.",
+    "encoderFallback": "{wanted} tidak tersedia — ditukar ke {used}. Ubah dalam Tetapan › Output.",
+    "destination": "Satu destinasi",
+    "encoder": "Encoder yang dipilih",
+    "reasons": {
+      "timedOut": "pelayan tidak menjawab dalam masa yang ditetapkan",
+      "connectionRefused": "pelayan menolak sambungan",
+      "hostNotFound": "alamat pelayan tidak ditemui",
+      "unreachable": "rangkaian tidak dapat mencapai pelayan",
+      "tlsFailed": "sambungan selamat ke pelayan gagal",
+      "connectionReset": "pelayan menutup sambungan",
+      "invalidStream": "pelayan menolak stream key",
+      "disconnected": "sambungan terputus",
+      "badPath": "fail atau alamat tidak dapat dibuka",
+      "noSpace": "cakera penuh",
+      "diskTooSlow": "cakera tidak cukup pantas: rakam ke pemacu yang lebih laju atau rendahkan kualiti rakaman",
+      "encoder": "encoder gagal",
+      "unsupported": "destinasi jenis ini belum disokong",
+      "failed": "ada sesuatu yang tidak kena"
+    },
+    "streamHints": {
+      "timedOut": "Semak sambungan internet anda, kemudian cuba lagi.",
+      "connectionRefused": "Semak alamat pelayan dalam Tetapan › Stream, kemudian cuba lagi.",
+      "hostNotFound": "Semak sambungan internet anda dan alamat pelayan dalam Tetapan › Stream.",
+      "unreachable": "Semak sambungan internet anda, kemudian cuba lagi.",
+      "tlsFailed": "Pastikan tarikh dan masa komputer anda betul, kemudian cuba lagi.",
+      "connectionReset": "Semak stream key dalam Tetapan › Stream, kemudian cuba lagi.",
+      "invalidStream": "Semak stream key dalam Tetapan › Stream.",
+      "disconnected": "Semak sambungan internet anda, kemudian mula live semula.",
+      "other": "Semak dalam Tetapan › Stream."
+    },
+    "youtubeBackup": "Di YouTube, anda juga boleh memilih pelayan ingest sandaran dalam Tetapan › Stream.",
+    "code": "Kod ralat {code}"
+  },
+  "errors": {
+    "generic": "Ada sesuatu yang tidak kena. Cuba lagi.",
+    "mediaUnavailable": "Ini memerlukan enjin media.",
+    "keychain": "Keychain sistem menolak. Buka kuncinya dan cuba lagi.",
+    "tipggSignedOut": "Log masuk dengan TipGG dahulu.",
+    "tipgg": "TipGG tidak dapat dihubungi. Cuba lagi sebentar lagi.",
+    "hotkeys": {
+      "invalidShortcut": "\"{shortcut}\" bukan pintasan yang boleh digunakan StreamGG. Cuba kekunci lain.",
+      "sameShortcut": "\"{shortcut}\" dan \"{other}\" ialah pintasan yang sama. Pilih kekunci lain.",
+      "actionBoundTwice": "Tindakan ini sudah ada pintasan: \"{other}\".",
+      "outOfRange": "Hotkey ini tidak dapat disimpan. Tetapkan semula dan cuba lagi."
+    },
+    "engine": {
+      "notFound": "Item itu sudah tiada. Mungkin telah dibuang.",
+      "nameTaken": "Nama itu sudah digunakan. Pilih nama lain.",
+      "invalidRequest": "Enjin tidak boleh melakukannya dengan nilai ini.",
+      "lastScene": "Koleksi scene memerlukan sekurang-kurangnya satu scene.",
+      "notInStudioMode": "Hidupkan mod studio dahulu.",
+      "verticalCanvasDisabled": "Hidupkan kanvas menegak dahulu.",
+      "noAudio": "Sumber ini tiada audio.",
+      "outputBusy": "Output itu sudah bermula atau sedang berjalan.",
+      "outputNotRunning": "Output itu tidak berjalan.",
+      "outputActive": "Hentikan stream, rakaman dan buffer klip dahulu.",
+      "collectionInUse": "Koleksi scene yang sedang digunakan tidak boleh dipadam. Tukar ke koleksi lain dahulu.",
+      "notACollection": "Fail ini bukan koleksi scene yang boleh dibaca StreamGG.",
+      "io": "StreamGG tidak dapat membaca atau menulis fail. Semak cakera dan kebenaran folder.",
+      "mediaFailed": "Enjin media tidak dapat melakukannya. Cuba lagi; jika masih gagal, mulakan semula StreamGG."
+    },
+    "updateBlockedWhileLive": "Hentikan stream dan rakaman sebelum memasang kemas kini.",
+    "tipggFeatureUnavailable": "Ciri TipGG ini belum tersedia untuk StreamGG."
+  },
+  "platforms": {
+    "names": {
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "connectOn": "Sambungkan {name} di TipGG",
+    "disconnectOn": "Putuskan {name} di TipGG",
+    "checkAgain": "Semak semula",
+    "settings": {
+      "signedInAs": "{channel} · disambungkan",
+      "connect": "Sambungkan di TipGG",
+      "reconnect": "Sambung semula di TipGG",
+      "disconnect": "Putuskan di TipGG"
+    },
+    "status": {
+      "tipggSignedOut": "Platform disambungkan melalui akaun TipGG anda. Log masuk dengan TipGG untuk menyambungkannya.",
+      "checking": "Menyemak dengan TipGG…",
+      "notInTipgg": "TipGG tidak memautkan {name}. Tampal stream key sebagai ganti.",
+      "notConfigured": "Belum tersedia. TipGG belum menyediakan sambungan {name}.",
+      "notLinked": "Tidak disambungkan. Penyambungan membuka TipGG dalam pelayar anda.",
+      "linked": "Disambungkan sebagai {account}",
+      "preparing": "Disambungkan sebagai {account} · menyediakan stream…",
+      "pasteKey": "Disambungkan sebagai {account}. {name} tidak memberikan stream key kepada aplikasi: tampal stream key dalam destinasinya.",
+      "pasteKeyGuide": "Disambungkan sebagai {account}. {name} tidak memberikan stream key kepada aplikasi. Buka {name} LIVE Center, salin Server URL dan Stream Key, kemudian tampal dalam destinasi {name} di Tetapan › Stream. {name} membuat key baharu untuk setiap LIVE, dan hanya menunjukkannya kepada akaun yang dibenarkan stream dari perisian lain."
+    },
+    "actions": {
+      "tipggSignIn": "Log masuk dengan TipGG",
+      "addKey": "Tambah stream key",
+      "openKeyPage": "Buka {name} LIVE Center"
+    },
+    "audience": {
+      "youtube": "{count} pelanggan",
+      "twitch": "{count} pengikut"
+    },
+    "failure": {
+      "relink": "Pautan TipGG ke {name} tidak lagi berfungsi. Sambung semula di TipGG.",
+      "noChannel": "Akaun itu tiada saluran {name}. Cipta saluran, kemudian semak semula.",
+      "liveStreamingNotEnabled": "Saluran ini belum boleh live. {name} boleh mengambil masa sehingga 24 jam untuk mengaktifkan live streaming.",
+      "streamingBlocked": "{name} belum membenarkan akaun ini stream. Selesaikan apa yang diminta {name} dalam tetapannya (seperti pengesahan dua faktor), kemudian semak semula.",
+      "platformUnavailable": "{name} tidak menjawab TipGG. Semak semula sebentar lagi.",
+      "failed": "Tidak dapat menyediakan stream {name}. Semak semula."
+    },
+    "custom": {
+      "name": "Tempat lain",
+      "note": "Tampal alamat pelayan dan stream key daripada mana-mana platform lain.",
+      "action": "Tambah pelayan tersuai"
+    }
+  },
+  "statusBar": {
+    "label": "Status",
+    "noData": "Belum tersedia",
+    "connection": {
+      "off": "Tidak stream",
+      "good": "Sambungan baik",
+      "fair": "Sambungan tidak stabil",
+      "poor": "Sambungan lemah"
+    },
+    "kbps": "{kbps} kb/s",
+    "dropped": "{count} frame tercicir",
+    "stream": "Masa stream",
+    "recording": "Masa rakaman",
+    "paused": "Dijeda",
+    "timeLeft": "≈ {time} lagi",
+    "timeLeftHelp": "Tempoh rakaman yang muat dalam ruang cakera kosong pada bitrate semasa",
+    "cpu": "CPU:",
+    "fps": "FPS",
+    "overBudget": "Pemaparan terlalu perlahan: {ms} ms daripada {budget} ms setiap frame",
+    "softwareEncoder": "Encoder perisian",
+    "mutedMic": "Anda sedang bercakap, tetapi mik anda disenyapkan",
+    "disk": "Cakera: {free} kosong",
+    "diskLow": "Ruang untuk rakaman tinggal sedikit",
+    "diskFull": "Ruang hampir habis: rakaman akan terhenti",
+    "lost": {
+      "open": "Tunjuk sebab frame hilang",
+      "title": "Frame yang tidak sampai ke stream",
+      "network": "Rangkaian",
+      "networkHelp": "Sambungan anda tidak sempat menghantarnya. Rendahkan bitrate video dalam Tetapan › Output, atau hidupkan “Rendahkan bitrate, bukan cicirkan frame” dalam Tetapan › Stream.",
+      "encoder": "Encoder",
+      "encoderHelp": "Encoder video masih sibuk dengan frame sebelumnya. Pilih preset Prestasi atau saiz output yang lebih kecil dalam Tetapan › Output.",
+      "bitrateHeld": "Terlalu terperinci untuk bitrate",
+      "bitrateHeldHelp": "Dilangkau untuk mengekalkan bitrate: gambar terlalu terperinci untuknya. Naikkan bitrate video dalam Tetapan › Output, atau rendahkan saiz output atau kadar frame dalam Tetapan › Video.",
+      "render": "Pemaparan",
+      "renderHelp": "StreamGG tidak sempat memaparkannya. Tutup aplikasi yang berat, atau keluarkan sumber yang tidak diperlukan daripada scene.",
+      "bitrate": "Bitrate video: {kbps} kb/s",
+      "lowered": "Direndahkan daripada {configured} kb/s semasa sambungan anda bermasalah. Ia naik semula apabila sambungan pulih."
+    }
+  },
+  "uncleanExit": {
+    "message": "StreamGG tidak ditutup dengan betul kali terakhir.",
+    "recording": "Rakaman {name} daripada sesi itu telah disimpan.",
+    "repairing": "StreamGG sedang membaikinya supaya boleh dimainkan dan dilangkau ke mana-mana bahagian.",
+    "repaired": "Rakaman telah dibaiki.",
+    "repairFailed": "Rakaman tidak dapat dibaiki dan dibiarkan seperti asal.",
+    "logs": "Untuk melaporkannya, eksport log dalam Tetapan › Umum. Log berada dalam {folder}",
+    "dismiss": "Tutup"
+  },
+  "menu": {
+    "about": "Perihal StreamGG",
+    "aboutVersion": "Versi {version}",
+    "ok": "OK",
+    "settings": "Tetapan…",
+    "services": "Perkhidmatan",
+    "hide": "Sembunyikan StreamGG",
+    "hideOthers": "Sembunyikan Yang Lain",
+    "showAll": "Tunjukkan Semua",
+    "quit": "Keluar dari StreamGG",
+    "edit": "Edit",
+    "undo": "Buat Asal",
+    "redo": "Buat Semula",
+    "cut": "Potong",
+    "copy": "Salin",
+    "paste": "Tampal",
+    "selectAll": "Pilih Semua",
+    "window": "Tetingkap",
+    "minimize": "Minimumkan",
+    "zoom": "Zum",
+    "close": "Tutup Tetingkap"
+  },
+  "tray": {
+    "show": "Tunjuk StreamGG",
+    "startStreaming": "Mulakan stream",
+    "stopStreaming": "Hentikan stream",
+    "startRecording": "Mulakan rakaman",
+    "stopRecording": "Hentikan rakaman",
+    "saveReplay": "Simpan replay",
+    "quit": "Keluar dari StreamGG",
+    "tooltip": {
+      "idle": "StreamGG",
+      "recording": "StreamGG · Merakam",
+      "live": "StreamGG · Live"
+    }
+  },
+  "mutedMic": {
+    "notice": "{names} disenyapkan tetapi mendengar anda bercakap.",
+    "unmute": "Nyahsenyap"
+  }
+}

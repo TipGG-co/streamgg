@@ -1,0 +1,92 @@
+{
+  "meter": {
+    "idle": "閒置"
+  },
+  "compact": {
+    "title": "混音器",
+    "loading": "正在載入混音器",
+    "emptyTitle": "還沒有音訊來源",
+    "emptyBody": "新增麥克風或桌面音訊，就會顯示在這裡。",
+    "emptyAction": "新增音訊來源",
+    "muted": "已靜音",
+    "monitored": "耳機監聽中"
+  },
+  "expanded": {
+    "title": "混音器",
+    "emptyTitle": "還沒有音訊來源",
+    "emptyBody": "新增麥克風、桌面音訊或應用程式的聲音來混音。",
+    "add": "新增音訊來源",
+    "count": "{count, plural, other {# 個通道}}",
+    "volume": "「{name}」的音量（dB）",
+    "mute": "將「{name}」靜音",
+    "monitoring": {
+      "label": "監聽",
+      "off": "關閉監聽",
+      "monitorOnly": "只到耳機",
+      "monitorAndOutput": "耳機和直播"
+    },
+    "editFilters": "編輯「{name}」的濾鏡",
+    "noFilters": "沒有濾鏡",
+    "filterCount": "{count, plural, other {# 個濾鏡}}",
+    "streamMix": "直播混音",
+    "streamMixNote": "觀眾聽到的聲音",
+    "muteShort": "M",
+    "monitorToggle": "監聽「{name}」",
+    "streamMixSides": "L · R",
+    "streamMixListen": "試聽",
+    "streamMixListenLabel": "用監聽輸出試聽直播混音",
+    "streamMixMonitorNote": "你聽到的和觀眾一樣。通道監聽已暫停。",
+    "streamMixEchoWarning": "桌面音訊會錄下喇叭播放的聲音。請用桌面音訊不會擷取的耳機試聽，否則觀眾會聽到回音。",
+    "detail": {
+      "filters": "濾鏡",
+      "editFilters": "編輯濾鏡",
+      "rename": "重新命名",
+      "renameLabel": "「{name}」的名稱",
+      "renameSave": "儲存名稱",
+      "renameCancel": "取消",
+      "hide": "在混音器中隱藏",
+      "syncOffset": "同步偏移（ms）",
+      "syncOffsetHint": "範圍 -950 到 20000。大於 0 會延後這個通道；小於 0 會延後其他所有通道，讓它提早播放。",
+      "balance": "左右平衡",
+      "balanceCentre": "置中",
+      "balanceLeft": "左 {percent} %",
+      "balanceRight": "右 {percent} %",
+      "mono": "降混為單聲道",
+      "tracks": "錄影音軌"
+    },
+    "groups": {
+      "label": "通道群組",
+      "all": "全部",
+      "voice": "人聲",
+      "game": "遊戲與媒體",
+      "tipgg": "TipGG"
+    },
+    "showHidden": "顯示隱藏項目（{count}）",
+    "hideHidden": "收起隱藏項目（{count}）"
+  },
+  "filters": {
+    "title": "音訊濾鏡",
+    "mixer": "混音器",
+    "back": "返回工作室",
+    "emptyTitle": "還沒有音訊來源",
+    "emptyBody": "新增有聲音的來源，就能加上濾鏡。",
+    "add": "新增音訊來源",
+    "input": "輸入",
+    "close": "返回混音器",
+    "chain": "濾鏡鏈"
+  },
+  "hidden": {
+    "count": "{count, plural, other {已隱藏 # 個通道}}",
+    "show": "顯示隱藏的通道",
+    "hide": "收起清單",
+    "unhide": "在混音器中顯示「{name}」"
+  },
+  "close": "關閉混音器",
+  "fader": {
+    "silent": "無聲（−∞ dB）",
+    "hint": "可拖曳、捲動或用方向鍵調整（按住 Shift 為 0.1 dB）。按兩下重設為 0 dB。",
+    "edit": "「{name}」的音量：{value}。輸入數值",
+    "entry": "「{name}」的音量（dB）",
+    "invalid": "請輸入 −60 到 +12 dB 的數字，或輸入 −inf 表示無聲。"
+  }
+}

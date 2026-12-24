@@ -1,0 +1,314 @@
+{
+  "nav": {
+    "label": "StreamGG",
+    "studio": "Studio",
+    "overlays": "Overlays",
+    "tips": "Tips",
+    "clips": "Clips",
+    "recaps": "Recaps",
+    "settings": "Settings"
+  },
+  "tipPage": {
+    "label": "Tip page mo",
+    "signedOut": "Mag-sign in gamit ang TipGG para magkaroon nito",
+    "noAddress": "Hindi pa naipapadala ng TipGG ang address ng page mo",
+    "copy": "Kopyahin ang link",
+    "copied": "Nakopya",
+    "notPublic": "Hindi pa public ang tip page mo. Dumarating pa rin sa iyo ang mga tip.",
+    "publish": "I-publish sa TipGG"
+  },
+  "header": {
+    "home": "Pumunta sa studio",
+    "dismissError": "Isara",
+    "sceneCollections": "Mga scene collection",
+    "tipggSignIn": "Mag-sign in gamit ang TipGG",
+    "tipggSigningIn": "Nagsa-sign in…",
+    "tipggSignedIn": "TipGG",
+    "tipggHandle": "TipGG · @{handle}",
+    "tipggOffline": "Offline ang TipGG",
+    "tipggLiveTips": "TipGG · {count, plural, other {# tip}}",
+    "goLive": "Mag-live",
+    "verticalLayout": "I-edit ang vertical layout",
+    "exitVerticalLayout": "Lumabas sa vertical layout",
+    "returnToStudio": "Bumalik sa studio",
+    "tipggNotConnected": "Hindi nakakonekta ang TipGG",
+    "live": "LIVE",
+    "recording": "NAGRE-RECORD",
+    "stream": {
+      "starting": "MAGLA-LIVE NA",
+      "delayed": "MAGLA-LIVE NA · {count} S DELAY",
+      "reconnecting": "KUMOKONEKTA ULIT",
+      "stopping": "TINATAPOS",
+      "finishing": "TINATAPOS · {count} S PA"
+    },
+    "viewers": "Viewers",
+    "cpu": "CPU",
+    "noData": "Hindi pa available",
+    "switchFailed": "Hindi nailipat ang collection.",
+    "manageCollections": "I-manage ang mga collection…",
+    "collectionLocked": "Naka-lock habang on air.",
+    "endStream": "Tapusin ang stream",
+    "stopNow": "Ihinto na",
+    "stopNowHint": "Huwag nang ipadala ang mga naka-delay na segundo at tapusin na ang stream ngayon",
+    "endConfirmTitle": "Tapusin ang stream?",
+    "endConfirmBody": "Hihinto ang stream mo para sa lahat ng nanonood. Makikita mo ang recap pagkatapos.",
+    "endConfirmCancel": "Ituloy ang stream",
+    "endFailedWith": "Hindi natapos ang stream. {message}",
+    "saveFailed": "Hindi nase-save ang mga pagbabago. I-check ang disk at ang data folder ng app.",
+    "stopRecording": "Ihinto ang recording",
+    "stopRecordingConfirmTitle": "Ihinto ang recording?",
+    "stopRecordingConfirmBody": "Isasara ang recording file at ise-save sa folder ng mga recording mo.",
+    "stopRecordingConfirmCancel": "Ituloy ang recording",
+    "stopRecordingFailedWith": "Hindi naihinto ang recording. {message}",
+    "pauseRecording": "I-pause ang recording",
+    "resumeRecording": "I-resume ang recording",
+    "pauseRecordingFailedWith": "Hindi na-pause o na-resume ang recording. {message}",
+    "collectionLabel": "Scene collection: {name}",
+    "current": "Kasalukuyan",
+    "newScene": "Bagong scene",
+    "newSceneName": "Scene",
+    "manageScenes": "I-manage ang lahat ng scene",
+    "switchTitle": "Lumipat sa {name}?",
+    "switchBody": "On air ka ngayon. Kapag lumipat ka, maglo-load ng ibang mga scene at source at puwedeng maputol ang stream o recording mo.",
+    "switchConfirm": "Lumipat ng collection",
+    "switchCancel": "Manatili rito",
+    "quitTitle": "I-quit ang StreamGG?",
+    "quitBodyStream": "Hihinto ang stream mo para sa lahat ng nanonood.",
+    "quitBodyRecording": "Isasara ang recording file at ise-save sa folder ng mga recording mo.",
+    "quitBodyBoth": "Hihinto ang stream mo para sa lahat ng nanonood, at isasara at ise-save ang recording.",
+    "quitConfirm": "I-quit at ihinto",
+    "quitCancel": "Huwag i-quit"
+  },
+  "engine": {
+    "starting": "SINISIMULAN ANG ENGINE",
+    "ready": "OFFLINE",
+    "unavailable": "WALANG ENGINE",
+    "error": "ENGINE ERROR"
+  },
+  "mediaEngine": {
+    "cause": "Hindi tumatakbo ang media engine: baka wala ito sa build na ito, o hindi ito nakapagsimula. I-restart ang StreamGG; kung paulit-ulit, tingnan kung may update.",
+    "notInBuild": "Walang media engine ang build na ito ng StreamGG, kaya hindi ito makakapag-capture, stream, o record. Puwede pa ring i-edit ang mga scene at settings; mag-install ng build na may media engine para makapag-live.",
+    "startFailed": "Hindi nakapagsimula ang media engine. I-restart ang StreamGG; kung paulit-ulit, tingnan kung may update."
+  },
+  "sourceUnavailable": {
+    "tag": "Hindi available",
+    "why": "Hindi gagana ang source na ito sa computer na ito: para sa ibang operating system ang type nito, o may kailangan itong component na hindi naka-install. Naka-save pa rin ang settings nito.",
+    "fix": "Alisin ito, o palitan ng source na gumagana rito."
+  },
+  "loading": "Naglo-load…",
+  "panelMove": "I-drag ang title bar o pindutin ang mga arrow key para ilipat ang panel na ito",
+  "backToStudio": "Bumalik sa Studio",
+  "notFound": {
+    "title": "Walang ganitong screen",
+    "body": "Papunta ang link sa screen na wala sa StreamGG."
+  },
+  "screenError": {
+    "title": "Huminto sa paggana ang screen na ito",
+    "body": "Tuloy pa rin ang stream mo. Bumalik sa Studio at buksan ulit ang screen."
+  },
+  "outputs": {
+    "streamFailed": "{name}: huminto, {reason}. {hint}",
+    "recordingFailed": "Huminto ang recording: {reason}. I-check ang Settings › Output.",
+    "replayBufferFailed": "Huminto ang clip buffer: {reason}. I-check ang Settings › Output.",
+    "encoderFallback": "{wanted}: hindi available, kaya lumipat sa {used}. Palitan sa Settings › Output.",
+    "destination": "Isang destination",
+    "encoder": "Ang piniling encoder",
+    "reasons": {
+      "timedOut": "hindi sumagot ang server sa oras",
+      "connectionRefused": "tinanggihan ng server ang koneksyon",
+      "hostNotFound": "hindi nahanap ang address ng server",
+      "unreachable": "hindi maabot ng network ang server",
+      "tlsFailed": "pumalya ang secure na koneksyon sa server",
+      "connectionReset": "isinara ng server ang koneksyon",
+      "invalidStream": "tinanggihan ng server ang stream key",
+      "disconnected": "nawala ang koneksyon",
+      "badPath": "hindi mabuksan ang file o address",
+      "noSpace": "puno na ang disk",
+      "diskTooSlow": "hindi makasabay ang disk: mag-record sa mas mabilis na drive o babaan ang quality ng recording",
+      "encoder": "pumalya ang encoder",
+      "unsupported": "hindi pa suportado ang ganitong destination",
+      "failed": "nagkaproblema"
+    },
+    "streamHints": {
+      "timedOut": "I-check ang internet connection mo, tapos subukan ulit.",
+      "connectionRefused": "I-check ang server address sa Settings › Stream, tapos subukan ulit.",
+      "hostNotFound": "I-check ang internet connection mo at ang server address sa Settings › Stream.",
+      "unreachable": "I-check ang internet connection mo, tapos subukan ulit.",
+      "tlsFailed": "Tiyaking tama ang petsa at oras ng computer mo, tapos subukan ulit.",
+      "connectionReset": "I-check ang stream key sa Settings › Stream, tapos subukan ulit.",
+      "invalidStream": "I-check ang stream key sa Settings › Stream.",
+      "disconnected": "I-check ang internet connection mo, tapos mag-live ulit.",
+      "other": "I-check ito sa Settings › Stream."
+    },
+    "youtubeBackup": "Sa YouTube, puwede mo ring piliin ang backup ingest server sa Settings › Stream.",
+    "code": "Error code {code}"
+  },
+  "errors": {
+    "generic": "Nagkaproblema. Subukan ulit.",
+    "mediaUnavailable": "Kailangan nito ang media engine.",
+    "keychain": "Tumanggi ang keychain ng system. I-unlock ito at subukan ulit.",
+    "tipggSignedOut": "Mag-sign in muna gamit ang TipGG.",
+    "tipgg": "Hindi maabot ang TipGG. Subukan ulit maya-maya.",
+    "hotkeys": {
+      "invalidShortcut": "Hindi magagamit ng StreamGG ang shortcut na \"{shortcut}\". Sumubok ng ibang key.",
+      "sameShortcut": "Iisang shortcut lang ang \"{shortcut}\" at \"{other}\". Pumili ng ibang key.",
+      "actionBoundTwice": "May shortcut na ang action na ito: \"{other}\".",
+      "outOfRange": "Hindi na-save ang mga hotkey na ito. I-reset ang mga ito at subukan ulit."
+    },
+    "engine": {
+      "notFound": "Wala na ang item na iyon. Baka naalis na ito.",
+      "nameTaken": "Gamit na ang pangalang iyon. Pumili ng iba.",
+      "invalidRequest": "Hindi iyon magagawa ng engine sa mga value na ito.",
+      "lastScene": "Kailangan ng scene collection ng kahit isang scene.",
+      "notInStudioMode": "I-on muna ang studio mode.",
+      "verticalCanvasDisabled": "I-on muna ang vertical canvas.",
+      "noAudio": "Walang audio ang source na ito.",
+      "outputBusy": "Nagsisimula na o tumatakbo na ang output na iyon.",
+      "outputNotRunning": "Hindi tumatakbo ang output na iyon.",
+      "outputActive": "Ihinto muna ang stream, recording, at clip buffer.",
+      "collectionInUse": "Hindi puwedeng i-delete ang scene collection na ginagamit. Lumipat muna sa iba.",
+      "notACollection": "Hindi scene collection na nababasa ng StreamGG ang file na ito.",
+      "io": "Hindi mabasa o maisulat ng StreamGG ang file. I-check ang disk at ang permissions ng folder.",
+      "mediaFailed": "Hindi ito nagawa ng media engine. Subukan ulit; kung ayaw pa rin, i-restart ang StreamGG."
+    },
+    "updateBlockedWhileLive": "Ihinto muna ang stream at recording bago i-install ang update.",
+    "tipggFeatureUnavailable": "Hindi pa available sa StreamGG ang TipGG feature na ito."
+  },
+  "platforms": {
+    "names": {
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "connectOn": "Ikonekta ang {name} sa TipGG",
+    "disconnectOn": "Idiskonekta ang {name} sa TipGG",
+    "checkAgain": "I-check ulit",
+    "settings": {
+      "signedInAs": "{channel} · nakakonekta",
+      "connect": "Ikonekta sa TipGG",
+      "reconnect": "Ikonekta ulit sa TipGG",
+      "disconnect": "Idiskonekta sa TipGG"
+    },
+    "status": {
+      "tipggSignedOut": "Dumadaan sa TipGG account mo ang mga platform. Mag-sign in gamit ang TipGG para ikonekta ang mga ito.",
+      "checking": "Chine-check sa TipGG…",
+      "notInTipgg": "Hindi nali-link ng TipGG ang {name}. Mag-paste na lang ng stream key.",
+      "notConfigured": "Hindi pa available. Walang naka-set up na {name} connection ang TipGG.",
+      "notLinked": "Hindi nakakonekta. Bubukas ang TipGG sa browser mo kapag kumonekta ka.",
+      "linked": "Nakakonekta bilang {account}",
+      "preparing": "Nakakonekta bilang {account} · inihahanda ang stream…",
+      "pasteKey": "Nakakonekta bilang {account}. Hindi nagbibigay ang {name} ng stream key sa mga app: mag-paste ng isa sa destination nito.",
+      "pasteKeyGuide": "Nakakonekta bilang {account}. Hindi nagbibigay ang {name} ng stream key sa mga app. Buksan ang {name} LIVE Center, kopyahin ang Server URL at Stream Key, tapos i-paste sa {name} destination sa Settings › Stream. Gumagawa ang {name} ng bagong key sa bawat LIVE, at ipinapakita lang ito sa mga account na pinapayagan nitong mag-stream mula sa ibang software."
+    },
+    "actions": {
+      "tipggSignIn": "Mag-sign in gamit ang TipGG",
+      "addKey": "Magdagdag ng stream key",
+      "openKeyPage": "Buksan ang {name} LIVE Center"
+    },
+    "audience": {
+      "youtube": "{count, plural, other {# subscriber}}",
+      "twitch": "{count, plural, other {# follower}}"
+    },
+    "failure": {
+      "relink": "Hindi na gumagana ang link ng TipGG sa {name}. Ikonekta ito ulit sa TipGG.",
+      "noChannel": "Walang {name} channel ang account na iyon. Gumawa ng isa, tapos i-check ulit.",
+      "liveStreamingNotEnabled": "Hindi pa puwedeng mag-live ang channel na ito. Puwedeng umabot nang 24 oras bago i-on ng {name} ang live streaming.",
+      "streamingBlocked": "Hindi pa pinapayagan ng {name} na mag-stream ang account na ito. Kumpletuhin ang hinihingi ng {name} sa settings nito (tulad ng two-factor authentication), tapos i-check ulit.",
+      "platformUnavailable": "Hindi sumagot ang {name} sa TipGG. I-check ulit maya-maya.",
+      "failed": "Hindi naihanda ang {name} stream. I-check ulit."
+    },
+    "custom": {
+      "name": "Sa ibang platform",
+      "note": "Mag-paste ng server address at stream key mula sa kahit anong platform.",
+      "action": "Magdagdag ng custom server"
+    }
+  },
+  "statusBar": {
+    "label": "Status",
+    "noData": "Hindi pa available",
+    "connection": {
+      "off": "Hindi naka-stream",
+      "good": "Maayos ang koneksyon",
+      "fair": "Pabago-bago ang koneksyon",
+      "poor": "Mahina ang koneksyon"
+    },
+    "kbps": "{kbps} kb/s",
+    "dropped": "{count, plural, other {# dropped frame}}",
+    "stream": "Oras ng stream",
+    "recording": "Oras ng recording",
+    "paused": "Naka-pause",
+    "timeLeft": "≈ {time} pa",
+    "timeLeftHelp": "Tagal ng recording na kasya sa libreng space ng disk sa kasalukuyang bitrate",
+    "cpu": "CPU:",
+    "fps": "FPS",
+    "overBudget": "Mabagal ang pag-render: {ms} ms sa {budget} ms bawat frame",
+    "softwareEncoder": "Software encoder",
+    "mutedMic": "Nagsasalita ka, pero naka-mute ang mic mo",
+    "disk": "Disk: {free} libre",
+    "diskLow": "Kaunti na lang ang space para sa mga recording",
+    "diskFull": "Halos wala nang space: hihinto ang mga recording",
+    "lost": {
+      "open": "Ipakita kung bakit may nawalang frame",
+      "title": "Mga frame na hindi umabot sa stream",
+      "network": "Network",
+      "networkHelp": "Hindi naipadala ng koneksyon mo sa oras. Babaan ang video bitrate sa Settings › Output, o i-on ang “Babaan ang bitrate sa halip na mag-drop ng frame” sa Settings › Stream.",
+      "encoder": "Encoder",
+      "encoderHelp": "Abala pa ang video encoder sa mga naunang frame. Piliin ang Performance preset o mas maliit na output size sa Settings › Output.",
+      "bitrateHeld": "Masyadong detalyado para sa bitrate",
+      "bitrateHeldHelp": "Nilaktawan para mapanatili ang bitrate: masyadong detalyado ang picture para rito. Taasan ang video bitrate sa Settings › Output, o babaan ang output size o frame rate sa Settings › Video.",
+      "render": "Pag-render",
+      "renderHelp": "Hindi na-render ng StreamGG sa oras. Isara ang mabibigat na app, o alisin sa scene ang mga source na hindi mo kailangan.",
+      "bitrate": "Video bitrate: {kbps} kb/s",
+      "lowered": "Ibinaba mula {configured} kb/s habang hirap ang koneksyon mo. Tataas ulit ito kapag kaya na ng koneksyon."
+    }
+  },
+  "uncleanExit": {
+    "message": "Hindi nagsara nang maayos ang StreamGG noong huli.",
+    "recording": "Naitabi ang recording na {name} mula sa session na iyon.",
+    "repairing": "Inaayos ito ng StreamGG para ma-play at ma-seek.",
+    "repaired": "Naayos na ito.",
+    "repairFailed": "Hindi ito naayos at iniwan kung ano ito.",
+    "logs": "Para i-report ito, i-export ang logs sa Settings › General. Nasa {folder} ang mga ito",
+    "dismiss": "Isara"
+  },
+  "menu": {
+    "about": "Tungkol sa StreamGG",
+    "aboutVersion": "Version {version}",
+    "ok": "OK",
+    "settings": "Settings…",
+    "services": "Services",
+    "hide": "Itago ang StreamGG",
+    "hideOthers": "Itago ang Iba",
+    "showAll": "Ipakita Lahat",
+    "quit": "I-quit ang StreamGG",
+    "edit": "Edit",
+    "undo": "I-undo",
+    "redo": "I-redo",
+    "cut": "I-cut",
+    "copy": "Kopyahin",
+    "paste": "I-paste",
+    "selectAll": "Piliin Lahat",
+    "window": "Window",
+    "minimize": "I-minimize",
+    "zoom": "I-zoom",
+    "close": "Isara ang Window"
+  },
+  "tray": {
+    "show": "Ipakita ang StreamGG",
+    "startStreaming": "Simulan ang stream",
+    "stopStreaming": "Ihinto ang stream",
+    "startRecording": "Simulan ang recording",
+    "stopRecording": "Ihinto ang recording",
+    "saveReplay": "I-save ang replay",
+    "quit": "I-quit ang StreamGG",
+    "tooltip": {
+      "idle": "StreamGG",
+      "recording": "StreamGG · Nagre-record",
+      "live": "StreamGG · Live"
+    }
+  },
+  "mutedMic": {
+    "notice": "{names}: {count, plural, other {naka-mute pero naririnig kang nagsasalita}}.",
+    "unmute": "I-unmute"
+  }
+}

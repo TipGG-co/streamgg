@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "投げ銭コントロール",
+    "signedOutTitle": "ログインして投げ銭を表示",
+    "signedOutBody": "配信中、TipGGの投げ銭がここに表示されます。ログインしなくても配信は続けられます。",
+    "totals": {
+      "title": "今回の投げ銭",
+      "count": "{count, plural, other {投げ銭#件}}",
+      "none": "まだ届いていません",
+      "capped": "合計の対象は最新の{max}件のみです。"
+    },
+    "list": {
+      "title": "届いた投げ銭",
+      "label": "届いた投げ銭（新しい順）",
+      "emptyTitle": "投げ銭はまだありません",
+      "emptyOnline": "TipGGで確認され次第、新しい投げ銭がここに表示されます。",
+      "emptyOffline": "StreamGGがTipGGに接続すると、投げ銭がここに表示されます。",
+      "anonymous": "匿名",
+      "announce": "{name}さんから新しい投げ銭：{amount}"
+    },
+    "media": {
+      "title": "Mediashare"
+    },
+    "controls": {
+      "title": "アラート操作",
+      "pause": "すべてのアラートを一時停止",
+      "replay": "直前のアラートを再生",
+      "skip": "現在のアラートをスキップ",
+      "skipVideo": "Mediashareの動画をスキップ",
+      "disabled": "まだ利用できません。StreamGGからのアラートの再生、スキップ、一時停止と、Mediashareの操作は、TipGGがまだ対応していません。"
+    }
+  }
+}

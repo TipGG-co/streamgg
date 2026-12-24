@@ -1,0 +1,92 @@
+{
+  "meter": {
+    "idle": "idle"
+  },
+  "compact": {
+    "title": "Mixer",
+    "loading": "Nilo-load ang mixer",
+    "emptyTitle": "Wala pang audio source",
+    "emptyBody": "Magdagdag ng microphone o desktop audio para makita ito rito.",
+    "emptyAction": "Magdagdag ng audio source",
+    "muted": "NAKA-MUTE",
+    "monitored": "Mino-monitor sa headphones"
+  },
+  "expanded": {
+    "title": "Mixer",
+    "emptyTitle": "Wala pang audio source",
+    "emptyBody": "Magdagdag ng microphone, desktop audio, o sound ng isang app para i-mix.",
+    "add": "Magdagdag ng audio source",
+    "count": "{count, plural, other {# channel}}",
+    "volume": "Volume ng {name} (dB)",
+    "mute": "I-mute ang {name}",
+    "monitoring": {
+      "label": "Monitoring",
+      "off": "Naka-off ang monitoring",
+      "monitorOnly": "Headphones lang",
+      "monitorAndOutput": "Headphones at stream"
+    },
+    "editFilters": "I-edit ang filters ng {name}",
+    "noFilters": "Walang filter",
+    "filterCount": "{count, plural, other {# filter}}",
+    "streamMix": "Stream mix",
+    "streamMixNote": "Naririnig ng viewers",
+    "muteShort": "M",
+    "monitorToggle": "I-monitor ang {name}",
+    "streamMixSides": "L · R",
+    "streamMixListen": "Pakinggan",
+    "streamMixListenLabel": "Pakinggan ang stream mix sa monitor output",
+    "streamMixMonitorNote": "Naririnig mo ang naririnig ng viewers. Naka-pause ang monitoring ng mga channel.",
+    "streamMixEchoWarning": "Nire-record ng desktop audio ang tunog ng speakers mo. Makinig sa headphones na hindi kina-capture ng desktop audio, kundi may echo na maririnig ang viewers.",
+    "detail": {
+      "filters": "Filters",
+      "editFilters": "I-edit ang filters",
+      "rename": "I-rename",
+      "renameLabel": "Pangalan ng {name}",
+      "renameSave": "I-save ang pangalan",
+      "renameCancel": "Kanselahin",
+      "hide": "Itago sa mixer",
+      "syncOffset": "Sync offset (ms)",
+      "syncOffsetHint": "Mula -950 hanggang 20000. Kapag lampas 0, nade-delay ang channel na ito; kapag mas mababa sa 0, nauuna ito dahil dine-delay ang lahat ng ibang channel.",
+      "balance": "Balance L / R",
+      "balanceCentre": "Gitna",
+      "balanceLeft": "L {percent} %",
+      "balanceRight": "R {percent} %",
+      "mono": "I-downmix sa mono",
+      "tracks": "Mga recording track"
+    },
+    "groups": {
+      "label": "Channel group",
+      "all": "Lahat",
+      "voice": "Boses",
+      "game": "Game at media",
+      "tipgg": "TipGG"
+    },
+    "showHidden": "Ipakita ang nakatago ({count})",
+    "hideHidden": "Itago ang nakatago ({count})"
+  },
+  "filters": {
+    "title": "Audio filters",
+    "mixer": "Mixer",
+    "back": "Bumalik sa studio",
+    "emptyTitle": "Wala pang audio source",
+    "emptyBody": "Magdagdag ng source na may sound para malagyan ng filters.",
+    "add": "Magdagdag ng audio source",
+    "input": "Input",
+    "close": "Bumalik sa mixer",
+    "chain": "Filter chain"
+  },
+  "hidden": {
+    "count": "{count, plural, other {# channel ang nakatago}}",
+    "show": "Ipakita ang mga nakatagong channel",
+    "hide": "Itago ang listahan",
+    "unhide": "Ipakita ang {name} sa mixer"
+  },
+  "close": "Isara ang mixer",
+  "fader": {
+    "silent": "Walang tunog (−∞ dB)",
+    "hint": "I-drag, i-scroll, o gamitin ang mga arrow key (Shift para sa 0.1 dB). Mag-double-click para i-reset sa 0 dB.",
+    "edit": "Volume ng {name}: {value}. Mag-type ng value",
+    "entry": "Volume ng {name} sa dB",
+    "invalid": "Maglagay ng number mula −60 hanggang +12 dB, o −inf para walang tunog."
+  }
+}

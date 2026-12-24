@@ -1,0 +1,265 @@
+[package]
+name = "streamgg-engine"
+description = "The StreamGG media engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+# Lets the shell's build script read where FFmpeg's libraries are
+# (`DEP_STREAMGG_ENGINE_FFMPEG_LIB_DIR`, `DEP_STREAMGG_ENGINE_FFMPEG_DELAYLOAD`); see `build.rs`.
+links = "streamgg_engine"
+
+# The native engine (ADR 0007): records the programme for a few seconds and reports what the
+# render thread did. It needs a graphics device, and on Windows a signed-in desktop session.
+[[test]]
+name = "native_record"
+harness = false
+
+# The native engine's outputs: recordings with audio in Matroska, MP4 and MOV, streaming to an RTMP
+# server (skipped without one), the replay buffer and a quick exit. Synthetic audio only.
+[[test]]
+name = "native_outputs"
+harness = false
+
+# The native engine's media source: records a scene that plays a test movie (made with the system's
+# encoders, macOS only) and checks its pictures, its sound and the sync between them.
+[[test]]
+name = "native_media"
+harness = false
+
+# A real camera and a real microphone, recorded and read back. Opens them only with
+# `STREAMGG_TEST_DEVICES=1`; otherwise it does nothing.
+[[test]]
+name = "native_devices"
+harness = false
+
+# A browser source (ADR 0010): an animated page from a server on loopback, recorded and read
+# back, and what it costs. Windows and macOS; elsewhere it does nothing.
+[[test]]
+name = "native_browser"
+harness = false
+
+# One fixed recording and what it cost, for comparing builds on one machine.
+[[test]]
+name = "bench_record"
+harness = false
+
+[dependencies]
+# Audio devices of the native engine (`src/media/audio/device.rs`): WASAPI on Windows,
+# CoreAudio on macOS. Decided by the product owner on 2026-12-02.
+cpal = "0.18.2"
+# Noise suppression of the native engine (`src/media/audio/filters.rs`): a pure-Rust port
+# of RNNoise, BSD-3-Clause. Without its default features, which are its command-line tool.
+nnnoiseless = { version = "0.5.2", default-features = false }
+# The lock-free queue between a device callback and the mixer (`src/media/audio/ring.rs`).
+ringbuf = "0.6.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Same pin as the shell: the engine's state types are the IPC types, so they are declared once.
+specta = { version = "=2.0.0-rc.28", features = ["derive"] }
+specta-typescript = "0.0.15"
+thiserror.workspace = true
+log.workspace = true
+
+# The outputs of the native engine (`src/media/outputs/`): MP4 and MOV files and RTMP(S)
+# streams through an LGPL FFmpeg (ADR 0008). Needs `scripts/fetch-ffmpeg.sh` to have run once.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+streamgg-ffmpeg = { path = "../streamgg-ffmpeg" }
+
+# The platform layers of the native engine (`src/media/win.rs`, `mac.rs`).
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = [
+    "Foundation",
+    "Graphics",
+    "Graphics_Capture",
+    "Graphics_DirectX",
+    "Graphics_DirectX_Direct3D11",
+    "Security_Authorization_AppCapabilityAccess",
+    # The thread browser sources' pages live on (`DispatcherQueue`) and the visual a page draws
+    # into (`win/browser.rs`).
+    "System",
+    "UI_Composition",
+    # `RtlGetVersion`, with `Win32_System_SystemInformation`: the build of Windows, which says
+    # whether it has process loopback (`win/audio.rs`).
+    "Wdk_System_SystemServices",
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D_Fxc",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_DirectComposition",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Imaging",
+    "Win32_Media",
+    # WASAPI process loopback: the audio of one application (`win/audio.rs`).
+    "Win32_Media_Audio",
+    "Win32_Media_MediaFoundation",
+    # `CreateEventW`.
+    "Win32_Security",
+    # `GetDiskFreeSpaceExW`: the space left for recordings.
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    # `PROPVARIANT`: how `ActivateAudioInterfaceAsync` is told the process.
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Ole",
+    # `SetThreadExecutionState`: no sleep while an output runs.
+    "Win32_System_Power",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_System_WinRT",
+    "Win32_System_WinRT_Direct3D11",
+    "Win32_System_WinRT_Graphics_Capture",
+    # `SetThreadDpiAwarenessContext`: a captured window's client area in physical pixels
+    # (`win/screen.rs`).
+    "Win32_UI_HiDpi",
+    "Win32_UI_WindowsAndMessaging",
+] }
+# Browser sources (`src/media/win/browser.rs`, ADR 0010): WebView2's COM interfaces and its
+# loader, linked statically.
+webview2-com = "=0.39.1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6.2"
+dispatch2 = "0.3.1"
+# `exception`: an exception of AVFoundation is a camera that did not start, not a crash.
+objc2 = { version = "0.6.5", features = ["exception"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+    "std",
+    # The window a browser source's page is in (`src/media/mac/browser.rs`).
+    "NSApplication",
+    "NSColor",
+    "NSGraphics",
+    "NSResponder",
+    "NSScreen",
+    "NSView",
+    "NSWindow",
+    "objc2-quartz-core",
+] }
+# The AAC encoder (`src/media/mac/audio/aac.rs`). Already in the build through `cpal`.
+objc2-audio-toolbox = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "AudioConverter",
+    "objc2-core-audio-types",
+] }
+objc2-core-audio-types = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "CoreAudioBaseTypes",
+] }
+objc2-core-foundation = "0.3.2"
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "CGBitmapContext",
+    "CGColorSpace",
+    "CGContext",
+    "CGDirectDisplay",
+    # `CGDisplayRegisterReconfigurationCallback`: a screen capture starts again when the displays change.
+    "CGDisplayConfiguration",
+    "CGError",
+    "CGGradient",
+    "CGImage",
+    "CGPath",
+    "CGWindow",
+] }
+objc2-core-media = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "CMBlockBuffer",
+    "CMFormatDescription",
+    "CMSampleBuffer",
+    "CMTime",
+    "objc2",
+    "objc2-core-audio-types",
+    "objc2-core-video",
+] }
+objc2-core-text = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "CTFont",
+    "CTFontTraits",
+    "CTFrame",
+    "CTFramesetter",
+    "CTLine",
+    "CTStringAttributes",
+    "objc2-core-graphics",
+] }
+objc2-core-video = { version = "0.3.2", default-features = false, features = [
+    "std",
+    # `CVTimeStamp`, in `CARenderer`'s `beginFrameAtTime:timeStamp:`.
+    "CVBase",
+    "CVBuffer",
+    "CVImageBuffer",
+    "CVPixelBuffer",
+    "CVPixelBufferIOSurface",
+    "CVPixelBufferPool",
+    "CVReturn",
+    "objc2-io-surface",
+] }
+objc2-foundation = "0.3.2"
+objc2-io-surface = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "IOSurfaceRef",
+    "IOSurfaceTypes",
+    "objc2-core-foundation",
+] }
+objc2-metal = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "MTLAllocation",
+    "MTLBlitCommandEncoder",
+    "MTLCommandBuffer",
+    "MTLCommandEncoder",
+    "MTLCommandQueue",
+    "MTLDevice",
+    "MTLDrawable",
+    "MTLLibrary",
+    "MTLPixelFormat",
+    "MTLRenderCommandEncoder",
+    "MTLRenderPass",
+    "MTLRenderPipeline",
+    "MTLResource",
+    "MTLSampler",
+    "MTLTexture",
+    "MTLTypes",
+    "block2",
+    # `CFTimeInterval`: when the preview's frames were shown, for the benchmark (`media/probe.rs`).
+    "objc2-core-foundation",
+    "objc2-io-surface",
+] }
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = [
+    "std",
+    # `CARenderer` draws a browser source's page into a texture (`src/media/mac/browser.rs`).
+    "CABase",
+    "CALayer",
+    "CAMetalLayer",
+    "CARenderer",
+    "CATransaction",
+    "objc2-core-foundation",
+    "objc2-core-graphics",
+    "objc2-core-video",
+    "objc2-metal",
+] }
+objc2-screen-capture-kit = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "SCShareableContent",
+    "SCStream",
+    "block2",
+    "dispatch2",
+    # `SCRunningApplication::processID`: application audio watches the process (`mac/audio.rs`).
+    "libc",
+    "objc2-core-foundation",
+    "objc2-core-graphics",
+    "objc2-core-media",
+] }
+objc2-video-toolbox = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "VTCompressionProperties",
+    "VTCompressionSession",
+    "VTErrors",
+    "VTSession",
+    "VTVideoEncoderList",
+    "objc2-core-media",
+    "objc2-core-video",
+] }

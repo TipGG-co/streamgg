@@ -1,0 +1,140 @@
+{
+  "signIn": {
+    "button": "用 TipGG 登入",
+    "waiting": "正在開始登入…",
+    "waitingHelp": "正在向 TipGG 取得代碼。",
+    "unavailable": {
+      "title": "這個版本無法登入 TipGG",
+      "body": "沒有 TipGG，StreamGG 也能完整運作。直播、錄影和場景都不受影響。",
+      "detail": "詳細資訊：{message}"
+    },
+    "error": "無法開始登入。{message}",
+    "failure": {
+      "expired": "代碼已過期。準備好後請再試一次。",
+      "failed": "TipGG 拒絕登入或無法連上，請再試一次。",
+      "revoked": "StreamGG 已在 TipGG 被登出，請重新登入。"
+    },
+    "pairing": {
+      "title": "用 TipGG 登入",
+      "approve": "請在瀏覽器中核准 StreamGG，並確認顯示的是這組代碼：",
+      "waiting": "等待核准…",
+      "page": "如果瀏覽器沒有開啟，請前往這個頁面：",
+      "expires": "代碼將在 {time} 過期。",
+      "cancel": "取消"
+    },
+    "newAccount": "第一次使用 TipGG？你會先在瀏覽器建立免費的創作者帳號，再核准 StreamGG。",
+    "tryAgain": "再試一次"
+  },
+  "offline": {
+    "title": "TipGG 離線",
+    "connecting": "正在連接 TipGG…",
+    "body": "即時贊助和 TipGG 資料已暫停。直播和錄影會繼續，StreamGG 會自動重新連線。",
+    "unreachable": "無法連上 TipGG。直播和錄影不受影響。"
+  },
+  "connect": {
+    "eyebrow": "STREAMGG × TIPGG",
+    "heading": "登入後，就能在場景中使用贊助和 TipGG 小工具。",
+    "body": "登入後即可在 StreamGG 接收已驗證的贊助，並使用 Overlay 素材庫。沒有 TipGG 帳號，StreamGG 也能完整運作。",
+    "account": {
+      "title": "TipGG 帳號",
+      "signedOutBody": "你尚未登入。贊助、小工具和 Overlay 素材庫需要 TipGG 帳號。",
+      "signedInFallback": "已登入 TipGG",
+      "connected": "已連接",
+      "connecting": "連接中…",
+      "offline": "TipGG 離線",
+      "signOut": "中斷連接",
+      "signOutHelp": "登出會移除這部裝置的 TipGG 工作階段。直播和錄影不受影響。",
+      "confirmTitle": "要中斷 TipGG 與 StreamGG 的連接嗎？",
+      "confirmBody": "贊助通知、目標和聊天室小工具會停止更新，直到重新連接 TipGG。TipGG 帳號和餘額不會變動。",
+      "confirmAction": "中斷 TipGG 連接"
+    },
+    "can": {
+      "title": "StreamGG 可以",
+      "widgets": "讀取你已發布的小工具設定",
+      "tips": "在贊助入帳時立即接收已驗證的贊助",
+      "session": "顯示 StreamGG 開啟期間收到的贊助"
+    },
+    "cant": {
+      "title": "StreamGG 不能",
+      "payouts": "申請提領或變更收款資料",
+      "profile": "編輯你的贊助頁面或個人檔案",
+      "payments": "查看贊助者的付款資料"
+    },
+    "widgets": {
+      "title": "你的 TipGG 小工具",
+      "kinds": {
+        "tipAlert": "贊助通知",
+        "recentTips": "近期活動",
+        "goal": "贊助目標",
+        "leaderboard": "排行榜",
+        "mediashare": "通知 + Mediashare",
+        "poll": "投票",
+        "marathon": "馬拉松",
+        "spinWheel": "幸運轉盤",
+        "runningText": "跑馬燈",
+        "liveChat": "聊天室",
+        "qrCode": "QR Code",
+        "soundboard": "音效板"
+      },
+      "loading": "正在載入小工具…",
+      "emptyTitle": "還沒有小工具",
+      "emptyBody": "請到 TipGG Stream Studio 建立小工具，再回到這裡。",
+      "errorTitle": "TipGG 無法列出你的小工具",
+      "errorBody": "請稍後再試一次。",
+      "retry": "再試一次",
+      "openStudio": "開啟 TipGG Stream Studio",
+      "addHint": "在工作室用「新增來源」把小工具加到場景。"
+    },
+    "liveChat": {
+      "title": "聊天室",
+      "body": "直播時，StreamGG 會在這台電腦上讀取你的 YouTube 和 Twitch 聊天室，並傳送到 TipGG 聊天室小工具。Kick 聊天室則由 TipGG 傳送到小工具。",
+      "connect": "連接聊天室",
+      "connectHelp": "TipGG 會給這台電腦專屬的聊天室權杖。之後重新連接會取代它。",
+      "reconnect": "重新連接",
+      "disconnect": "中斷聊天室",
+      "openIntegrations": "開啟 TipGG 整合功能",
+      "loading": "正在尋找聊天室小工具…",
+      "emptyTitle": "還沒有聊天室小工具",
+      "emptyBody": "請到 TipGG Stream Studio 建立聊天室小工具，再到這裡連接。",
+      "errorTitle": "TipGG 無法列出你的小工具",
+      "errorBody": "請稍後再試一次。",
+      "retry": "再試一次",
+      "relay": "傳送到 TipGG",
+      "relayState": {
+        "off": "未連接",
+        "waiting": "開播後開始",
+        "connecting": "連接中…",
+        "online": "正在傳送聊天室",
+        "offline": "離線，重試中",
+        "revoked": "已被 TipGG 中斷",
+        "replaced": "正由其他應用程式使用",
+        "notConfigured": "這個版本無法使用"
+      },
+      "readerState": {
+        "off": "關閉",
+        "connecting": "連接中…",
+        "reading": "正在讀取聊天室",
+        "noBroadcast": "等待你開播",
+        "notLinked": "未在 TipGG 連接",
+        "relink": "請到 TipGG 重新連接",
+        "limited": "已達平台上限，重試中",
+        "retrying": "重試中",
+        "failed": "已停止"
+      },
+      "help": {
+        "revoked": "TipGG 發出了新的聊天室權杖，或撤銷了目前這個。請重新連接以繼續傳送聊天室。",
+        "replaced": "另一個應用程式連接了這個聊天室小工具。在這裡重新連接會停止那個應用程式。",
+        "link": "請到 TipGG 連接平台，或重新連接以允許 StreamGG 讀取聊天室，然後重新開播。"
+      }
+    }
+  },
+  "featureUnavailable": {
+    "title": "尚無法使用",
+    "body": "StreamGG 目前還不能使用這項 TipGG 功能。"
+  },
+  "autoAdd": {
+    "added": "你的 TipGG 贊助通知已加到「{scene}」。",
+    "undo": "還原",
+    "dismiss": "關閉"
+  }
+}

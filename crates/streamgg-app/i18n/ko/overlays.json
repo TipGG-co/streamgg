@@ -1,0 +1,46 @@
+{
+  "library": {
+    "title": "오버레이",
+    "subtitle": "TipGG의 오버레이 팩이에요. 보유한 팩은 보유 중으로 표시돼요.",
+    "filters": {
+      "label": "팩 종류",
+      "all": "전체",
+      "full": "전체 템플릿",
+      "widget": "개별 오버레이"
+    },
+    "search": "오버레이 검색",
+    "count": "{count, plural, other {#개}}",
+    "loading": "오버레이 불러오는 중…",
+    "emptyTitle": "일치하는 오버레이가 없어요",
+    "emptyBody": "다른 검색어를 쓰거나 다른 팩 종류를 선택해 보세요.",
+    "clear": "검색어와 필터 지우기",
+    "catalogueEmptyTitle": "카탈로그가 비어 있어요",
+    "catalogueEmptyBody": "지금은 TipGG에 표시할 팩이 없어요.",
+    "errorTitle": "TipGG에서 오버레이를 불러오지 못했어요",
+    "errorBody": "잠시 후 다시 시도하세요.",
+    "retry": "다시 시도",
+    "showMore": "더 보기 ({left}개 남음)",
+    "signedInAs": "{handle} 계정으로 로그인했어요. TipGG에서 보유한 항목은 보유 중으로 표시돼요.",
+    "signedIn": "TipGG에 로그인했어요. TipGG에서 보유한 항목은 보유 중으로 표시돼요.",
+    "pack": {
+      "full": "전체 템플릿",
+      "widget": "개별 오버레이",
+      "meta": "제작: {by} · 설치 {installs}회",
+      "free": "무료",
+      "owned": "보유 중",
+      "includes": "포함 항목",
+      "styles": "스타일 적용: {kinds}"
+    },
+    "actions": {
+      "open": "TipGG Stream Studio 열기",
+      "buyButton": "TipGG에서 구매 · {price}",
+      "use": "팩은 TipGG 위젯의 스타일을 바꿔요. TipGG Stream Studio에서 테마에 적용하면 장면의 TipGG 소스에 표시돼요.",
+      "buy": "{price}. TipGG에서 구매한 뒤 TipGG Stream Studio에서 테마에 적용하세요. 여기에는 보유 중으로 표시돼요."
+    }
+  },
+  "signIn": {
+    "title": "로그인 필요",
+    "heading": "오버레이를 열려면 로그인하세요.",
+    "body": "오버레이는 TipGG 계정에 저장돼요. TipGG에서 이미 보유한 항목이 여기에 표시되고, 여기에서 받은 항목도 계정에 남아요."
+  }
+}

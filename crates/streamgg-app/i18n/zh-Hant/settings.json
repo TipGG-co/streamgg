@@ -1,0 +1,684 @@
+{
+  "nav": {
+    "label": "設定"
+  },
+  "autosave": "變更會自動儲存",
+  "invalidNumber": "請輸入整數。",
+  "saved": "已儲存",
+  "done": "關閉設定",
+  "loading": "正在載入設定…",
+  "cancel": "取消",
+  "loadError": {
+    "title": "無法載入設定",
+    "body": "StreamGG 無法讀取已儲存的設定。請關閉並重新開啟應用程式。你的直播不受影響。"
+  },
+  "reset": {
+    "button": "還原預設值",
+    "title": "要將「{section}」還原為預設值嗎？",
+    "body": "這個畫面上的所有設定都會還原為預設值。此操作無法復原。",
+    "confirm": "重設",
+    "live": "直播或錄影正在進行。如果重設會變更編碼器或畫布的設定，就會中斷直播或錄影。",
+    "failed": "無法重設：{message}"
+  },
+  "live": {
+    "title": "這會中斷你的即時輸出",
+    "body": "直播時變更這項設定會重新啟動編碼器或重新連線，觀眾可能會看到短暫中斷。仍要套用嗎？",
+    "confirm": "立即套用"
+  },
+  "effect": {
+    "restartRequired": "重新啟動 StreamGG 後生效。",
+    "interruptsLive": "變更時會中斷進行中的直播或錄影。"
+  },
+  "general": {
+    "title": "一般",
+    "app": {
+      "title": "應用程式"
+    },
+    "language": "語言",
+    "languages": {
+      "en": "English",
+      "id": "Bahasa Indonesia",
+      "ms": "Bahasa Melayu",
+      "fil": "Filipino",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "pt-BR": "Português (Brasil)",
+      "es": "Español",
+      "ja": "日本語",
+      "ko": "한국어",
+      "zh-Hans": "简体中文",
+      "zh-Hant": "繁體中文",
+      "system": "跟隨系統"
+    },
+    "theme": "主題",
+    "themes": {
+      "dark": "深色",
+      "light": "淺色",
+      "system": "跟隨系統"
+    },
+    "launchAtLogin": {
+      "label": "電腦開機時開啟 StreamGG",
+      "help": "登入電腦時會啟動 StreamGG。如果已開啟系統匣，它會在那裡待命，不會開啟視窗。"
+    },
+    "tray": {
+      "label": "關閉視窗後繼續在系統匣執行",
+      "help": "StreamGG 圖示會顯示目前是閒置、錄影中還是直播中。關閉視窗後 StreamGG 仍會在那裡執行，可從圖示選單結束。"
+    },
+    "hideFromCapture": {
+      "label": "在螢幕擷取中隱藏 StreamGG",
+      "help": "螢幕擷取、截圖和螢幕分享會顯示你的桌面，但不包含 StreamGG 的視窗。"
+    },
+    "editor": {
+      "title": "編輯器"
+    },
+    "snap": "來源對齊邊緣和彼此",
+    "safeArea": {
+      "label": "顯示安全區域參考線",
+      "help": "只在編輯器中顯示，不會出現在直播中。"
+    },
+    "studioMode": {
+      "label": "工作室模式",
+      "help": "在預覽中編輯場景，再切換到節目。"
+    },
+    "goingLive": {
+      "title": "開播"
+    },
+    "confirmGoLive": "開播前先詢問",
+    "confirmEndStream": "結束直播前先詢問",
+    "record": {
+      "label": "每次直播都錄影",
+      "help": "錄影會隨直播開始和停止。"
+    },
+    "countdown": {
+      "label": "開播前倒數",
+      "off": "關閉",
+      "seconds": "{count} 秒"
+    },
+    "setup": {
+      "title": "設定與資料",
+      "autoSetup": {
+        "label": "自動設定",
+        "help": "找出最適合的編碼器並測量上傳速度，再建議輸出設定。",
+        "action": "執行自動設定"
+      },
+      "collections": {
+        "label": "場景集合",
+        "help": "從 OBS 或 Streamlabs 帶入你的場景。",
+        "action": "匯入"
+      }
+    },
+    "updates": {
+      "label": "更新",
+      "version": "版本 {version}",
+      "check": "檢查更新",
+      "install": "安裝並重新啟動",
+      "checking": "正在檢查更新…",
+      "upToDate": "StreamGG 已是最新版本。",
+      "available": "有新版本 {version} 可用。",
+      "downloading": "正在下載版本 {version}…",
+      "installing": "正在安裝版本 {version}…",
+      "progress": "下載進度",
+      "ready": "版本 {version} 已下載，可以安裝。",
+      "blockedWhileLive": "請停止直播和錄影後再安裝。",
+      "failed": {
+        "check": "無法檢查更新，請稍後再試。",
+        "download": "下載失敗，請再試一次。",
+        "signature": "這個更新沒有 StreamGG 的簽章，因此未安裝。",
+        "install": "無法安裝更新，請再試一次。"
+      },
+      "confirm": {
+        "title": "要安裝更新嗎？",
+        "body": "StreamGG 會視需要下載版本 {version}，安裝後重新啟動。你的場景和設定不會變動。"
+      },
+      "channel": {
+        "label": "更新管道",
+        "help": "測試版會搶先取得新功能，但可能較不穩定。",
+        "stable": "穩定版",
+        "beta": "測試版"
+      }
+    },
+    "logs": {
+      "label": "記錄檔",
+      "help": "StreamGG 會把記錄檔保存在這台電腦上。回報問題時可匯出附上；不會自動上傳任何內容。",
+      "export": "匯出記錄檔",
+      "exporting": "正在儲存記錄檔…",
+      "saved": "記錄檔已儲存。",
+      "failed": "無法儲存記錄檔。"
+    }
+  },
+  "stream": {
+    "title": "直播",
+    "destinations": {
+      "title": "目的地",
+      "services": {
+        "youtube": "YouTube",
+        "twitch": "Twitch",
+        "tiktok": "TikTok LIVE",
+        "facebook": "Facebook",
+        "kick": "Kick",
+        "restream": "Restream",
+        "customRtmp": "自訂 RTMP"
+      },
+      "keySaved": "串流金鑰已儲存",
+      "noKey": "沒有串流金鑰",
+      "noServer": "沒有伺服器位址",
+      "server": "{name} 伺服器",
+      "ingest": {
+        "label": "接收伺服器",
+        "primary": "YouTube 主要接收伺服器",
+        "backup": "YouTube 備用接收伺服器",
+        "primaryRtmp": "YouTube 主要接收伺服器（舊版 RTMP）",
+        "backupRtmp": "YouTube 備用接收伺服器（舊版 RTMP）",
+        "notOffered": "{label}：YouTube 沒有為這次直播提供",
+        "legacy": "舊版 RTMP"
+      },
+      "key": "{name} 串流金鑰",
+      "keyHelp": "保存在系統密碼庫（鑰匙圈）中。已儲存的金鑰不會再次顯示；儲存新金鑰會取代舊的。",
+      "keyReplace": "貼上新金鑰以取代已儲存的金鑰",
+      "serverPlain": "伺服器",
+      "keyPlain": "串流金鑰",
+      "hiddenHint": "直播時會保持隱藏，即使擷取到這個視窗也一樣。",
+      "edit": "編輯 {name} 目的地",
+      "editShort": "編輯",
+      "done": "完成",
+      "addOther": "新增 Facebook、Kick、Restream 或其他平台",
+      "showKey": "顯示",
+      "hideKey": "隱藏",
+      "saveKey": "儲存金鑰",
+      "clearKey": "移除金鑰",
+      "remove": "移除目的地",
+      "removeTitle": "要移除 {name} 嗎？",
+      "removeBody": "這個目的地和已儲存的串流金鑰會從這台電腦刪除。",
+      "keyStuck": "系統密碼庫（鑰匙圈）無法刪除這個目的地的串流金鑰。仍要移除目的地嗎？金鑰會留在密碼庫中，直到你自行在那裡刪除。",
+      "removeAnyway": "仍要移除",
+      "addService": "新增目的地",
+      "add": "新增",
+      "empty": {
+        "title": "還沒有目的地",
+        "body": "在下方新增平台，再貼上伺服器和串流金鑰就能開播。"
+      }
+    },
+    "connection": {
+      "title": "連線",
+      "reconnect": {
+        "label": "自動重新連線",
+        "help": "連線中斷時會重試。"
+      },
+      "lowerBitrate": {
+        "label": "降低位元率以避免掉幀",
+        "help": "連線不順時啟用。"
+      },
+      "delay": {
+        "label": "直播延遲",
+        "help": "觀眾看到的所有內容都會延後這麼久，包括畫布上的 TipGG 通知。按下開始後，要過這段時間才會真正開播；結束前的最後幾秒不會送出。錄影和片段不會延遲。",
+        "off": "關閉",
+        "seconds": "{count} 秒"
+      }
+    },
+    "every": {
+      "title": "每次直播",
+      "sameTitle": "所有平台使用相同標題和遊戲",
+      "tipLink": {
+        "label": "在聊天室張貼我的 TipGG 連結",
+        "help": "在你的聊天室張貼 TipGG 贊助連結。",
+        "every15Minutes": "每 15 分鐘",
+        "every30Minutes": "每 30 分鐘",
+        "onGoLive": "只在開播時",
+        "never": "永不"
+      },
+      "mergeChat": "合併所有目的地的聊天室"
+    },
+    "platforms": {
+      "title": "平台"
+    }
+  },
+  "output": {
+    "title": "輸出",
+    "note": "變更編碼器時，會先詢問再中斷直播。",
+    "streaming": {
+      "title": "直播"
+    },
+    "videoEncoder": {
+      "label": "影像編碼器",
+      "help": "硬體編碼能把 CPU 留給遊戲。",
+      "hardwareH264": "硬體 · H.264",
+      "hardwareHevc": "硬體 · HEVC",
+      "hardwareAv1": "硬體 · AV1",
+      "x264": "軟體 · H.264（系統）",
+      "missing": "這台電腦上找不到"
+    },
+    "rateControl": {
+      "label": "位元率控制",
+      "cbr": "CBR · 固定",
+      "vbr": "VBR · 可變"
+    },
+    "videoBitrate": "影像位元率",
+    "belowYoutube": "在 {height}p{fps} 低於 {kbps} kbps 時，YouTube Studio 會警告位元率過低。這只是最低需求：快節奏遊戲需要高出許多才能保持清晰。",
+    "keyframe": {
+      "label": "關鍵影格間隔",
+      "seconds": "{count, plural, other {# 秒}}",
+      "auto": "自動"
+    },
+    "preset": {
+      "label": "編碼器預設組合",
+      "quality": "品質",
+      "balanced": "平衡",
+      "performance": "效能"
+    },
+    "audioBitrate": "音訊位元率",
+    "recording": {
+      "title": "錄影",
+      "folder": "錄影儲存位置",
+      "format": {
+        "label": "格式",
+        "help": "當機時 MKV 檔案仍可保全，MP4 則不行。"
+      },
+      "quality": {
+        "label": "畫質",
+        "sameAsStream": "與直播相同",
+        "high": "高 · 檔案較大",
+        "nearLossless": "近乎無損 · 檔案極大"
+      },
+      "tracks": {
+        "label": "分開的音軌",
+        "help": "麥克風、遊戲和 TipGG 通知各有一條音軌，方便你從 VOD 剪掉通知。"
+      },
+      "split": {
+        "label": "分割錄影",
+        "help": "在關鍵影格處開始新檔案，檔案之間不會遺失任何內容。",
+        "off": "關閉",
+        "minutes": "依時間",
+        "gigabytes": "依大小",
+        "everyMinutes": "每個檔案的分鐘數",
+        "everyGigabytes": "每個檔案的 GB 數"
+      }
+    },
+    "clips": {
+      "title": "片段",
+      "buffer": {
+        "label": "重播緩衝",
+        "help": "把最後片刻保留在記憶體中，讓「存片段」立即生效。"
+      },
+      "length": {
+        "label": "片段長度",
+        "seconds": "{count} 秒",
+        "minutes": "{count} 分鐘"
+      },
+      "auto": {
+        "label": "自動為大額贊助存片段",
+        "help": "儲存 TipGG 通知前後的片刻，不用按按鈕。",
+        "from100000": "Rp100.000 以上",
+        "from50000": "Rp50.000 以上",
+        "everyTip": "每筆贊助",
+        "off": "關閉"
+      },
+      "goals": "Mediashare 和達成目標時也存片段",
+      "folder": "片段資料夾",
+      "library": {
+        "label": "你的片段",
+        "action": "開啟片段"
+      }
+    }
+  },
+  "audio": {
+    "title": "音訊",
+    "devices": {
+      "title": "裝置",
+      "note": "桌面音訊、麥克風和第二輸入在每個場景都聽得到，也會顯示在混音器中。儲存後套用變更。",
+      "default": "預設裝置",
+      "off": "關閉",
+      "desktop": "桌面音訊",
+      "microphone": "麥克風",
+      "second": "第二輸入",
+      "monitor": {
+        "label": "監聽裝置",
+        "help": "從哪裡聽你監聽的聲音。"
+      }
+    },
+    "microphone": {
+      "title": "麥克風",
+      "noise": {
+        "label": "噪音抑制",
+        "help": "減少風扇、鍵盤和室內嗡嗡聲。"
+      },
+      "ptt": {
+        "label": "按鍵發話",
+        "help": "在<link>快捷鍵</link>中設定按鍵。"
+      },
+      "filters": {
+        "label": "濾鏡和 VST 外掛",
+        "help": "EQ、壓縮器、變聲效果，每個音訊來源可分別設定。",
+        "action": "開啟音訊濾鏡"
+      }
+    },
+    "format": {
+      "title": "格式",
+      "sampleRate": "取樣率",
+      "channels": {
+        "label": "聲道",
+        "stereo": "立體聲",
+        "mono": "單聲道"
+      }
+    },
+    "tipgg": {
+      "title": "TipGG 音效",
+      "alerts": "贊助通知",
+      "mediashare": "Mediashare",
+      "soundboard": "音效板",
+      "duck": "播放通知時降低遊戲音量",
+      "hear": {
+        "label": "在耳機中聽到通知",
+        "help": "關閉時，觀眾聽得到，但你聽不到。"
+      }
+    },
+    "vst": {
+      "title": "VST 外掛",
+      "folders": "外掛資料夾",
+      "none": "還沒有外掛資料夾。",
+      "remove": "移除資料夾 {path}",
+      "addLabel": "要新增的外掛資料夾",
+      "placeholder": "資料夾的完整路徑",
+      "add": "新增資料夾",
+      "scan": "StreamGG 啟動時尋找新外掛",
+      "crash": {
+        "label": "外掛當機時繼續直播",
+        "help": "會略過該外掛，並顯示警告。"
+      }
+    }
+  },
+  "video": {
+    "title": "影像",
+    "fps": "{count} fps",
+    "canvas": {
+      "title": "畫布",
+      "size": {
+        "label": "畫布尺寸",
+        "help": "你製作場景時的尺寸。"
+      },
+      "output": {
+        "label": "輸出尺寸",
+        "help": "觀眾收到的尺寸。"
+      },
+      "fps": "影格率",
+      "filter": {
+        "label": "縮小濾鏡",
+        "help": "只在輸出小於畫布時使用。",
+        "unused": "輸出與畫布尺寸相同，因此不會縮放。",
+        "lanczos": "Lanczos · 最清晰",
+        "bicubic": "Bicubic",
+        "bilinear": "Bilinear · 最快"
+      }
+    },
+    "preview": {
+      "title": "預覽",
+      "pause": {
+        "label": "視窗縮到最小時暫停預覽",
+        "help": "把 GPU 留給遊戲。直播不受影響。"
+      },
+      "vcam": {
+        "label": "虛擬攝影機",
+        "help": "在其他應用程式中把場景當作網路攝影機使用。"
+      }
+    },
+    "vertical": {
+      "title": "直向畫布",
+      "enable": {
+        "label": "同時直播 9:16 版本",
+        "help": "適用於 TikTok LIVE 和其他直向目的地。"
+      },
+      "horizontal": "橫向 · {size}",
+      "vertical": "直向 · {size}",
+      "layout": {
+        "label": "直向版面",
+        "cropHorizontal": "裁切橫向場景",
+        "separateScenes": "另外製作直向場景",
+        "fitBlurred": "符合畫面並加上模糊背景",
+        "splitCamera": "螢幕在上，攝影機在下"
+      },
+      "camera": {
+        "label": "下方攝影機",
+        "help": "填滿直向畫布下半部的攝影機。",
+        "none": "沒有攝影機",
+        "missing": "不在這個集合中的攝影機"
+      },
+      "alerts": {
+        "label": "讓 TipGG 通知保持在裁切範圍內",
+        "help": "通知、目標和聊天室會重新排列，讓直向觀眾也看得到。"
+      },
+      "fps": "直向影格率"
+    }
+  },
+  "hotkeys": {
+    "title": "快捷鍵",
+    "search": {
+      "label": "搜尋快捷鍵",
+      "placeholder": "搜尋動作或按鍵"
+    },
+    "groups": {
+      "stream": "直播",
+      "scenes": "場景和來源",
+      "tipgg": "TipGG",
+      "when": "快捷鍵何時有效"
+    },
+    "scenesEmpty": "場景載入後，場景和來源的快捷鍵會顯示在這裡。",
+    "noEngine": "需要媒體引擎，但引擎沒有執行。",
+    "elsewhere": "屬於其他場景集合，使用該集合時就會恢復作用。",
+    "offAir": "不在播出中的場景裡。播出的場景有顯示這個來源時才有作用。",
+    "unknown": {
+      "toggleMute": "將通道靜音或取消靜音",
+      "switchScene": "切換到場景",
+      "toggleSource": "顯示或隱藏來源"
+    },
+    "noMatch": "沒有符合搜尋的快捷鍵。",
+    "notSet": "點一下設定",
+    "listening": "請按下按鍵…",
+    "unsupported": "不支援這個按鍵",
+    "clear": "清除「{action}」的快捷鍵",
+    "actions": {
+      "toggleStream": "開始或停止直播",
+      "toggleRecording": "開始或停止錄影",
+      "togglePauseRecording": "暫停或繼續錄影",
+      "saveClip": "儲存片段",
+      "takeScreenshot": "截圖",
+      "pushToTalk": "按鍵發話",
+      "toggleMute": "將「{channel}」靜音或取消靜音",
+      "switchScene": "切換到場景「{scene}」",
+      "toggleSource": "顯示或隱藏「{source}」",
+      "skipAlert": "略過播放中的通知",
+      "replayLastAlert": "重播上一則通知",
+      "toggleAlertsPaused": "暫停或繼續通知",
+      "playNextMediashare": "播放下一個 Mediashare",
+      "skipMediashare": "略過 Mediashare",
+      "soundboardPad": "音效板按鍵 {pad}"
+    },
+    "whileGameFocused": {
+      "label": "遊戲在前景時",
+      "help": "比賽中不必再按 Alt+Tab 切換。"
+    },
+    "ignoreWhileTyping": "在聊天室打字時忽略快捷鍵",
+    "refused": "其他應用程式已使用這些動作的按鍵：{actions}。請為它們選擇其他按鍵。"
+  },
+  "decks": {
+    "title": "控制台",
+    "intro": "用實體按鍵操作直播。任何按鍵控制台或 MIDI 控制器都能用，按鍵還能顯示即時狀態。",
+    "loading": "正在載入控制台…",
+    "loadError": {
+      "title": "無法載入控制台",
+      "body": "StreamGG 無法讀取你的控制台。請關閉並重新開啟應用程式。你的直播不受影響。"
+    },
+    "keysCount": "{count, plural, other {# 個按鍵}}",
+    "defaultProfile": "預設",
+    "status": {
+      "connected": "已連接",
+      "offline": "離線"
+    },
+    "yours": {
+      "title": "你的控制台",
+      "add": "新增控制台",
+      "pair": "配對手機或平板",
+      "remove": "移除「{name}」",
+      "empty": {
+        "title": "還沒有控制台",
+        "body": "新增按鍵控制台或 MIDI 控制器，用按鍵操作直播。"
+      }
+    },
+    "phone": {
+      "unavailable": "這個版本無法使用。"
+    },
+    "how": {
+      "title": "控制台的連接方式",
+      "button": {
+        "title": "按鍵控制台",
+        "body": "透過控制台專用應用程式的 StreamGG 外掛連接，按鍵會依即時狀態亮起。"
+      },
+      "midi": {
+        "title": "MIDI 控制器",
+        "body": "打擊墊可觸發動作。旋鈕和推桿目前還沒有作用。"
+      },
+      "phone": {
+        "title": "手機或平板",
+        "body": "透過區域網路使用的觸控控制台。"
+      }
+    },
+    "enabled": {
+      "title": "遠端控制",
+      "label": "允許控制台控制 StreamGG",
+      "help": "僅限你新增的控制台。關閉即可一次切斷所有控制台。",
+      "off": "已關閉：開啟之前，任何控制台都無法操作。"
+    },
+    "editor": {
+      "title": "「{name}」· 按鍵",
+      "titleEmpty": "按鍵",
+      "profile": "設定檔",
+      "addProfile": "新增設定檔",
+      "profileName": "設定檔名稱",
+      "saveProfile": "新增",
+      "keys": "按鍵",
+      "litHelp": "亮起的按鍵代表目前開啟的項目：播出中的場景、已靜音的麥克風、進行中的錄影。",
+      "offline": "這個控制台離線。按鍵設定已儲存，重新連接後就能使用。",
+      "disabled": "控制台已關閉，按下按鍵不會有作用。請開啟「允許控制台控制 StreamGG」。",
+      "empty": {
+        "title": "未選擇控制台",
+        "body": "新增控制台來設定按鍵。"
+      }
+    },
+    "key": {
+      "empty": "空白",
+      "aria": "按鍵 {number}：{label}",
+      "lit": "（亮起）",
+      "title": "按鍵 {number}",
+      "action": "按下時",
+      "light": "開啟時亮起按鍵",
+      "hold": "按住一秒才觸發",
+      "holdHelp": "避免手滑誤觸。",
+      "test": "測試這個按鍵",
+      "tested": "已測試按鍵，動作已執行。",
+      "testOffline": "控制台離線。",
+      "clear": "清除這個按鍵"
+    },
+    "add": {
+      "step1": "第 1 步，共 2 步",
+      "step2": "第 2 步，共 2 步",
+      "title": {
+        "type": "新增控制台",
+        "streamDeck": "新增按鍵控制台",
+        "midi": "新增 MIDI 控制器"
+      },
+      "found": "{count, plural, other {找到 # 台尚未新增的控制台。}}",
+      "none": "沒有找到尚未新增的控制台。",
+      "this": "新增「{name}」",
+      "scanning": "正在掃描 USB 和藍牙…",
+      "noneTitle": "找不到控制台",
+      "noneCable": "請檢查連接線，或換一個 USB 連接埠。",
+      "noneOtherApps": "請關閉其他可能占用控制台的應用程式，然後重新掃描。",
+      "thisShort": "新增這個控制台",
+      "another": "選擇其他類型",
+      "help": {
+        "streamDeck": "沒有列出？請在 Stream Deck 應用程式安裝 StreamGG 外掛，然後開啟該應用程式。",
+        "midi": "沒有列出？請接上控制器。"
+      }
+    },
+    "transport": {
+      "streamDeck": {
+        "starting": "正在開始偵測按鍵控制台…",
+        "ready": "正在等待按鍵控制台連接。",
+        "unavailable": "StreamGG 無法開啟按鍵控制台使用的連接埠，可能有其他應用程式正在使用。"
+      },
+      "midi": {
+        "starting": "正在尋找 MIDI 控制器…",
+        "ready": "正在尋找 MIDI 控制器。",
+        "unavailable": "這台電腦無法使用 MIDI。"
+      }
+    },
+    "remove": {
+      "title": "要移除「{name}」嗎？",
+      "body": "它的設定檔和按鍵會被刪除。你可以重新新增這個控制台，但按鍵需要從頭設定。",
+      "confirm": "移除控制台"
+    }
+  },
+  "advanced": {
+    "title": "進階",
+    "note": "預設值適合大多數直播。",
+    "performance": {
+      "title": "效能",
+      "priority": {
+        "label": "程序優先順序",
+        "help": "遊戲負載重時，較高的優先順序能讓直播保持順暢。",
+        "aboveNormal": "高於標準",
+        "normal": "標準",
+        "high": "高"
+      },
+      "widgetAcceleration": {
+        "label": "小工具硬體加速",
+        "help": "用於 TipGG 小工具和瀏覽器來源。"
+      },
+      "pauseWidgets": "暫停未播出場景中的小工具"
+    },
+    "color": {
+      "title": "色彩",
+      "format": "色彩格式",
+      "space": "色彩空間",
+      "range": {
+        "label": "色彩範圍",
+        "limited": "有限",
+        "full": "完整"
+      }
+    },
+    "network": {
+      "title": "網路",
+      "label": "直播使用的連線",
+      "default": "預設連線",
+      "ethernet": "乙太網路",
+      "wifi": "Wi-Fi"
+    },
+    "diagnostics": {
+      "title": "診斷",
+      "stats": {
+        "label": "在頂端列顯示數據",
+        "help": "直播時顯示位元率、掉幀和 CPU。"
+      }
+    },
+    "reset": {
+      "title": "重設",
+      "all": {
+        "label": "重設所有設定",
+        "help": "場景、來源和帳號會保留。「設定」中的所有項目都會還原為預設值。",
+        "action": "重設設定",
+        "confirmTitle": "要重設所有設定嗎？",
+        "confirmBody": "每個設定畫面都會還原為預設值，包括快捷鍵。此操作無法復原。"
+      },
+      "signOut": {
+        "label": "在這部裝置上登出所有帳號",
+        "help": "清除所有已儲存的串流金鑰，並在這裡登出 TipGG。你的目的地和 TipGG 餘額會保留。",
+        "action": "登出所有帳號",
+        "none": "沒有可登出的項目：沒有已儲存的串流金鑰，也沒有登入 TipGG。",
+        "confirmTitle": "要在這部裝置上登出 {count, plural, other {# 個帳號}}嗎？",
+        "confirmBody": "下次開播前，你需要重新貼上串流金鑰並登入 TipGG。"
+      }
+    }
+  },
+  "tipgg": {
+    "title": "TipGG 與帳號"
+  },
+  "unavailable": "這個版本無法使用"
+}

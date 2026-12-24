@@ -1,0 +1,185 @@
+{
+  "welcome": {
+    "title": "歡迎",
+    "step": "第 {current} 步，共 {total} 步",
+    "heading": "準備開播吧。",
+    "body": "用 TipGG 登入，第一次直播前就能備妥贊助通知、目標和聊天室。",
+    "continueWithout": "不使用 TipGG，繼續",
+    "signedIn": "你已登入 TipGG。",
+    "signedInAs": "已登入：{handle}。",
+    "continue": "繼續",
+    "steps": {
+      "label": "設定步驟",
+      "account": "帳號",
+      "destination": "直播平台",
+      "autoSetup": "自動設定",
+      "layout": "起始版面",
+      "done": "已完成"
+    },
+    "skip": "略過設定，開啟工作室",
+    "saveFailed": "無法儲存首次設定已完成的狀態。{message}",
+    "preview": {
+      "example": "範例",
+      "goal": "新麥克風基金",
+      "tip": "新贊助",
+      "message": "GG 太強了，今晚衝上神話！",
+      "chat1": "剛剛那波太神",
+      "chat2": "大神帶我飛！",
+      "onAir": "播出中"
+    }
+  },
+  "autoSetup": {
+    "title": "自動設定",
+    "steps": {
+      "label": "設定步驟",
+      "account": "帳號",
+      "destination": "直播平台",
+      "autoSetup": "自動設定",
+      "layout": "起始版面"
+    },
+    "step": "第 3 步，共 4 步",
+    "again": "重新測試",
+    "manual": "自行設定（開啟設定）",
+    "skip": "略過設定，開啟工作室",
+    "back": "返回",
+    "heading": "自動設定",
+    "detecting": "正在檢查編碼器和上傳速度，大約需要 10 秒…",
+    "hardware": "你的顯示卡可以為直播編碼，StreamGG 會以最高品質使用它，把 CPU 留給遊戲。",
+    "software": "找不到顯示卡編碼器。StreamGG 會使用系統的軟體編碼器並調低負載，讓電腦跟得上。",
+    "noEncoder": "這台電腦沒有可用的影像編碼器，因此 StreamGG 還無法直播或錄影。請檢查顯示卡驅動程式。",
+    "failed": "自動設定無法檢查編碼器。{message}",
+    "checks": {
+      "title": "適合這台電腦的建議設定",
+      "encoder": "編碼器",
+      "video": "解析度",
+      "videoValue": "{width}×{height} · {fps} fps",
+      "bitrate": "影像位元率",
+      "bitrateValue": "{kbps, number} kbps",
+      "upload": "上傳速度",
+      "uploadValue": "{mbps, number} Mbps",
+      "uploadUnknown": "未測量",
+      "capPlatform": "你的上傳速度還有餘裕，但 {platform} 最多只接受 {kbps, number} kbps，因此位元率以此為上限。",
+      "capUsual": "你的上傳速度還有餘裕，但尚未設定目的地，因此位元率維持在各平台都接受的 {kbps, number} kbps。",
+      "capSoftware": "你的上傳速度還有餘裕，但系統的軟體編碼器最多只跟得上 {kbps, number} kbps，因此位元率以此為上限。"
+    },
+    "reason": "上傳速度是把測試資料傳送到 Cloudflare 的公開測速服務來測量。如果直播卡頓，請降低位元率。之後都能在「設定 › 輸出」變更。",
+    "apply": "套用並繼續",
+    "saveFailed": "無法儲存設定：{message}",
+    "continue": "不變更，繼續",
+    "uploadFailed": "無法連上測速服務，因此選用了一般位元率。",
+    "uploadSlow": "你的上傳速度對直播來說非常慢，即使用最低設定也可能卡頓。"
+  },
+  "platforms": {
+    "title": "直播平台",
+    "step": "第 2 步，共 4 步",
+    "heading": "你在哪裡直播？",
+    "body": "平台是透過你的 TipGG 帳號連接的。在 TipGG 連接後，StreamGG 就會把直播送到每個平台。選擇多個平台即可同時開播。",
+    "skip": "不設定平台，繼續",
+    "manual": "新增伺服器和金鑰",
+    "skipHeader": "略過設定，開啟工作室",
+    "back": "返回",
+    "continue": "繼續自動設定",
+    "loading": "正在檢查你的平台",
+    "loadError": "無法檢查你的平台",
+    "loadErrorBody": "請重新啟動 StreamGG 再試一次。你也可以略過這一步，之後在「設定 › 直播」新增目的地。",
+    "summary": {
+      "none": "尚未連接任何平台。你可以先完成設定，之後再連接。",
+      "some": "{count, plural, =1 {將在 # 個平台直播。} other {將同時在 # 個平台直播。}}"
+    }
+  },
+  "layout": {
+    "title": "起始版面",
+    "step": "第 4 步，共 4 步",
+    "heading": "選擇起始版面。",
+    "body": "每種版面都附有做好的場景，之後都能移動、重新命名或移除。",
+    "group": "起始版面",
+    "selected": "已選擇",
+    "scenes": "{count, plural, other {# 個場景}}",
+    "steps": {
+      "label": "設定步驟",
+      "account": "帳號",
+      "destination": "直播平台",
+      "autoSetup": "自動設定",
+      "layout": "起始版面"
+    },
+    "layouts": {
+      "game": {
+        "name": "遊戲實況",
+        "note": "遊戲全螢幕，攝影機在角落。最適合 MLBB、Valorant 和其他打排位的夜晚。"
+      },
+      "chat": {
+        "name": "純聊天",
+        "note": "攝影機填滿畫面，聊天室在旁邊。適合聊天直播和反應影片。"
+      },
+      "phone": {
+        "name": "手機遊戲",
+        "note": "手機畫面在中間，攝影機和小工具在兩側。專為手遊設計。"
+      },
+      "blank": {
+        "name": "空白畫布",
+        "note": "一個空白場景，全部自己打造。"
+      },
+      "import": {
+        "name": "匯入我的設定",
+        "note": "從 OBS 或 Streamlabs 帶入場景、來源和音訊濾鏡。"
+      }
+    },
+    "boxes": {
+      "game": "遊戲",
+      "cam": "攝影機",
+      "camera": "攝影機",
+      "phone": "手機",
+      "alert": "通知",
+      "goal": "目標",
+      "chat": "聊天室",
+      "import": "OBS · Streamlabs"
+    },
+    "names": {
+      "starting": "即將開始",
+      "brb": "馬上回來",
+      "ending": "直播結束",
+      "cameraOnly": "只有攝影機",
+      "gameplay": "遊戲實況",
+      "chatting": "純聊天",
+      "phoneGame": "手機遊戲",
+      "scene": "場景",
+      "game": "遊戲",
+      "camera": "攝影機",
+      "phoneScreen": "手機畫面"
+    },
+    "widgets": {
+      "title": "要幫你放入的 TipGG 小工具",
+      "alert": {
+        "name": "贊助通知",
+        "note": "收到贊助時跳出"
+      },
+      "goal": {
+        "name": "贊助目標",
+        "note": "顯示你的目標和進度"
+      },
+      "chat": {
+        "name": "聊天室",
+        "note": "所有平台集中在一個框"
+      },
+      "ticker": {
+        "name": "近期贊助",
+        "note": "畫面底部的橫條"
+      },
+      "signedOut": "用 TipGG 登入後，就會幫你放入小工具。在那之前會先略過。",
+      "loading": "正在檢查你的 TipGG 小工具…",
+      "failed": "無法連上 TipGG 讀取小工具，因此已略過。之後可從「新增來源」加入。",
+      "help": "勾選的小工具會以原本的大小放進主場景，之後可以移動或移除。",
+      "notLinked": "還沒有 Overlay 連結：請到 TipGG Stream Studio 建立",
+      "noAlert": "還沒有附 Overlay 連結的贊助通知。請到 TipGG Stream Studio 建立，回來後就會顯示在這裡。",
+      "openStudio": "開啟 TipGG Stream Studio"
+    },
+    "summary": "{layout}：{scenes}，{widgets, plural, =0 {沒有 TipGG 小工具} other {# 個 TipGG 小工具}}。準備好就能開始。",
+    "back": "返回",
+    "open": "開啟工作室",
+    "building": "正在建立場景…",
+    "failed": "無法建立版面。{message}",
+    "skip": "略過設定，開啟工作室",
+    "import": "匯入我的設定",
+    "importSummary": "接下來，選擇要帶入的 OBS 或 Streamlabs 場景集合。"
+  }
+}

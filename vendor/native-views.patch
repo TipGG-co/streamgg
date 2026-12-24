@@ -1,0 +1,219 @@
+--- a/gpui_platform_windows/src/window.rs
++++ b/gpui_platform_windows/src/window.rs
+@@ -652,6 +652,21 @@
+ }
+ 
+ impl PlatformWindow for WindowsWindow {
++    /// StreamGG patch: accepts a native view. On Windows the app keeps the view (a child window)
++    /// where its element is; GPUI only cuts the element's box out of its own content, which its
++    /// topmost DirectComposition visual shows above the window's other content.
++    ///
++    /// # Safety
++    ///
++    /// Nothing is done with `view`, so any pointer is sound here.
++    unsafe fn attach_native_view(
++        &self,
++        _id: gpui::NativeViewId,
++        _view: std::ptr::NonNull<std::ffi::c_void>,
++    ) -> Option<Box<dyn std::any::Any>> {
++        Some(Box::new(()))
++    }
++
+     fn bounds(&self) -> Bounds<Pixels> {
+         self.state.bounds()
+     }
+--- a/gpui_renderer_d3d11/build.rs
++++ b/gpui_renderer_d3d11/build.rs
+@@ -5,7 +5,7 @@
+     path::{Path, PathBuf},
+ };
+ 
+-const SHADER_MODULES: [&str; 8] = [
++const SHADER_MODULES: [&str; 9] = [
+     "quad",
+     "opaque_quad",
+     "shadow",
+@@ -14,6 +14,8 @@
+     "monochrome_sprite",
+     "subpixel_sprite",
+     "polychrome_sprite",
++    // StreamGG patch: the boxes of native views, cut out of the window's content.
++    "native_view",
+ ];
+ 
+ /// Pairs of (entry point suffix, compiled file suffix).
+--- a/gpui_renderer_d3d11/src/directx_renderer.rs
++++ b/gpui_renderer_d3d11/src/directx_renderer.rs
+@@ -13,6 +13,8 @@
+     PathPaint, PathTile, PlatformAtlas, PolychromeSprite, PrimitiveBatch, Quad, Scene, Shadow,
+     Size, SubpixelSprite, Underline, WindowBackgroundAppearance, quad_depth, quad_depth_scale,
+ };
++// StreamGG patch: native views on Windows.
++use gpui::{Bounds, ContentMask, ScaledPixels};
+ use gpui_util::ResultExt;
+ #[cfg(feature = "test-support")]
+ use windows::Win32::Graphics::Direct3D11::{
+@@ -128,8 +130,17 @@
+     mono_sprites: PipelineState<MonochromeSprite>,
+     subpixel_sprites: PipelineState<SubpixelSprite>,
+     poly_sprites: PipelineState<PolychromeSprite>,
++    native_views: PipelineState<NativeViewHole>,
+ }
+ 
++/// StreamGG patch: the box of a native view, as `NativeViewHole` in `shaders.hlsl`.
++#[derive(Clone, Copy)]
++#[repr(C)]
++struct NativeViewHole {
++    bounds: Bounds<ScaledPixels>,
++    content_mask: ContentMask<ScaledPixels>,
++}
++
+ struct DirectXGlobalElements {
+     global_params_buffer: Option<ID3D11Buffer>,
+     batch_params_buffer: Option<ID3D11Buffer>,
+@@ -487,8 +498,10 @@
+                     self.draw_polychrome_sprites(texture_id, range.start, range.len())
+                 }
+                 PrimitiveBatch::Surfaces(range) => self.draw_surfaces(&scene.surfaces[range]),
+-                // Native views are only composited on macOS.
+-                PrimitiveBatch::NativeViews(_) => Ok(()),
++                // StreamGG patch: the platform shows the view beneath GPUI's visual.
++                PrimitiveBatch::NativeViews(range) => {
++                    self.draw_native_views(range.start, range.len())
++                }
+             }
+             .with_context(|| {
+                 format!(
+@@ -723,6 +736,22 @@
+             }
+         }
+ 
++        if !scene.native_views.is_empty() {
++            let holes: Vec<NativeViewHole> = scene
++                .native_views
++                .iter()
++                .map(|view| NativeViewHole {
++                    bounds: view.bounds,
++                    content_mask: view.content_mask,
++                })
++                .collect();
++            self.pipelines.native_views.update_buffer(
++                &devices.device,
++                &devices.device_context,
++                &holes,
++            )?;
++        }
++
+         if !scene.underlines.is_empty() {
+             self.pipelines.underline_pipeline.update_buffer(
+                 &devices.device,
+@@ -806,6 +835,23 @@
+         )
+     }
+ 
++    /// StreamGG patch: cuts the boxes of native views out of the window's content.
++    fn draw_native_views(&mut self, start: usize, len: usize) -> Result<()> {
++        if len == 0 {
++            return Ok(());
++        }
++        let devices = self.devices.as_ref().context("devices missing")?;
++        self.pipelines.native_views.draw_range(
++            &devices.device_context,
++            self.globals
++                .batch_params_buffer
++                .as_ref()
++                .context("batch params buffer missing")?,
++            start as u32,
++            len as u32,
++        )
++    }
++
+     fn draw_underlines(&mut self, start: usize, len: usize) -> Result<()> {
+         if len == 0 {
+             return Ok(());
+@@ -1063,6 +1109,14 @@
+             create_blend_state(device)?,
+         )?;
+         let opaque_quad_pipeline = OpaqueQuadPipeline::new(device)?;
++        // StreamGG patch: no blending, so the box's pixels become transparent.
++        let native_views = PipelineState::new(
++            device,
++            "native_view_pipeline",
++            ShaderModule::NativeView,
++            4,
++            create_opaque_blend_state(device)?,
++        )?;
+ 
+         Ok(Self {
+             shadow_pipeline,
+@@ -1075,6 +1129,7 @@
+             mono_sprites,
+             subpixel_sprites,
+             poly_sprites,
++            native_views,
+         })
+     }
+ }
+@@ -1082,7 +1137,11 @@
+ impl DirectComposition {
+     pub fn new(dxgi_device: &IDXGIDevice, hwnd: HWND) -> Result<Self> {
+         let comp_device = get_comp_device(dxgi_device)?;
+-        let comp_target = unsafe { comp_device.CreateTargetForHwnd(hwnd, false) }?;
++        // StreamGG patch: topmost, so GPUI's visual is above the window's child windows and above
++        // the window's other, non-topmost composition target, which shows native views beneath
++        // GPUI's content (a window has one target of each kind).
++        // SAFETY: `hwnd` is the live window this renderer is made for, on the thread that owns it.
++        let comp_target = unsafe { comp_device.CreateTargetForHwnd(hwnd, true) }?;
+         let comp_visual = unsafe { comp_device.CreateVisual() }?;
+ 
+         Ok(Self {
+@@ -1780,6 +1839,7 @@
+         MonochromeSprite,
+         SubpixelSprite,
+         PolychromeSprite,
++        NativeView,
+     }
+ 
+     #[derive(Copy, Clone, Debug, Eq, PartialEq)]
+@@ -1824,6 +1884,8 @@
+             (ShaderModule::PolychromeSprite, ShaderStage::Fragment) => {
+                 compiled_shader!("polychrome_sprite_ps")
+             }
++            (ShaderModule::NativeView, ShaderStage::Vertex) => compiled_shader!("native_view_vs"),
++            (ShaderModule::NativeView, ShaderStage::Fragment) => compiled_shader!("native_view_ps"),
+         };
+         // The build script emits empty placeholders when it cannot run fxc.exe.
+         anyhow::ensure!(
+--- a/gpui_renderer_d3d11/src/shaders.hlsl
++++ b/gpui_renderer_d3d11/src/shaders.hlsl
+@@ -1418,3 +1418,30 @@
+     color.a *= input.opacity * saturate(0.5 - distance);
+     return color;
+ }
++
++/*
++**
++**              Native views (StreamGG patch)
++**
++*/
++
++// Cuts a native view's box, clipped to its content mask, out of the window's content: the pixels
++// become transparent, so what DirectComposition shows beneath GPUI's visual shows there. Drawn
++// with blending off at the batch's depth, so opaque quads painted after the view still cover it.
++struct NativeViewHole {
++    Bounds bounds;
++    Bounds content_mask;
++};
++
++StructuredBuffer<NativeViewHole> native_views: register(t1);
++
++float4 native_view_vertex(uint vertex_id: SV_VertexID, uint instance_id: SV_InstanceID): SV_Position {
++    float2 unit_vertex = float2(float(vertex_id & 1u), 0.5 * float(vertex_id & 2u));
++    NativeViewHole hole = native_views[batch_start_index + instance_id];
++    ClippedVertex vertex = clip_to_mask(unit_vertex, hole.bounds, hole.content_mask);
++    return to_device_position_impl(vertex.position);
++}
++
++float4 native_view_fragment(float4 position: SV_Position): SV_Target {
++    return float4(0.0, 0.0, 0.0, 0.0);
++}

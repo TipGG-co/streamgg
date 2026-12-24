@@ -1,0 +1,92 @@
+{
+  "meter": {
+    "idle": "inactivo"
+  },
+  "compact": {
+    "title": "Mezclador",
+    "loading": "Cargando el mezclador",
+    "emptyTitle": "Aún no hay fuentes de audio",
+    "emptyBody": "Agrega un micrófono o el audio del escritorio para verlo aquí.",
+    "emptyAction": "Agregar fuente de audio",
+    "muted": "EN SILENCIO",
+    "monitored": "Se escucha en los auriculares"
+  },
+  "expanded": {
+    "title": "Mezclador",
+    "emptyTitle": "Aún no hay fuentes de audio",
+    "emptyBody": "Agrega un micrófono, el audio del escritorio o el sonido de una app para mezclarlo.",
+    "add": "Agregar fuente de audio",
+    "count": "{count, plural, =1 {# canal} other {# canales}}",
+    "volume": "Volumen de {name} (dB)",
+    "mute": "Silenciar {name}",
+    "monitoring": {
+      "label": "Monitoreo",
+      "off": "Sin monitoreo",
+      "monitorOnly": "Solo auriculares",
+      "monitorAndOutput": "Auriculares y transmisión"
+    },
+    "editFilters": "Editar filtros de {name}",
+    "noFilters": "Sin filtros",
+    "filterCount": "{count, plural, =1 {# filtro} other {# filtros}}",
+    "streamMix": "Mezcla de transmisión",
+    "streamMixNote": "Lo que oyen los espectadores",
+    "muteShort": "M",
+    "monitorToggle": "Monitorear {name}",
+    "streamMixSides": "L · R",
+    "streamMixListen": "Escuchar",
+    "streamMixListenLabel": "Escuchar la mezcla de transmisión en la salida de monitoreo",
+    "streamMixMonitorNote": "Oyes lo mismo que los espectadores. El monitoreo de canales está en pausa.",
+    "streamMixEchoWarning": "El audio del escritorio graba lo que suena en tus altavoces. Escucha con auriculares que el audio del escritorio no capture, o los espectadores oirán eco.",
+    "detail": {
+      "filters": "Filtros",
+      "editFilters": "Editar filtros",
+      "rename": "Renombrar",
+      "renameLabel": "Nombre de {name}",
+      "renameSave": "Guardar nombre",
+      "renameCancel": "Cancelar",
+      "hide": "Ocultar del mezclador",
+      "syncOffset": "Ajuste de sincronía (ms)",
+      "syncOffsetHint": "De -950 a 20000. Por encima de 0 retrasa este canal; por debajo de 0 lo adelanta retrasando todos los demás.",
+      "balance": "Balance L / R",
+      "balanceCentre": "Centro",
+      "balanceLeft": "L {percent} %",
+      "balanceRight": "R {percent} %",
+      "mono": "Mezclar a mono",
+      "tracks": "Pistas de grabación"
+    },
+    "groups": {
+      "label": "Grupo de canales",
+      "all": "Todos",
+      "voice": "Voz",
+      "game": "Juego y multimedia",
+      "tipgg": "TipGG"
+    },
+    "showHidden": "Mostrar ocultos ({count})",
+    "hideHidden": "Esconder ocultos ({count})"
+  },
+  "filters": {
+    "title": "Filtros de audio",
+    "mixer": "Mezclador",
+    "back": "Volver al estudio",
+    "emptyTitle": "Aún no hay fuentes de audio",
+    "emptyBody": "Agrega una fuente con sonido para ponerle filtros.",
+    "add": "Agregar fuente de audio",
+    "input": "Entrada",
+    "close": "Volver al mezclador",
+    "chain": "Cadena de filtros"
+  },
+  "hidden": {
+    "count": "{count, plural, =1 {# canal oculto} other {# canales ocultos}}",
+    "show": "Mostrar canales ocultos",
+    "hide": "Ocultar lista",
+    "unhide": "Mostrar {name} en el mezclador"
+  },
+  "close": "Cerrar mezclador",
+  "fader": {
+    "silent": "Silencio (−∞ dB)",
+    "hint": "Arrastra, desplaza la rueda o usa las teclas de flecha (Shift para 0.1 dB). Haz doble clic para volver a 0 dB.",
+    "edit": "Volumen de {name}: {value}. Escribe un valor",
+    "entry": "Volumen de {name} en dB",
+    "invalid": "Escribe un número de −60 a +12 dB, o −inf para silencio."
+  }
+}

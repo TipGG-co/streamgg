@@ -1,0 +1,185 @@
+{
+  "welcome": {
+    "title": "Bienvenida",
+    "step": "Paso {current} de {total}",
+    "heading": "Prepárate para transmitir.",
+    "body": "Inicia sesión con TipGG y tendrás listas tus alertas de propina, tu meta y tu chat antes de tu primera transmisión.",
+    "continueWithout": "Continuar sin TipGG",
+    "signedIn": "Iniciaste sesión en TipGG.",
+    "signedInAs": "Sesión iniciada como {handle}.",
+    "continue": "Continuar",
+    "steps": {
+      "label": "Pasos de configuración",
+      "account": "Cuenta",
+      "destination": "Dónde transmites",
+      "autoSetup": "Autoconfiguración",
+      "layout": "Diseño inicial",
+      "done": "listo"
+    },
+    "skip": "Omitir y abrir el estudio",
+    "saveFailed": "No se pudo guardar que la configuración inicial terminó. {message}",
+    "preview": {
+      "example": "Ejemplo",
+      "goal": "Para un micrófono nuevo",
+      "tip": "NUEVA PROPINA",
+      "message": "¡GG, hoy llegamos a Mítico!",
+      "chat1": "qué jugadón",
+      "chat2": "¡eres un crack!",
+      "onAir": "AL AIRE"
+    }
+  },
+  "autoSetup": {
+    "title": "Autoconfiguración",
+    "steps": {
+      "label": "Pasos de configuración",
+      "account": "Cuenta",
+      "destination": "Dónde transmites",
+      "autoSetup": "Autoconfiguración",
+      "layout": "Diseño inicial"
+    },
+    "step": "Paso 3 de 4",
+    "again": "Probar de nuevo",
+    "manual": "Configurar a mano (abre Ajustes)",
+    "skip": "Omitir y abrir el estudio",
+    "back": "Volver",
+    "heading": "Autoconfiguración",
+    "detecting": "Comprobando tu codificador y tu velocidad de subida. Tarda unos 10 segundos…",
+    "hardware": "Tu tarjeta gráfica puede codificar la transmisión, así que StreamGG la usa con calidad completa y tus juegos conservan la CPU.",
+    "software": "No se encontró un codificador en la tarjeta gráfica. StreamGG usará el codificador por software del sistema con un ajuste más ligero para que tu equipo dé abasto.",
+    "noEncoder": "Ningún codificador de video funciona en este equipo, así que StreamGG aún no puede transmitir ni grabar. Revisa los controladores de tu tarjeta gráfica.",
+    "failed": "La autoconfiguración no pudo comprobar tu codificador. {message}",
+    "checks": {
+      "title": "Recomendado para este equipo",
+      "encoder": "Codificador",
+      "video": "Resolución",
+      "videoValue": "{width}×{height} · {fps} fps",
+      "bitrate": "Bitrate de video",
+      "bitrateValue": "{kbps, number} kbps",
+      "upload": "Velocidad de subida",
+      "uploadValue": "{mbps, number} Mbps",
+      "uploadUnknown": "Sin medir",
+      "capPlatform": "Tu subida da para más, pero {platform} acepta como máximo {kbps, number} kbps, así que el bitrate se queda ahí.",
+      "capUsual": "Tu subida da para más, pero aún no hay ningún destino configurado, así que el bitrate se queda en {kbps, number} kbps, lo que aceptan todas las plataformas.",
+      "capSoftware": "Tu subida da para más, pero el codificador por software del sistema aguanta como máximo {kbps, number} kbps, así que el bitrate se queda ahí."
+    },
+    "reason": "La velocidad de subida se mide enviando datos de prueba al test de velocidad público de Cloudflare. Si tu transmisión se entrecorta, baja el bitrate. Todo se puede cambiar después en Ajustes › Salida.",
+    "apply": "Aplicar y continuar",
+    "saveFailed": "No se pudieron guardar los ajustes: {message}",
+    "continue": "Continuar sin cambios",
+    "uploadFailed": "No se pudo conectar con el test de velocidad de subida, así que se eligió un bitrate habitual.",
+    "uploadSlow": "Tu subida es muy lenta para transmitir. La transmisión puede entrecortarse incluso con el ajuste más bajo."
+  },
+  "platforms": {
+    "title": "Dónde transmites",
+    "step": "Paso 2 de 4",
+    "heading": "¿Dónde transmites?",
+    "body": "Las plataformas llegan a través de tu cuenta de TipGG. Conéctalas allí y StreamGG envía tu transmisión a cada una. Elige más de una para transmitir en todas a la vez.",
+    "skip": "Continuar sin plataforma",
+    "manual": "Agregar servidor y clave",
+    "skipHeader": "Omitir y abrir el estudio",
+    "back": "Volver",
+    "continue": "Ir a la autoconfiguración",
+    "loading": "Comprobando tus plataformas",
+    "loadError": "No se pudieron comprobar tus plataformas",
+    "loadErrorBody": "Reinicia StreamGG e inténtalo de nuevo. También puedes omitir este paso y agregar un destino en Ajustes › Transmisión.",
+    "summary": {
+      "none": "Aún no hay nada conectado. Puedes seguir con la configuración y conectar después.",
+      "some": "{count, plural, =1 {Transmitirás en # plataforma.} other {Transmitirás en # plataformas a la vez.}}"
+    }
+  },
+  "layout": {
+    "title": "Diseño inicial",
+    "step": "Paso 4 de 4",
+    "heading": "Elige un diseño inicial.",
+    "body": "Cada uno trae escenas ya armadas. Después puedes mover, renombrar o quitar todo.",
+    "group": "Diseño inicial",
+    "selected": "Seleccionado",
+    "scenes": "{count, plural, =1 {# escena} other {# escenas}}",
+    "steps": {
+      "label": "Pasos de configuración",
+      "account": "Cuenta",
+      "destination": "Dónde transmites",
+      "autoSetup": "Autoconfiguración",
+      "layout": "Diseño inicial"
+    },
+    "layouts": {
+      "game": {
+        "name": "Gameplay",
+        "note": "Juego en pantalla completa y cámara en la esquina. Ideal para MLBB, Valorant y otras noches de ranked."
+      },
+      "chat": {
+        "name": "Solo charlando",
+        "note": "Cámara a cuadro completo con el chat a tu lado. Bueno para charlas y reacciones."
+      },
+      "phone": {
+        "name": "Juego móvil",
+        "note": "Pantalla del teléfono en el centro, cámara y widgets a los lados. Hecho para juegos móviles."
+      },
+      "blank": {
+        "name": "Lienzo vacío",
+        "note": "Una escena vacía. Arma todo a tu manera."
+      },
+      "import": {
+        "name": "Importar lo mío",
+        "note": "Trae tus escenas, fuentes y filtros de audio de OBS o Streamlabs."
+      }
+    },
+    "boxes": {
+      "game": "Juego",
+      "cam": "Cám.",
+      "camera": "Cámara",
+      "phone": "Teléfono",
+      "alert": "Alerta",
+      "goal": "Meta",
+      "chat": "Chat",
+      "import": "OBS · Streamlabs"
+    },
+    "names": {
+      "starting": "Empezamos pronto",
+      "brb": "Ya vuelvo",
+      "ending": "Despedida",
+      "cameraOnly": "Solo cámara",
+      "gameplay": "Gameplay",
+      "chatting": "Solo charlando",
+      "phoneGame": "Juego móvil",
+      "scene": "Escena",
+      "game": "Juego",
+      "camera": "Cámara",
+      "phoneScreen": "Pantalla del teléfono"
+    },
+    "widgets": {
+      "title": "Widgets de TipGG que colocaremos por ti",
+      "alert": {
+        "name": "Tip Alert",
+        "note": "Aparece cuando llega una propina"
+      },
+      "goal": {
+        "name": "Tip Goal",
+        "note": "Tu meta y cuánto llevas"
+      },
+      "chat": {
+        "name": "Live Chat",
+        "note": "Todas las plataformas en un cuadro"
+      },
+      "ticker": {
+        "name": "Recent Tips",
+        "note": "Una franja en la parte de abajo"
+      },
+      "signedOut": "Inicia sesión con TipGG para que coloquemos los widgets por ti. Hasta entonces se omiten.",
+      "loading": "Comprobando tus widgets de TipGG…",
+      "failed": "No se pudo conectar con TipGG para leer tus widgets, así que se omiten. Agrégalos después desde Agregar fuente.",
+      "help": "Los widgets marcados van en tu escena principal con su propio tamaño. Después puedes moverlos o quitarlos.",
+      "notLinked": "Aún sin enlace de overlay: crea uno en TipGG Stream Studio",
+      "noAlert": "Aún no hay una alerta de propina con enlace de overlay. Crea una en TipGG Stream Studio; aparecerá aquí cuando vuelvas.",
+      "openStudio": "Abrir TipGG Stream Studio"
+    },
+    "summary": "{layout}: {scenes} con {widgets, plural, =0 {ningún widget de TipGG} =1 {# widget de TipGG} other {# widgets de TipGG}}. Todo listo cuando quieras.",
+    "back": "Volver",
+    "open": "Abrir el estudio",
+    "building": "Armando tus escenas…",
+    "failed": "No se pudo armar el diseño. {message}",
+    "skip": "Omitir y abrir el estudio",
+    "import": "Importar lo mío",
+    "importSummary": "A continuación, elige la colección de escenas de OBS o Streamlabs que quieres traer."
+  }
+}

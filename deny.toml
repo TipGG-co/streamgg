@@ -1,0 +1,80 @@
+# cargo-deny: what the Rust dependencies may be. CI runs `cargo deny check bans licenses sources` on
+# every change, and `cargo deny check advisories` weekly (`.github/workflows/advisories.yml`), so a
+# newly published advisory does not block an unrelated pull request.
+#
+# FFmpeg is not in here: it is no crate. It is an LGPL build that `crates/streamgg-ffmpeg` links
+# dynamically through its C shim (ADR 0008); `scripts/fetch-ffmpeg.sh` holds its pin and its
+# configuration.
+
+[graph]
+# The systems StreamGG is built for. Crates of other systems (gpui's Linux side and the like) are
+# in Cargo.lock but in no build.
+targets = [
+    "x86_64-pc-windows-msvc",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+]
+all-features = true
+
+[advisories]
+# RustSec. A vulnerability fails (the default for every advisory kind not named below); a yanked
+# crate fails too, since its author pulled it.
+yanked = "deny"
+# Unmaintained crates deep in gpui's graph are many and not ours to replace: they fail only when the
+# workspace depends on them directly.
+unmaintained = "workspace"
+# Advisories found not to affect StreamGG, each with why. Keep the list short and dated.
+ignore = []
+
+[licenses]
+# Only these. Everything else fails, which is what keeps GPL, AGPL and LGPL out: a Rust crate is
+# linked statically, so an LGPL crate would bind the whole client (CLAUDE.md, Hard rules).
+allow = [
+    # Permissive: keep the notice, nothing else.
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Zlib",
+    "BSL-1.0",
+    "BlueOak-1.0.0",
+    "Unicode-3.0",
+    # Public-domain dedications.
+    "0BSD",
+    "CC0-1.0",
+    "Unlicense",
+    # Weak copyleft per file: changes to those files stay open, what links them is not bound.
+    # gpui's dependencies use it (dwrote, option-ext; cbindgen at build time only).
+    "MPL-2.0",
+]
+confidence-threshold = 0.93
+
+[licenses.private]
+# The workspace's own crates: not published, GPL-3.0-only (LICENSE.md).
+ignore = true
+
+[bans]
+# Two versions of one crate cost build time and size, not correctness.
+multiple-versions = "warn"
+wildcards = "deny"
+# A path dependency inside the workspace has no version.
+allow-wildcard-paths = true
+deny = [
+    # GPL-2.0 (ADR 0009); named so that a rename of its licence field cannot let it in.
+    { crate = "libobs", reason = "GPL: removed by ADR 0009" },
+    { crate = "obs-sys", reason = "GPL: bindings to libobs" },
+    { crate = "x264", reason = "GPL: no x264, ADR 0008" },
+    { crate = "x264-sys", reason = "GPL: no x264, ADR 0008" },
+]
+
+[sources]
+# crates.io only: no other registry and no git dependency without a line here saying why.
+# gpui (Apache-2.0) is Zed's official release from crates.io, pinned exactly with gpui-component in
+# `crates/streamgg-app` (ADR 0014). Read what changed in them before moving the pin.
+# `gpui_renderer_d3d11` and `gpui_platform_windows` are built from patched copies in `vendor/`
+# through the workspace's `[patch.crates-io]` (`vendor/PATCHES.md`, ADR 0014). Path
+# sources need no line here; their licence fields (Apache-2.0) are still checked.
+unknown-registry = "deny"
+unknown-git = "deny"

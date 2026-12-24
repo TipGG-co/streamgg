@@ -1,0 +1,140 @@
+{
+  "signIn": {
+    "button": "Mag-sign in gamit ang TipGG",
+    "waiting": "Sinisimulan ang sign-in…",
+    "waitingHelp": "Kinukuha ang code mo sa TipGG.",
+    "unavailable": {
+      "title": "Hindi available ang TipGG sign-in sa build na ito",
+      "body": "Gumagana nang buo ang StreamGG kahit walang TipGG. Hindi apektado ang streaming, recording, at mga scene mo.",
+      "detail": "Mga detalye: {message}"
+    },
+    "error": "Hindi nasimulan ang sign-in. {message}",
+    "failure": {
+      "expired": "Nag-expire ang code. Subukan ulit kapag handa ka na.",
+      "failed": "Tinanggihan ng TipGG ang sign-in o hindi ito maabot. Subukan ulit.",
+      "revoked": "Na-sign out ang StreamGG sa TipGG. Mag-sign in ulit."
+    },
+    "pairing": {
+      "title": "Mag-sign in gamit ang TipGG",
+      "approve": "I-approve ang StreamGG sa browser mo. Tiyaking ito ang code na nakikita roon:",
+      "waiting": "Naghihintay ng approval…",
+      "page": "Buksan ang page na ito kung hindi bumukas ang browser mo:",
+      "expires": "Hanggang {time} lang ang code.",
+      "cancel": "Kanselahin"
+    },
+    "newAccount": "Bago sa TipGG? Gagawa ka ng libreng creator account sa browser mo, tapos i-approve ang StreamGG.",
+    "tryAgain": "Subukan ulit"
+  },
+  "offline": {
+    "title": "Offline ang TipGG",
+    "connecting": "Kumokonekta sa TipGG…",
+    "body": "Naka-pause ang live tips at TipGG data. Tuloy ang streaming at recording, at kusang kokonekta ulit ang StreamGG.",
+    "unreachable": "Hindi maabot ang TipGG. Hindi apektado ang streaming at recording."
+  },
+  "connect": {
+    "eyebrow": "STREAMGG × TIPGG",
+    "heading": "Mag-sign in para sa tips at TipGG widgets sa mga scene mo.",
+    "body": "Mag-sign in para makatanggap ng verified tips sa StreamGG at magamit ang Overlays library. Gumagana nang buo ang StreamGG kahit walang TipGG account.",
+    "account": {
+      "title": "TipGG account",
+      "signedOutBody": "Hindi ka naka-sign in. Kailangan ng TipGG account para sa tips, widgets, at Overlays library.",
+      "signedInFallback": "Naka-sign in sa TipGG",
+      "connected": "Nakakonekta",
+      "connecting": "Kumokonekta…",
+      "offline": "Offline ang TipGG",
+      "signOut": "Idiskonekta",
+      "signOutHelp": "Kapag nag-sign out ka, aalisin ang TipGG session ng device na ito. Hindi apektado ang streaming at recording.",
+      "confirmTitle": "Idiskonekta ang TipGG sa StreamGG?",
+      "confirmBody": "Hindi na mag-a-update ang tip alerts, goal, at chat widgets hanggang ikonekta ulit ang TipGG. Walang magbabago sa TipGG account at balance.",
+      "confirmAction": "Idiskonekta ang TipGG"
+    },
+    "can": {
+      "title": "Kaya ng StreamGG na",
+      "widgets": "Basahin ang settings ng mga na-publish mong widget",
+      "tips": "Tumanggap ng verified tips sa sandaling ma-clear ang mga ito",
+      "session": "Ipakita ang tips na natanggap habang bukas ang StreamGG"
+    },
+    "cant": {
+      "title": "Hindi kaya ng StreamGG na",
+      "payouts": "Mag-request ng payout o baguhin ang payout details",
+      "profile": "I-edit ang tip page o profile mo",
+      "payments": "Makita ang payment details ng mga supporter"
+    },
+    "widgets": {
+      "title": "Mga TipGG widget mo",
+      "kinds": {
+        "tipAlert": "Tip Alert",
+        "recentTips": "Activity Feed",
+        "goal": "Tip Goal",
+        "leaderboard": "Leaderboard",
+        "mediashare": "Alert + Mediashare",
+        "poll": "Poll",
+        "marathon": "Marathon",
+        "spinWheel": "Spin Wheel",
+        "runningText": "Running Text",
+        "liveChat": "Live Chat",
+        "qrCode": "QR Code",
+        "soundboard": "Soundboard"
+      },
+      "loading": "Nilo-load ang mga widget mo…",
+      "emptyTitle": "Wala pang widget",
+      "emptyBody": "Gumawa ng mga widget sa TipGG Stream Studio, tapos bumalik dito.",
+      "errorTitle": "Hindi mailista ng TipGG ang mga widget mo",
+      "errorBody": "Subukan ulit maya-maya.",
+      "retry": "Subukan ulit",
+      "openStudio": "Buksan ang TipGG Stream Studio",
+      "addHint": "Idagdag ang mga ito sa scene gamit ang Magdagdag ng source sa Studio."
+    },
+    "liveChat": {
+      "title": "Live Chat",
+      "body": "Habang live ka, binabasa ng StreamGG ang YouTube at Twitch chat mo sa computer na ito at ipinapadala sa TipGG Live Chat widget mo. Sa TipGG dumadaan ang Kick chat papunta sa widget.",
+      "connect": "Ikonekta ang Live Chat",
+      "connectHelp": "Binibigyan ng TipGG ang computer na ito ng sarili nitong chat token. Mapapalitan ito kapag kumonekta ka ulit.",
+      "reconnect": "Ikonekta ulit",
+      "disconnect": "Idiskonekta ang Live Chat",
+      "openIntegrations": "Buksan ang TipGG integrations",
+      "loading": "Hinahanap ang Live Chat widget mo…",
+      "emptyTitle": "Wala pang Live Chat widget",
+      "emptyBody": "Gumawa ng Live Chat widget sa TipGG Stream Studio, tapos ikonekta ito rito.",
+      "errorTitle": "Hindi mailista ng TipGG ang mga widget mo",
+      "errorBody": "Subukan ulit maya-maya.",
+      "retry": "Subukan ulit",
+      "relay": "Pagpapadala sa TipGG",
+      "relayState": {
+        "off": "Hindi nakakonekta",
+        "waiting": "Magsisimula pag-live mo",
+        "connecting": "Kumokonekta…",
+        "online": "Ipinapadala ang chat",
+        "offline": "Offline, sinusubukan ulit",
+        "revoked": "Idiniskonekta ng TipGG",
+        "replaced": "Gamit ng ibang app",
+        "notConfigured": "Hindi available sa build na ito"
+      },
+      "readerState": {
+        "off": "Naka-off",
+        "connecting": "Kumokonekta…",
+        "reading": "Binabasa ang chat",
+        "noBroadcast": "Hinihintay ang live broadcast mo",
+        "notLinked": "Hindi naka-link sa TipGG",
+        "relink": "I-link ulit sa TipGG",
+        "limited": "Limit ng platform, sinusubukan ulit",
+        "retrying": "Sinusubukan ulit",
+        "failed": "Huminto"
+      },
+      "help": {
+        "revoked": "Nag-isyu ang TipGG ng bagong chat token o binawi ang isang ito. Kumonekta ulit para patuloy na maipadala ang chat.",
+        "replaced": "May ibang app na kumonekta sa Live Chat widget na ito. Kapag kumonekta ka ulit dito, hihinto ang kabilang app.",
+        "link": "I-link ang platform sa TipGG, o i-link ito ulit para mabasa ng StreamGG ang chat nito. Tapos mag-live ulit."
+      }
+    }
+  },
+  "featureUnavailable": {
+    "title": "Hindi pa available",
+    "body": "Hindi pa available sa StreamGG ang TipGG feature na ito."
+  },
+  "autoAdd": {
+    "added": "Naidagdag ang TipGG tip alert mo sa {scene}.",
+    "undo": "I-undo",
+    "dismiss": "Isara"
+  }
+}

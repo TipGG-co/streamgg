@@ -1,0 +1,24 @@
+{
+  "name": "streamgg-streamdeck-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StreamGG plugin for the Stream Deck app (ADR 0007).",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "watch": "rollup -c -w",
+    "link": "streamdeck link com.streamgg.deck.sdPlugin",
+    "pack": "streamdeck pack com.streamgg.deck.sdPlugin"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^1.4.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.4.0",
+    "@rollup/plugin-commonjs": "^28.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "rollup": "^4.30.0"
+  }
+}

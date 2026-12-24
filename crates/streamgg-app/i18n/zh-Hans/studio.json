@@ -1,0 +1,385 @@
+{
+  "main": {
+    "title": "工作室",
+    "preview": "节目预览"
+  },
+  "preview": {
+    "starting": "正在启动引擎…",
+    "error": "无法读取引擎状态。请重启 StreamGG。",
+    "noBackend": "没有预览：媒体引擎没有运行（此版本可能不含媒体引擎，或者引擎无法启动），因此没有采集任何内容。请重启 StreamGG 重试。你仍可以布置场景和来源。",
+    "selection": "{name}，已在画布上选中",
+    "selectionHelp": "方向键每次移动 1 px，Shift+方向键每次移动 10 px。Ctrl+Z 撤销，Ctrl+Shift+Z 重做（Mac 上用 Cmd）。拖动控制点可调整大小（在角上按住 Shift 可自由变形），也可在“编辑属性”中设置尺寸。",
+    "selectionLocked": "已锁定。请在来源列表中解锁后再移动。",
+    "lockedTag": "已锁定",
+    "rotatedTag": "已旋转：请在“编辑属性”中调整大小"
+  },
+  "bar": {
+    "noSelection": "选择一个来源，查看并更改它的位置。",
+    "locked": "已锁定。解锁后才能更改位置。",
+    "sizeFollowsSource": "尺寸跟随来源，来源运行后会显示。",
+    "properties": "编辑属性",
+    "studioMode": "打开工作室模式",
+    "vertical": "编辑竖屏布局",
+    "safeAreaOn": "安全区已开启",
+    "safeAreaOff": "安全区已关闭",
+    "fit": "适应"
+  },
+  "scenes": {
+    "title": "场景",
+    "add": "添加场景",
+    "newName": "新场景",
+    "manage": "管理场景",
+    "loading": "正在加载场景",
+    "emptyTitle": "还没有场景",
+    "emptyBody": "创建第一个场景，开始布置来源。",
+    "onAir": "播出中",
+    "program": "节目",
+    "preview": "预览",
+    "reorderHint": "Alt+上/下方向键可调整所选场景的顺序。",
+    "openStudioMode": "在工作室模式中打开",
+    "manageAll": "管理所有场景",
+    "delete": "删除 {name}",
+    "cannotDeleteLast": "无法删除唯一的场景",
+    "cannotDeleteOnAir": "无法删除播出中的场景",
+    "renameLabel": "重命名 {name}"
+  },
+  "sources": {
+    "title": "来源",
+    "titleIn": "{scene} 中的来源",
+    "add": "添加来源",
+    "loading": "正在加载来源",
+    "emptyTitle": "添加第一个来源",
+    "emptyBody": "此场景还没有内容。请添加采集、摄像头、图片或 TipGG 组件。",
+    "tipgg": "TipGG",
+    "lock": "锁定 {name}",
+    "unlock": "解锁 {name}",
+    "hide": "隐藏 {name}",
+    "show": "显示 {name}",
+    "reorderHint": "Alt+上/下方向键可调整所选来源或文件夹的顺序。",
+    "emptySceneTitle": "{scene} 是空的",
+    "emptySceneBody": "添加游戏、摄像头或 TipGG 组件，开始搭建。",
+    "addAction": "添加来源",
+    "renameLabel": "{name} 的新名称",
+    "menuHint": "右键点击或按 Shift+F10 可打开更多操作。F2 重命名，Del 移除。",
+    "addMenu": "添加到 {scene}",
+    "addSource": "来源…",
+    "addFolder": "文件夹",
+    "newFolder": "文件夹",
+    "folderToggle": "{name}，文件夹，含 {count, plural, other {# 个来源}}",
+    "folderEmpty": "空文件夹",
+    "hideFolder": "隐藏 {name} 中的所有内容",
+    "showFolder": "显示 {name} 中的所有内容",
+    "lockFolder": "锁定 {name} 中的所有内容",
+    "unlockFolder": "解锁 {name} 中的所有内容",
+    "folderRenameLabel": "文件夹 {name} 的新名称",
+    "folderMenu": "文件夹 {name} 的操作",
+    "renameFolder": "重命名",
+    "removeFolder": "移除文件夹（保留其中的来源）"
+  },
+  "mixer": {
+    "showAll": "显示全部 {count, plural, other {# 个通道}}",
+    "mute": "静音 {name}",
+    "mutedHeard": "已静音，但能听到你说话"
+  },
+  "aside": {
+    "tabs": "侧边栏",
+    "tab": {
+      "ready": "准备",
+      "tips": "打赏",
+      "chat": "聊天"
+    },
+    "ready": "可以开播了",
+    "almostReady": "快准备好了",
+    "summary": "{total} 项检查中已通过 {passed} 项。",
+    "canGoLive": "现在可以开播了。",
+    "cannotGoLive": "开播前请先解决推流目标的问题。",
+    "alertInScenes": "场景中已有打赏提醒",
+    "alertMissing": "场景中没有打赏提醒",
+    "platformsSignedIn": "{names} 已连接",
+    "platformSignInFailed": "{name} 需要处理",
+    "testTitle": "试试打赏提醒",
+    "testSignedOut": "登录 TipGG 即可发送测试提醒。",
+    "testHint": "在 TipGG Stream Studio 中从你的打赏提醒组件发送测试提醒。它会显示在这里的打赏提醒来源上。",
+    "testOpen": "打开 TipGG Stream Studio",
+    "noTipsTitle": "还没有打赏",
+    "noTipsBody": "TipGG 确认后，打赏会显示在这里。",
+    "noTipsSignedOut": "登录 TipGG，即可在这里查看打赏。",
+    "openTipControl": "打开打赏控制",
+    "chatTitle": "聊天里很安静",
+    "chatBody": "直播时，YouTube 和 Twitch 的聊天会显示在这里。",
+    "signIn": "登录",
+    "signInTipgg": "登录 TipGG",
+    "needsAttention": "需要处理：",
+    "fix": "解决",
+    "noDestination": "没有可用的推流目标。",
+    "noKey": "所有推流目标都还没有推流码。",
+    "destinationsReady": "推流目标已就绪。",
+    "tipggSignedOut": "未登录 TipGG。打赏和提醒已关闭。",
+    "tipggOffline": "TipGG 离线。直播照常进行。",
+    "tipggConnected": "TipGG 已连接。",
+    "detach": "在窗口中打开{panel}",
+    "dock": "将{panel}放回工作室",
+    "fold": "隐藏侧边栏",
+    "unfold": "显示侧边栏"
+  },
+  "screenshot": {
+    "take": "截图",
+    "help": "将节目画面保存为图片，存到录像文件夹",
+    "noEngine": "截图需要视频引擎，但它没有运行",
+    "saved": "截图已保存：{files}，位于 {folder}",
+    "failed": "无法截图：{reason}",
+    "dismiss": "关闭"
+  },
+  "clip": {
+    "label": "保存最近 {seconds} 秒",
+    "labelPlain": "保存片段",
+    "saved": "片段已保存。",
+    "open": "打开片段",
+    "bufferOff": "回放缓存已关闭。",
+    "turnOn": "在“设置 › 输出”中开启",
+    "bufferFailed": "回放缓存没有跟上输出的变化。{message}"
+  },
+  "live": {
+    "title": "工作室 · 直播",
+    "preview": "节目预览",
+    "onAir": "播出中",
+    "program": "节目：{scene}",
+    "stream": {
+      "starting": "正在连接…",
+      "active": "直播中",
+      "reconnecting": "正在重连…",
+      "stopping": "正在结束…"
+    },
+    "recording": "REC {time}",
+    "offAirTitle": "你还没有开播",
+    "offAirBody": "从“开始直播”开播后，这里会显示直播画面。",
+    "goLive": "开始直播",
+    "aside": {
+      "label": "侧边栏",
+      "tabs": {
+        "tips": "打赏",
+        "chat": "聊天"
+      },
+      "tipsThisStream": "本次直播的打赏",
+      "openTipControl": "打开打赏控制",
+      "tipCount": "{count, plural, other {# 笔打赏}}",
+      "noTips": "本次直播还没有打赏。",
+      "signedOut": "登录 TipGG，即可在这里查看打赏。",
+      "alertQueue": "提醒队列"
+    }
+  },
+  "mode": {
+    "title": "工作室模式",
+    "loading": "正在加载工作室模式",
+    "offTitle": "工作室模式已关闭",
+    "offBody": "工作室模式让你私下准备下一个场景，再用转场将它播出。",
+    "turnOn": "开启工作室模式",
+    "exit": "退出工作室模式",
+    "preview": "预览 · {scene}",
+    "program": "节目 · {scene}",
+    "onlyYou": "只有你能看到",
+    "previewLabel": "预览场景",
+    "programLabel": "节目场景",
+    "onAir": "播出中",
+    "transition": "转场",
+    "kind": "转场",
+    "duration": "时长",
+    "kinds": {
+      "cut": "硬切",
+      "fade": "淡入淡出",
+      "stinger": "视频转场",
+      "move": "移动"
+    },
+    "ms": "{ms} ms",
+    "transitionLabel": "{kind} · {ms} ms",
+    "toProgram": "转场到节目",
+    "quick": "快速转场",
+    "quickAdd": "添加快速转场",
+    "quickMenu": "编辑 {name}",
+    "quickRemove": "移除",
+    "noManual": "手动混合暂不可用。",
+    "manual": "手动混合",
+    "stingerFades": "未设置转场视频：将以淡入淡出播放。",
+    "stingerChoose": "选择转场视频…",
+    "stingerChange": "更换转场视频…",
+    "stingerFailed": "StreamGG 无法播放该视频文件，或文件选择器没有打开。请换一个文件。",
+    "stingerPoint": "场景切换点"
+  },
+  "vertical": {
+    "title": "竖屏布局",
+    "loading": "正在加载画布",
+    "offTitle": "竖屏画布已关闭",
+    "offBody": "开启后，每个场景都会有 9:16 布局，与主画布同时直播和录制。它只在开启时加载。",
+    "turnOn": "开启竖屏画布",
+    "turnOff": "关闭竖屏画布",
+    "view": "画布视图",
+    "views": {
+      "horizontal": "横屏",
+      "both": "两者",
+      "vertical": "竖屏"
+    },
+    "horizontal": "横屏",
+    "verticalCanvas": "竖屏",
+    "reflow": "按横屏重新排列竖屏",
+    "settings": "打开竖屏设置"
+  },
+  "menu": {
+    "label": "{name} 的操作",
+    "editProperties": "编辑属性",
+    "centerOnCanvas": "在画布上居中",
+    "fitToCanvas": "适应画布",
+    "editFilters": "编辑滤镜",
+    "editVertical": "编辑竖屏布局",
+    "rename": "重命名",
+    "lock": "锁定位置",
+    "unlock": "解锁位置",
+    "hide": "在直播中隐藏",
+    "show": "在直播中显示",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "remove": "移除 {name}",
+    "duplicate": "复制",
+    "hideFromMixer": "从混音器中隐藏",
+    "showInMixer": "在混音器中显示",
+    "moveToFolder": "移到文件夹“{name}”",
+    "removeFromFolder": "从文件夹中移出",
+    "refreshPage": "刷新页面"
+  },
+  "properties": {
+    "title": "{name} 属性",
+    "inHorizontal": "位于 {scene}，横屏画布",
+    "inVertical": "位于 {scene}，竖屏画布",
+    "close": "关闭",
+    "name": "名称",
+    "remove": "移除来源",
+    "autosave": "按 Enter 或离开输入框时应用更改",
+    "none": "所选来源已不存在。",
+    "device": {
+      "title": "设备",
+      "camera": "摄像头",
+      "loading": "正在查找设备…",
+      "none": "没有找到设备。",
+      "unavailable": "设备由媒体引擎列出。",
+      "error": "无法列出设备。",
+      "captureAudio": "采集该应用的音频"
+    },
+    "file": {
+      "title": "文件",
+      "none": "未选择文件。",
+      "choose": "选择文件…",
+      "change": "更换文件…",
+      "loop": "循环",
+      "restart": "显示时从头播放",
+      "failed": "无法打开文件选择器。请重试。",
+      "filter": {
+        "image": "图片",
+        "media": "视频和音频文件"
+      }
+    },
+    "text": {
+      "title": "文字",
+      "label": "显示的文字",
+      "placeholder": "输入要显示的文字",
+      "font": "字体",
+      "fontSearch": "搜索字体",
+      "size": "大小",
+      "bold": "粗体",
+      "italic": "斜体",
+      "color": "文字颜色",
+      "fromFile": "从文件读取",
+      "fileNote": "显示文件中的内容，并随文件更新。",
+      "outline": "描边",
+      "outlineWidth": "描边宽度",
+      "outlineColor": "描边颜色",
+      "shadow": "投影"
+    },
+    "color": {
+      "title": "颜色",
+      "label": "填充颜色"
+    },
+    "tipgg": {
+      "title": "TipGG 组件",
+      "note": "它的外观、声音和规则在 TipGG 中设置，因此在每个场景中都一致。",
+      "open": "打开 TipGG 设置"
+    },
+    "flip": {
+      "label": "水平翻转",
+      "scaleNote": "翻转需要宽度和高度，而此来源的宽高只有媒体引擎知道。"
+    },
+    "shape": {
+      "title": "形状",
+      "radius": "圆角半径",
+      "border": "边框宽度",
+      "circle": "圆形",
+      "borderColor": "边框颜色",
+      "note": "应用于此项目在两个画布上的显示。"
+    },
+    "look": {
+      "title": "外观",
+      "opacity": "不透明度",
+      "delay": "视频延迟",
+      "note": "不透明度和视频延迟是滤镜，因此会应用到此来源所在的每个场景。"
+    }
+  },
+  "chat": {
+    "placeholder": "在 YouTube 聊天中发言",
+    "send": "发送",
+    "sendsTo": "消息会以你的频道身份发送到 YouTube。最新的在前。",
+    "empty": "还没有消息。",
+    "actions": "管理 {name}",
+    "delete": "删除消息",
+    "timeout": "禁言 5 分钟",
+    "ban": "封禁",
+    "cancel": "取消",
+    "banTitle": "要在聊天中封禁 {name} 吗？",
+    "banBody": "对方将无法再在你的 YouTube 聊天中发言。你可以在 YouTube Studio 中解除封禁。",
+    "timedOut": "{name} 已被禁言 5 分钟。",
+    "banned": "{name} 已被封禁，无法在聊天中发言。",
+    "badges": {
+      "owner": "频道主",
+      "moderator": "管理员",
+      "member": "会员"
+    },
+    "state": {
+      "connecting": "正在连接 YouTube 聊天…",
+      "noBroadcast": "正在等待 YouTube 直播开始…",
+      "relink": "无法读取 YouTube 聊天。请在 TipGG 上重新关联频道。",
+      "limited": "YouTube 的请求次数已达上限。聊天会自动恢复。",
+      "retrying": "YouTube 聊天已断开。正在重连…",
+      "failed": "目前无法读取 YouTube 聊天。"
+    },
+    "failure": {
+      "noChat": "目前没有可发言的 YouTube 聊天。",
+      "relink": "YouTube 拒绝了已保存的登录信息。请在 TipGG 上重新关联频道。",
+      "limited": "YouTube 的请求次数已达上限。请几分钟后重试。",
+      "refused": "YouTube 拒绝了此操作。聊天可能已关闭，消息可能已不存在，或者无法对该用户执行管理操作。",
+      "failed": "无法连接 TipGG 或 YouTube。请重试。"
+    }
+  },
+  "view": {
+    "vertical": "竖屏布局",
+    "studioMode": "工作室模式",
+    "verticalWhileLive": "直播结束后才能打开竖屏布局。"
+  },
+  "docks": {
+    "resize": "面板高度。可拖动，或使用上下方向键调整。"
+  },
+  "shortcuts": {
+    "open": "键盘快捷键",
+    "title": "键盘快捷键",
+    "undo": "撤销画布上的上一次更改",
+    "redo": "重做已撤销的更改",
+    "nudge": "将所选来源移动 1 px，按住 Shift 移动 10 px",
+    "remove": "移除所选来源或场景",
+    "rename": "重命名所选场景或来源",
+    "reorder": "上移或下移所选场景或来源",
+    "menu": "打开所选行的菜单",
+    "cancelDrag": "取消在画布上移动来源",
+    "keys": {
+      "arrows": "方向键",
+      "delete": "Delete"
+    },
+    "hotkeys": "编辑快捷键",
+    "close": "关闭"
+  }
+}

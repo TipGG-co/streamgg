@@ -1,0 +1,385 @@
+{
+  "main": {
+    "title": "Estúdio",
+    "preview": "Prévia do programa"
+  },
+  "preview": {
+    "starting": "Iniciando o motor…",
+    "error": "Não foi possível ler o motor. Reinicie o StreamGG.",
+    "noBackend": "Sem prévia: o motor de mídia não está rodando (esta versão pode não incluí-lo, ou ele não conseguiu iniciar), então nada é capturado. Reinicie o StreamGG para tentar de novo. Você ainda pode organizar cenas e fontes.",
+    "selection": "{name}, seleção no canvas",
+    "selectionHelp": "As setas movem 1 px, Shift+seta move 10 px. Ctrl+Z desfaz e Ctrl+Shift+Z refaz (Cmd no Mac). Arraste uma alça para redimensionar (Shift libera a proporção nos cantos) ou defina o tamanho em Editar propriedades.",
+    "selectionLocked": "Bloqueada. Desbloqueie na lista Fontes para mover.",
+    "lockedTag": "Bloqueada",
+    "rotatedTag": "Girada: redimensione em Editar propriedades"
+  },
+  "bar": {
+    "noSelection": "Selecione uma fonte para ver e mudar a posição dela.",
+    "locked": "Bloqueada. Desbloqueie para mudar a posição.",
+    "sizeFollowsSource": "O tamanho segue a fonte. Ele aparece quando a fonte estiver rodando.",
+    "properties": "Editar propriedades",
+    "studioMode": "Abrir modo estúdio",
+    "vertical": "Editar layout vertical",
+    "safeAreaOn": "Área segura ativada",
+    "safeAreaOff": "Área segura desativada",
+    "fit": "Ajustar"
+  },
+  "scenes": {
+    "title": "Cenas",
+    "add": "Adicionar cena",
+    "newName": "Nova cena",
+    "manage": "Gerenciar cenas",
+    "loading": "Carregando cenas",
+    "emptyTitle": "Nenhuma cena ainda",
+    "emptyBody": "Crie sua primeira cena para começar a organizar as fontes.",
+    "onAir": "NO AR",
+    "program": "PROGRAMA",
+    "preview": "PRÉVIA",
+    "reorderHint": "Alt+seta para cima/baixo reordena a cena em foco.",
+    "openStudioMode": "Abrir no modo estúdio",
+    "manageAll": "Gerenciar todas as cenas",
+    "delete": "Excluir {name}",
+    "cannotDeleteLast": "Não dá para excluir a única cena",
+    "cannotDeleteOnAir": "Não dá para excluir a cena no ar",
+    "renameLabel": "Renomear {name}"
+  },
+  "sources": {
+    "title": "Fontes",
+    "titleIn": "Fontes em {scene}",
+    "add": "Adicionar fonte",
+    "loading": "Carregando fontes",
+    "emptyTitle": "Adicione sua primeira fonte",
+    "emptyBody": "Esta cena ainda não mostra nada. Adicione uma captura, câmera, imagem ou widget do TipGG.",
+    "tipgg": "TipGG",
+    "lock": "Bloquear {name}",
+    "unlock": "Desbloquear {name}",
+    "hide": "Ocultar {name}",
+    "show": "Mostrar {name}",
+    "reorderHint": "Alt+seta para cima/baixo reordena a fonte ou pasta em foco.",
+    "emptySceneTitle": "{scene} não tem nada ainda",
+    "emptySceneBody": "Adicione um jogo, uma câmera ou um widget do TipGG para começar a montar.",
+    "addAction": "Adicionar fonte",
+    "renameLabel": "Novo nome para {name}",
+    "menuHint": "Clique direito ou Shift+F10 abre mais ações. F2 renomeia, Del remove.",
+    "addMenu": "Adicionar a {scene}",
+    "addSource": "Fonte…",
+    "addFolder": "Pasta",
+    "newFolder": "Pasta",
+    "folderToggle": "{name}, pasta com {count, plural, =1 {# fonte} other {# fontes}}",
+    "folderEmpty": "Pasta vazia",
+    "hideFolder": "Ocultar tudo em {name}",
+    "showFolder": "Mostrar tudo em {name}",
+    "lockFolder": "Bloquear tudo em {name}",
+    "unlockFolder": "Desbloquear tudo em {name}",
+    "folderRenameLabel": "Novo nome para a pasta {name}",
+    "folderMenu": "Ações para a pasta {name}",
+    "renameFolder": "Renomear",
+    "removeFolder": "Remover pasta (mantém as fontes)"
+  },
+  "mixer": {
+    "showAll": "Mostrar {count, plural, =1 {# canal} other {todos os # canais}}",
+    "mute": "Silenciar {name}",
+    "mutedHeard": "No mudo, ouve você"
+  },
+  "aside": {
+    "tabs": "Painel lateral",
+    "tab": {
+      "ready": "Preparo",
+      "tips": "Gorjetas",
+      "chat": "Chat"
+    },
+    "ready": "Tudo pronto para a live",
+    "almostReady": "Quase pronto",
+    "summary": "{passed} de {total} verificações OK.",
+    "canGoLive": "Você já pode iniciar a live.",
+    "cannotGoLive": "Corrija o destino da live antes de começar.",
+    "alertInScenes": "O Tip Alert está nas suas cenas",
+    "alertMissing": "Nenhum Tip Alert nas suas cenas",
+    "platformsSignedIn": "{names} {count, plural, =1 {conectado} other {conectados}}",
+    "platformSignInFailed": "{name} precisa de atenção",
+    "testTitle": "Teste um alerta de gorjeta",
+    "testSignedOut": "Entre com o TipGG para enviar um alerta de teste.",
+    "testHint": "Envie um alerta de teste pelo seu widget Tip Alert no TipGG Stream Studio. Ele aparece na sua fonte Tip Alert aqui.",
+    "testOpen": "Abrir TipGG Stream Studio",
+    "noTipsTitle": "Nenhuma gorjeta ainda",
+    "noTipsBody": "As gorjetas aparecem aqui quando o TipGG as confirma.",
+    "noTipsSignedOut": "Entre com o TipGG para ver as gorjetas aqui.",
+    "openTipControl": "Abrir controle de gorjetas",
+    "chatTitle": "O chat está quieto",
+    "chatBody": "O chat do YouTube e da Twitch aparece aqui enquanto você está ao vivo.",
+    "signIn": "Entrar",
+    "signInTipgg": "Entrar com o TipGG",
+    "needsAttention": "Precisa de atenção:",
+    "fix": "Corrigir",
+    "noDestination": "Nenhum destino para a live.",
+    "noKey": "Nenhum destino tem chave de transmissão ainda.",
+    "destinationsReady": "Os destinos estão prontos.",
+    "tipggSignedOut": "Você não entrou no TipGG. Gorjetas e alertas estão desativados.",
+    "tipggOffline": "O TipGG está offline. A live continua funcionando.",
+    "tipggConnected": "O TipGG está conectado.",
+    "detach": "Abrir {panel} em uma janela",
+    "dock": "Devolver {panel} ao Estúdio",
+    "fold": "Ocultar painel lateral",
+    "unfold": "Mostrar painel lateral"
+  },
+  "screenshot": {
+    "take": "Captura de tela",
+    "help": "Salva o programa como imagem na sua pasta de gravações",
+    "noEngine": "Capturas de tela precisam do motor de vídeo, que não está rodando",
+    "saved": "Captura de tela salva: {files} em {folder}",
+    "failed": "Não foi possível fazer a captura de tela: {reason}",
+    "dismiss": "Fechar"
+  },
+  "clip": {
+    "label": "Clipar últimos {seconds} s",
+    "labelPlain": "Clipar",
+    "saved": "Clipe salvo.",
+    "open": "Abrir clipes",
+    "bufferOff": "Buffer de replay desativado.",
+    "turnOn": "Ativar em Ajustes › Saída",
+    "bufferFailed": "O buffer de clipes não acompanhou a saída. {message}"
+  },
+  "live": {
+    "title": "Estúdio · Ao vivo",
+    "preview": "Prévia do programa",
+    "onAir": "NO AR",
+    "program": "Programa: {scene}",
+    "stream": {
+      "starting": "Conectando…",
+      "active": "Transmitindo",
+      "reconnecting": "Reconectando…",
+      "stopping": "Encerrando…"
+    },
+    "recording": "REC {time}",
+    "offAirTitle": "Você não está ao vivo",
+    "offAirBody": "Comece uma live em Iniciar live e esta tela a mostra.",
+    "goLive": "Iniciar live",
+    "aside": {
+      "label": "Painel lateral",
+      "tabs": {
+        "tips": "Gorjetas",
+        "chat": "Chat"
+      },
+      "tipsThisStream": "Gorjetas nesta live",
+      "openTipControl": "Abrir controle de gorjetas",
+      "tipCount": "{count, plural, =1 {# gorjeta} other {# gorjetas}}",
+      "noTips": "Nenhuma gorjeta nesta live ainda.",
+      "signedOut": "Entre com o TipGG para ver as gorjetas aqui.",
+      "alertQueue": "Fila de alertas"
+    }
+  },
+  "mode": {
+    "title": "Modo estúdio",
+    "loading": "Carregando o modo estúdio",
+    "offTitle": "Modo estúdio desativado",
+    "offBody": "O modo estúdio permite preparar a próxima cena sem ninguém ver e colocá-la no ar com uma transição.",
+    "turnOn": "Ativar modo estúdio",
+    "exit": "Sair do modo estúdio",
+    "preview": "Prévia · {scene}",
+    "program": "Programa · {scene}",
+    "onlyYou": "Só você vê isto",
+    "previewLabel": "Cena na prévia",
+    "programLabel": "Cena no programa",
+    "onAir": "NO AR",
+    "transition": "Transição",
+    "kind": "Transição",
+    "duration": "Duração",
+    "kinds": {
+      "cut": "Corte",
+      "fade": "Fade",
+      "stinger": "Stinger",
+      "move": "Mover"
+    },
+    "ms": "{ms} ms",
+    "transitionLabel": "{kind} · {ms} ms",
+    "toProgram": "Transição para o programa",
+    "quick": "Transições rápidas",
+    "quickAdd": "Adicionar transição rápida",
+    "quickMenu": "Editar {name}",
+    "quickRemove": "Remover",
+    "noManual": "A mistura manual ainda não está disponível.",
+    "manual": "Mistura manual",
+    "stingerFades": "Nenhum vídeo de stinger definido: a transição será um fade.",
+    "stingerChoose": "Escolher vídeo do stinger…",
+    "stingerChange": "Trocar vídeo do stinger…",
+    "stingerFailed": "Esse arquivo não é um vídeo que o StreamGG consiga reproduzir, ou o seletor de arquivos não abriu. Tente outro arquivo.",
+    "stingerPoint": "A cena muda em"
+  },
+  "vertical": {
+    "title": "Layout vertical",
+    "loading": "Carregando os canvas",
+    "offTitle": "Canvas vertical desativado",
+    "offBody": "Ative para dar a cada cena um layout 9:16, transmitido e gravado junto com o canvas principal. Ele só é carregado enquanto está ativado.",
+    "turnOn": "Ativar canvas vertical",
+    "turnOff": "Desativar canvas vertical",
+    "view": "Visão do canvas",
+    "views": {
+      "horizontal": "Horizontal",
+      "both": "Ambos",
+      "vertical": "Vertical"
+    },
+    "horizontal": "Horizontal",
+    "verticalCanvas": "Vertical",
+    "reflow": "Refazer o vertical a partir do horizontal",
+    "settings": "Abrir ajustes do vertical"
+  },
+  "menu": {
+    "label": "Ações para {name}",
+    "editProperties": "Editar propriedades",
+    "centerOnCanvas": "Centralizar no canvas",
+    "fitToCanvas": "Ajustar ao canvas",
+    "editFilters": "Editar filtros",
+    "editVertical": "Editar layout vertical",
+    "rename": "Renomear",
+    "lock": "Bloquear posição",
+    "unlock": "Desbloquear posição",
+    "hide": "Ocultar da live",
+    "show": "Mostrar na live",
+    "moveUp": "Subir",
+    "moveDown": "Descer",
+    "remove": "Remover {name}",
+    "duplicate": "Duplicar",
+    "hideFromMixer": "Ocultar do mixer",
+    "showInMixer": "Mostrar no mixer",
+    "moveToFolder": "Mover para a pasta “{name}”",
+    "removeFromFolder": "Tirar da pasta",
+    "refreshPage": "Recarregar página"
+  },
+  "properties": {
+    "title": "Propriedades de {name}",
+    "inHorizontal": "em {scene}, canvas horizontal",
+    "inVertical": "em {scene}, canvas vertical",
+    "close": "Fechar",
+    "name": "Nome",
+    "remove": "Remover fonte",
+    "autosave": "As alterações valem ao apertar Enter ou sair de um campo",
+    "none": "A fonte selecionada não existe mais.",
+    "device": {
+      "title": "Dispositivo",
+      "camera": "Câmera",
+      "loading": "Procurando dispositivos…",
+      "none": "Nenhum dispositivo encontrado.",
+      "unavailable": "Os dispositivos são listados pelo motor de mídia.",
+      "error": "Não foi possível listar os dispositivos.",
+      "captureAudio": "Capturar o áudio do aplicativo"
+    },
+    "file": {
+      "title": "Arquivo",
+      "none": "Nenhum arquivo escolhido.",
+      "choose": "Escolher arquivo…",
+      "change": "Trocar arquivo…",
+      "loop": "Repetir",
+      "restart": "Começar do início ao ser mostrado",
+      "failed": "Não foi possível abrir o seletor de arquivos. Tente de novo.",
+      "filter": {
+        "image": "Imagens",
+        "media": "Arquivos de vídeo e áudio"
+      }
+    },
+    "text": {
+      "title": "Texto",
+      "label": "Texto exibido",
+      "placeholder": "Digite o texto a mostrar",
+      "font": "Tipo de letra",
+      "fontSearch": "Buscar tipos de letra",
+      "size": "Tamanho",
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "color": "Cor do texto",
+      "fromFile": "Ler de um arquivo",
+      "fileNote": "Mostra o que está no arquivo e acompanha quando ele muda.",
+      "outline": "Contorno",
+      "outlineWidth": "Largura do contorno",
+      "outlineColor": "Cor do contorno",
+      "shadow": "Sombra"
+    },
+    "color": {
+      "title": "Cor",
+      "label": "Cor de preenchimento"
+    },
+    "tipgg": {
+      "title": "Widget do TipGG",
+      "note": "O visual, os sons e as regras são definidos no TipGG, então são iguais em todas as cenas.",
+      "open": "Abrir ajustes do TipGG"
+    },
+    "flip": {
+      "label": "Inverter na horizontal",
+      "scaleNote": "Inverter requer largura e altura, que só o motor de mídia sabe para esta fonte."
+    },
+    "shape": {
+      "title": "Forma",
+      "radius": "Raio dos cantos",
+      "border": "Largura da borda",
+      "circle": "Círculo",
+      "borderColor": "Cor da borda",
+      "note": "Vale para este item nos dois canvas."
+    },
+    "look": {
+      "title": "Visual",
+      "opacity": "Opacidade",
+      "delay": "Atraso de vídeo",
+      "note": "Opacidade e atraso de vídeo são filtros, então valem para esta fonte em todas as cenas."
+    }
+  },
+  "chat": {
+    "placeholder": "Escreva no chat do YouTube",
+    "send": "Enviar",
+    "sendsTo": "As mensagens são enviadas ao YouTube como seu canal. Mais recentes primeiro.",
+    "empty": "Nenhuma mensagem ainda.",
+    "actions": "Moderar {name}",
+    "delete": "Excluir mensagem",
+    "timeout": "Dar timeout de 5 minutos",
+    "ban": "Banir do chat",
+    "cancel": "Cancelar",
+    "banTitle": "Banir {name} do seu chat?",
+    "banBody": "Essa pessoa não poderá mais escrever no seu chat do YouTube. Você pode desfazer isso no YouTube Studio.",
+    "timedOut": "{name} levou timeout de 5 minutos.",
+    "banned": "{name} levou ban do seu chat.",
+    "badges": {
+      "owner": "Proprietário",
+      "moderator": "Moderador",
+      "member": "Membro"
+    },
+    "state": {
+      "connecting": "Conectando ao chat do YouTube…",
+      "noBroadcast": "Aguardando a transmissão do YouTube entrar ao vivo…",
+      "relink": "Não é possível ler o chat do YouTube. Vincule o canal de novo no TipGG.",
+      "limited": "O limite de solicitações do YouTube foi atingido. O chat volta sozinho.",
+      "retrying": "O chat do YouTube caiu. Reconectando…",
+      "failed": "Não é possível ler o chat do YouTube agora."
+    },
+    "failure": {
+      "noChat": "Não há chat do YouTube para escrever agora.",
+      "relink": "O YouTube recusou o login salvo. Vincule o canal de novo no TipGG.",
+      "limited": "O limite de solicitações do YouTube foi atingido. Tente de novo em alguns minutos.",
+      "refused": "O YouTube recusou. O chat pode estar desativado, a mensagem pode já ter sumido ou esse usuário não pode ser moderado.",
+      "failed": "Não foi possível acessar o TipGG ou o YouTube. Tente de novo."
+    }
+  },
+  "view": {
+    "vertical": "Layout vertical",
+    "studioMode": "Modo estúdio",
+    "verticalWhileLive": "O layout vertical abre depois que a live terminar."
+  },
+  "docks": {
+    "resize": "Altura do painel. Arraste ou use as setas para cima e para baixo."
+  },
+  "shortcuts": {
+    "open": "Atalhos do teclado",
+    "title": "Atalhos do teclado",
+    "undo": "Desfazer a última alteração no canvas",
+    "redo": "Refazer a alteração desfeita",
+    "nudge": "Mover a fonte selecionada 1 px, com Shift 10 px",
+    "remove": "Remover a fonte selecionada ou a cena em foco",
+    "rename": "Renomear a cena ou fonte em foco",
+    "reorder": "Mover a cena ou fonte em foco para cima ou para baixo",
+    "menu": "Abrir o menu da linha em foco",
+    "cancelDrag": "Cancelar o movimento de uma fonte no canvas",
+    "keys": {
+      "arrows": "Setas",
+      "delete": "Delete"
+    },
+    "hotkeys": "Editar atalhos",
+    "close": "Fechar"
+  }
+}

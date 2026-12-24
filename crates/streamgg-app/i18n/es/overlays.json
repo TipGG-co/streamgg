@@ -1,0 +1,46 @@
+{
+  "library": {
+    "title": "Overlays",
+    "subtitle": "Paquetes de overlays de TipGG. Los que ya tienes aparecen como “Tuyo”.",
+    "filters": {
+      "label": "Tipo de paquete",
+      "all": "Todos",
+      "full": "Plantillas completas",
+      "widget": "Overlays sueltos"
+    },
+    "search": "Buscar overlays",
+    "count": "{count, plural, =1 {# elemento} other {# elementos}}",
+    "loading": "Cargando overlays…",
+    "emptyTitle": "Ningún overlay coincide",
+    "emptyBody": "Prueba otra búsqueda o elige otro tipo de paquete.",
+    "clear": "Borrar búsqueda y filtro",
+    "catalogueEmptyTitle": "El catálogo está vacío",
+    "catalogueEmptyBody": "TipGG no tiene paquetes para mostrar ahora mismo.",
+    "errorTitle": "TipGG no pudo cargar los overlays",
+    "errorBody": "Inténtalo de nuevo en un momento.",
+    "retry": "Reintentar",
+    "showMore": "Mostrar más (quedan {left})",
+    "signedInAs": "Sesión iniciada como {handle}. Lo que ya tienes en TipGG aparece como “Tuyo”.",
+    "signedIn": "Sesión iniciada en TipGG. Lo que ya tienes en TipGG aparece como “Tuyo”.",
+    "pack": {
+      "full": "Plantilla completa",
+      "widget": "Overlay suelto",
+      "meta": "de {by} · {installs} instalaciones",
+      "free": "Gratis",
+      "owned": "Tuyo",
+      "includes": "Incluye",
+      "styles": "Da estilo a {kinds}"
+    },
+    "actions": {
+      "open": "Abrir TipGG Stream Studio",
+      "buyButton": "Comprar en TipGG · {price}",
+      "use": "Un paquete da estilo a tus widgets de TipGG. Aplícalo a tu tema en TipGG Stream Studio y las fuentes de TipGG de tus escenas lo mostrarán.",
+      "buy": "{price}. Cómpralo en TipGG y luego aplícalo a tu tema en TipGG Stream Studio. Aquí aparecerá como “Tuyo”."
+    }
+  },
+  "signIn": {
+    "title": "Debes iniciar sesión",
+    "heading": "Inicia sesión para abrir Overlays.",
+    "body": "Los overlays están en tu cuenta de TipGG. Lo que ya tienes allí aparece aquí, y lo que consigas aquí también queda en tu cuenta."
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "Library",
+    "clips": "Clips",
+    "recordings": "Recordings"
+  },
+  "search": {
+    "label": "Search by name",
+    "placeholder": "Search by name",
+    "scope": "Searches the whole library."
+  },
+  "common": {
+    "loading": "Loading the library",
+    "dismiss": "Dismiss",
+    "showMore": "Show more",
+    "showing": "Showing {shown} of {total}",
+    "noMatch": {
+      "title": "Nothing matches",
+      "body": "No clip or recording has “{query}” in its name. Clear the search."
+    },
+    "loadError": {
+      "title": "The library could not be read",
+      "retry": "Try again"
+    },
+    "fileFacts": {
+      "size": "Size",
+      "created": "Saved",
+      "path": "File"
+    },
+    "sizeUnknown": "Size unknown",
+    "dateUnknown": "Date unknown",
+    "moreFailed": "Could not load more: {message}",
+    "retry": "Try again"
+  },
+  "library": {
+    "title": "Clips",
+    "clip": "Clip",
+    "clipWithKey": "Clip ({key})",
+    "saving": "Saving…",
+    "saved": "Clip saved to {path}.",
+    "clipError": {
+      "title": "Clip not saved",
+      "mediaBackend": "The replay buffer needs the media engine, so no clip could be saved.",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "No clips yet",
+      "bodyWithKey": "Press Clip or {key} to save the last moments of your stream.",
+      "body": "Press Clip to save the last moments of your stream."
+    },
+    "card": {
+      "thumbnail": "Loading the preview…",
+      "open": "Rename and details",
+      "delete": "Delete clip {name}"
+    }
+  },
+  "recordings": {
+    "title": "Recordings",
+    "empty": {
+      "title": "No recordings yet",
+      "body": "Recordings from your streams show up here. Start one from the Go Live screen or with your recording hotkey."
+    },
+    "columns": {
+      "name": "Name",
+      "saved": "Saved",
+      "size": "Size",
+      "actions": "Actions"
+    },
+    "makeClip": "Make a clip",
+    "delete": "Delete recording {name}",
+    "settings": "Open recording settings",
+    "footer": "Every recording is saved where you set it in Settings.",
+    "keep": {
+      "label": "Keep recordings",
+      "forever": "Until I delete them"
+    },
+    "drive": {
+      "title": "Recording drive",
+      "unavailable": "Free space and keep-for settings are not available yet."
+    },
+    "deleteLabel": "Delete"
+  },
+  "delete": {
+    "clipTitle": "Delete this clip?",
+    "recordingTitle": "Delete this recording?",
+    "body": "“{name}” is removed from the library and its file is deleted from your disk: {path}. This cannot be undone.",
+    "confirm": "Delete permanently",
+    "cancel": "Keep",
+    "failed": "“{name}” was not deleted: {message}"
+  },
+  "editor": {
+    "title": "Trim and export",
+    "back": "Show all clips",
+    "empty": {
+      "title": "No clip is open",
+      "body": "Pick a clip from the library or a recording to open it here.",
+      "action": "Go to clips"
+    },
+    "unavailable": "Changing the shape is not in this build yet: an export keeps the picture and the sound as they were recorded.",
+    "name": {
+      "label": "Title",
+      "error": "The title could not be saved: {message}"
+    },
+    "trim": {
+      "label": "Trim",
+      "play": "Play clip",
+      "start": "Set start here",
+      "end": "Set end here",
+      "pause": "Pause",
+      "scrub": "Playhead",
+      "position": "{at} of {length}",
+      "range": "From {start} to {end} ({length})"
+    },
+    "shape": {
+      "label": "Shape",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "Vertical layout"
+    },
+    "sound": {
+      "label": "Sound in this clip",
+      "mic": "Mic",
+      "game": "Game",
+      "alerts": "Tip alerts",
+      "music": "Music"
+    },
+    "quality": {
+      "label": "Quality"
+    },
+    "export": "Export clip",
+    "previewLoading": "Loading the picture…",
+    "previewNote": "The preview is a still at the playhead: about four a second while it plays, and no sound. The export holds every frame and the sound.",
+    "previewError": {
+      "missing": "The file is not there any more: {path}. It was moved or deleted; open another clip.",
+      "noVideo": "This file has no picture to show. You can still trim and export it.",
+      "failed": "The picture could not be read from this file: it may be cut off, or its video format is one this build cannot decode."
+    },
+    "exporting": "Exporting…",
+    "exported": "Saved as a new clip: {path}",
+    "exportError": "The clip was not exported: {message}"
+  }
+}

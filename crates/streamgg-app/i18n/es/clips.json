@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "Biblioteca",
+    "clips": "Clips",
+    "recordings": "Grabaciones"
+  },
+  "search": {
+    "label": "Buscar por nombre",
+    "placeholder": "Buscar por nombre",
+    "scope": "Busca en toda la biblioteca."
+  },
+  "common": {
+    "loading": "Cargando la biblioteca",
+    "dismiss": "Descartar",
+    "showMore": "Mostrar más",
+    "showing": "Mostrando {shown} de {total}",
+    "noMatch": {
+      "title": "Sin resultados",
+      "body": "Ningún clip ni grabación tiene “{query}” en el nombre. Borra la búsqueda."
+    },
+    "loadError": {
+      "title": "No se pudo leer la biblioteca",
+      "retry": "Reintentar"
+    },
+    "fileFacts": {
+      "size": "Tamaño",
+      "created": "Guardado",
+      "path": "Archivo"
+    },
+    "sizeUnknown": "Tamaño desconocido",
+    "dateUnknown": "Fecha desconocida",
+    "moreFailed": "No se pudo cargar más: {message}",
+    "retry": "Reintentar"
+  },
+  "library": {
+    "title": "Clips",
+    "clip": "Clip",
+    "clipWithKey": "Clip ({key})",
+    "saving": "Guardando…",
+    "saved": "Clip guardado en {path}.",
+    "clipError": {
+      "title": "Clip no guardado",
+      "mediaBackend": "El búfer de repetición necesita el motor multimedia, así que no se pudo guardar ningún clip.",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "Aún no hay clips",
+      "bodyWithKey": "Presiona Clip o {key} para guardar los últimos momentos de tu transmisión.",
+      "body": "Presiona Clip para guardar los últimos momentos de tu transmisión."
+    },
+    "card": {
+      "thumbnail": "Cargando la vista previa…",
+      "open": "Renombrar y detalles",
+      "delete": "Eliminar el clip {name}"
+    }
+  },
+  "recordings": {
+    "title": "Grabaciones",
+    "empty": {
+      "title": "Aún no hay grabaciones",
+      "body": "Las grabaciones de tus transmisiones aparecen aquí. Inicia una desde la pantalla Transmitir o con tu atajo de grabación."
+    },
+    "columns": {
+      "name": "Nombre",
+      "saved": "Guardado",
+      "size": "Tamaño",
+      "actions": "Acciones"
+    },
+    "makeClip": "Crear un clip",
+    "delete": "Eliminar la grabación {name}",
+    "settings": "Abrir ajustes de grabación",
+    "footer": "Cada grabación se guarda donde lo indicaste en Ajustes.",
+    "keep": {
+      "label": "Conservar grabaciones",
+      "forever": "Hasta que las elimine"
+    },
+    "drive": {
+      "title": "Unidad de grabación",
+      "unavailable": "El espacio libre y el tiempo de conservación aún no están disponibles."
+    },
+    "deleteLabel": "Eliminar"
+  },
+  "delete": {
+    "clipTitle": "¿Eliminar este clip?",
+    "recordingTitle": "¿Eliminar esta grabación?",
+    "body": "“{name}” se quita de la biblioteca y su archivo se elimina de tu disco: {path}. Esto no se puede deshacer.",
+    "confirm": "Eliminar para siempre",
+    "cancel": "Conservar",
+    "failed": "“{name}” no se eliminó: {message}"
+  },
+  "editor": {
+    "title": "Recortar y exportar",
+    "back": "Mostrar todos los clips",
+    "empty": {
+      "title": "No hay ningún clip abierto",
+      "body": "Elige un clip de la biblioteca o una grabación para abrirlo aquí.",
+      "action": "Ir a los clips"
+    },
+    "unavailable": "Cambiar el formato aún no está en esta versión: al exportar se conservan la imagen y el sonido tal como se grabaron.",
+    "name": {
+      "label": "Título",
+      "error": "No se pudo guardar el título: {message}"
+    },
+    "trim": {
+      "label": "Recorte",
+      "play": "Reproducir clip",
+      "start": "Marcar inicio aquí",
+      "end": "Marcar final aquí",
+      "pause": "Pausar",
+      "scrub": "Cabezal de reproducción",
+      "position": "{at} de {length}",
+      "range": "De {start} a {end} ({length})"
+    },
+    "shape": {
+      "label": "Formato",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "Diseño vertical"
+    },
+    "sound": {
+      "label": "Sonido de este clip",
+      "mic": "Micrófono",
+      "game": "Juego",
+      "alerts": "Alertas de propina",
+      "music": "Música"
+    },
+    "quality": {
+      "label": "Calidad"
+    },
+    "export": "Exportar clip",
+    "previewLoading": "Cargando la imagen…",
+    "previewNote": "La vista previa es una imagen fija en el cabezal: unas cuatro por segundo mientras se reproduce, y sin sonido. Al exportar se incluyen todos los fotogramas y el sonido.",
+    "previewError": {
+      "missing": "El archivo ya no está ahí: {path}. Se movió o se eliminó; abre otro clip.",
+      "noVideo": "Este archivo no tiene imagen para mostrar. Aún puedes recortarlo y exportarlo.",
+      "failed": "No se pudo leer la imagen de este archivo: puede estar incompleto o tener un formato de video que esta versión no puede decodificar."
+    },
+    "exporting": "Exportando…",
+    "exported": "Guardado como clip nuevo: {path}",
+    "exportError": "El clip no se exportó: {message}"
+  }
+}

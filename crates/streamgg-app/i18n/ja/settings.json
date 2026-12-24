@@ -1,0 +1,684 @@
+{
+  "nav": {
+    "label": "設定"
+  },
+  "autosave": "変更は自動で保存されます",
+  "invalidNumber": "整数を入力してください。",
+  "saved": "保存しました",
+  "done": "設定を閉じる",
+  "loading": "設定を読み込み中…",
+  "cancel": "キャンセル",
+  "loadError": {
+    "title": "設定を読み込めませんでした",
+    "body": "保存した設定を読み込めませんでした。アプリを閉じて開き直してください。配信に影響はありません。"
+  },
+  "reset": {
+    "button": "既定に戻す",
+    "title": "{section}を既定に戻しますか？",
+    "body": "この画面のすべての設定が既定に戻ります。この操作は取り消せません。",
+    "confirm": "リセット",
+    "live": "配信または録画中です。エンコーダやキャンバスに関わる設定をリセットすると、配信や録画が途切れます。",
+    "failed": "リセットできませんでした：{message}"
+  },
+  "live": {
+    "title": "配信や録画が途切れます",
+    "body": "配信中に変更すると、エンコーダの再起動か再接続が行われ、視聴者側で少し途切れることがあります。それでも適用しますか？",
+    "confirm": "今すぐ適用"
+  },
+  "effect": {
+    "restartRequired": "StreamGGの再起動後に反映されます。",
+    "interruptsLive": "変更すると、配信中や録画中の場合は途切れます。"
+  },
+  "general": {
+    "title": "一般",
+    "app": {
+      "title": "アプリ"
+    },
+    "language": "言語",
+    "languages": {
+      "en": "English",
+      "id": "Bahasa Indonesia",
+      "ms": "Bahasa Melayu",
+      "fil": "Filipino",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "pt-BR": "Português (Brasil)",
+      "es": "Español",
+      "ja": "日本語",
+      "ko": "한국어",
+      "zh-Hans": "简体中文",
+      "zh-Hant": "繁體中文",
+      "system": "システムに合わせる"
+    },
+    "theme": "テーマ",
+    "themes": {
+      "dark": "ダーク",
+      "light": "ライト",
+      "system": "システムに合わせる"
+    },
+    "launchAtLogin": {
+      "label": "パソコンの起動時にStreamGGを開く",
+      "help": "パソコンにログインするとStreamGGが起動します。トレイがオンの場合は、ウィンドウを開かずにトレイで待機します。"
+    },
+    "tray": {
+      "label": "ウィンドウを閉じてもトレイで実行し続ける",
+      "help": "StreamGGのアイコンで、待機中、録画中、配信中がわかります。ウィンドウを閉じてもStreamGGはトレイで動作し続けます。終了するにはアイコンのメニューを使います。"
+    },
+    "hideFromCapture": {
+      "label": "StreamGGを画面キャプチャに映さない",
+      "help": "画面キャプチャ、スクリーンショット、画面共有に、StreamGGのウィンドウを除いたデスクトップが映ります。"
+    },
+    "editor": {
+      "title": "エディター"
+    },
+    "snap": "ソースを端や他のソースに吸着",
+    "safeArea": {
+      "label": "セーフエリアのガイドを表示",
+      "help": "エディターにのみ表示され、配信には映りません。"
+    },
+    "studioMode": {
+      "label": "スタジオモード",
+      "help": "プレビューでシーンを編集してから、プログラムに切り替えます。"
+    },
+    "goingLive": {
+      "title": "配信の開始と終了"
+    },
+    "confirmGoLive": "配信を開始する前に確認",
+    "confirmEndStream": "配信を終了する前に確認",
+    "record": {
+      "label": "すべての配信を録画",
+      "help": "配信に合わせて録画を開始、停止します。"
+    },
+    "countdown": {
+      "label": "配信開始前のカウントダウン",
+      "off": "オフ",
+      "seconds": "{count}秒"
+    },
+    "setup": {
+      "title": "セットアップとデータ",
+      "autoSetup": {
+        "label": "自動設定",
+        "help": "最適なエンコーダを探してアップロード速度を測り、出力設定を提案します。",
+        "action": "自動設定を実行"
+      },
+      "collections": {
+        "label": "シーンコレクション",
+        "help": "OBSやStreamlabsからシーンを取り込みます。",
+        "action": "インポート"
+      }
+    },
+    "updates": {
+      "label": "アップデート",
+      "version": "バージョン {version}",
+      "check": "アップデートを確認",
+      "install": "インストールして再起動",
+      "checking": "アップデートを確認中…",
+      "upToDate": "StreamGGは最新です。",
+      "available": "バージョン {version}を利用できます。",
+      "downloading": "バージョン {version}をダウンロード中…",
+      "installing": "バージョン {version}をインストール中…",
+      "progress": "ダウンロードの進行状況",
+      "ready": "バージョン {version}をダウンロードしました。インストールできます。",
+      "blockedWhileLive": "インストールするには配信と録画を停止してください。",
+      "failed": {
+        "check": "アップデートを確認できませんでした。あとでもう一度お試しください。",
+        "download": "ダウンロードに失敗しました。もう一度お試しください。",
+        "signature": "StreamGGの署名がないアップデートのため、インストールしませんでした。",
+        "install": "アップデートをインストールできませんでした。もう一度お試しください。"
+      },
+      "confirm": {
+        "title": "アップデートをインストールしますか？",
+        "body": "必要に応じてバージョン {version}をダウンロードし、インストールして再起動します。シーンと設定はそのままです。"
+      },
+      "channel": {
+        "label": "アップデートチャンネル",
+        "help": "ベータ版は新機能をいち早く使えますが、安定性が低い場合があります。",
+        "stable": "安定版",
+        "beta": "ベータ版"
+      }
+    },
+    "logs": {
+      "label": "ログ",
+      "help": "ログはこのパソコンに保存されます。問題を報告するときに書き出して送ってください。自動で送信されることはありません。",
+      "export": "ログを書き出す",
+      "exporting": "ログを保存中…",
+      "saved": "ログを保存しました。",
+      "failed": "ログを保存できませんでした。"
+    }
+  },
+  "stream": {
+    "title": "配信",
+    "destinations": {
+      "title": "配信先",
+      "services": {
+        "youtube": "YouTube",
+        "twitch": "Twitch",
+        "tiktok": "TikTok LIVE",
+        "facebook": "Facebook",
+        "kick": "Kick",
+        "restream": "Restream",
+        "customRtmp": "カスタムRTMP"
+      },
+      "keySaved": "ストリームキー保存済み",
+      "noKey": "ストリームキーなし",
+      "noServer": "サーバーアドレスなし",
+      "server": "{name}のサーバー",
+      "ingest": {
+        "label": "取り込みサーバー",
+        "primary": "YouTubeのメイン取り込みサーバー",
+        "backup": "YouTubeのバックアップ取り込みサーバー",
+        "primaryRtmp": "YouTubeのメイン取り込みサーバー（旧RTMP）",
+        "backupRtmp": "YouTubeのバックアップ取り込みサーバー（旧RTMP）",
+        "notOffered": "{label}：この配信ではYouTubeから提供されませんでした",
+        "legacy": "旧RTMP"
+      },
+      "key": "{name}のストリームキー",
+      "keyHelp": "OSのキーチェーン（Windowsでは資格情報マネージャー）に保存されます。保存したキーは二度と表示されません。新しいキーを保存すると置き換わります。",
+      "keyReplace": "新しいキーを貼り付けると、保存済みのキーを置き換えます",
+      "serverPlain": "サーバー",
+      "keyPlain": "ストリームキー",
+      "hiddenHint": "このウィンドウがキャプチャされても、配信には表示されません。",
+      "edit": "配信先「{name}」を編集",
+      "editShort": "編集",
+      "done": "完了",
+      "addOther": "Facebook、Kick、Restreamなどのプラットフォームを追加",
+      "showKey": "表示",
+      "hideKey": "隠す",
+      "saveKey": "キーを保存",
+      "clearKey": "キーを削除",
+      "remove": "配信先を削除",
+      "removeTitle": "{name}を削除しますか？",
+      "removeBody": "配信先と、保存済みのストリームキーをこのパソコンから削除します。",
+      "keyStuck": "この配信先のストリームキーを、OSのキーチェーン（Windowsでは資格情報マネージャー）から削除できませんでした。それでも配信先を削除しますか？キーは、そちらで削除するまで残ります。",
+      "removeAnyway": "それでも削除",
+      "addService": "配信先を追加",
+      "add": "追加",
+      "empty": {
+        "title": "配信先はまだありません",
+        "body": "下からプラットフォームを追加し、サーバーとストリームキーを貼り付けると配信できます。"
+      }
+    },
+    "connection": {
+      "title": "接続",
+      "reconnect": {
+        "label": "自動で再接続",
+        "help": "接続が切れると再試行します。"
+      },
+      "lowerBitrate": {
+        "label": "フレームを落とさずビットレートを下げる",
+        "help": "回線が不安定なときに働きます。"
+      },
+      "delay": {
+        "label": "配信の遅延",
+        "help": "キャンバス上のTipGGアラートも含め、すべてがこの時間だけ遅れて視聴者に届きます。配信は開始操作からこの時間が過ぎると始まり、終了直前の同じ長さの映像は送信されません。録画とクリップは遅れません。",
+        "off": "オフ",
+        "seconds": "{count}秒"
+      }
+    },
+    "every": {
+      "title": "すべての配信",
+      "sameTitle": "すべての配信先で同じタイトルとゲームを使う",
+      "tipLink": {
+        "label": "チャットにTipGGリンクを投稿",
+        "help": "TipGGの投げ銭リンクを自分のチャットに投稿します。",
+        "every15Minutes": "15分ごと",
+        "every30Minutes": "30分ごと",
+        "onGoLive": "配信開始時のみ",
+        "never": "投稿しない"
+      },
+      "mergeChat": "すべての配信先のチャットをまとめる"
+    },
+    "platforms": {
+      "title": "プラットフォーム"
+    }
+  },
+  "output": {
+    "title": "出力",
+    "note": "エンコーダの変更で配信が途切れる場合は、事前に確認します。",
+    "streaming": {
+      "title": "配信"
+    },
+    "videoEncoder": {
+      "label": "映像エンコーダ",
+      "help": "ハードウェアを使うと、CPUをゲームに回せます。",
+      "hardwareH264": "ハードウェア · H.264",
+      "hardwareHevc": "ハードウェア · HEVC",
+      "hardwareAv1": "ハードウェア · AV1",
+      "x264": "ソフトウェア · H.264（システム）",
+      "missing": "このパソコンにはありません"
+    },
+    "rateControl": {
+      "label": "レート制御",
+      "cbr": "CBR · 固定",
+      "vbr": "VBR · 可変"
+    },
+    "videoBitrate": "映像ビットレート",
+    "belowYoutube": "{height}p{fps}で{kbps} kbpsを下回ると、YouTube Studioにビットレート不足の警告が出ます。これは最低限の値です。動きの速いゲームをくっきり見せるには、かなり高めの値が必要です。",
+    "keyframe": {
+      "label": "キーフレーム間隔",
+      "seconds": "{count, plural, other {#秒}}",
+      "auto": "自動"
+    },
+    "preset": {
+      "label": "エンコーダプリセット",
+      "quality": "画質優先",
+      "balanced": "バランス",
+      "performance": "パフォーマンス"
+    },
+    "audioBitrate": "音声ビットレート",
+    "recording": {
+      "title": "録画",
+      "folder": "録画の保存先",
+      "format": {
+        "label": "形式",
+        "help": "MKVはクラッシュしてもファイルが残ります。MP4は残りません。"
+      },
+      "quality": {
+        "label": "画質",
+        "sameAsStream": "配信と同じ",
+        "high": "高画質 · サイズ大",
+        "nearLossless": "ほぼ無劣化 · サイズ特大"
+      },
+      "tracks": {
+        "label": "音声トラックを分ける",
+        "help": "マイク、ゲーム、TipGGアラートを別々のトラックに録音するので、アーカイブからアラートだけを消せます。"
+      },
+      "split": {
+        "label": "録画を分割",
+        "help": "キーフレームの位置で新しいファイルに切り替えます。ファイル間で欠ける部分はありません。",
+        "off": "オフ",
+        "minutes": "時間で分割",
+        "gigabytes": "サイズで分割",
+        "everyMinutes": "1ファイルの分数",
+        "everyGigabytes": "1ファイルのGB数"
+      }
+    },
+    "clips": {
+      "title": "クリップ",
+      "buffer": {
+        "label": "リプレイバッファ",
+        "help": "直前の場面をメモリに保持し、「クリップ」をすぐに使えるようにします。"
+      },
+      "length": {
+        "label": "クリップの長さ",
+        "seconds": "{count}秒",
+        "minutes": "{count}分"
+      },
+      "auto": {
+        "label": "高額の投げ銭を自動でクリップ",
+        "help": "TipGGアラートの前後の場面を保存します。ボタン操作は不要です。",
+        "from100000": "Rp100.000以上",
+        "from50000": "Rp50.000以上",
+        "everyTip": "すべての投げ銭",
+        "off": "オフ"
+      },
+      "goals": "Mediashareと目標達成もクリップ",
+      "folder": "クリップのフォルダ",
+      "library": {
+        "label": "あなたのクリップ",
+        "action": "クリップを開く"
+      }
+    }
+  },
+  "audio": {
+    "title": "音声",
+    "devices": {
+      "title": "デバイス",
+      "note": "デスクトップ音声、マイク、2つ目の入力は、すべてのシーンで聞こえ、ミキサーに表示されます。変更は保存すると適用されます。",
+      "default": "既定のデバイス",
+      "off": "オフ",
+      "desktop": "デスクトップ音声",
+      "microphone": "マイク",
+      "second": "2つ目の入力",
+      "monitor": {
+        "label": "モニタリング先",
+        "help": "モニタリング中の音を聴くデバイスです。"
+      }
+    },
+    "microphone": {
+      "title": "マイク",
+      "noise": {
+        "label": "ノイズ抑制",
+        "help": "ファン、キーボード、部屋のハム音を抑えます。"
+      },
+      "ptt": {
+        "label": "プッシュトゥトーク",
+        "help": "キーは<link>ホットキー</link>で設定します。"
+      },
+      "filters": {
+        "label": "フィルタとVSTプラグイン",
+        "help": "EQ、コンプレッサー、ボイスエフェクトを音声ソースごとに設定します。",
+        "action": "音声フィルタを開く"
+      }
+    },
+    "format": {
+      "title": "形式",
+      "sampleRate": "サンプルレート",
+      "channels": {
+        "label": "チャンネル",
+        "stereo": "ステレオ",
+        "mono": "モノラル"
+      }
+    },
+    "tipgg": {
+      "title": "TipGGの音",
+      "alerts": "投げ銭アラート",
+      "mediashare": "Mediashare",
+      "soundboard": "サウンドボード",
+      "duck": "アラートの再生中はゲーム音を下げる",
+      "hear": {
+        "label": "アラートを自分のヘッドホンで聴く",
+        "help": "オフにすると、視聴者にだけ聞こえ、自分には聞こえません。"
+      }
+    },
+    "vst": {
+      "title": "VSTプラグイン",
+      "folders": "プラグインフォルダ",
+      "none": "プラグインフォルダはまだありません。",
+      "remove": "フォルダ{path}を外す",
+      "addLabel": "追加するプラグインフォルダ",
+      "placeholder": "フォルダのフルパス",
+      "add": "フォルダを追加",
+      "scan": "StreamGGの起動時に新しいプラグインを探す",
+      "crash": {
+        "label": "プラグインがクラッシュしても配信を続ける",
+        "help": "そのプラグインをバイパスし、警告を表示します。"
+      }
+    }
+  },
+  "video": {
+    "title": "映像",
+    "fps": "{count} fps",
+    "canvas": {
+      "title": "キャンバス",
+      "size": {
+        "label": "キャンバスサイズ",
+        "help": "シーンを作成するサイズです。"
+      },
+      "output": {
+        "label": "出力サイズ",
+        "help": "視聴者に届くサイズです。"
+      },
+      "fps": "フレームレート",
+      "filter": {
+        "label": "縮小フィルタ",
+        "help": "出力がキャンバスより小さい場合にのみ使います。",
+        "unused": "出力がキャンバスと同じサイズのため、縮小しません。",
+        "lanczos": "ランチョス · 最も鮮明",
+        "bicubic": "バイキュービック",
+        "bilinear": "バイリニア · 最速"
+      }
+    },
+    "preview": {
+      "title": "プレビュー",
+      "pause": {
+        "label": "ウィンドウの最小化中はプレビューを一時停止",
+        "help": "GPUをゲームに回せます。配信に影響はありません。"
+      },
+      "vcam": {
+        "label": "仮想カメラ",
+        "help": "シーンを他のアプリでウェブカメラとして使えます。"
+      }
+    },
+    "vertical": {
+      "title": "縦型キャンバス",
+      "enable": {
+        "label": "9:16版も配信",
+        "help": "TikTok LIVEなど、縦型の配信先向けです。"
+      },
+      "horizontal": "横型 · {size}",
+      "vertical": "縦型 · {size}",
+      "layout": {
+        "label": "縦型レイアウト",
+        "cropHorizontal": "横型シーンを切り抜く",
+        "separateScenes": "縦型シーンを別に作る",
+        "fitBlurred": "全体を収めて背景をぼかす",
+        "splitCamera": "上に画面、下にカメラ"
+      },
+      "camera": {
+        "label": "下のカメラ",
+        "help": "縦型キャンバスの下半分に表示するカメラです。",
+        "none": "カメラなし",
+        "missing": "このコレクションにないカメラ"
+      },
+      "alerts": {
+        "label": "TipGGアラートを切り抜き範囲内に収める",
+        "help": "縦型の視聴者にも見えるように、アラート、目標、チャットを再配置します。"
+      },
+      "fps": "縦型のフレームレート"
+    }
+  },
+  "hotkeys": {
+    "title": "ホットキー",
+    "search": {
+      "label": "ホットキーを検索",
+      "placeholder": "操作またはキーを検索"
+    },
+    "groups": {
+      "stream": "配信",
+      "scenes": "シーンとソース",
+      "tipgg": "TipGG",
+      "when": "ホットキーが働く条件"
+    },
+    "scenesEmpty": "シーンの読み込みが終わると、シーンとソースのホットキーがここに表示されます。",
+    "noEngine": "メディアエンジンが必要ですが、動作していません。",
+    "elsewhere": "別のシーンコレクションのホットキーです。そのコレクションを使用すると、また使えます。",
+    "offAir": "オンエア中のシーンにありません。このソースを表示するシーンがオンエア中の間だけ使えます。",
+    "unknown": {
+      "toggleMute": "チャンネルをミュート／解除",
+      "switchScene": "シーンに切り替え",
+      "toggleSource": "ソースを表示／非表示"
+    },
+    "noMatch": "検索に一致するホットキーはありません。",
+    "notSet": "クリックして設定",
+    "listening": "キーを押してください…",
+    "unsupported": "対応していないキーです",
+    "clear": "{action}のホットキーをクリア",
+    "actions": {
+      "toggleStream": "配信を開始／停止",
+      "toggleRecording": "録画を開始／停止",
+      "togglePauseRecording": "録画を一時停止／再開",
+      "saveClip": "クリップを保存",
+      "takeScreenshot": "スクリーンショットを撮る",
+      "pushToTalk": "プッシュトゥトーク",
+      "toggleMute": "{channel}をミュート／解除",
+      "switchScene": "シーン「{scene}」に切り替え",
+      "toggleSource": "{source}を表示／非表示",
+      "skipAlert": "再生中のアラートをスキップ",
+      "replayLastAlert": "直前のアラートを再生",
+      "toggleAlertsPaused": "アラートを一時停止／再開",
+      "playNextMediashare": "次のMediashareを再生",
+      "skipMediashare": "Mediashareをスキップ",
+      "soundboardPad": "サウンドボードのパッド{pad}"
+    },
+    "whileGameFocused": {
+      "label": "ゲームの操作中も使う",
+      "help": "試合中にAlt+Tabで切り替える必要がありません。"
+    },
+    "ignoreWhileTyping": "チャットの入力中はホットキーを無視",
+    "refused": "次の操作のキーは、すでに別のアプリで使われています：{actions}。別のキーを選んでください。"
+  },
+  "decks": {
+    "title": "コントロールデッキ",
+    "intro": "ボタンを押して配信を操作できます。どのボタンデッキやMIDIコントローラーでも使え、キーに現在の状態を表示できます。",
+    "loading": "コントロールデッキを読み込み中…",
+    "loadError": {
+      "title": "コントロールデッキを読み込めませんでした",
+      "body": "デッキを読み込めませんでした。アプリを閉じて開き直してください。配信に影響はありません。"
+    },
+    "keysCount": "{count, plural, other {キー#個}}",
+    "defaultProfile": "既定",
+    "status": {
+      "connected": "接続済み",
+      "offline": "オフライン"
+    },
+    "yours": {
+      "title": "あなたのデッキ",
+      "add": "デッキを追加",
+      "pair": "スマホやタブレットをペアリング",
+      "remove": "{name}を削除",
+      "empty": {
+        "title": "デッキはまだありません",
+        "body": "ボタンデッキかMIDIコントローラーを追加すると、キーで配信を操作できます。"
+      }
+    },
+    "phone": {
+      "unavailable": "このビルドでは利用できません。"
+    },
+    "how": {
+      "title": "デッキの接続方法",
+      "button": {
+        "title": "ボタンデッキ",
+        "body": "デッキ専用アプリのStreamGGプラグインで接続し、現在の状態に合わせてキーが点灯します。"
+      },
+      "midi": {
+        "title": "MIDIコントローラー",
+        "body": "パッドで操作を実行します。ノブとフェーダーはまだ使えません。"
+      },
+      "phone": {
+        "title": "スマホまたはタブレット",
+        "body": "ローカルネットワークで使うタッチ式のデッキです。"
+      }
+    },
+    "enabled": {
+      "title": "リモート操作",
+      "label": "デッキからのStreamGGの操作を許可",
+      "help": "追加したデッキのみが対象です。オフにすると、すべてのデッキを一度に切断します。",
+      "off": "オフ：オンにするまで、どのデッキからも操作できません。"
+    },
+    "editor": {
+      "title": "{name} · キー",
+      "titleEmpty": "キー",
+      "profile": "プロファイル",
+      "addProfile": "プロファイルを追加",
+      "profileName": "プロファイル名",
+      "saveProfile": "追加",
+      "keys": "キー",
+      "litHelp": "点灯中のキーは、オンエア中のシーン、ミュート中のマイク、進行中の録画など、現在オンの項目を示します。",
+      "offline": "このデッキはオフラインです。キーの設定は保存されており、再接続するとまた使えます。",
+      "disabled": "デッキがオフのため、押しても何も起こりません。「デッキからのStreamGGの操作を許可」をオンにしてください。",
+      "empty": {
+        "title": "デッキが選択されていません",
+        "body": "デッキを追加してキーを設定しましょう。"
+      }
+    },
+    "key": {
+      "empty": "空",
+      "aria": "キー{number}：{label}",
+      "lit": "（点灯中）",
+      "title": "キー{number}",
+      "action": "押したときの操作",
+      "light": "オンの間、キーを点灯",
+      "hold": "1秒間の長押しで実行",
+      "holdHelp": "うっかり触れても実行されません。",
+      "test": "このキーをテスト",
+      "tested": "キーをテストしました。操作を実行しました。",
+      "testOffline": "デッキがオフラインです。",
+      "clear": "このキーをクリア"
+    },
+    "add": {
+      "step1": "ステップ 1/2",
+      "step2": "ステップ 2/2",
+      "title": {
+        "type": "デッキを追加",
+        "streamDeck": "ボタンデッキを追加",
+        "midi": "MIDIコントローラーを追加"
+      },
+      "found": "{count, plural, other {未追加のデッキが#台見つかりました。}}",
+      "none": "未追加のデッキは見つかりませんでした。",
+      "this": "{name}を追加",
+      "scanning": "USBとBluetoothをスキャン中…",
+      "noneTitle": "デッキが見つかりません",
+      "noneCable": "ケーブルを確認するか、別のUSBポートをお試しください。",
+      "noneOtherApps": "デッキを使用している可能性のある他のアプリを閉じて、もう一度スキャンしてください。",
+      "thisShort": "このデッキを追加",
+      "another": "別の種類を選択",
+      "help": {
+        "streamDeck": "一覧にない場合は、Stream DeckアプリにStreamGGプラグインをインストールして、アプリを開いてください。",
+        "midi": "一覧にない場合は、コントローラーを接続してください。"
+      }
+    },
+    "transport": {
+      "streamDeck": {
+        "starting": "ボタンデッキの待ち受けを開始中…",
+        "ready": "ボタンデッキの接続を待っています。",
+        "unavailable": "ボタンデッキが接続するポートを開けませんでした。別のアプリが使用している可能性があります。"
+      },
+      "midi": {
+        "starting": "MIDIコントローラーを検索中…",
+        "ready": "MIDIコントローラーを探しています。",
+        "unavailable": "このパソコンではMIDIを利用できません。"
+      }
+    },
+    "remove": {
+      "title": "{name}を削除しますか？",
+      "body": "プロファイルとキーの設定が削除されます。デッキは再び追加できますが、キーは最初から設定し直すことになります。",
+      "confirm": "デッキを削除"
+    }
+  },
+  "advanced": {
+    "title": "詳細設定",
+    "note": "ほとんどの配信では既定のままで問題ありません。",
+    "performance": {
+      "title": "パフォーマンス",
+      "priority": {
+        "label": "プロセスの優先度",
+        "help": "高くすると、ゲームが重いときも配信が滑らかになります。",
+        "aboveNormal": "通常以上",
+        "normal": "通常",
+        "high": "高"
+      },
+      "widgetAcceleration": {
+        "label": "ウィジェットのハードウェアアクセラレーション",
+        "help": "TipGGウィジェットとブラウザソースで使います。"
+      },
+      "pauseWidgets": "オンエア中でないシーンのウィジェットを一時停止"
+    },
+    "color": {
+      "title": "色",
+      "format": "色形式",
+      "space": "色空間",
+      "range": {
+        "label": "色範囲",
+        "limited": "リミテッド",
+        "full": "フル"
+      }
+    },
+    "network": {
+      "title": "ネットワーク",
+      "label": "配信に使う接続",
+      "default": "既定の接続",
+      "ethernet": "イーサネット",
+      "wifi": "Wi-Fi"
+    },
+    "diagnostics": {
+      "title": "診断",
+      "stats": {
+        "label": "上部バーに統計を表示",
+        "help": "配信中のビットレート、ドロップフレーム、CPUです。"
+      }
+    },
+    "reset": {
+      "title": "リセット",
+      "all": {
+        "label": "すべての設定をリセット",
+        "help": "シーン、ソース、アカウントは残ります。「設定」の内容はすべて既定に戻ります。",
+        "action": "設定をリセット",
+        "confirmTitle": "すべての設定をリセットしますか？",
+        "confirmBody": "ホットキーを含め、すべての設定画面が既定に戻ります。この操作は取り消せません。"
+      },
+      "signOut": {
+        "label": "このデバイスですべてログアウト",
+        "help": "保存済みのストリームキーをすべて削除し、このデバイスのTipGGからログアウトします。配信先とTipGGの残高は残ります。",
+        "action": "全アカウントからログアウト",
+        "none": "ログアウトする対象がありません。保存済みのストリームキーはなく、TipGGにもログインしていません。",
+        "confirmTitle": "このデバイスで{count, plural, other {#件のアカウント}}からログアウトしますか？",
+        "confirmBody": "次に配信を開始する前に、ストリームキーの貼り付けとTipGGへのログインをやり直す必要があります。"
+      }
+    }
+  },
+  "tipgg": {
+    "title": "TipGGとアカウント"
+  },
+  "unavailable": "このビルドでは利用できません"
+}

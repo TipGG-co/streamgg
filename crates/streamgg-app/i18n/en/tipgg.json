@@ -1,0 +1,140 @@
+{
+  "signIn": {
+    "button": "Sign in with TipGG",
+    "waiting": "Starting sign-in…",
+    "waitingHelp": "Getting your code from TipGG.",
+    "unavailable": {
+      "title": "TipGG sign-in is not available in this build",
+      "body": "StreamGG works fully without TipGG. Streaming, recording and your scenes are not affected.",
+      "detail": "Details: {message}"
+    },
+    "error": "Could not start sign-in. {message}",
+    "failure": {
+      "expired": "The code expired. Try again when you are ready.",
+      "failed": "TipGG refused the sign-in or could not be reached. Try again.",
+      "revoked": "StreamGG was signed out on TipGG. Sign in again."
+    },
+    "pairing": {
+      "title": "Sign in with TipGG",
+      "approve": "Approve StreamGG in your browser. Make sure it shows this code:",
+      "waiting": "Waiting for approval…",
+      "page": "Open this page if your browser did not open:",
+      "expires": "The code expires at {time}.",
+      "cancel": "Cancel"
+    },
+    "newAccount": "New to TipGG? You will create a free creator account in your browser, then approve StreamGG.",
+    "tryAgain": "Try again"
+  },
+  "offline": {
+    "title": "TipGG offline",
+    "connecting": "Connecting to TipGG…",
+    "body": "Live tips and TipGG data are paused. Streaming and recording keep working, and StreamGG reconnects on its own.",
+    "unreachable": "TipGG could not be reached. Streaming and recording are not affected."
+  },
+  "connect": {
+    "eyebrow": "STREAMGG × TIPGG",
+    "heading": "Sign in to get tips and TipGG widgets in your scenes.",
+    "body": "Sign in to receive verified tips in StreamGG and use the Overlays library. StreamGG works fully without a TipGG account.",
+    "account": {
+      "title": "TipGG account",
+      "signedOutBody": "You are not signed in. Tips, widgets and the Overlays library need a TipGG account.",
+      "signedInFallback": "Signed in to TipGG",
+      "connected": "Connected",
+      "connecting": "Connecting…",
+      "offline": "TipGG offline",
+      "signOut": "Disconnect",
+      "signOutHelp": "Signing out removes this device's TipGG session. Streaming and recording are not affected.",
+      "confirmTitle": "Disconnect TipGG from StreamGG?",
+      "confirmBody": "Tip alerts, the goal and chat widgets stop updating until TipGG is connected again. The TipGG account and balance stay as they are.",
+      "confirmAction": "Disconnect TipGG"
+    },
+    "can": {
+      "title": "StreamGG can",
+      "widgets": "Read your published widget settings",
+      "tips": "Receive verified tips the moment they clear",
+      "session": "Show the tips received while StreamGG is open"
+    },
+    "cant": {
+      "title": "StreamGG can’t",
+      "payouts": "Request payouts or change payout details",
+      "profile": "Edit your tip page or profile",
+      "payments": "See supporters’ payment details"
+    },
+    "widgets": {
+      "title": "Your TipGG widgets",
+      "kinds": {
+        "tipAlert": "Tip Alert",
+        "recentTips": "Activity Feed",
+        "goal": "Tip Goal",
+        "leaderboard": "Leaderboard",
+        "mediashare": "Alert + Mediashare",
+        "poll": "Poll",
+        "marathon": "Marathon",
+        "spinWheel": "Spin Wheel",
+        "runningText": "Running Text",
+        "liveChat": "Live Chat",
+        "qrCode": "QR Code",
+        "soundboard": "Soundboard"
+      },
+      "loading": "Loading your widgets…",
+      "emptyTitle": "No widgets yet",
+      "emptyBody": "Create widgets in TipGG Stream Studio, then come back here.",
+      "errorTitle": "TipGG could not list your widgets",
+      "errorBody": "Try again in a moment.",
+      "retry": "Try again",
+      "openStudio": "Open TipGG Stream Studio",
+      "addHint": "Add them to a scene with Add source in the Studio."
+    },
+    "liveChat": {
+      "title": "Live Chat",
+      "body": "While you are live, StreamGG reads your YouTube and Twitch chat on this computer and sends it to your TipGG Live Chat widget. Kick chat reaches the widget through TipGG.",
+      "connect": "Connect Live Chat",
+      "connectHelp": "TipGG gives this computer its own chat token. Connecting again later replaces it.",
+      "reconnect": "Connect again",
+      "disconnect": "Disconnect Live Chat",
+      "openIntegrations": "Open TipGG integrations",
+      "loading": "Looking for your Live Chat widget…",
+      "emptyTitle": "No Live Chat widget yet",
+      "emptyBody": "Make a Live Chat widget in TipGG Stream Studio, then connect it here.",
+      "errorTitle": "TipGG could not list your widgets",
+      "errorBody": "Try again in a moment.",
+      "retry": "Try again",
+      "relay": "Sending to TipGG",
+      "relayState": {
+        "off": "Not connected",
+        "waiting": "Starts when you go live",
+        "connecting": "Connecting…",
+        "online": "Sending chat",
+        "offline": "Offline, retrying",
+        "revoked": "Disconnected by TipGG",
+        "replaced": "In use by another app",
+        "notConfigured": "Not available in this build"
+      },
+      "readerState": {
+        "off": "Off",
+        "connecting": "Connecting…",
+        "reading": "Reading chat",
+        "noBroadcast": "Waiting for your live broadcast",
+        "notLinked": "Not linked on TipGG",
+        "relink": "Link again on TipGG",
+        "limited": "Platform limit, retrying",
+        "retrying": "Retrying",
+        "failed": "Stopped"
+      },
+      "help": {
+        "revoked": "TipGG issued a new chat token or revoked this one. Connect again to keep sending chat.",
+        "replaced": "Another app connected to this Live Chat widget. Connecting again here stops the other app.",
+        "link": "Link the platform on TipGG, or link it again so StreamGG may read its chat. Then go live again."
+      }
+    }
+  },
+  "featureUnavailable": {
+    "title": "Not available yet",
+    "body": "This TipGG feature isn't available to StreamGG yet."
+  },
+  "autoAdd": {
+    "added": "Your TipGG tip alert was added to {scene}.",
+    "undo": "Undo",
+    "dismiss": "Dismiss"
+  }
+}

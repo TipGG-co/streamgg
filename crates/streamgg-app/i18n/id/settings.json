@@ -1,0 +1,684 @@
+{
+  "nav": {
+    "label": "Pengaturan"
+  },
+  "autosave": "Perubahan tersimpan otomatis",
+  "invalidNumber": "Masukkan bilangan bulat.",
+  "saved": "Tersimpan",
+  "done": "Tutup pengaturan",
+  "loading": "Memuat pengaturan…",
+  "cancel": "Batal",
+  "loadError": {
+    "title": "Pengaturan tidak bisa dimuat",
+    "body": "StreamGG gagal membaca pengaturan yang tersimpan. Tutup lalu buka lagi aplikasinya. Siaranmu tidak terpengaruh."
+  },
+  "reset": {
+    "button": "Kembalikan ke bawaan",
+    "title": "Kembalikan {section} ke bawaan?",
+    "body": "Semua pengaturan di layar ini kembali ke nilai bawaan. Tindakan ini tidak bisa dibatalkan.",
+    "confirm": "Kembalikan",
+    "live": "Sedang ada siaran atau rekaman. Mengatur ulang pengaturan encoder atau kanvas akan menghentikannya.",
+    "failed": "Gagal mengembalikan: {message}"
+  },
+  "live": {
+    "title": "Ini akan mengganggu siaran yang sedang jalan",
+    "body": "Mengubah ini saat siaran berlangsung akan memulai ulang encoder atau menyambung ulang, dan penonton bisa melihat jeda singkat. Terapkan sekarang?",
+    "confirm": "Terapkan sekarang"
+  },
+  "effect": {
+    "restartRequired": "Berlaku setelah StreamGG dimulai ulang.",
+    "interruptsLive": "Mengganggu siaran atau rekaman yang sedang berjalan."
+  },
+  "general": {
+    "title": "Umum",
+    "app": {
+      "title": "Aplikasi"
+    },
+    "language": "Bahasa",
+    "languages": {
+      "en": "English",
+      "id": "Bahasa Indonesia",
+      "ms": "Bahasa Melayu",
+      "fil": "Filipino",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "pt-BR": "Português (Brasil)",
+      "es": "Español",
+      "ja": "日本語",
+      "ko": "한국어",
+      "zh-Hans": "简体中文",
+      "zh-Hant": "繁體中文",
+      "system": "Ikuti sistem"
+    },
+    "theme": "Tema",
+    "themes": {
+      "dark": "Gelap",
+      "light": "Terang",
+      "system": "Ikuti sistem"
+    },
+    "launchAtLogin": {
+      "label": "Buka StreamGG saat komputer menyala",
+      "help": "StreamGG terbuka saat kamu masuk. Jika tray aktif, StreamGG menunggu di sana tanpa membuka jendela."
+    },
+    "tray": {
+      "label": "Tetap jalan di tray saat jendela ditutup",
+      "help": "Ikon StreamGG menunjukkan apakah kamu sedang diam, merekam, atau live. Menutup jendela membuat StreamGG tetap jalan di sana; keluar lewat menunya."
+    },
+    "hideFromCapture": {
+      "label": "Sembunyikan StreamGG dari tangkapan layar",
+      "help": "Tangkapan layar, screenshot, dan berbagi layar menampilkan desktop tanpa jendela StreamGG."
+    },
+    "editor": {
+      "title": "Editor"
+    },
+    "snap": "Tempel sumber ke tepi dan ke sumber lain",
+    "safeArea": {
+      "label": "Tampilkan panduan area aman",
+      "help": "Hanya di editor. Tidak tampil di siaran."
+    },
+    "studioMode": {
+      "label": "Mode studio",
+      "help": "Atur scene di pratinjau, lalu pindahkan ke program."
+    },
+    "goingLive": {
+      "title": "Saat siaran"
+    },
+    "confirmGoLive": "Tanya sebelum mulai siaran",
+    "confirmEndStream": "Tanya sebelum mengakhiri siaran",
+    "record": {
+      "label": "Rekam setiap siaran",
+      "help": "Rekaman mulai dan berhenti bersama siaran."
+    },
+    "countdown": {
+      "label": "Hitung mundur sebelum siaran",
+      "off": "Mati",
+      "seconds": "{count} detik"
+    },
+    "setup": {
+      "title": "Penyiapan & data",
+      "autoSetup": {
+        "label": "Penyiapan otomatis",
+        "help": "Mencari encoder terbaik dan mengukur kecepatan upload, lalu menyarankan pengaturan output.",
+        "action": "Jalankan penyiapan otomatis"
+      },
+      "collections": {
+        "label": "Koleksi scene",
+        "help": "Bawa scene-mu dari OBS atau Streamlabs.",
+        "action": "Impor"
+      }
+    },
+    "updates": {
+      "label": "Pembaruan",
+      "version": "Versi {version}",
+      "check": "Periksa pembaruan",
+      "install": "Pasang dan mulai ulang",
+      "checking": "Memeriksa pembaruan…",
+      "upToDate": "StreamGG sudah versi terbaru.",
+      "available": "Versi {version} tersedia.",
+      "downloading": "Mengunduh versi {version}…",
+      "installing": "Memasang versi {version}…",
+      "progress": "Progres unduhan",
+      "ready": "Versi {version} sudah diunduh dan siap dipasang.",
+      "blockedWhileLive": "Hentikan streaming dan rekaman untuk memasangnya.",
+      "failed": {
+        "check": "Tidak bisa memeriksa pembaruan. Coba lagi nanti.",
+        "download": "Unduhan gagal. Coba lagi.",
+        "signature": "Pembaruan ini tidak ditandatangani StreamGG, jadi tidak dipasang.",
+        "install": "Pembaruan tidak bisa dipasang. Coba lagi."
+      },
+      "confirm": {
+        "title": "Pasang pembaruan?",
+        "body": "StreamGG mengunduh versi {version} bila perlu, memasangnya, lalu memulai ulang. Scene dan pengaturanmu tetap seperti sekarang."
+      },
+      "channel": {
+        "label": "Kanal pembaruan",
+        "help": "Beta mendapat fitur baru lebih dulu dan bisa kurang stabil.",
+        "stable": "Stabil",
+        "beta": "Beta"
+      }
+    },
+    "logs": {
+      "label": "Log",
+      "help": "StreamGG menyimpan log-nya di komputer ini. Ekspor log untuk dikirim bersama laporan masalah; tidak ada yang diunggah dengan sendirinya.",
+      "export": "Ekspor log",
+      "exporting": "Menyimpan log…",
+      "saved": "Log sudah disimpan.",
+      "failed": "Log tidak bisa disimpan."
+    }
+  },
+  "stream": {
+    "title": "Siaran",
+    "destinations": {
+      "title": "Tujuan siaran",
+      "services": {
+        "youtube": "YouTube",
+        "twitch": "Twitch",
+        "tiktok": "TikTok LIVE",
+        "facebook": "Facebook",
+        "kick": "Kick",
+        "restream": "Restream",
+        "customRtmp": "RTMP kustom"
+      },
+      "keySaved": "Stream key tersimpan",
+      "noKey": "Belum ada stream key",
+      "noServer": "Belum ada alamat server",
+      "server": "Server {name}",
+      "ingest": {
+        "label": "Server ingest",
+        "primary": "Server ingest utama YouTube",
+        "backup": "Server ingest cadangan YouTube",
+        "primaryRtmp": "Server ingest utama YouTube (RTMP lama)",
+        "backupRtmp": "Server ingest cadangan YouTube (RTMP lama)",
+        "notOffered": "{label}: YouTube tidak menyediakannya untuk stream ini",
+        "legacy": "RTMP lama"
+      },
+      "key": "Stream key {name}",
+      "keyHelp": "Disimpan di keychain sistemmu. Key yang tersimpan tidak pernah ditampilkan lagi; menyimpan key baru akan menggantinya.",
+      "keyReplace": "Tempel key baru untuk mengganti yang tersimpan",
+      "serverPlain": "Server",
+      "keyPlain": "Kunci stream",
+      "hiddenHint": "Tetap tersembunyi di stream, bahkan jika jendela ini direkam.",
+      "edit": "Ubah tujuan {name}",
+      "editShort": "Ubah",
+      "done": "Selesai",
+      "addOther": "Tambah Facebook, Kick, Restream, atau platform lain",
+      "showKey": "Tampilkan",
+      "hideKey": "Sembunyikan",
+      "saveKey": "Simpan key",
+      "clearKey": "Hapus key",
+      "remove": "Hapus tujuan",
+      "removeTitle": "Hapus {name}?",
+      "removeBody": "Tujuan beserta stream key-nya dihapus dari komputer ini.",
+      "keyStuck": "Keychain sistem tidak mau menghapus stream key tujuan ini. Tetap hapus tujuannya? Key-nya tetap ada di keychain sampai kamu menghapusnya di sana.",
+      "removeAnyway": "Tetap hapus",
+      "addService": "Tambah tujuan",
+      "add": "Tambah",
+      "empty": {
+        "title": "Belum ada tujuan siaran",
+        "body": "Tambahkan platform di bawah, lalu tempel server dan stream key-nya untuk mulai siaran."
+      }
+    },
+    "connection": {
+      "title": "Koneksi",
+      "reconnect": {
+        "label": "Sambung ulang otomatis",
+        "help": "Mencoba lagi saat koneksi terputus."
+      },
+      "lowerBitrate": {
+        "label": "Turunkan bitrate daripada membuang frame",
+        "help": "Aktif saat koneksimu tersendat."
+      },
+      "delay": {
+        "label": "Jeda siaran",
+        "help": "Penonton melihat semuanya selama ini lebih lambat, termasuk alert TipGG di kanvas. Siaran baru tayang selama itu setelah kamu mulai, dan detik-detik terakhir sebelum kamu mengakhirinya tidak terkirim. Rekaman dan klip tidak dijeda.",
+        "off": "Mati",
+        "seconds": "{count} detik"
+      }
+    },
+    "every": {
+      "title": "Setiap siaran",
+      "sameTitle": "Judul dan game sama di semua tujuan",
+      "tipLink": {
+        "label": "Kirim link TipGG-ku ke chat",
+        "help": "Mengirim link tip TipGG-mu ke chat.",
+        "every15Minutes": "Setiap 15 menit",
+        "every30Minutes": "Setiap 30 menit",
+        "onGoLive": "Hanya saat mulai siaran",
+        "never": "Tidak pernah"
+      },
+      "mergeChat": "Gabungkan chat dari semua tujuan"
+    },
+    "platforms": {
+      "title": "Platform"
+    }
+  },
+  "output": {
+    "title": "Output",
+    "note": "Perubahan encoder akan meminta konfirmasi sebelum mengganggu siaran langsung.",
+    "streaming": {
+      "title": "Siaran"
+    },
+    "videoEncoder": {
+      "label": "Encoder video",
+      "help": "Hardware menjaga CPU tetap lega untuk game.",
+      "hardwareH264": "Hardware · H.264",
+      "hardwareHevc": "Hardware · HEVC",
+      "hardwareAv1": "Hardware · AV1",
+      "x264": "Software · H.264 (sistem)",
+      "missing": "Tidak ditemukan di komputer ini"
+    },
+    "rateControl": {
+      "label": "Kontrol bitrate",
+      "cbr": "CBR · konstan",
+      "vbr": "VBR · variabel"
+    },
+    "videoBitrate": "Bitrate video",
+    "belowYoutube": "Di bawah {kbps} kbps untuk {height}p{fps}, YouTube Studio memberi peringatan bitrate rendah. Itu hanya batas minimum: game yang bergerak cepat butuh jauh di atasnya agar tetap tajam.",
+    "keyframe": {
+      "label": "Interval keyframe",
+      "seconds": "{count} detik",
+      "auto": "Otomatis"
+    },
+    "preset": {
+      "label": "Preset encoder",
+      "quality": "Kualitas",
+      "balanced": "Seimbang",
+      "performance": "Performa"
+    },
+    "audioBitrate": "Bitrate audio",
+    "recording": {
+      "title": "Rekaman",
+      "folder": "Simpan rekaman di",
+      "format": {
+        "label": "Format",
+        "help": "MKV tetap aman kalau aplikasi crash. MP4 tidak."
+      },
+      "quality": {
+        "label": "Kualitas",
+        "sameAsStream": "Sama dengan siaran",
+        "high": "Tinggi · file lebih besar",
+        "nearLossless": "Nyaris tanpa kompresi · file sangat besar"
+      },
+      "tracks": {
+        "label": "Track audio terpisah",
+        "help": "Mic, game, dan alert TipGG masing-masing dapat track sendiri, jadi alert bisa dipotong dari VOD."
+      },
+      "split": {
+        "label": "Bagi rekaman",
+        "help": "Memulai file baru di keyframe. Tidak ada yang hilang di antara file.",
+        "off": "Mati",
+        "minutes": "Menurut waktu",
+        "gigabytes": "Menurut ukuran",
+        "everyMinutes": "Menit per file",
+        "everyGigabytes": "GB per file"
+      }
+    },
+    "clips": {
+      "title": "Klip",
+      "buffer": {
+        "label": "Replay buffer",
+        "help": "Menyimpan momen terakhir di memori supaya \"Klip\" langsung jalan."
+      },
+      "length": {
+        "label": "Panjang klip",
+        "seconds": "{count} detik",
+        "minutes": "{count} menit"
+      },
+      "auto": {
+        "label": "Klip otomatis untuk tip besar",
+        "help": "Menyimpan momen di sekitar alert TipGG. Tanpa tekan tombol.",
+        "from100000": "Rp100.000 ke atas",
+        "from50000": "Rp50.000 ke atas",
+        "everyTip": "Setiap tip",
+        "off": "Mati"
+      },
+      "goals": "Klip juga mediashare dan goal yang tercapai",
+      "folder": "Folder klip",
+      "library": {
+        "label": "Klipmu",
+        "action": "Buka klip"
+      }
+    }
+  },
+  "audio": {
+    "title": "Audio",
+    "devices": {
+      "title": "Perangkat",
+      "note": "Audio desktop, Mikrofon, dan Input kedua terdengar di setiap scene dan tampil di mixer. Perubahan berlaku saat kamu menyimpan.",
+      "default": "Perangkat bawaan",
+      "off": "Mati",
+      "desktop": "Audio desktop",
+      "microphone": "Mikrofon",
+      "second": "Input kedua",
+      "monitor": {
+        "label": "Monitor ke",
+        "help": "Tempat kamu mendengar apa yang dimonitor."
+      }
+    },
+    "microphone": {
+      "title": "Mikrofon",
+      "noise": {
+        "label": "Peredam bising",
+        "help": "Meredam kipas, keyboard, dan dengung ruangan."
+      },
+      "ptt": {
+        "label": "Push-to-talk",
+        "help": "Atur tombolnya di <link>Tombol pintas</link>."
+      },
+      "filters": {
+        "label": "Filter dan plugin VST",
+        "help": "EQ, kompresor, efek suara — per sumber audio.",
+        "action": "Buka filter audio"
+      }
+    },
+    "format": {
+      "title": "Format",
+      "sampleRate": "Sample rate",
+      "channels": {
+        "label": "Kanal",
+        "stereo": "Stereo",
+        "mono": "Mono"
+      }
+    },
+    "tipgg": {
+      "title": "Suara TipGG",
+      "alerts": "Alert tip",
+      "mediashare": "Mediashare",
+      "soundboard": "Soundboard",
+      "duck": "Kecilkan audio game saat alert diputar",
+      "hear": {
+        "label": "Dengar alert di headphone-ku",
+        "help": "Kalau mati, penonton mendengarnya tapi kamu tidak."
+      }
+    },
+    "vst": {
+      "title": "Plugin VST",
+      "folders": "Folder plugin",
+      "none": "Belum ada folder plugin.",
+      "remove": "Hapus folder {path}",
+      "addLabel": "Folder plugin yang ditambahkan",
+      "placeholder": "Path lengkap ke folder",
+      "add": "Tambah folder",
+      "scan": "Cari plugin baru saat StreamGG dimulai",
+      "crash": {
+        "label": "Biarkan siaran tetap jalan kalau plugin crash",
+        "help": "Plugin dilewati dan kamu mendapat peringatan."
+      }
+    }
+  },
+  "video": {
+    "title": "Video",
+    "fps": "{count} fps",
+    "canvas": {
+      "title": "Kanvas",
+      "size": {
+        "label": "Ukuran kanvas",
+        "help": "Ukuran tempat kamu menyusun scene."
+      },
+      "output": {
+        "label": "Ukuran output",
+        "help": "Yang diterima penonton."
+      },
+      "fps": "Frame rate",
+      "filter": {
+        "label": "Filter pengecilan",
+        "help": "Hanya dipakai kalau output lebih kecil dari kanvas.",
+        "unused": "Output sama dengan ukuran kanvas, jadi tidak ada yang dikecilkan.",
+        "lanczos": "Lanczos · paling tajam",
+        "bicubic": "Bicubic",
+        "bilinear": "Bilinear · paling cepat"
+      }
+    },
+    "preview": {
+      "title": "Pratinjau",
+      "pause": {
+        "label": "Jeda pratinjau saat jendela diminimalkan",
+        "help": "Menghemat GPU untuk game. Siaran tidak terpengaruh."
+      },
+      "vcam": {
+        "label": "Kamera virtual",
+        "help": "Pakai scene-mu sebagai webcam di aplikasi lain."
+      }
+    },
+    "vertical": {
+      "title": "Kanvas vertikal",
+      "enable": {
+        "label": "Siarkan juga versi 9:16",
+        "help": "Untuk TikTok LIVE dan tujuan vertikal lainnya."
+      },
+      "horizontal": "Horizontal · {size}",
+      "vertical": "Vertikal · {size}",
+      "layout": {
+        "label": "Tata letak vertikal",
+        "cropHorizontal": "Potong scene horizontalku",
+        "separateScenes": "Buat scene vertikal terpisah",
+        "fitBlurred": "Pas dengan latar buram",
+        "splitCamera": "Layar di atas, kamera di bawah"
+      },
+      "camera": {
+        "label": "Kamera di bawah",
+        "help": "Kamera yang mengisi separuh bawah kanvas vertikal.",
+        "none": "Tanpa kamera",
+        "missing": "Kamera yang tidak ada di koleksi ini"
+      },
+      "alerts": {
+        "label": "Jaga alert TipGG tetap di dalam potongan",
+        "help": "Alert, goal, dan chat ditata ulang supaya penonton vertikal juga melihatnya."
+      },
+      "fps": "Frame rate vertikal"
+    }
+  },
+  "hotkeys": {
+    "title": "Tombol pintas",
+    "search": {
+      "label": "Cari tombol pintas",
+      "placeholder": "Cari aksi atau tombol"
+    },
+    "groups": {
+      "stream": "Siaran",
+      "scenes": "Scene dan sumber",
+      "tipgg": "TipGG",
+      "when": "Kapan tombol pintas aktif"
+    },
+    "scenesEmpty": "Tombol pintas scene dan sumber muncul di sini setelah scene-mu dimuat.",
+    "noEngine": "Butuh mesin media, yang sedang tidak berjalan.",
+    "elsewhere": "Milik koleksi scene lain. Berfungsi lagi saat koleksi itu dipakai.",
+    "offAir": "Tidak ada di scene yang sedang tayang. Berfungsi saat scene yang menampilkan sumber ini sedang tayang.",
+    "unknown": {
+      "toggleMute": "Bisukan atau aktifkan sebuah kanal",
+      "switchScene": "Pindah ke sebuah scene",
+      "toggleSource": "Tampilkan atau sembunyikan sebuah sumber"
+    },
+    "noMatch": "Tidak ada tombol pintas yang cocok.",
+    "notSet": "Klik untuk atur",
+    "listening": "Tekan tombolnya…",
+    "unsupported": "Tombol tidak didukung",
+    "clear": "Hapus tombol pintas {action}",
+    "actions": {
+      "toggleStream": "Mulai atau hentikan siaran",
+      "toggleRecording": "Mulai atau hentikan rekaman",
+      "togglePauseRecording": "Jeda atau lanjutkan rekaman",
+      "saveClip": "Simpan klip",
+      "takeScreenshot": "Ambil tangkapan layar",
+      "pushToTalk": "Push-to-talk",
+      "toggleMute": "Bisukan atau aktifkan {channel}",
+      "switchScene": "Pindah ke scene {scene}",
+      "toggleSource": "Tampilkan atau sembunyikan {source}",
+      "skipAlert": "Lewati alert yang sedang diputar",
+      "replayLastAlert": "Putar ulang alert terakhir",
+      "toggleAlertsPaused": "Jeda atau lanjutkan alert",
+      "playNextMediashare": "Putar mediashare berikutnya",
+      "skipMediashare": "Lewati mediashare",
+      "soundboardPad": "Pad soundboard {pad}"
+    },
+    "whileGameFocused": {
+      "label": "Saat game sedang aktif",
+      "help": "Jadi kamu tidak perlu alt-tab di tengah pertandingan."
+    },
+    "ignoreWhileTyping": "Abaikan tombol pintas saat aku mengetik di chat",
+    "refused": "Aplikasi lain sudah memakai tombol untuk: {actions}. Pilih tombol lain untuk aksi ini."
+  },
+  "decks": {
+    "title": "Deck kontrol",
+    "intro": "Jalankan siaran dari tombol fisik. Deck tombol atau pengontrol MIDI apa pun bisa dipakai, dan tombolnya bisa menampilkan status langsung.",
+    "loading": "Memuat deck kontrol…",
+    "loadError": {
+      "title": "Deck kontrol tidak bisa dimuat",
+      "body": "StreamGG tidak bisa membaca deck-mu. Tutup lalu buka lagi aplikasinya. Siaranmu tidak terpengaruh."
+    },
+    "keysCount": "{count, plural, other {# tombol}}",
+    "defaultProfile": "Bawaan",
+    "status": {
+      "connected": "Tersambung",
+      "offline": "Offline"
+    },
+    "yours": {
+      "title": "Deck-mu",
+      "add": "Tambah deck",
+      "pair": "Pasangkan ponsel atau tablet",
+      "remove": "Hapus {name}",
+      "empty": {
+        "title": "Belum ada deck",
+        "body": "Tambahkan deck tombol atau pengontrol MIDI untuk menjalankan siaran dari tombolnya."
+      }
+    },
+    "phone": {
+      "unavailable": "Belum tersedia di build ini."
+    },
+    "how": {
+      "title": "Cara deck tersambung",
+      "button": {
+        "title": "Deck tombol",
+        "body": "Lewat plugin StreamGG di aplikasi deck itu sendiri, jadi tombol menyala sesuai status langsung."
+      },
+      "midi": {
+        "title": "Pengontrol MIDI",
+        "body": "Pad menjalankan aksi. Knob dan fader belum dipakai."
+      },
+      "phone": {
+        "title": "Ponsel atau tablet",
+        "body": "Deck layar sentuh lewat jaringan lokalmu."
+      }
+    },
+    "enabled": {
+      "title": "Kontrol jarak jauh",
+      "label": "Izinkan deck mengontrol StreamGG",
+      "help": "Hanya deck yang sudah kamu tambahkan. Matikan untuk memutus semua deck sekaligus.",
+      "off": "Mati: tidak ada deck yang bisa melakukan apa pun sampai kamu menyalakannya."
+    },
+    "editor": {
+      "title": "{name} · tombol",
+      "titleEmpty": "Tombol",
+      "profile": "Profil",
+      "addProfile": "Tambah profil",
+      "profileName": "Nama profil",
+      "saveProfile": "Tambah",
+      "keys": "Tombol",
+      "litHelp": "Tombol menyala menunjukkan apa yang aktif sekarang: scene yang tayang, mik yang dibisukan, rekaman yang berjalan.",
+      "offline": "Deck ini sedang offline. Tombolmu tersimpan dan berfungsi lagi saat deck tersambung.",
+      "disabled": "Deck dimatikan, jadi tombol tidak melakukan apa-apa. Nyalakan \"Izinkan deck mengontrol StreamGG\".",
+      "empty": {
+        "title": "Belum ada deck dipilih",
+        "body": "Tambahkan deck untuk mengatur tombolnya."
+      }
+    },
+    "key": {
+      "empty": "Kosong",
+      "aria": "Tombol {number}: {label}",
+      "lit": "(menyala)",
+      "title": "Tombol {number}",
+      "action": "Saat ditekan",
+      "light": "Nyalakan tombol saat aktif",
+      "hold": "Tahan satu detik untuk menjalankan",
+      "holdHelp": "Supaya jari yang terpeleset tidak melakukan apa-apa.",
+      "test": "Tes tombol ini",
+      "tested": "Tombol dites. Aksinya berjalan.",
+      "testOffline": "Deck sedang offline.",
+      "clear": "Kosongkan tombol ini"
+    },
+    "add": {
+      "step1": "Langkah 1 dari 2",
+      "step2": "Langkah 2 dari 2",
+      "title": {
+        "type": "Tambah deck",
+        "streamDeck": "Tambah deck tombol",
+        "midi": "Tambah pengontrol MIDI"
+      },
+      "found": "{count, plural, other {Ditemukan # deck yang belum ditambahkan.}}",
+      "none": "Tidak ada yang ditemukan yang belum ditambahkan.",
+      "this": "Tambah {name}",
+      "scanning": "Memindai USB dan Bluetooth…",
+      "noneTitle": "Deck tidak ditemukan",
+      "noneCable": "Periksa kabelnya, atau coba port USB lain.",
+      "noneOtherApps": "Tutup aplikasi lain yang mungkin memakai deck itu, lalu coba lagi.",
+      "thisShort": "Tambah deck ini",
+      "another": "Pilih jenis lain",
+      "help": {
+        "streamDeck": "Tidak muncul? Pasang plugin StreamGG di aplikasi Stream Deck, lalu buka aplikasinya.",
+        "midi": "Tidak muncul? Colokkan pengontrolnya."
+      }
+    },
+    "transport": {
+      "streamDeck": {
+        "starting": "Mulai mencari deck tombol…",
+        "ready": "Mencari deck tombol.",
+        "unavailable": "StreamGG tidak bisa membuka port tempat deck tombol tersambung. Mungkin aplikasi lain memakainya."
+      },
+      "midi": {
+        "starting": "Mencari pengontrol MIDI…",
+        "ready": "Mencari pengontrol MIDI.",
+        "unavailable": "MIDI tidak tersedia di komputer ini."
+      }
+    },
+    "remove": {
+      "title": "Hapus {name}?",
+      "body": "Profil dan tombolnya ikut terhapus. Kamu bisa menambahkan deck ini lagi, tapi harus mengatur tombolnya dari awal.",
+      "confirm": "Hapus deck"
+    }
+  },
+  "advanced": {
+    "title": "Lanjutan",
+    "note": "Pengaturan bawaan sudah pas untuk kebanyakan siaran.",
+    "performance": {
+      "title": "Performa",
+      "priority": {
+        "label": "Prioritas proses",
+        "help": "Lebih tinggi menjaga siaran tetap mulus saat game berat.",
+        "aboveNormal": "Di atas normal",
+        "normal": "Normal",
+        "high": "Tinggi"
+      },
+      "widgetAcceleration": {
+        "label": "Akselerasi hardware untuk widget",
+        "help": "Dipakai widget TipGG dan browser source."
+      },
+      "pauseWidgets": "Jeda widget di scene yang tidak tayang"
+    },
+    "color": {
+      "title": "Warna",
+      "format": "Format warna",
+      "space": "Ruang warna",
+      "range": {
+        "label": "Rentang warna",
+        "limited": "Terbatas",
+        "full": "Penuh"
+      }
+    },
+    "network": {
+      "title": "Jaringan",
+      "label": "Kirim siaran lewat",
+      "default": "Koneksi bawaan",
+      "ethernet": "Ethernet",
+      "wifi": "Wi-Fi"
+    },
+    "diagnostics": {
+      "title": "Diagnostik",
+      "stats": {
+        "label": "Tampilkan statistik di bar atas",
+        "help": "Bitrate, frame terbuang, dan CPU saat siaran."
+      }
+    },
+    "reset": {
+      "title": "Atur ulang",
+      "all": {
+        "label": "Kembalikan semua pengaturan",
+        "help": "Scene, sumber, dan akun tetap ada. Semua isi Pengaturan kembali ke bawaan.",
+        "action": "Kembalikan pengaturan",
+        "confirmTitle": "Kembalikan semua pengaturan?",
+        "confirmBody": "Semua layar pengaturan kembali ke bawaan, termasuk tombol pintas. Tindakan ini tidak bisa dibatalkan."
+      },
+      "signOut": {
+        "label": "Keluar dari semua akun di perangkat ini",
+        "help": "Menghapus semua stream key yang tersimpan dan keluar dari TipGG di sini. Destinasi dan saldo TipGG-mu tetap.",
+        "action": "Keluar dari semua akun",
+        "none": "Tidak ada yang perlu dikeluarkan: belum ada stream key tersimpan dan TipGG belum masuk.",
+        "confirmTitle": "Keluar dari {count} akun di perangkat ini?",
+        "confirmBody": "Kamu perlu menempelkan stream key dan masuk ke TipGG lagi sebelum siaran."
+      }
+    }
+  },
+  "tipgg": {
+    "title": "TipGG & akun"
+  },
+  "unavailable": "Belum tersedia di build ini"
+}

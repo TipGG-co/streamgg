@@ -1,0 +1,185 @@
+{
+  "welcome": {
+    "title": "ようこそ",
+    "step": "ステップ {current}/{total}",
+    "heading": "配信を始めましょう。",
+    "body": "TipGGにログインすると、投げ銭アラート、目標、チャットを最初の配信前に準備できます。",
+    "continueWithout": "TipGGなしで続ける",
+    "signedIn": "TipGGにログインしています。",
+    "signedInAs": "{handle}としてログインしています。",
+    "continue": "続ける",
+    "steps": {
+      "label": "セットアップの手順",
+      "account": "アカウント",
+      "destination": "配信先",
+      "autoSetup": "自動設定",
+      "layout": "最初のレイアウト",
+      "done": "完了"
+    },
+    "skip": "セットアップをスキップしてスタジオを開く",
+    "saveFailed": "初回セットアップの完了を保存できませんでした。{message}",
+    "preview": {
+      "example": "例",
+      "goal": "新しいマイク貯金",
+      "tip": "新しい投げ銭",
+      "message": "GG、今夜はMythicまで上げよう！",
+      "chat1": "さっきのサベージやばい",
+      "chat2": "さすがです！",
+      "onAir": "オンエア中"
+    }
+  },
+  "autoSetup": {
+    "title": "自動設定",
+    "steps": {
+      "label": "セットアップの手順",
+      "account": "アカウント",
+      "destination": "配信先",
+      "autoSetup": "自動設定",
+      "layout": "最初のレイアウト"
+    },
+    "step": "ステップ 3/4",
+    "again": "もう一度テスト",
+    "manual": "自分で設定（設定を開きます）",
+    "skip": "セットアップをスキップしてスタジオを開く",
+    "back": "戻る",
+    "heading": "自動設定",
+    "detecting": "エンコーダとアップロード速度を確認しています。10秒ほどかかります…",
+    "hardware": "グラフィックボードで配信をエンコードできます。StreamGGはこれを最高画質で使い、CPUはゲームに回します。",
+    "software": "グラフィックボードのエンコーダが見つかりませんでした。パソコンに負担がかからないよう、システムのソフトウェアエンコーダを軽めの設定で使います。",
+    "noEncoder": "このパソコンで動作する映像エンコーダがないため、まだ配信も録画もできません。グラフィックドライバを確認してください。",
+    "failed": "エンコーダを確認できませんでした。{message}",
+    "checks": {
+      "title": "このパソコンにおすすめの設定",
+      "encoder": "エンコーダ",
+      "video": "解像度",
+      "videoValue": "{width}×{height} · {fps} fps",
+      "bitrate": "映像ビットレート",
+      "bitrateValue": "{kbps, number} kbps",
+      "upload": "アップロード速度",
+      "uploadValue": "{mbps, number} Mbps",
+      "uploadUnknown": "未測定",
+      "capPlatform": "回線にはまだ余裕がありますが、{platform}の上限が{kbps, number} kbpsのため、ビットレートはこの値までです。",
+      "capUsual": "回線にはまだ余裕がありますが、配信先が未設定のため、どのプラットフォームでも使える{kbps, number} kbpsにしています。",
+      "capSoftware": "回線にはまだ余裕がありますが、システムのソフトウェアエンコーダで処理できるのは{kbps, number} kbpsまでのため、ビットレートはこの値までです。"
+    },
+    "reason": "アップロード速度は、Cloudflareの公開スピードテストにテストデータを送って測定します。配信がカクつく場合はビットレートを下げてください。すべて設定 › 出力であとから変更できます。",
+    "apply": "適用して続ける",
+    "saveFailed": "設定を保存できませんでした：{message}",
+    "continue": "変更せずに続ける",
+    "uploadFailed": "アップロード速度のテストに接続できなかったため、一般的なビットレートを選びました。",
+    "uploadSlow": "配信するにはアップロード速度がかなり遅めです。最低設定でも配信がカクつくことがあります。"
+  },
+  "platforms": {
+    "title": "配信先",
+    "step": "ステップ 2/4",
+    "heading": "どこで配信しますか？",
+    "body": "プラットフォームはTipGGアカウント経由で連携します。TipGGで連携すると、StreamGGがそれぞれに配信を送ります。複数選ぶと同時に配信できます。",
+    "skip": "プラットフォームなしで続ける",
+    "manual": "サーバーとキーを追加",
+    "skipHeader": "セットアップをスキップしてスタジオを開く",
+    "back": "戻る",
+    "continue": "自動設定へ進む",
+    "loading": "プラットフォームを確認中",
+    "loadError": "プラットフォームを確認できませんでした",
+    "loadErrorBody": "StreamGGを再起動して、もう一度お試しください。この手順をスキップして、設定 › 配信で配信先を追加することもできます。",
+    "summary": {
+      "none": "まだ何も連携していません。このまま進めて、あとから連携できます。",
+      "some": "{count, plural, =1 {1つのプラットフォームで配信します。} other {#つのプラットフォームで同時に配信します。}}"
+    }
+  },
+  "layout": {
+    "title": "最初のレイアウト",
+    "step": "ステップ 4/4",
+    "heading": "最初のレイアウトを選びましょう。",
+    "body": "どれも作成済みのシーンが付いています。移動、名前の変更、削除はあとから自由にできます。",
+    "group": "最初のレイアウト",
+    "selected": "選択中",
+    "scenes": "{count, plural, other {シーン#個}}",
+    "steps": {
+      "label": "セットアップの手順",
+      "account": "アカウント",
+      "destination": "配信先",
+      "autoSetup": "自動設定",
+      "layout": "最初のレイアウト"
+    },
+    "layouts": {
+      "game": {
+        "name": "ゲーム実況",
+        "note": "ゲームを全画面、カメラを隅に配置。MLBBやValorantなどのランク戦に最適です。"
+      },
+      "chat": {
+        "name": "雑談",
+        "note": "カメラを全面に、チャットを横に配置。雑談やリアクション配信に向いています。"
+      },
+      "phone": {
+        "name": "スマホゲーム",
+        "note": "スマホ画面を中央、カメラとウィジェットを両側に配置。モバイルゲーム向けです。"
+      },
+      "blank": {
+        "name": "空のキャンバス",
+        "note": "空のシーンが1つだけ。すべて自分で作ります。"
+      },
+      "import": {
+        "name": "今の環境をインポート",
+        "note": "OBSやStreamlabsのシーン、ソース、音声フィルタを取り込みます。"
+      }
+    },
+    "boxes": {
+      "game": "ゲーム",
+      "cam": "カメラ",
+      "camera": "カメラ",
+      "phone": "スマホ",
+      "alert": "アラート",
+      "goal": "目標",
+      "chat": "チャット",
+      "import": "OBS · Streamlabs"
+    },
+    "names": {
+      "starting": "まもなく開始",
+      "brb": "休憩中",
+      "ending": "エンディング",
+      "cameraOnly": "カメラのみ",
+      "gameplay": "ゲーム実況",
+      "chatting": "雑談",
+      "phoneGame": "スマホゲーム",
+      "scene": "シーン",
+      "game": "ゲーム",
+      "camera": "カメラ",
+      "phoneScreen": "スマホ画面"
+    },
+    "widgets": {
+      "title": "自動で配置するTipGGウィジェット",
+      "alert": {
+        "name": "投げ銭アラート",
+        "note": "投げ銭が届くと表示されます"
+      },
+      "goal": {
+        "name": "投げ銭目標",
+        "note": "目標と達成状況"
+      },
+      "chat": {
+        "name": "ライブチャット",
+        "note": "全プラットフォームを1か所に表示"
+      },
+      "ticker": {
+        "name": "最近の投げ銭",
+        "note": "画面下部の帯"
+      },
+      "signedOut": "TipGGにログインすると、ウィジェットが自動で配置されます。ログインするまではスキップされます。",
+      "loading": "TipGGウィジェットを確認中…",
+      "failed": "TipGGに接続できず、ウィジェットを読み込めなかったためスキップします。あとから「ソースを追加」で追加できます。",
+      "help": "チェックしたウィジェットは、メインのシーンにそのままのサイズで配置されます。あとから移動や削除ができます。",
+      "notLinked": "オーバーレイリンクがありません。TipGG Stream Studioで作成してください",
+      "noAlert": "オーバーレイリンクのある投げ銭アラートがまだありません。TipGG Stream Studioで作成して戻ると、ここに表示されます。",
+      "openStudio": "TipGG Stream Studioを開く"
+    },
+    "summary": "{layout}：{scenes}、{widgets, plural, =0 {TipGGウィジェットなし} other {TipGGウィジェット#個}}。いつでも始められます。",
+    "back": "戻る",
+    "open": "スタジオを開く",
+    "building": "シーンを作成中…",
+    "failed": "レイアウトを作成できませんでした。{message}",
+    "skip": "セットアップをスキップしてスタジオを開く",
+    "import": "今の環境をインポート",
+    "importSummary": "次に、取り込むOBSまたはStreamlabsのシーンコレクションを選びます。"
+  }
+}

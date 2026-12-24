@@ -1,0 +1,33 @@
+{
+  "control": {
+    "title": "Control de propinas",
+    "signedOutTitle": "Inicia sesión para ver tus propinas",
+    "signedOutBody": "Las propinas de TipGG aparecen aquí mientras transmites. Puedes seguir transmitiendo sin iniciar sesión.",
+    "totals": {
+      "title": "Propinas de esta sesión",
+      "count": "{count, plural, =1 {# propina} other {# propinas}}",
+      "none": "Aún no recibes nada",
+      "capped": "Los totales solo incluyen las últimas {max} propinas."
+    },
+    "list": {
+      "title": "Propinas entrantes",
+      "label": "Propinas entrantes, las más nuevas primero",
+      "emptyTitle": "Aún no hay propinas",
+      "emptyOnline": "Las propinas nuevas aparecen aquí en cuanto TipGG las confirma.",
+      "emptyOffline": "Las propinas aparecen aquí cuando StreamGG se conecta a TipGG.",
+      "anonymous": "Anónimo",
+      "announce": "Nueva propina de {name}: {amount}"
+    },
+    "media": {
+      "title": "Mediashare"
+    },
+    "controls": {
+      "title": "Controles de alertas",
+      "pause": "Pausar todas las alertas",
+      "replay": "Repetir la última alerta",
+      "skip": "Saltar la alerta actual",
+      "skipVideo": "Saltar el video de Mediashare",
+      "disabled": "Aún no disponible: TipGG todavía no permite que StreamGG repita, salte o pause alertas ni controle Mediashare."
+    }
+  }
+}

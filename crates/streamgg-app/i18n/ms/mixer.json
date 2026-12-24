@@ -1,0 +1,92 @@
+{
+  "meter": {
+    "idle": "diam"
+  },
+  "compact": {
+    "title": "Mixer",
+    "loading": "Memuatkan mixer",
+    "emptyTitle": "Belum ada sumber audio",
+    "emptyBody": "Tambah mikrofon atau audio desktop untuk melihatnya di sini.",
+    "emptyAction": "Tambah sumber audio",
+    "muted": "SENYAP",
+    "monitored": "Dipantau dalam fon kepala"
+  },
+  "expanded": {
+    "title": "Mixer",
+    "emptyTitle": "Belum ada sumber audio",
+    "emptyBody": "Tambah mikrofon, audio desktop atau bunyi aplikasi untuk mengadunnya.",
+    "add": "Tambah sumber audio",
+    "count": "{count} saluran",
+    "volume": "Kelantangan {name} (dB)",
+    "mute": "Senyapkan {name}",
+    "monitoring": {
+      "label": "Pemantauan",
+      "off": "Pemantauan mati",
+      "monitorOnly": "Fon kepala sahaja",
+      "monitorAndOutput": "Fon kepala dan stream"
+    },
+    "editFilters": "Edit penapis {name}",
+    "noFilters": "Tiada penapis",
+    "filterCount": "{count} penapis",
+    "streamMix": "Adunan stream",
+    "streamMixNote": "Yang didengar penonton",
+    "muteShort": "M",
+    "monitorToggle": "Pantau {name}",
+    "streamMixSides": "L · R",
+    "streamMixListen": "Dengar",
+    "streamMixListenLabel": "Dengar adunan stream pada output pemantauan",
+    "streamMixMonitorNote": "Anda mendengar apa yang didengar penonton. Pemantauan saluran dijeda.",
+    "streamMixEchoWarning": "Audio desktop merakam apa yang dimainkan pembesar suara anda. Dengar dengan fon kepala yang tidak ditangkap audio desktop, jika tidak penonton akan mendengar gema.",
+    "detail": {
+      "filters": "Penapis",
+      "editFilters": "Edit penapis",
+      "rename": "Namakan semula",
+      "renameLabel": "Nama {name}",
+      "renameSave": "Simpan nama",
+      "renameCancel": "Batal",
+      "hide": "Sembunyikan daripada mixer",
+      "syncOffset": "Ofset segerak (ms)",
+      "syncOffsetHint": "Dari -950 hingga 20000. Melebihi 0 menahan saluran ini; di bawah 0 memainkannya lebih awal dengan menahan semua saluran lain.",
+      "balance": "Imbangan L / R",
+      "balanceCentre": "Tengah",
+      "balanceLeft": "L {percent} %",
+      "balanceRight": "R {percent} %",
+      "mono": "Gabung ke mono",
+      "tracks": "Trek rakaman"
+    },
+    "groups": {
+      "label": "Kumpulan saluran",
+      "all": "Semua",
+      "voice": "Suara",
+      "game": "Game & media",
+      "tipgg": "TipGG"
+    },
+    "showHidden": "Tunjuk yang tersembunyi ({count})",
+    "hideHidden": "Sembunyikan ({count})"
+  },
+  "filters": {
+    "title": "Penapis audio",
+    "mixer": "Mixer",
+    "back": "Kembali ke studio",
+    "emptyTitle": "Belum ada sumber audio",
+    "emptyBody": "Tambah sumber yang ada bunyi untuk memberinya penapis.",
+    "add": "Tambah sumber audio",
+    "input": "Input",
+    "close": "Kembali ke mixer",
+    "chain": "Rantaian penapis"
+  },
+  "hidden": {
+    "count": "{count} saluran disembunyikan",
+    "show": "Tunjuk saluran tersembunyi",
+    "hide": "Sembunyikan senarai",
+    "unhide": "Tunjuk {name} dalam mixer"
+  },
+  "close": "Tutup mixer",
+  "fader": {
+    "silent": "Senyap (−∞ dB)",
+    "hint": "Seret, tatal atau guna kekunci anak panah (Shift untuk 0.1 dB). Dwiklik menetapkan semula ke 0 dB.",
+    "edit": "Kelantangan {name}: {value}. Taip nilai",
+    "entry": "Kelantangan {name} dalam dB",
+    "invalid": "Masukkan nombor dari −60 hingga +12 dB, atau −inf untuk senyap."
+  }
+}

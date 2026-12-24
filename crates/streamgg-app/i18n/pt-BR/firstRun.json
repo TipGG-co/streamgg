@@ -1,0 +1,185 @@
+{
+  "welcome": {
+    "title": "Boas-vindas",
+    "step": "Etapa {current} de {total}",
+    "heading": "Vamos colocar você ao vivo.",
+    "body": "Entre com o TipGG e seus alertas de gorjeta, sua meta e seu chat ficam prontos antes da primeira live.",
+    "continueWithout": "Continuar sem o TipGG",
+    "signedIn": "Você entrou no TipGG.",
+    "signedInAs": "Você entrou como {handle}.",
+    "continue": "Continuar",
+    "steps": {
+      "label": "Etapas da configuração",
+      "account": "Conta",
+      "destination": "Onde você faz live",
+      "autoSetup": "Configuração automática",
+      "layout": "Layout inicial",
+      "done": "concluída"
+    },
+    "skip": "Pular configuração e abrir o estúdio",
+    "saveFailed": "Não foi possível salvar que a configuração inicial terminou. {message}",
+    "preview": {
+      "example": "Exemplo",
+      "goal": "Microfone novo",
+      "tip": "NOVA GORJETA",
+      "message": "GG demais, hoje sai o Mítico!",
+      "chat1": "que savage insano",
+      "chat2": "joga muito!",
+      "onAir": "NO AR"
+    }
+  },
+  "autoSetup": {
+    "title": "Configuração automática",
+    "steps": {
+      "label": "Etapas da configuração",
+      "account": "Conta",
+      "destination": "Onde você faz live",
+      "autoSetup": "Configuração automática",
+      "layout": "Layout inicial"
+    },
+    "step": "Etapa 3 de 4",
+    "again": "Testar de novo",
+    "manual": "Definir por conta própria (abre os Ajustes)",
+    "skip": "Pular configuração e abrir o estúdio",
+    "back": "Voltar",
+    "heading": "Configuração automática",
+    "detecting": "Verificando seu codificador e a velocidade de upload. Isso leva cerca de 10 segundos…",
+    "hardware": "Sua placa de vídeo consegue codificar a live, então o StreamGG a usa com qualidade total e a CPU fica para os seus jogos.",
+    "software": "Nenhum codificador de placa de vídeo foi encontrado. O StreamGG vai usar o codificador por software do sistema em um ajuste mais leve para o computador dar conta.",
+    "noEncoder": "Nenhum codificador de vídeo funciona neste computador, então o StreamGG ainda não pode transmitir nem gravar. Verifique os drivers da placa de vídeo.",
+    "failed": "A configuração automática não conseguiu verificar seu codificador. {message}",
+    "checks": {
+      "title": "Recomendado para este computador",
+      "encoder": "Codificador",
+      "video": "Resolução",
+      "videoValue": "{width}×{height} · {fps} fps",
+      "bitrate": "Bitrate do vídeo",
+      "bitrateValue": "{kbps, number} kbps",
+      "upload": "Velocidade de upload",
+      "uploadValue": "{mbps, number} Mbps",
+      "uploadUnknown": "Não medida",
+      "capPlatform": "Seu upload aguentaria mais, mas {platform} aceita no máximo {kbps, number} kbps, então o bitrate para aí.",
+      "capUsual": "Seu upload aguentaria mais, mas ainda não há destino configurado, então o bitrate fica em {kbps, number} kbps, que toda plataforma aceita.",
+      "capSoftware": "Seu upload aguentaria mais, mas o codificador por software do sistema dá conta de no máximo {kbps, number} kbps, então o bitrate para aí."
+    },
+    "reason": "A velocidade de upload é medida enviando dados de teste ao teste de velocidade público da Cloudflare. Se a live travar, diminua o bitrate. Tudo pode ser mudado depois em Ajustes › Saída.",
+    "apply": "Aplicar e continuar",
+    "saveFailed": "Não foi possível salvar os ajustes: {message}",
+    "continue": "Continuar sem alterações",
+    "uploadFailed": "Não foi possível acessar o teste de velocidade de upload, então foi escolhido um bitrate comum.",
+    "uploadSlow": "Seu upload é muito lento para fazer live. Ela pode travar mesmo no ajuste mais baixo."
+  },
+  "platforms": {
+    "title": "Onde você faz live",
+    "step": "Etapa 2 de 4",
+    "heading": "Onde você faz live?",
+    "body": "As plataformas vêm da sua conta do TipGG. Conecte-as lá e o StreamGG envia sua live para cada uma. Escolha mais de uma para ficar ao vivo em todas ao mesmo tempo.",
+    "skip": "Continuar sem plataforma",
+    "manual": "Adicionar servidor e chave",
+    "skipHeader": "Pular configuração e abrir o estúdio",
+    "back": "Voltar",
+    "continue": "Ir para a configuração automática",
+    "loading": "Verificando suas plataformas",
+    "loadError": "Não foi possível verificar suas plataformas",
+    "loadErrorBody": "Reinicie o StreamGG e tente de novo. Você ainda pode pular esta etapa e adicionar um destino em Ajustes › Transmissão.",
+    "summary": {
+      "none": "Nada conectado ainda. Você pode continuar e conectar depois.",
+      "some": "{count, plural, =1 {Live em # plataforma.} other {Live em # plataformas ao mesmo tempo.}}"
+    }
+  },
+  "layout": {
+    "title": "Layout inicial",
+    "step": "Etapa 4 de 4",
+    "heading": "Escolha um layout inicial.",
+    "body": "Cada um já vem com cenas prontas. Tudo pode ser movido, renomeado ou removido depois.",
+    "group": "Layout inicial",
+    "selected": "Selecionado",
+    "scenes": "{count, plural, =1 {# cena} other {# cenas}}",
+    "steps": {
+      "label": "Etapas da configuração",
+      "account": "Conta",
+      "destination": "Onde você faz live",
+      "autoSetup": "Configuração automática",
+      "layout": "Layout inicial"
+    },
+    "layouts": {
+      "game": {
+        "name": "Gameplay",
+        "note": "Jogo em tela cheia, câmera no canto. Ideal para MLBB, Valorant e outras noites de ranqueada."
+      },
+      "chat": {
+        "name": "Só na conversa",
+        "note": "Câmera em tela cheia com o chat ao seu lado. Bom para lives de conversa e reacts."
+      },
+      "phone": {
+        "name": "Jogo de celular",
+        "note": "Tela do celular no meio, câmera e widgets nas laterais. Feito para jogos mobile."
+      },
+      "blank": {
+        "name": "Canvas vazio",
+        "note": "Uma cena vazia. Monte tudo do seu jeito."
+      },
+      "import": {
+        "name": "Importar meu setup",
+        "note": "Traga suas cenas, fontes e filtros de áudio do OBS ou do Streamlabs."
+      }
+    },
+    "boxes": {
+      "game": "Jogo",
+      "cam": "Cam",
+      "camera": "Câmera",
+      "phone": "Celular",
+      "alert": "Alerta",
+      "goal": "Meta",
+      "chat": "Chat",
+      "import": "OBS · Streamlabs"
+    },
+    "names": {
+      "starting": "Já vai começar",
+      "brb": "Já volto",
+      "ending": "Encerramento",
+      "cameraOnly": "Só câmera",
+      "gameplay": "Gameplay",
+      "chatting": "Só na conversa",
+      "phoneGame": "Jogo de celular",
+      "scene": "Cena",
+      "game": "Jogo",
+      "camera": "Câmera",
+      "phoneScreen": "Tela do celular"
+    },
+    "widgets": {
+      "title": "Widgets do TipGG para adicionar",
+      "alert": {
+        "name": "Tip Alert",
+        "note": "Aparece quando chega uma gorjeta"
+      },
+      "goal": {
+        "name": "Tip Goal",
+        "note": "Sua meta e quanto dela já foi atingido"
+      },
+      "chat": {
+        "name": "Live Chat",
+        "note": "Todas as plataformas em uma caixa"
+      },
+      "ticker": {
+        "name": "Gorjetas recentes",
+        "note": "Uma faixa na parte de baixo"
+      },
+      "signedOut": "Entre com o TipGG para que os widgets sejam adicionados. Até lá, eles ficam de fora.",
+      "loading": "Verificando seus widgets do TipGG…",
+      "failed": "Não foi possível acessar o TipGG para ler seus widgets, então eles ficaram de fora. Adicione depois em Adicionar fonte.",
+      "help": "Os widgets marcados vão para a cena principal no tamanho original. Você pode mover ou remover depois.",
+      "notLinked": "Ainda sem link de overlay: crie um no TipGG Stream Studio",
+      "noAlert": "Nenhum alerta de gorjeta com link de overlay ainda. Crie um no TipGG Stream Studio; ele aparece aqui quando você voltar.",
+      "openStudio": "Abrir TipGG Stream Studio"
+    },
+    "summary": "{layout}: {scenes} com {widgets, plural, =0 {nenhum widget do TipGG} =1 {# widget do TipGG} other {# widgets do TipGG}}. Tudo pronto quando você quiser.",
+    "back": "Voltar",
+    "open": "Abrir o estúdio",
+    "building": "Montando suas cenas…",
+    "failed": "Não foi possível montar o layout. {message}",
+    "skip": "Pular configuração e abrir o estúdio",
+    "import": "Importar meu setup",
+    "importSummary": "Em seguida, escolha a coleção de cenas do OBS ou do Streamlabs que quer trazer."
+  }
+}

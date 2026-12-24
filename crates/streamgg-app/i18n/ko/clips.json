@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "label": "라이브러리",
+    "clips": "클립",
+    "recordings": "녹화"
+  },
+  "search": {
+    "label": "이름으로 검색",
+    "placeholder": "이름으로 검색",
+    "scope": "라이브러리 전체에서 검색해요."
+  },
+  "common": {
+    "loading": "라이브러리 불러오는 중",
+    "dismiss": "닫기",
+    "showMore": "더 보기",
+    "showing": "{total}개 중 {shown}개 표시",
+    "noMatch": {
+      "title": "검색 결과 없음",
+      "body": "이름에 “{query}” 검색어가 들어간 클립이나 녹화가 없어요. 검색어를 지워 보세요."
+    },
+    "loadError": {
+      "title": "라이브러리를 읽지 못했어요",
+      "retry": "다시 시도"
+    },
+    "fileFacts": {
+      "size": "크기",
+      "created": "저장일",
+      "path": "파일"
+    },
+    "sizeUnknown": "크기 알 수 없음",
+    "dateUnknown": "날짜 알 수 없음",
+    "moreFailed": "더 불러오지 못했어요: {message}",
+    "retry": "다시 시도"
+  },
+  "library": {
+    "title": "클립",
+    "clip": "클립 저장",
+    "clipWithKey": "클립 저장 ({key})",
+    "saving": "저장 중…",
+    "saved": "클립을 저장했어요: {path}",
+    "clipError": {
+      "title": "클립이 저장되지 않음",
+      "mediaBackend": "리플레이 버퍼에는 미디어 엔진이 필요해서 클립을 저장하지 못했어요.",
+      "other": "{message}"
+    },
+    "empty": {
+      "title": "아직 클립이 없어요",
+      "bodyWithKey": "클립 저장 버튼이나 {key} 키를 누르면 방송의 방금 전 순간이 저장돼요.",
+      "body": "클립 저장 버튼을 누르면 방송의 방금 전 순간이 저장돼요."
+    },
+    "card": {
+      "thumbnail": "미리보기 불러오는 중…",
+      "open": "이름 변경 및 세부 정보",
+      "delete": "클립 {name} 삭제"
+    }
+  },
+  "recordings": {
+    "title": "녹화",
+    "empty": {
+      "title": "아직 녹화가 없어요",
+      "body": "방송을 녹화하면 여기에 표시돼요. 방송 시작 화면이나 녹화 단축키로 녹화를 시작하세요."
+    },
+    "columns": {
+      "name": "이름",
+      "saved": "저장일",
+      "size": "크기",
+      "actions": "작업"
+    },
+    "makeClip": "클립 만들기",
+    "delete": "녹화 {name} 삭제",
+    "settings": "녹화 설정 열기",
+    "footer": "모든 녹화는 설정에서 지정한 위치에 저장돼요.",
+    "keep": {
+      "label": "녹화 보관",
+      "forever": "직접 삭제할 때까지"
+    },
+    "drive": {
+      "title": "녹화 드라이브",
+      "unavailable": "남은 공간과 보관 기간 설정은 아직 사용할 수 없어요."
+    },
+    "deleteLabel": "삭제"
+  },
+  "delete": {
+    "clipTitle": "이 클립을 삭제할까요?",
+    "recordingTitle": "이 녹화를 삭제할까요?",
+    "body": "“{name}” 항목이 라이브러리에서 제거되고 디스크에서 파일이 삭제돼요: {path}. 이 작업은 되돌릴 수 없어요.",
+    "confirm": "영구 삭제",
+    "cancel": "보관",
+    "failed": "“{name}” 항목이 삭제되지 않았어요: {message}"
+  },
+  "editor": {
+    "title": "자르기 및 내보내기",
+    "back": "모든 클립 보기",
+    "empty": {
+      "title": "열린 클립이 없어요",
+      "body": "라이브러리의 클립이나 녹화를 선택하면 여기에서 열려요.",
+      "action": "클립으로 이동"
+    },
+    "unavailable": "이 빌드에서는 아직 화면 비율을 바꿀 수 없어요. 내보내면 녹화된 화면과 소리가 그대로 유지돼요.",
+    "name": {
+      "label": "제목",
+      "error": "제목을 저장하지 못했어요: {message}"
+    },
+    "trim": {
+      "label": "자르기",
+      "play": "클립 재생",
+      "start": "여기를 시작점으로",
+      "end": "여기를 끝점으로",
+      "pause": "일시정지",
+      "scrub": "재생 위치",
+      "position": "{at} / {length}",
+      "range": "{start} ~ {end} ({length})"
+    },
+    "shape": {
+      "label": "화면 비율",
+      "wide": "16:9",
+      "vertical": "9:16",
+      "square": "1:1"
+    },
+    "layout": {
+      "label": "세로 레이아웃"
+    },
+    "sound": {
+      "label": "이 클립의 소리",
+      "mic": "마이크",
+      "game": "게임",
+      "alerts": "후원 알림",
+      "music": "음악"
+    },
+    "quality": {
+      "label": "품질"
+    },
+    "export": "클립 내보내기",
+    "previewLoading": "화면 불러오는 중…",
+    "previewNote": "미리보기는 재생 위치의 정지 화면이에요. 재생 중에는 1초에 약 4장이 표시되고 소리는 나지 않아요. 내보낸 파일에는 모든 프레임과 소리가 담겨요.",
+    "previewError": {
+      "missing": "파일이 더 이상 없어요: {path}. 이동되었거나 삭제됐어요. 다른 클립을 여세요.",
+      "noVideo": "이 파일에는 표시할 화면이 없어요. 그래도 자르고 내보낼 수 있어요.",
+      "failed": "이 파일에서 화면을 읽지 못했어요. 파일이 중간에 잘렸거나, 이 빌드에서 디코딩할 수 없는 비디오 형식일 수 있어요."
+    },
+    "exporting": "내보내는 중…",
+    "exported": "새 클립으로 저장됨: {path}",
+    "exportError": "클립을 내보내지 못했어요: {message}"
+  }
+}

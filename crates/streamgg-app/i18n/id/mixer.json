@@ -1,0 +1,92 @@
+{
+  "meter": {
+    "idle": "diam"
+  },
+  "compact": {
+    "title": "Mixer",
+    "loading": "Memuat mixer",
+    "emptyTitle": "Belum ada sumber audio",
+    "emptyBody": "Tambahkan mikrofon atau audio desktop agar tampil di sini.",
+    "emptyAction": "Tambah sumber audio",
+    "muted": "BISU",
+    "monitored": "Didengar di headphone"
+  },
+  "expanded": {
+    "title": "Mixer",
+    "emptyTitle": "Belum ada sumber audio",
+    "emptyBody": "Tambahkan mikrofon, audio desktop, atau suara sebuah aplikasi untuk dicampur.",
+    "add": "Tambah sumber audio",
+    "count": "{count, plural, other {# kanal}}",
+    "volume": "Volume {name} (dB)",
+    "mute": "Bisukan {name}",
+    "monitoring": {
+      "label": "Monitor",
+      "off": "Monitor mati",
+      "monitorOnly": "Hanya headphone",
+      "monitorAndOutput": "Headphone dan siaran"
+    },
+    "editFilters": "Ubah filter {name}",
+    "noFilters": "Tanpa filter",
+    "filterCount": "{count, plural, other {# filter}}",
+    "streamMix": "Campuran siaran",
+    "streamMixNote": "Yang didengar penonton",
+    "muteShort": "B",
+    "monitorToggle": "Monitor {name}",
+    "streamMixSides": "K · R",
+    "streamMixListen": "Dengarkan",
+    "streamMixListenLabel": "Dengarkan campuran siaran di output monitor",
+    "streamMixMonitorNote": "Kamu mendengar yang didengar penonton. Monitor kanal dijeda.",
+    "streamMixEchoWarning": "Audio desktop merekam yang diputar speaker. Dengarkan di headphone yang tidak ditangkap audio desktop, atau penonton mendengar gema.",
+    "detail": {
+      "filters": "Filter",
+      "editFilters": "Ubah filter",
+      "rename": "Ganti nama",
+      "renameLabel": "Nama {name}",
+      "renameSave": "Simpan nama",
+      "renameCancel": "Batal",
+      "hide": "Sembunyikan dari mixer",
+      "syncOffset": "Offset sinkron (ms)",
+      "syncOffsetHint": "Dari -950 sampai 20000. Di atas 0 menahan saluran ini; di bawah 0 memutarnya lebih awal dengan menahan semua saluran lain.",
+      "balance": "Balans L / R",
+      "balanceCentre": "Tengah",
+      "balanceLeft": "L {percent} %",
+      "balanceRight": "R {percent} %",
+      "mono": "Gabung ke mono",
+      "tracks": "Track rekaman"
+    },
+    "groups": {
+      "label": "Grup kanal",
+      "all": "Semua",
+      "voice": "Suara",
+      "game": "Game & media",
+      "tipgg": "TipGG"
+    },
+    "showHidden": "Tampilkan tersembunyi ({count})",
+    "hideHidden": "Sembunyikan ({count})"
+  },
+  "filters": {
+    "title": "Filter audio",
+    "mixer": "Mixer",
+    "back": "Kembali ke studio",
+    "emptyTitle": "Belum ada sumber audio",
+    "emptyBody": "Tambahkan sumber bersuara untuk memberinya filter.",
+    "add": "Tambah sumber audio",
+    "input": "Input",
+    "close": "Kembali ke mixer",
+    "chain": "Rantai filter"
+  },
+  "hidden": {
+    "count": "{count, plural, other {# kanal disembunyikan}}",
+    "show": "Tampilkan kanal tersembunyi",
+    "hide": "Sembunyikan daftar",
+    "unhide": "Tampilkan {name} di mixer"
+  },
+  "close": "Tutup mixer",
+  "fader": {
+    "silent": "Senyap (−∞ dB)",
+    "hint": "Geser, scroll, atau pakai tombol panah (Shift untuk 0,1 dB). Klik dua kali untuk kembali ke 0 dB.",
+    "edit": "Volume {name}: {value}. Ketik nilainya",
+    "entry": "Volume {name} dalam dB",
+    "invalid": "Ketik angka dari −60 sampai +12 dB, atau −inf untuk senyap."
+  }
+}

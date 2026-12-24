@@ -1,0 +1,46 @@
+{
+  "library": {
+    "title": "Overlays",
+    "subtitle": "Overlay packs from TipGG. Packs you own show as Owned.",
+    "filters": {
+      "label": "Pack type",
+      "all": "All",
+      "full": "Full templates",
+      "widget": "Single overlays"
+    },
+    "search": "Search overlays",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "loading": "Loading overlays…",
+    "emptyTitle": "No overlays match",
+    "emptyBody": "Try another search or pick a different pack type.",
+    "clear": "Clear search and filter",
+    "catalogueEmptyTitle": "The catalogue is empty",
+    "catalogueEmptyBody": "TipGG has no packs to show right now.",
+    "errorTitle": "TipGG could not load the overlays",
+    "errorBody": "Try again in a moment.",
+    "retry": "Try again",
+    "showMore": "Show more ({left} left)",
+    "signedInAs": "Signed in as {handle}. What you own on TipGG shows as Owned.",
+    "signedIn": "Signed in to TipGG. What you own on TipGG shows as Owned.",
+    "pack": {
+      "full": "Full template",
+      "widget": "Single overlay",
+      "meta": "by {by} · {installs} installs",
+      "free": "Free",
+      "owned": "Owned",
+      "includes": "Includes",
+      "styles": "Styles {kinds}"
+    },
+    "actions": {
+      "open": "Open TipGG Stream Studio",
+      "buyButton": "Buy on TipGG · {price}",
+      "use": "A pack styles your TipGG widgets. Apply it to your theme in TipGG Stream Studio, and the TipGG sources in your scenes show it.",
+      "buy": "{price}. Buy it on TipGG, then apply it to your theme in TipGG Stream Studio. It shows here as Owned."
+    }
+  },
+  "signIn": {
+    "title": "Sign in required",
+    "heading": "Sign in to open Overlays.",
+    "body": "Overlays live on your TipGG account. What you already own there shows up here, and anything you get here follows you back."
+  }
+}

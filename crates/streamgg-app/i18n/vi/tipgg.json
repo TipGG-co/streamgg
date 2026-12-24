@@ -1,0 +1,140 @@
+{
+  "signIn": {
+    "button": "Đăng nhập bằng TipGG",
+    "waiting": "Đang bắt đầu đăng nhập…",
+    "waitingHelp": "Đang lấy mã từ TipGG.",
+    "unavailable": {
+      "title": "Bản dựng này không có đăng nhập TipGG",
+      "body": "StreamGG vẫn hoạt động đầy đủ khi không có TipGG. Stream, ghi hình và các cảnh của bạn không bị ảnh hưởng.",
+      "detail": "Chi tiết: {message}"
+    },
+    "error": "Không bắt đầu đăng nhập được. {message}",
+    "failure": {
+      "expired": "Mã đã hết hạn. Hãy thử lại khi bạn sẵn sàng.",
+      "failed": "TipGG từ chối đăng nhập hoặc không kết nối được. Hãy thử lại.",
+      "revoked": "StreamGG đã bị đăng xuất trên TipGG. Hãy đăng nhập lại."
+    },
+    "pairing": {
+      "title": "Đăng nhập bằng TipGG",
+      "approve": "Chấp thuận StreamGG trong trình duyệt. Hãy chắc chắn trình duyệt hiện đúng mã này:",
+      "waiting": "Đang chờ chấp thuận…",
+      "page": "Mở trang này nếu trình duyệt không tự mở:",
+      "expires": "Mã hết hạn lúc {time}.",
+      "cancel": "Hủy"
+    },
+    "newAccount": "Mới dùng TipGG? Bạn sẽ tạo tài khoản creator miễn phí trong trình duyệt, rồi chấp thuận StreamGG.",
+    "tryAgain": "Thử lại"
+  },
+  "offline": {
+    "title": "TipGG ngoại tuyến",
+    "connecting": "Đang kết nối với TipGG…",
+    "body": "Tip trực tiếp và dữ liệu TipGG đang tạm dừng. Stream và ghi hình vẫn chạy, StreamGG sẽ tự kết nối lại.",
+    "unreachable": "Không kết nối được với TipGG. Stream và ghi hình không bị ảnh hưởng."
+  },
+  "connect": {
+    "eyebrow": "STREAMGG × TIPGG",
+    "heading": "Đăng nhập để có tip và widget TipGG trong các cảnh của bạn.",
+    "body": "Đăng nhập để nhận tip đã xác minh trong StreamGG và dùng thư viện Overlay. StreamGG vẫn hoạt động đầy đủ khi không có tài khoản TipGG.",
+    "account": {
+      "title": "Tài khoản TipGG",
+      "signedOutBody": "Bạn chưa đăng nhập. Tip, widget và thư viện Overlay cần có tài khoản TipGG.",
+      "signedInFallback": "Đã đăng nhập TipGG",
+      "connected": "Đã kết nối",
+      "connecting": "Đang kết nối…",
+      "offline": "TipGG ngoại tuyến",
+      "signOut": "Ngắt kết nối",
+      "signOutHelp": "Đăng xuất sẽ xóa phiên TipGG trên thiết bị này. Stream và ghi hình không bị ảnh hưởng.",
+      "confirmTitle": "Ngắt kết nối TipGG khỏi StreamGG?",
+      "confirmBody": "Alert tip, mục tiêu và widget chat sẽ ngừng cập nhật cho đến khi TipGG được kết nối lại. Tài khoản và số dư TipGG vẫn giữ nguyên.",
+      "confirmAction": "Ngắt kết nối TipGG"
+    },
+    "can": {
+      "title": "StreamGG có thể",
+      "widgets": "Đọc cài đặt các widget bạn đã xuất bản",
+      "tips": "Nhận tip đã xác minh ngay khi thanh toán xong",
+      "session": "Hiện các tip nhận được khi StreamGG đang mở"
+    },
+    "cant": {
+      "title": "StreamGG không thể",
+      "payouts": "Yêu cầu rút tiền hoặc đổi thông tin rút tiền",
+      "profile": "Sửa trang tip hoặc hồ sơ của bạn",
+      "payments": "Xem thông tin thanh toán của người ủng hộ"
+    },
+    "widgets": {
+      "title": "Widget TipGG của bạn",
+      "kinds": {
+        "tipAlert": "Tip Alert",
+        "recentTips": "Activity Feed",
+        "goal": "Tip Goal",
+        "leaderboard": "Leaderboard",
+        "mediashare": "Alert + Mediashare",
+        "poll": "Poll",
+        "marathon": "Marathon",
+        "spinWheel": "Spin Wheel",
+        "runningText": "Running Text",
+        "liveChat": "Live Chat",
+        "qrCode": "QR Code",
+        "soundboard": "Soundboard"
+      },
+      "loading": "Đang tải widget của bạn…",
+      "emptyTitle": "Chưa có widget nào",
+      "emptyBody": "Tạo widget trong TipGG Stream Studio rồi quay lại đây.",
+      "errorTitle": "TipGG không liệt kê được widget của bạn",
+      "errorBody": "Hãy thử lại sau giây lát.",
+      "retry": "Thử lại",
+      "openStudio": "Mở TipGG Stream Studio",
+      "addHint": "Thêm widget vào cảnh bằng nút Thêm nguồn trong Studio."
+    },
+    "liveChat": {
+      "title": "Live Chat",
+      "body": "Khi bạn live, StreamGG đọc chat YouTube và Twitch trên máy tính này rồi gửi đến widget Live Chat trên TipGG của bạn. Chat Kick đến widget qua TipGG.",
+      "connect": "Kết nối Live Chat",
+      "connectHelp": "TipGG cấp cho máy tính này một token chat riêng. Lần kết nối sau sẽ thay token đó.",
+      "reconnect": "Kết nối lại",
+      "disconnect": "Ngắt kết nối Live Chat",
+      "openIntegrations": "Mở phần tích hợp TipGG",
+      "loading": "Đang tìm widget Live Chat của bạn…",
+      "emptyTitle": "Chưa có widget Live Chat",
+      "emptyBody": "Tạo widget Live Chat trong TipGG Stream Studio rồi kết nối ở đây.",
+      "errorTitle": "TipGG không liệt kê được widget của bạn",
+      "errorBody": "Hãy thử lại sau giây lát.",
+      "retry": "Thử lại",
+      "relay": "Gửi đến TipGG",
+      "relayState": {
+        "off": "Chưa kết nối",
+        "waiting": "Bắt đầu khi bạn lên live",
+        "connecting": "Đang kết nối…",
+        "online": "Đang gửi chat",
+        "offline": "Ngoại tuyến, đang thử lại",
+        "revoked": "Bị TipGG ngắt kết nối",
+        "replaced": "Ứng dụng khác đang dùng",
+        "notConfigured": "Không có trong bản dựng này"
+      },
+      "readerState": {
+        "off": "Tắt",
+        "connecting": "Đang kết nối…",
+        "reading": "Đang đọc chat",
+        "noBroadcast": "Đang chờ buổi live của bạn",
+        "notLinked": "Chưa liên kết trên TipGG",
+        "relink": "Hãy liên kết lại trên TipGG",
+        "limited": "Nền tảng giới hạn, đang thử lại",
+        "retrying": "Đang thử lại",
+        "failed": "Đã dừng"
+      },
+      "help": {
+        "revoked": "TipGG đã cấp token chat mới hoặc thu hồi token này. Hãy kết nối lại để tiếp tục gửi chat.",
+        "replaced": "Một ứng dụng khác đã kết nối với widget Live Chat này. Kết nối lại ở đây sẽ dừng ứng dụng kia.",
+        "link": "Hãy liên kết nền tảng trên TipGG, hoặc liên kết lại để StreamGG được phép đọc chat. Sau đó lên live lại."
+      }
+    }
+  },
+  "featureUnavailable": {
+    "title": "Chưa dùng được",
+    "body": "Tính năng TipGG này chưa dùng được trong StreamGG."
+  },
+  "autoAdd": {
+    "added": "Đã thêm alert tip TipGG của bạn vào {scene}.",
+    "undo": "Hoàn tác",
+    "dismiss": "Đóng"
+  }
+}

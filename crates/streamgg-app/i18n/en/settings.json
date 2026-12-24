@@ -1,0 +1,684 @@
+{
+  "nav": {
+    "label": "Settings"
+  },
+  "autosave": "Changes save as you make them",
+  "invalidNumber": "Enter a whole number.",
+  "saved": "Saved",
+  "done": "Close settings",
+  "loading": "Loading settings…",
+  "cancel": "Cancel",
+  "loadError": {
+    "title": "Settings could not be loaded",
+    "body": "StreamGG could not read your saved settings. Close and reopen the app. Your stream is not affected."
+  },
+  "reset": {
+    "button": "Reset to defaults",
+    "title": "Reset {section} to defaults?",
+    "body": "Every setting on this screen goes back to its default. This cannot be undone.",
+    "confirm": "Reset",
+    "live": "A stream or recording is running. Resetting settings that change the encoder or the canvas interrupts it.",
+    "failed": "Could not reset: {message}"
+  },
+  "live": {
+    "title": "This interrupts your live output",
+    "body": "Changing this while you are live restarts the encoder or reconnects, and viewers may see a short gap. Apply it anyway?",
+    "confirm": "Apply now"
+  },
+  "effect": {
+    "restartRequired": "Takes effect after you restart StreamGG.",
+    "interruptsLive": "Interrupts a live stream or recording when changed."
+  },
+  "general": {
+    "title": "General",
+    "app": {
+      "title": "App"
+    },
+    "language": "Language",
+    "languages": {
+      "en": "English",
+      "id": "Bahasa Indonesia",
+      "ms": "Bahasa Melayu",
+      "fil": "Filipino",
+      "vi": "Tiếng Việt",
+      "th": "ไทย",
+      "pt-BR": "Português (Brasil)",
+      "es": "Español",
+      "ja": "日本語",
+      "ko": "한국어",
+      "zh-Hans": "简体中文",
+      "zh-Hant": "繁體中文",
+      "system": "Match system"
+    },
+    "theme": "Theme",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Match system"
+    },
+    "launchAtLogin": {
+      "label": "Open StreamGG when my computer starts",
+      "help": "StreamGG starts when you log in. With the tray on, it waits there instead of opening a window."
+    },
+    "tray": {
+      "label": "Keep running in the tray when I close the window",
+      "help": "A StreamGG icon shows whether you are idle, recording or live. Closing the window keeps StreamGG running there; quit from its menu."
+    },
+    "hideFromCapture": {
+      "label": "Hide StreamGG from screen capture",
+      "help": "Display captures, screenshots and screen sharing show your desktop without StreamGG's windows."
+    },
+    "editor": {
+      "title": "Editor"
+    },
+    "snap": "Snap sources to edges and each other",
+    "safeArea": {
+      "label": "Show safe-area guides",
+      "help": "Only in the editor. Never on stream."
+    },
+    "studioMode": {
+      "label": "Studio mode",
+      "help": "Edit a scene in preview, then cut it to program."
+    },
+    "goingLive": {
+      "title": "Going live"
+    },
+    "confirmGoLive": "Ask before going live",
+    "confirmEndStream": "Ask before ending the stream",
+    "record": {
+      "label": "Record every stream",
+      "help": "Recording starts and stops with the stream."
+    },
+    "countdown": {
+      "label": "Countdown before going live",
+      "off": "Off",
+      "seconds": "{count} seconds"
+    },
+    "setup": {
+      "title": "Setup & data",
+      "autoSetup": {
+        "label": "Auto-setup",
+        "help": "Finds the best encoder and measures your upload speed, then suggests output settings.",
+        "action": "Run auto-setup"
+      },
+      "collections": {
+        "label": "Scene collections",
+        "help": "Bring your scenes over from OBS or Streamlabs.",
+        "action": "Import"
+      }
+    },
+    "updates": {
+      "label": "Updates",
+      "version": "Version {version}",
+      "check": "Check for updates",
+      "install": "Install and restart",
+      "checking": "Checking for updates…",
+      "upToDate": "StreamGG is up to date.",
+      "available": "Version {version} is available.",
+      "downloading": "Downloading version {version}…",
+      "installing": "Installing version {version}…",
+      "progress": "Download progress",
+      "ready": "Version {version} is downloaded and ready to install.",
+      "blockedWhileLive": "Stop streaming and recording to install it.",
+      "failed": {
+        "check": "Could not check for updates. Try again later.",
+        "download": "The download failed. Try again.",
+        "signature": "The update is not signed by StreamGG, so it was not installed.",
+        "install": "The update could not be installed. Try again."
+      },
+      "confirm": {
+        "title": "Install the update?",
+        "body": "StreamGG downloads version {version} if needed, installs it and restarts. Your scenes and settings stay as they are."
+      },
+      "channel": {
+        "label": "Update channel",
+        "help": "Beta gets new features first and may be less stable.",
+        "stable": "Stable",
+        "beta": "Beta"
+      }
+    },
+    "logs": {
+      "label": "Logs",
+      "help": "StreamGG keeps its logs on this computer. Export them to send with a problem report; nothing is uploaded on its own.",
+      "export": "Export logs",
+      "exporting": "Saving the logs…",
+      "saved": "The logs are saved.",
+      "failed": "The logs could not be saved."
+    }
+  },
+  "stream": {
+    "title": "Stream",
+    "destinations": {
+      "title": "Destinations",
+      "services": {
+        "youtube": "YouTube",
+        "twitch": "Twitch",
+        "tiktok": "TikTok LIVE",
+        "facebook": "Facebook",
+        "kick": "Kick",
+        "restream": "Restream",
+        "customRtmp": "Custom RTMP"
+      },
+      "keySaved": "Stream key saved",
+      "noKey": "No stream key",
+      "noServer": "No server address",
+      "server": "{name} server",
+      "ingest": {
+        "label": "Ingest server",
+        "primary": "Primary YouTube ingest server",
+        "backup": "Backup YouTube ingest server",
+        "primaryRtmp": "Primary YouTube ingest server (legacy RTMP)",
+        "backupRtmp": "Backup YouTube ingest server (legacy RTMP)",
+        "notOffered": "{label}: YouTube did not offer it for this stream",
+        "legacy": "Legacy RTMP"
+      },
+      "key": "{name} stream key",
+      "keyHelp": "Kept in your system keychain. A saved key is never shown again; saving a new one replaces it.",
+      "keyReplace": "Paste a new key to replace the saved one",
+      "serverPlain": "Server",
+      "keyPlain": "Stream key",
+      "hiddenHint": "Stays hidden on stream, even if this window is captured.",
+      "edit": "Edit {name} destination",
+      "editShort": "Edit",
+      "done": "Done",
+      "addOther": "Add Facebook, Kick, Restream or another platform",
+      "showKey": "Show",
+      "hideKey": "Hide",
+      "saveKey": "Save key",
+      "clearKey": "Remove key",
+      "remove": "Remove destination",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "The destination and its saved stream key are deleted from this computer.",
+      "keyStuck": "The system keychain would not delete this destination's stream key. Remove the destination anyway? The key stays in the keychain until you delete it there.",
+      "removeAnyway": "Remove anyway",
+      "addService": "Add a destination",
+      "add": "Add",
+      "empty": {
+        "title": "No destinations yet",
+        "body": "Add a platform below, then paste its server and stream key to go live."
+      }
+    },
+    "connection": {
+      "title": "Connection",
+      "reconnect": {
+        "label": "Reconnect automatically",
+        "help": "Retries when the connection drops."
+      },
+      "lowerBitrate": {
+        "label": "Lower bitrate instead of dropping frames",
+        "help": "Kicks in when your connection struggles."
+      },
+      "delay": {
+        "label": "Stream delay",
+        "help": "Viewers see everything this much later, TipGG alerts on the canvas included. The stream goes live that long after you start, and the last seconds before you end it are not sent. Recordings and clips are not delayed.",
+        "off": "Off",
+        "seconds": "{count} seconds"
+      }
+    },
+    "every": {
+      "title": "Every stream",
+      "sameTitle": "Same title and game everywhere",
+      "tipLink": {
+        "label": "Post my TipGG link in chat",
+        "help": "Posts your TipGG tip link in your chat.",
+        "every15Minutes": "Every 15 minutes",
+        "every30Minutes": "Every 30 minutes",
+        "onGoLive": "Only when I go live",
+        "never": "Never"
+      },
+      "mergeChat": "Merge chat from all destinations"
+    },
+    "platforms": {
+      "title": "Platforms"
+    }
+  },
+  "output": {
+    "title": "Output",
+    "note": "Encoder changes ask before they interrupt a live stream.",
+    "streaming": {
+      "title": "Streaming"
+    },
+    "videoEncoder": {
+      "label": "Video encoder",
+      "help": "Hardware keeps your CPU free for the game.",
+      "hardwareH264": "Hardware · H.264",
+      "hardwareHevc": "Hardware · HEVC",
+      "hardwareAv1": "Hardware · AV1",
+      "x264": "Software · H.264 (system)",
+      "missing": "Not found on this computer"
+    },
+    "rateControl": {
+      "label": "Rate control",
+      "cbr": "CBR · constant",
+      "vbr": "VBR · variable"
+    },
+    "videoBitrate": "Video bitrate",
+    "belowYoutube": "Below {kbps} kbps at {height}p{fps}, YouTube Studio warns that the bitrate is low. That is only the minimum: fast games need well above it to stay sharp.",
+    "keyframe": {
+      "label": "Keyframe interval",
+      "seconds": "{count, plural, one {# second} other {# seconds}}",
+      "auto": "Auto"
+    },
+    "preset": {
+      "label": "Encoder preset",
+      "quality": "Quality",
+      "balanced": "Balanced",
+      "performance": "Performance"
+    },
+    "audioBitrate": "Audio bitrate",
+    "recording": {
+      "title": "Recording",
+      "folder": "Save recordings to",
+      "format": {
+        "label": "Format",
+        "help": "MKV survives a crash. MP4 doesn't."
+      },
+      "quality": {
+        "label": "Quality",
+        "sameAsStream": "Same as stream",
+        "high": "High · bigger files",
+        "nearLossless": "Near lossless · huge files"
+      },
+      "tracks": {
+        "label": "Separate audio tracks",
+        "help": "Mic, game and TipGG alerts each get a track, so you can cut alerts out of a VOD."
+      },
+      "split": {
+        "label": "Split recording",
+        "help": "Starts a new file at a keyframe. Nothing is lost between files.",
+        "off": "Off",
+        "minutes": "By time",
+        "gigabytes": "By size",
+        "everyMinutes": "Minutes per file",
+        "everyGigabytes": "GB per file"
+      }
+    },
+    "clips": {
+      "title": "Clips",
+      "buffer": {
+        "label": "Replay buffer",
+        "help": "Keeps the last moments in memory so \"Clip\" works instantly."
+      },
+      "length": {
+        "label": "Clip length",
+        "seconds": "{count} seconds",
+        "minutes": "{count} minutes"
+      },
+      "auto": {
+        "label": "Clip big tips automatically",
+        "help": "Saves the moment around a TipGG alert. No button press.",
+        "from100000": "Rp100.000 and up",
+        "from50000": "Rp50.000 and up",
+        "everyTip": "Every tip",
+        "off": "Off"
+      },
+      "goals": "Also clip mediashare and reached goals",
+      "folder": "Clips folder",
+      "library": {
+        "label": "Your clips",
+        "action": "Open clips"
+      }
+    }
+  },
+  "audio": {
+    "title": "Audio",
+    "devices": {
+      "title": "Devices",
+      "note": "Desktop audio, Microphone and Second input are heard in every scene and show in the mixer. Changes apply when you save.",
+      "default": "Default device",
+      "off": "Off",
+      "desktop": "Desktop audio",
+      "microphone": "Microphone",
+      "second": "Second input",
+      "monitor": {
+        "label": "Monitor in",
+        "help": "Where you hear what you're monitoring."
+      }
+    },
+    "microphone": {
+      "title": "Microphone",
+      "noise": {
+        "label": "Noise suppression",
+        "help": "Cuts fans, keyboards and room hum."
+      },
+      "ptt": {
+        "label": "Push-to-talk",
+        "help": "Set the key in <link>Hotkeys</link>."
+      },
+      "filters": {
+        "label": "Filters and VST plugins",
+        "help": "EQ, compressor, voice effects — per audio source.",
+        "action": "Open audio filters"
+      }
+    },
+    "format": {
+      "title": "Format",
+      "sampleRate": "Sample rate",
+      "channels": {
+        "label": "Channels",
+        "stereo": "Stereo",
+        "mono": "Mono"
+      }
+    },
+    "tipgg": {
+      "title": "TipGG sounds",
+      "alerts": "Tip alerts",
+      "mediashare": "Mediashare",
+      "soundboard": "Soundboard",
+      "duck": "Lower game audio while an alert plays",
+      "hear": {
+        "label": "Hear alerts in my headphones",
+        "help": "Off means viewers hear them and you don't."
+      }
+    },
+    "vst": {
+      "title": "VST plugins",
+      "folders": "Plugin folders",
+      "none": "No plugin folders yet.",
+      "remove": "Remove folder {path}",
+      "addLabel": "Plugin folder to add",
+      "placeholder": "Full path to a folder",
+      "add": "Add folder",
+      "scan": "Look for new plugins when StreamGG starts",
+      "crash": {
+        "label": "Keep the stream running if a plugin crashes",
+        "help": "The plugin is bypassed and you get a warning."
+      }
+    }
+  },
+  "video": {
+    "title": "Video",
+    "fps": "{count} fps",
+    "canvas": {
+      "title": "Canvas",
+      "size": {
+        "label": "Canvas size",
+        "help": "The size you build scenes at."
+      },
+      "output": {
+        "label": "Output size",
+        "help": "What viewers receive."
+      },
+      "fps": "Frame rate",
+      "filter": {
+        "label": "Downscale filter",
+        "help": "Only used when output is smaller than canvas.",
+        "unused": "Output is the canvas size, so nothing is scaled.",
+        "lanczos": "Lanczos · sharpest",
+        "bicubic": "Bicubic",
+        "bilinear": "Bilinear · fastest"
+      }
+    },
+    "preview": {
+      "title": "Preview",
+      "pause": {
+        "label": "Pause preview when the window is minimized",
+        "help": "Saves GPU for the game. The stream is not affected."
+      },
+      "vcam": {
+        "label": "Virtual camera",
+        "help": "Use your scene as a webcam in other apps."
+      }
+    },
+    "vertical": {
+      "title": "Vertical canvas",
+      "enable": {
+        "label": "Stream a 9:16 version too",
+        "help": "For TikTok LIVE and other vertical destinations."
+      },
+      "horizontal": "Horizontal · {size}",
+      "vertical": "Vertical · {size}",
+      "layout": {
+        "label": "Vertical layout",
+        "cropHorizontal": "Crop my horizontal scenes",
+        "separateScenes": "Build separate vertical scenes",
+        "fitBlurred": "Fit with a blurred background",
+        "splitCamera": "Screen on top, camera below"
+      },
+      "camera": {
+        "label": "Camera below",
+        "help": "The camera that fills the bottom half of the vertical canvas.",
+        "none": "No camera",
+        "missing": "A camera that isn't in this collection"
+      },
+      "alerts": {
+        "label": "Keep TipGG alerts inside the crop",
+        "help": "Alerts, goal and chat re-flow so vertical viewers see them too."
+      },
+      "fps": "Vertical frame rate"
+    }
+  },
+  "hotkeys": {
+    "title": "Hotkeys",
+    "search": {
+      "label": "Search hotkeys",
+      "placeholder": "Search actions or keys"
+    },
+    "groups": {
+      "stream": "Stream",
+      "scenes": "Scenes and sources",
+      "tipgg": "TipGG",
+      "when": "When hotkeys work"
+    },
+    "scenesEmpty": "Scene and source hotkeys appear here once your scenes have loaded.",
+    "noEngine": "Needs the media engine, which is not running.",
+    "elsewhere": "Belongs to another scene collection. It works again when that collection is in use.",
+    "offAir": "Not in the scene on air. It works while a scene that shows this source is on air.",
+    "unknown": {
+      "toggleMute": "Mute or unmute a channel",
+      "switchScene": "Switch to a scene",
+      "toggleSource": "Show or hide a source"
+    },
+    "noMatch": "No hotkeys match your search.",
+    "notSet": "Click to set",
+    "listening": "Press the keys…",
+    "unsupported": "Key not supported",
+    "clear": "Clear hotkey for {action}",
+    "actions": {
+      "toggleStream": "Start or stop streaming",
+      "toggleRecording": "Start or stop recording",
+      "togglePauseRecording": "Pause or resume recording",
+      "saveClip": "Save a clip",
+      "takeScreenshot": "Take a screenshot",
+      "pushToTalk": "Push-to-talk",
+      "toggleMute": "Mute or unmute {channel}",
+      "switchScene": "Switch to scene {scene}",
+      "toggleSource": "Show or hide {source}",
+      "skipAlert": "Skip the alert that's playing",
+      "replayLastAlert": "Replay the last alert",
+      "toggleAlertsPaused": "Pause or resume alerts",
+      "playNextMediashare": "Play the next mediashare",
+      "skipMediashare": "Skip the mediashare",
+      "soundboardPad": "Soundboard pad {pad}"
+    },
+    "whileGameFocused": {
+      "label": "While a game is in focus",
+      "help": "So you never have to alt-tab mid-match."
+    },
+    "ignoreWhileTyping": "Ignore hotkeys while I'm typing in chat",
+    "refused": "Another app already uses the keys for: {actions}. Pick different keys for these."
+  },
+  "decks": {
+    "title": "Control decks",
+    "intro": "Run the stream from physical buttons. Any button deck or MIDI controller works, and keys can show live state.",
+    "loading": "Loading control decks…",
+    "loadError": {
+      "title": "Control decks could not be loaded",
+      "body": "StreamGG could not read your decks. Close and reopen the app. Your stream is not affected."
+    },
+    "keysCount": "{count, plural, one {# key} other {# keys}}",
+    "defaultProfile": "Default",
+    "status": {
+      "connected": "Connected",
+      "offline": "Offline"
+    },
+    "yours": {
+      "title": "Your decks",
+      "add": "Add a deck",
+      "pair": "Pair a phone or tablet",
+      "remove": "Remove {name}",
+      "empty": {
+        "title": "No decks yet",
+        "body": "Add a button deck or a MIDI controller to run the stream from its keys."
+      }
+    },
+    "phone": {
+      "unavailable": "Not available in this build."
+    },
+    "how": {
+      "title": "How decks connect",
+      "button": {
+        "title": "Button decks",
+        "body": "Through the StreamGG plugin for the deck's own app, so keys light up with live state."
+      },
+      "midi": {
+        "title": "MIDI controllers",
+        "body": "Pads trigger actions. Knobs and faders are not used yet."
+      },
+      "phone": {
+        "title": "Phone or tablet",
+        "body": "A touch deck over your local network."
+      }
+    },
+    "enabled": {
+      "title": "Remote control",
+      "label": "Allow decks to control StreamGG",
+      "help": "Only decks you've added. Turn off to cut every deck at once.",
+      "off": "Off: no deck can do anything until you turn this on."
+    },
+    "editor": {
+      "title": "{name} · keys",
+      "titleEmpty": "Keys",
+      "profile": "Profile",
+      "addProfile": "Add a profile",
+      "profileName": "Profile name",
+      "saveProfile": "Add",
+      "keys": "Keys",
+      "litHelp": "Lit keys show what's on right now: the scene on air, a muted mic, a running recording.",
+      "offline": "This deck is offline. Your keys are saved and work again when it reconnects.",
+      "disabled": "Decks are switched off, so presses do nothing. Turn on \"Allow decks to control StreamGG\".",
+      "empty": {
+        "title": "No deck selected",
+        "body": "Add a deck to set up its keys."
+      }
+    },
+    "key": {
+      "empty": "Empty",
+      "aria": "Key {number}: {label}",
+      "lit": "(lit)",
+      "title": "Key {number}",
+      "action": "When pressed",
+      "light": "Light the key while it's on",
+      "hold": "Hold for one second to trigger",
+      "holdHelp": "So a slip of the finger does nothing.",
+      "test": "Test this key",
+      "tested": "Key tested. The action ran.",
+      "testOffline": "The deck is offline.",
+      "clear": "Clear this key"
+    },
+    "add": {
+      "step1": "Step 1 of 2",
+      "step2": "Step 2 of 2",
+      "title": {
+        "type": "Add a deck",
+        "streamDeck": "Add a button deck",
+        "midi": "Add a MIDI controller"
+      },
+      "found": "{count, plural, one {Found # deck that isn't added yet.} other {Found # decks that aren't added yet.}}",
+      "none": "Nothing found that isn't added yet.",
+      "this": "Add {name}",
+      "scanning": "Scanning USB and Bluetooth…",
+      "noneTitle": "No deck found",
+      "noneCable": "Check the cable, or try another USB port.",
+      "noneOtherApps": "Close other apps that may be holding the deck, then scan again.",
+      "thisShort": "Add this deck",
+      "another": "Choose another type",
+      "help": {
+        "streamDeck": "Not listed? Install the StreamGG plugin in the Stream Deck app, then open it.",
+        "midi": "Not listed? Plug the controller in."
+      }
+    },
+    "transport": {
+      "streamDeck": {
+        "starting": "Starting to listen for button decks…",
+        "ready": "Listening for button decks.",
+        "unavailable": "StreamGG could not open the port button decks connect to. Another app may be using it."
+      },
+      "midi": {
+        "starting": "Looking for MIDI controllers…",
+        "ready": "Looking for MIDI controllers.",
+        "unavailable": "MIDI is not available on this computer."
+      }
+    },
+    "remove": {
+      "title": "Remove {name}?",
+      "body": "Its profiles and keys are deleted. You can add the deck again, but you will set up its keys from scratch.",
+      "confirm": "Remove deck"
+    }
+  },
+  "advanced": {
+    "title": "Advanced",
+    "note": "The defaults are right for most streams.",
+    "performance": {
+      "title": "Performance",
+      "priority": {
+        "label": "Process priority",
+        "help": "Higher keeps the stream smooth when the game is heavy.",
+        "aboveNormal": "Above normal",
+        "normal": "Normal",
+        "high": "High"
+      },
+      "widgetAcceleration": {
+        "label": "Hardware acceleration for widgets",
+        "help": "Used by TipGG widgets and browser sources."
+      },
+      "pauseWidgets": "Pause widgets in scenes that aren't on air"
+    },
+    "color": {
+      "title": "Color",
+      "format": "Color format",
+      "space": "Color space",
+      "range": {
+        "label": "Color range",
+        "limited": "Limited",
+        "full": "Full"
+      }
+    },
+    "network": {
+      "title": "Network",
+      "label": "Send the stream through",
+      "default": "Default connection",
+      "ethernet": "Ethernet",
+      "wifi": "Wi-Fi"
+    },
+    "diagnostics": {
+      "title": "Diagnostics",
+      "stats": {
+        "label": "Show stats in the top bar",
+        "help": "Bitrate, dropped frames and CPU while live."
+      }
+    },
+    "reset": {
+      "title": "Reset",
+      "all": {
+        "label": "Reset all settings",
+        "help": "Scenes, sources and accounts stay. Everything in Settings goes back to default.",
+        "action": "Reset settings",
+        "confirmTitle": "Reset all settings?",
+        "confirmBody": "Every settings screen goes back to its defaults, including hotkeys. This cannot be undone."
+      },
+      "signOut": {
+        "label": "Sign out everywhere on this device",
+        "help": "Forgets every saved stream key and signs out of TipGG here. Your destinations and your TipGG balance stay.",
+        "action": "Sign out of all accounts",
+        "none": "Nothing to sign out of: no stream keys are saved and TipGG is not signed in.",
+        "confirmTitle": "Sign out of {count, plural, one {# account} other {# accounts}} on this device?",
+        "confirmBody": "You will need to paste your stream keys and sign in to TipGG again before you go live."
+      }
+    }
+  },
+  "tipgg": {
+    "title": "TipGG & accounts"
+  },
+  "unavailable": "Not available in this build"
+}
