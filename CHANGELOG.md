@@ -6,7 +6,7 @@ the release workflow publishes the installers to
 section below as the release notes, shown as plain text in Settings › Updates. Releases up to 0.3.3 are no longer
 available for download, and those versions have to be updated by hand.
 
-## [Unreleased]
+## [0.4.1]
 
 - HEVC recordings in MP4 and MOV, and clips trimmed from them, open in QuickTime and other Apple players again.
 
