@@ -333,14 +333,17 @@ fn a_looping_player_goes_on_past_the_end_with_growing_timestamps() {
     // Takes what a clock that runs fast would: 7 s of a 3 s file.
     let (mut last_video, mut tones) = (-1, Vec::new());
     let (mut clock, mut started) = (0, false);
+    // Sound that is not due yet: taken from the player, so it waits here.
+    let mut early = None;
     let deadline = Instant::now() + Duration::from_secs(20);
     while clock < 7 * SECOND && Instant::now() < deadline {
         if let Some(frame) = player.video_at(clock) {
             assert!(frame.pts_nanos > last_video);
             last_video = frame.pts_nanos;
         }
-        while let Some(sound) = player.audio() {
+        while let Some(sound) = early.take().or_else(|| player.audio()) {
             if sound.pts_nanos > clock + SECOND {
+                early = Some(sound);
                 break;
             }
             if let Some(tone) = tone_starts(std::slice::from_ref(&sound))
