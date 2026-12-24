@@ -136,7 +136,7 @@ threads of their own, and send events to the UI thread.
 Pushing a tag `vX.Y.Z` (stable) or `vX.Y.Z-beta.N` (beta) on a commit of `main` starts
 `.github/workflows/release.yml`. It builds and signs the packages, publishes them on this repository's Releases
 page, and updates the channel manifests (`stable.json` and `beta.json`, on the `channels` release) that installed
-apps read. The same manifests are copied to `TipGG-co/streamgg-release`, which version 0.3.3 and earlier read.
+apps read. Version 0.3.3 and earlier read a feed that no longer exists and have to be updated by hand.
 
 ## 9. Known wrinkles
 

@@ -15,8 +15,6 @@ concurrency:
 
 env:
   RELEASE_REPO: TipGG-co/streamgg
-  # Where releases up to 0.3.3 were published; installed copies of those still read its channels.
-  OLD_FEED_REPO: TipGG-co/streamgg-release
 
 jobs:
   build:
@@ -193,23 +191,14 @@ jobs:
             out/*.dmg out/*-setup.exe out/*.app.tar.gz out/*.sig
 
           # Channels: a stable release updates both, so beta users get it too; a beta updates the beta
-          # channel only and leaves the stable manifest as it is. Until this repository has a stable
-          # manifest of its own, the current one is the old feed's.
+          # channel only and leaves the stable manifest as it is.
           gh release view channels -R "$RELEASE_REPO" >/dev/null 2>&1 ||
             gh release create channels -R "$RELEASE_REPO" --prerelease --title "Updater channels" \
               --notes "Update manifests read by StreamGG. Not an installer."
           cp latest.json beta.json
           if [[ "$version" == *-* ]]; then
-            curl -fsSL "$base/channels/stable.json" -o stable.json ||
-              curl -fsSL "https://github.com/$OLD_FEED_REPO/releases/download/channels/stable.json" -o stable.json
+            curl -fsSL "$base/channels/stable.json" -o stable.json
           else
             cp latest.json stable.json
           fi
           gh release upload channels -R "$RELEASE_REPO" --clobber beta.json stable.json
-
-      # StreamGG 0.3.3 and earlier read their channels from the old release repository. The manifests are
-      # the same files and point at the packages above, so those installs update to this release.
-      - name: Update the old feed
-        env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: gh release upload channels -R "$OLD_FEED_REPO" --clobber beta.json stable.json

@@ -3,8 +3,8 @@
 Versions follow [SemVer](https://semver.org). A tag `vX.Y.Z` is a stable release and `vX.Y.Z-beta.N` a beta;
 the release workflow publishes the installers to
 [Releases](https://github.com/TipGG-co/streamgg/releases) and uses the version's
-section below as the release notes, shown as plain text in Settings › Updates. Releases up to 0.3.3 are in
-[TipGG-co/streamgg-release](https://github.com/TipGG-co/streamgg-release/releases).
+section below as the release notes, shown as plain text in Settings › Updates. Releases up to 0.3.3 are no longer
+available for download, and those versions have to be updated by hand.
 
 ## [0.4.0]
 
