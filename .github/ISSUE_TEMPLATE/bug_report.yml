@@ -11,7 +11,7 @@ body:
     attributes:
       label: StreamGG version
       description: Settings › General › Updates shows it. For your own build, give the commit.
-      placeholder: "0.3.3"
+      placeholder: "0.4.0"
     validations:
       required: true
   - type: dropdown

@@ -6,6 +6,19 @@ the release workflow publishes the installers to
 section below as the release notes, shown as plain text in Settings › Updates. Releases up to 0.3.3 are in
 [TipGG-co/streamgg-release](https://github.com/TipGG-co/streamgg-release/releases).
 
+## [0.4.0]
+
+- StreamGG is now open source, under the GNU General Public License, version 3. The source code and new releases
+  are at github.com/TipGG-co/streamgg.
+- Ten more languages: Malay, Filipino, Vietnamese, Thai, Brazilian Portuguese, Spanish, Japanese, Korean, and
+  Simplified and Traditional Chinese. Choose one in Settings › General.
+- Studio: the view controls sit in a bar over the canvas, the docks can be resized, and the side panel folds away.
+- A muted microphone that hears your voice while you are live or recording is shown under the header, with an
+  Unmute button.
+- Refresh page, in the menu of a browser source or TipGG widget, loads the page again.
+- Signing in to TipGG also connects your Live Chat widget.
+- A dialog lists the Studio's keyboard shortcuts, and the Live page has a screenshot button.
+
 ## [0.3.3]
 
 - Recording: pause and resume, split recordings by time or size, and MP4 and MOV files are finished as regular
