@@ -17,7 +17,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use streamgg_ffmpeg::{Audio, Error, ErrorKind, Muxer, Stream, Video, VideoCodec};
+use streamgg_ffmpeg::{Audio, Error, ErrorKind, Muxer, Stream, Video, VideoCodec, remux};
 
 /// An `AVCDecoderConfigurationRecord`: High profile, level 3.1, one SPS (1280x720) and one PPS.
 const AVCC: &[u8] = &[
@@ -271,6 +271,22 @@ fn hevc_and_av1_get_their_sample_entries_and_the_tags_of_enhanced_rtmp() {
                 .finish()
                 .unwrap_or_else(|error| panic!("{name}: {error}"));
             let data = std::fs::read(&path).expect("the file was written");
+            // A copy (a finished recording, a trimmed clip) names the track as the file does.
+            for container in ["mp4", "mov"] {
+                if codec != VideoCodec::Hevc || extension == "flv" {
+                    continue;
+                }
+                let copy = file(&format!("copy-of-{extension}.{container}"));
+                let output = copy.to_str().expect("a UTF-8 path");
+                remux(target, output, &AtomicBool::new(false))
+                    .unwrap_or_else(|error| panic!("{name} to {container}: {error}"));
+                let copied = std::fs::read(&copy).expect("the copy was written");
+                std::fs::remove_file(&copy).expect("the copy can be removed");
+                assert!(
+                    contains(&copied, b"hvc1") && !contains(&copied, b"hev1"),
+                    "{name} to {container}"
+                );
+            }
             std::fs::remove_file(&path).expect("the file can be removed");
             let has = |what: &str| contains(&data, what.as_bytes());
             let head = &config[..config.len().min(22)];

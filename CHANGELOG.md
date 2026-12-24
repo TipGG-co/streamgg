@@ -6,6 +6,10 @@ the release workflow publishes the installers to
 section below as the release notes, shown as plain text in Settings › Updates. Releases up to 0.3.3 are no longer
 available for download, and those versions have to be updated by hand.
 
+## [Unreleased]
+
+- HEVC recordings in MP4 and MOV, and clips trimmed from them, open in QuickTime and other Apple players again.
+
 ## [0.4.0]
 
 - StreamGG is now open source, under the GNU General Public License, version 3. The source code and new releases

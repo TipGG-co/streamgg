@@ -268,6 +268,15 @@ int sgg_classify(int code, int network, int opening)
     return SGG_OTHER;
 }
 
+// The MP4 and MOV muxers would write `hev1`, which Apple's players do not open. `hvc1` says that
+// the parameter sets are in the sample entry, where the configuration record has them. Only
+// there: the tag of one container may mean nothing in another, whose muxer picks its own.
+static void set_codec_tag(const AVFormatContext *ctx, AVCodecParameters *par)
+{
+    int mp4 = !strcmp(ctx->oformat->name, "mp4") || !strcmp(ctx->oformat->name, "mov");
+    par->codec_tag = par->codec_id == AV_CODEC_ID_HEVC && mp4 ? MKTAG('h', 'v', 'c', '1') : 0;
+}
+
 static AVStream *add_stream(sgg_muxer *muxer, enum AVMediaType type, enum AVCodecID codec,
                             const uint8_t *config, int32_t config_size)
 {
@@ -363,12 +372,7 @@ int sgg_muxer_open(sgg_muxer **out, const char *target, const char *format,
     if (!stream)
         goto fail;
     par = stream->codecpar;
-    // The MP4 and MOV muxers would write `hev1`, which Apple's players do not open. `hvc1` says
-    // that the parameter sets are in the sample entry, where the configuration record has them.
-    // Only there: to the other muxers a codec tag means something of their own.
-    if (video_codec == AV_CODEC_ID_HEVC && (!strcmp(muxer->ctx->oformat->name, "mp4") ||
-                                            !strcmp(muxer->ctx->oformat->name, "mov")))
-        par->codec_tag = MKTAG('h', 'v', 'c', '1');
+    set_codec_tag(muxer->ctx, par);
     par->width = video->width;
     par->height = video->height;
     par->framerate = stream->avg_frame_rate = (AVRational){video->fps_num, video->fps_den};
@@ -1008,8 +1012,7 @@ static int copy_file(const char *in, const char *out, int64_t start_nanos, int64
         ret = avcodec_parameters_copy(to->codecpar, from->codecpar);
         if (ret < 0)
             goto done;
-        // The tag of one container may mean nothing in another.
-        to->codecpar->codec_tag = 0;
+        set_codec_tag(output, to->codecpar);
         to->time_base = from->time_base;
         video |= type == AVMEDIA_TYPE_VIDEO;
         map[i] = count++;
