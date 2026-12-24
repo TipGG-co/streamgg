@@ -78,10 +78,26 @@ Never enable a GPL or non-free component.
 
 ## Pull requests
 
-- One topic per pull request, with a title that says what changes for the user.
+- One topic per pull request, with a title that says what changes for the user, written as a commit message (below).
 - Say what you tested, and on which system. Add a screenshot for a visible change.
 - Add a line to `CHANGELOG.md` when users will notice the change.
 - You are responsible for what you submit, including code an AI tool helped write.
+
+### Commit messages
+
+Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/), in
+English: `type(scope): what changes`. The scope is optional.
+
+| Type | For |
+|---|---|
+| `feat` | Something new for the user |
+| `fix` | A bug fix |
+| `perf` | The same behaviour, lighter or faster |
+| `refactor`, `test`, `docs` | Code without a change in behaviour, tests, documentation |
+| `build`, `ci`, `chore` | Dependencies and packaging, workflows, everything else |
+
+For example: `fix(engine): keep the camera running while the window is minimised`. Mark a breaking change with `!`
+before the colon, and explain it in a `BREAKING CHANGE:` footer.
 
 ## Licence of your contribution
 

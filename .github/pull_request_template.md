@@ -12,6 +12,7 @@
 
 ## Checklist
 
+- [ ] The title follows Conventional Commits, like `fix(engine): …`
 - [ ] `cargo fmt`, `cargo clippy` and the tests pass (see CONTRIBUTING.md)
 - [ ] New behaviour has a test
 - [ ] New UI text is in every language in `crates/streamgg-app/i18n/`

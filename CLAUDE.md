@@ -61,6 +61,8 @@ requirement**, not a nice-to-have.
 ## Conventions
 
 - English for code, comments, docs and commit messages.
+- Commit messages and pull request titles follow Conventional Commits: `fix(engine): …`. `CONTRIBUTING.md` lists
+  the types.
 - UI copy comes from the catalogues in `crates/streamgg-app/i18n/` through `i18n::t`, never hard-coded.
   A new key goes into every locale; a test checks that.
 - Library errors use `thiserror`; each service has its own typed error.
