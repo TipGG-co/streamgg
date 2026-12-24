@@ -543,10 +543,19 @@ fn main() {
             json!({ "shutdown": true }).as_object().cloned().unwrap(),
         )
         .unwrap();
-    run(&mut engine, Duration::from_millis(1500));
-    assert_eq!(pages(), asked + 1, "new settings open a new page");
+    // A hosted machine may take seconds to open a page.
+    let opened = |engine: &mut Engine, count| {
+        let deadline = Instant::now() + Duration::from_secs(15);
+        while pages() < count && Instant::now() < deadline {
+            run(engine, Duration::from_millis(100));
+        }
+        pages()
+    };
+    let count = opened(&mut engine, asked + 1);
+    assert_eq!(count, asked + 1, "new settings open a new page");
     toggle(&mut engine);
-    assert_eq!(pages(), asked + 2, "a page with shutdown on was kept");
+    let count = opened(&mut engine, asked + 2);
+    assert_eq!(count, asked + 2, "a page with shutdown on was kept");
     println!("native_browser: shutdown off keeps the page while hidden, shutdown on closes it");
 
     // Without a run-time address the page comes from the file in the settings.
