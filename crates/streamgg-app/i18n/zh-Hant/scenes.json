@@ -316,7 +316,23 @@
     "moveUp": "將「{name}」往前移",
     "moveDown": "將「{name}」往後移",
     "remove": "移除「{name}」",
-    "pluginNote": "只有描述資料，外掛尚未載入",
+    "plugin": {
+      "loading": "正在載入外掛…",
+      "running": "執行中",
+      "noWindow": "執行中。這個外掛沒有自己的視窗。",
+      "open": "開啟視窗",
+      "restart": "重新啟動",
+      "unsupported": "StreamGG 只能執行 VST3，無法執行這種外掛。聲音會原樣通過。",
+      "bypassed": "已略過「{source}」上的「{filter}」。{problem}",
+      "dismiss": "關閉",
+      "failed": {
+        "notFound": "找不到外掛檔案。請重新安裝外掛，或移除這個濾鏡。",
+        "outsideFolders": "這個外掛不在你的外掛資料夾中，因此沒有載入。如果你信任它，請在「設定 › 音訊」新增它所在的資料夾。",
+        "unusable": "無法使用這個外掛：{reason}",
+        "crashed": "外掛當機了。其他一切照常執行。",
+        "notResponding": "外掛沒有回應，已被結束。其他一切照常執行。"
+      }
+    },
     "params": {
       "threshold": "臨界值",
       "openThreshold": "開啟臨界值",
@@ -353,7 +369,6 @@
     "gateOrder": "噪音閘的關閉音量必須低於開啟音量。請調低關閉臨界值，或調高開啟臨界值。",
     "addLabel": "要新增的濾鏡",
     "add": "新增濾鏡",
-    "pluginsUnavailable": "還無法新增外掛（VST、Audio Units）：這個版本沒有外掛主機。這些濾鏡的其他設定要等引擎提供後才能編輯。",
     "confirmRemove": {
       "title": "要移除「{name}」嗎？",
       "body": "這個濾鏡和它的設定會被刪除。",
@@ -365,7 +380,15 @@
       "search": "搜尋濾鏡",
       "noMatch": "沒有符合「{query}」的濾鏡。",
       "inChain": "已新增",
-      "noPlugins": "還無法新增 VST 和 Audio Unit 外掛：這個版本沒有外掛主機。"
+      "plugins": {
+        "title": "VST3 外掛",
+        "looking": "正在尋找外掛…",
+        "none": "你的外掛資料夾中沒有 VST3 外掛。請安裝外掛，或在「設定 › 音訊」新增它所在的資料夾。",
+        "settings": "開啟設定",
+        "again": "再找一次",
+        "reading": "正在讀取外掛…",
+        "more": "還有 {count} 個。搜尋即可找到。"
+      }
     },
     "emptyAudioFlat": "這個通道還沒有濾鏡，請從旁邊的清單選擇。",
     "about": {

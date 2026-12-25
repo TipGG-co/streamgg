@@ -372,18 +372,14 @@
       }
     },
     "vst": {
-      "title": "VST plugins",
+      "title": "VST3 plugins",
       "folders": "Plugin folders",
+      "help": "StreamGG loads only VST3 plugins from these folders and the folders inside them. Add a folder only if you trust what is in it.",
       "none": "No plugin folders yet.",
       "remove": "Remove folder {path}",
       "addLabel": "Plugin folder to add",
       "placeholder": "Full path to a folder",
-      "add": "Add folder",
-      "scan": "Look for new plugins when StreamGG starts",
-      "crash": {
-        "label": "Keep the stream running if a plugin crashes",
-        "help": "The plugin is bypassed and you get a warning."
-      }
+      "add": "Add folder"
     }
   },
   "video": {

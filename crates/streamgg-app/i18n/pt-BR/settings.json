@@ -372,18 +372,14 @@
       }
     },
     "vst": {
-      "title": "Plugins VST",
+      "title": "Plugins VST3",
       "folders": "Pastas de plugins",
+      "help": "O StreamGG só carrega plugins VST3 destas pastas e das pastas dentro delas. Adicione uma pasta só se você confia no que há nela.",
       "none": "Nenhuma pasta de plugins ainda.",
       "remove": "Remover pasta {path}",
       "addLabel": "Pasta de plugins para adicionar",
       "placeholder": "Caminho completo de uma pasta",
-      "add": "Adicionar pasta",
-      "scan": "Procurar novos plugins quando o StreamGG iniciar",
-      "crash": {
-        "label": "Manter a live rodando se um plugin falhar",
-        "help": "O plugin é ignorado e você recebe um aviso."
-      }
+      "add": "Adicionar pasta"
     }
   },
   "video": {

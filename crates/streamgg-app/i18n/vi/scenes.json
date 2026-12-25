@@ -316,7 +316,23 @@
     "moveUp": "Chuyển {name} lên trước",
     "moveDown": "Chuyển {name} ra sau",
     "remove": "Xóa {name}",
-    "pluginNote": "chỉ có mô tả, plugin chưa được chạy",
+    "plugin": {
+      "loading": "Đang tải plugin…",
+      "running": "Đang chạy",
+      "noWindow": "Đang chạy. Plugin này không có cửa sổ riêng.",
+      "open": "Mở cửa sổ",
+      "restart": "Khởi động lại",
+      "unsupported": "StreamGG không chạy được loại plugin này, chỉ chạy VST3. Âm thanh đi qua mà không thay đổi.",
+      "bypassed": "“{filter}” trên {source} đang bị bỏ qua. {problem}",
+      "dismiss": "Đóng",
+      "failed": {
+        "notFound": "Không tìm thấy tệp plugin. Hãy cài lại plugin hoặc gỡ bộ lọc này.",
+        "outsideFolders": "Plugin này nằm ngoài các thư mục plugin của bạn nên không được tải. Nếu bạn tin tưởng nó, hãy thêm thư mục của nó trong Cài đặt › Âm thanh.",
+        "unusable": "Không dùng được plugin: {reason}",
+        "crashed": "Plugin đã bị sập. Mọi thứ khác vẫn chạy.",
+        "notResponding": "Plugin ngừng phản hồi và đã bị dừng. Mọi thứ khác vẫn chạy."
+      }
+    },
     "params": {
       "threshold": "Ngưỡng",
       "openThreshold": "Ngưỡng mở",
@@ -353,7 +369,6 @@
     "gateOrder": "Cổng phải đóng ở mức thấp hơn mức mở. Hãy giảm ngưỡng đóng hoặc tăng ngưỡng mở.",
     "addLabel": "Bộ lọc cần thêm",
     "add": "Thêm bộ lọc",
-    "pluginsUnavailable": "Chưa thêm được plugin (VST, Audio Units): bản dựng này không có trình chạy plugin. Các cài đặt khác của những bộ lọc này chưa sửa được cho đến khi engine công bố chúng.",
     "confirmRemove": {
       "title": "Xóa “{name}”?",
       "body": "Bộ lọc và cài đặt của nó sẽ bị xóa.",
@@ -365,7 +380,15 @@
       "search": "Tìm bộ lọc",
       "noMatch": "Không có bộ lọc nào khớp với “{query}”.",
       "inChain": "ĐÃ THÊM",
-      "noPlugins": "Chưa thêm được plugin VST và Audio Unit: bản dựng này không có trình chạy plugin."
+      "plugins": {
+        "title": "Plugin VST3",
+        "looking": "Đang tìm plugin…",
+        "none": "Không có plugin VST3 nào trong các thư mục plugin của bạn. Hãy cài một plugin hoặc thêm thư mục của nó trong Cài đặt › Âm thanh.",
+        "settings": "Mở cài đặt",
+        "again": "Tìm lại",
+        "reading": "Đang đọc plugin…",
+        "more": "Còn {count} plugin nữa. Hãy tìm kiếm để thấy chúng."
+      }
     },
     "emptyAudioFlat": "Kênh này chưa có bộ lọc. Hãy chọn từ danh sách bên cạnh.",
     "about": {

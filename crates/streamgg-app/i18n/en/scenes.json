@@ -316,7 +316,23 @@
     "moveUp": "Move {name} earlier",
     "moveDown": "Move {name} later",
     "remove": "Remove {name}",
-    "pluginNote": "descriptor only, the plugin is not hosted yet",
+    "plugin": {
+      "loading": "Loading the plugin…",
+      "running": "Running",
+      "noWindow": "Running. This plugin has no window of its own.",
+      "open": "Open window",
+      "restart": "Restart",
+      "unsupported": "StreamGG cannot run this kind of plugin, only VST3. The sound passes through unchanged.",
+      "bypassed": "“{filter}” on {source} is bypassed. {problem}",
+      "dismiss": "Dismiss",
+      "failed": {
+        "notFound": "The plugin file is not there. Install the plugin again, or remove the filter.",
+        "outsideFolders": "This plugin is outside your plugin folders, so it was not loaded. If you trust it, add its folder in Settings › Audio.",
+        "unusable": "The plugin cannot be used: {reason}",
+        "crashed": "The plugin crashed. Everything else keeps running.",
+        "notResponding": "The plugin stopped responding and was ended. Everything else keeps running."
+      }
+    },
     "params": {
       "threshold": "Threshold",
       "openThreshold": "Open threshold",
@@ -353,7 +369,6 @@
     "gateOrder": "The gate must close below the level where it opens. Lower the close level or raise the open level.",
     "addLabel": "Filter to add",
     "add": "Add filter",
-    "pluginsUnavailable": "Plugins (VST, Audio Units) cannot be added yet: no plugin host is part of this build. Other settings of these filters are not editable until the engine publishes them.",
     "confirmRemove": {
       "title": "Remove “{name}”?",
       "body": "The filter and its settings are deleted.",
@@ -365,7 +380,15 @@
       "search": "Search filters",
       "noMatch": "No filter matches “{query}”.",
       "inChain": "ADDED",
-      "noPlugins": "VST and Audio Unit plugins cannot be added yet: this build has no plugin host."
+      "plugins": {
+        "title": "VST3 plugins",
+        "looking": "Looking for plugins…",
+        "none": "No VST3 plugins in your plugin folders. Install one, or add its folder in Settings › Audio.",
+        "settings": "Open settings",
+        "again": "Look again",
+        "reading": "Reading the plugin…",
+        "more": "{count} more. Search to find them."
+      }
     },
     "emptyAudioFlat": "No filters on this channel yet. Pick one from the list beside it.",
     "about": {

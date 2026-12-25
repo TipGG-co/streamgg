@@ -316,7 +316,23 @@
     "moveUp": "Majukan {name}",
     "moveDown": "Mundurkan {name}",
     "remove": "Hapus {name}",
-    "pluginNote": "hanya deskripsi, plugin belum dijalankan",
+    "plugin": {
+      "loading": "Memuat plugin…",
+      "running": "Berjalan",
+      "noWindow": "Berjalan. Plugin ini tidak punya jendela sendiri.",
+      "open": "Buka jendela",
+      "restart": "Mulai ulang",
+      "unsupported": "StreamGG tidak bisa menjalankan jenis plugin ini, hanya VST3. Suaranya lewat tanpa diubah.",
+      "bypassed": "“{filter}” di {source} dilewati. {problem}",
+      "dismiss": "Tutup",
+      "failed": {
+        "notFound": "File plugin tidak ditemukan. Pasang lagi plugin-nya, atau hapus filter ini.",
+        "outsideFolders": "Plugin ini ada di luar folder plugin kamu, jadi tidak dimuat. Kalau kamu memercayainya, tambahkan foldernya di Pengaturan › Audio.",
+        "unusable": "Plugin tidak bisa dipakai: {reason}",
+        "crashed": "Plugin crash. Yang lain tetap berjalan.",
+        "notResponding": "Plugin berhenti merespons dan dihentikan. Yang lain tetap berjalan."
+      }
+    },
     "params": {
       "threshold": "Ambang",
       "openThreshold": "Ambang buka",
@@ -353,7 +369,6 @@
     "gateOrder": "Gate harus menutup di bawah level saat ia membuka. Turunkan level tutup atau naikkan level buka.",
     "addLabel": "Filter yang akan ditambahkan",
     "add": "Tambah filter",
-    "pluginsUnavailable": "Plugin (VST, Audio Unit) belum bisa ditambahkan: versi ini belum punya host plugin. Setelan lain filter ini belum bisa diubah sampai mesin menerbitkannya.",
     "confirmRemove": {
       "title": "Hapus “{name}”?",
       "body": "Filter dan setelannya dihapus.",
@@ -365,7 +380,15 @@
       "search": "Cari filter",
       "noMatch": "Tidak ada filter yang cocok dengan “{query}”.",
       "inChain": "DITAMBAHKAN",
-      "noPlugins": "Plugin VST dan Audio Unit belum bisa ditambahkan: versi ini belum punya host plugin."
+      "plugins": {
+        "title": "Plugin VST3",
+        "looking": "Mencari plugin…",
+        "none": "Tidak ada plugin VST3 di folder plugin kamu. Pasang satu, atau tambahkan foldernya di Pengaturan › Audio.",
+        "settings": "Buka pengaturan",
+        "again": "Cari lagi",
+        "reading": "Membaca plugin…",
+        "more": "{count} lagi. Cari untuk menemukannya."
+      }
     },
     "emptyAudioFlat": "Kanal ini belum punya filter. Pilih satu dari daftar di sebelahnya.",
     "about": {

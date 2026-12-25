@@ -363,6 +363,42 @@ impl fmt::Debug for StreamTarget {
     }
 }
 
+/// The VST3 plugins in `folders`, by name. Only lists files, which is quick: nothing is loaded.
+pub fn find_plugins(folders: &[PathBuf]) -> Vec<crate::PluginFile> {
+    #[cfg(media)]
+    return plugin::find(folders);
+    #[cfg(not(media))]
+    {
+        let _ = folders;
+        Vec::new()
+    }
+}
+
+/// The effects in the plugin file `path`, which has to be in one of `folders`. Loads it, in a
+/// process of its own, so this takes a moment: not on the UI thread.
+pub fn inspect_plugin(
+    path: &std::path::Path,
+    folders: &[PathBuf],
+) -> Result<Vec<crate::PluginClass>, crate::PluginFailure> {
+    #[cfg(media)]
+    return plugin::inspect(path, folders);
+    #[cfg(not(media))]
+    {
+        let _ = (path, folders);
+        Err(crate::PluginFailure::NotFound)
+    }
+}
+
+/// Runs this process as the host of a plugin, and never returns, when that is what it was started
+/// for (`media/plugin.rs`). A program that uses the engine calls it first thing in `main`: the
+/// engine starts the program itself again for every plugin.
+pub fn run_plugin_host_if_asked() {
+    #[cfg(media)]
+    if std::env::args_os().nth(1).as_deref() == Some(plugin::HOST_ARGUMENT.as_ref()) {
+        plugin::host::run();
+    }
+}
+
 impl Engine {
     /// Starts the media backend on the horizontal canvas. Call it once, on the main thread, and
     /// drop the engine there too. Until it has run, and in a build without a media backend, every
@@ -605,6 +641,18 @@ impl Engine {
         let _ = device;
     }
 
+    /// The folders VST3 plugins are loaded from: a filter whose plugin is in none of them is not
+    /// loaded, as a scene collection can come from someone else. None until the app says; works
+    /// with or without the backend running and is kept until changed.
+    pub fn set_plugin_folders(&mut self, folders: Vec<PathBuf>) {
+        #[cfg(media)]
+        if self.plugins.set_folders(folders) {
+            follow_monitor(self);
+        }
+        #[cfg(not(media))]
+        let _ = folders;
+    }
+
     /// Whether a TipGG tip alert or soundboard that sounds turns the game down: the desktop's
     /// sound, an application's, a captured window, game or display. Off until the app says;
     /// works with or without the backend running and is kept until changed.
@@ -734,6 +782,8 @@ mod mkv;
 mod outputs;
 #[cfg(media)]
 mod pacing;
+#[cfg(media)]
+pub(crate) mod plugin;
 #[cfg(media)]
 mod probe;
 #[cfg(media)]
@@ -1092,7 +1142,6 @@ fn kept_pages(doc: &Document) -> Vec<SourceId> {
     kept.map(|source| source.id).collect()
 }
 
-#[cfg(media)]
 /// What the mixer does for the engine's model and the app's audio settings: the monitor's device
 /// ([`Engine::set_monitor_device`]), whether it plays the stream mix, whether alerts are heard
 /// there ([`Engine::set_hear_alerts`]), the widgets' volumes ([`Engine::set_widget_volume`]) and
@@ -1101,7 +1150,7 @@ fn audio_spec(engine: &Engine) -> audio::AudioSpec {
     let doc = &engine.doc;
     let mut spec = audio::AudioSpec {
         monitor_device: engine.monitor_device.clone(),
-        ..audio::audio_spec(doc, &audible)
+        ..audio::audio_spec(doc, &audible, &|filter| engine.plugins.of(filter))
     };
     // The stinger's sound, in every track of the mix. Its file stays open while the transition
     // is a stinger, so the video is ready the moment a transition starts; it is silent until
@@ -1175,6 +1224,7 @@ fn start(engine: &mut Engine, config: MediaConfig) -> Result<(), Error> {
 fn stop(engine: &mut Engine) {
     if let Some(mut media) = engine.media.take() {
         outputs::shutdown(&mut media);
+        engine.plugins.close_editors();
         platform::keep_pages(Vec::new());
     }
 }
@@ -1183,6 +1233,7 @@ fn stop(engine: &mut Engine) {
 #[cfg(media)]
 fn pump(engine: &mut Engine) {
     outputs::pump(engine);
+    engine.follow_plugins();
 }
 
 #[cfg(media)]

@@ -316,7 +316,23 @@
     "moveUp": "{name} 앞 순서로 이동",
     "moveDown": "{name} 뒤 순서로 이동",
     "remove": "{name} 제거",
-    "pluginNote": "정보만 표시되며 플러그인은 아직 실행되지 않아요",
+    "plugin": {
+      "loading": "플러그인을 불러오는 중…",
+      "running": "실행 중",
+      "noWindow": "실행 중이에요. 이 플러그인에는 자체 창이 없어요.",
+      "open": "창 열기",
+      "restart": "다시 시작",
+      "unsupported": "StreamGG는 VST3만 실행할 수 있고 이 종류의 플러그인은 실행할 수 없어요. 소리는 그대로 통과해요.",
+      "bypassed": "{source}의 “{filter}” 필터를 바이패스하고 있어요. {problem}",
+      "dismiss": "닫기",
+      "failed": {
+        "notFound": "플러그인 파일이 없어요. 플러그인을 다시 설치하거나 필터를 삭제하세요.",
+        "outsideFolders": "이 플러그인은 플러그인 폴더 밖에 있어서 불러오지 않았어요. 신뢰할 수 있다면 설정 › 오디오에서 해당 폴더를 추가하세요.",
+        "unusable": "플러그인을 사용할 수 없어요: {reason}",
+        "crashed": "플러그인이 비정상 종료됐어요. 나머지는 계속 실행돼요.",
+        "notResponding": "플러그인이 응답하지 않아 종료했어요. 나머지는 계속 실행돼요."
+      }
+    },
     "params": {
       "threshold": "임계값",
       "openThreshold": "열림 임계값",
@@ -353,7 +369,6 @@
     "gateOrder": "게이트는 열리는 레벨보다 낮은 레벨에서 닫혀야 해요. 닫힘 레벨을 낮추거나 열림 레벨을 높이세요.",
     "addLabel": "추가할 필터",
     "add": "필터 추가",
-    "pluginsUnavailable": "아직 플러그인(VST, Audio Units)을 추가할 수 없어요. 이 빌드에는 플러그인 호스트가 없어요. 이 필터들의 다른 설정은 엔진이 제공할 때까지 편집할 수 없어요.",
     "confirmRemove": {
       "title": "“{name}” 필터를 제거할까요?",
       "body": "필터와 설정이 삭제돼요.",
@@ -365,7 +380,15 @@
       "search": "필터 검색",
       "noMatch": "“{query}” 검색어와 일치하는 필터가 없어요.",
       "inChain": "추가됨",
-      "noPlugins": "아직 VST와 Audio Unit 플러그인을 추가할 수 없어요. 이 빌드에는 플러그인 호스트가 없어요."
+      "plugins": {
+        "title": "VST3 플러그인",
+        "looking": "플러그인을 찾는 중…",
+        "none": "플러그인 폴더에 VST3 플러그인이 없어요. 플러그인을 설치하거나 설정 › 오디오에서 폴더를 추가하세요.",
+        "settings": "설정 열기",
+        "again": "다시 찾기",
+        "reading": "플러그인을 읽는 중…",
+        "more": "{count}개 더 있어요. 검색해서 찾아보세요."
+      }
     },
     "emptyAudioFlat": "아직 이 채널에 필터가 없어요. 옆 목록에서 선택하세요.",
     "about": {

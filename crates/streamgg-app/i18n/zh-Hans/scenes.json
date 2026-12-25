@@ -316,7 +316,23 @@
     "moveUp": "将 {name} 前移",
     "moveDown": "将 {name} 后移",
     "remove": "移除 {name}",
-    "pluginNote": "仅有描述信息，插件尚未加载",
+    "plugin": {
+      "loading": "正在加载插件…",
+      "running": "运行中",
+      "noWindow": "运行中。此插件没有自己的窗口。",
+      "open": "打开窗口",
+      "restart": "重新启动",
+      "unsupported": "StreamGG 只能运行 VST3，无法运行这类插件。声音会原样通过。",
+      "bypassed": "{source} 上的“{filter}”已被绕过。{problem}",
+      "dismiss": "关闭",
+      "failed": {
+        "notFound": "找不到插件文件。请重新安装插件，或移除此滤镜。",
+        "outsideFolders": "此插件不在你的插件文件夹中，因此未加载。如果你信任它，请在“设置 › 音频”中添加它所在的文件夹。",
+        "unusable": "无法使用此插件：{reason}",
+        "crashed": "插件崩溃了。其他一切照常运行。",
+        "notResponding": "插件停止响应，已被结束。其他一切照常运行。"
+      }
+    },
     "params": {
       "threshold": "阈值",
       "openThreshold": "开启阈值",
@@ -353,7 +369,6 @@
     "gateOrder": "噪声门的关闭阈值必须低于开启阈值。请降低关闭阈值或提高开启阈值。",
     "addLabel": "要添加的滤镜",
     "add": "添加滤镜",
-    "pluginsUnavailable": "暂时无法添加插件（VST、Audio Units）：此版本不含插件宿主。在引擎提供相关设置之前，这些滤镜的其他设置也无法编辑。",
     "confirmRemove": {
       "title": "要移除“{name}”吗？",
       "body": "该滤镜及其设置会被删除。",
@@ -365,7 +380,15 @@
       "search": "搜索滤镜",
       "noMatch": "没有与“{query}”匹配的滤镜。",
       "inChain": "已添加",
-      "noPlugins": "暂时无法添加 VST 和 Audio Unit 插件：此版本不含插件宿主。"
+      "plugins": {
+        "title": "VST3 插件",
+        "looking": "正在查找插件…",
+        "none": "你的插件文件夹中没有 VST3 插件。请安装插件，或在“设置 › 音频”中添加它所在的文件夹。",
+        "settings": "打开设置",
+        "again": "重新查找",
+        "reading": "正在读取插件…",
+        "more": "还有 {count} 个。搜索即可找到。"
+      }
     },
     "emptyAudioFlat": "此通道还没有滤镜。请从旁边的列表中选择。",
     "about": {
