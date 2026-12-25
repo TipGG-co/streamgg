@@ -716,6 +716,56 @@ fn the_meters_are_clipped_to_the_horizontal_scroll_area_of_the_strips(cx: &mut T
 }
 
 #[gpui::test]
+fn strips_that_do_not_fit_scroll_by_the_wheel_and_by_the_scrollbar(cx: &mut TestAppContext) {
+    let _fixture = setup(cx);
+    let ids: Vec<_> = (0..14)
+        .map(|n| audio_source(cx, SourceKind::AudioInput, &format!("Mic {n}")))
+        .collect();
+    let (_mixer, cx) = mixer(cx);
+    let left = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        cx.update(|window, cx| window.draw(cx).clear(cx));
+        let strip = cx.debug_bounds(selector("strip", ids[0].0)).expect("strip");
+        f32::from(strip.left())
+    };
+    let wheel = |cx: &mut VisualTestContext, name: &'static str| {
+        let position = cx.debug_bounds(name).expect(name).center();
+        cx.simulate_event(gpui::ScrollEvent {
+            position,
+            delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-50.))),
+            ..Default::default()
+        });
+    };
+    let start = left(cx);
+
+    // On a fader the wheel sets the volume, and the strips stay under the pointer.
+    let volume = channel(cx, ids[0]).volume;
+    wheel(cx, selector("fader", ids[0].0));
+    assert_eq!(left(cx), start);
+    assert!(channel(cx, ids[0]).volume < volume);
+
+    wheel(cx, selector("strip", ids[0].0));
+    let wheeled = left(cx);
+    assert!(wheeled < start, "{wheeled} is left of {start}");
+
+    // The bar lies along the bottom edge; drag its thumb.
+    let area = cx.debug_bounds("strips").expect("strips");
+    let y = area.bottom() - gpui::px(6.);
+    let from = gpui::point(area.left() + gpui::px(60.), y);
+    let to = gpui::point(area.left() + gpui::px(200.), y);
+    let none = gpui::Modifiers::none();
+    cx.simulate_mouse_move(from, None, none);
+    cx.simulate_mouse_down(from, gpui::MouseButton::Left, none);
+    cx.simulate_mouse_move(to, gpui::MouseButton::Left, none);
+    cx.simulate_mouse_up(to, gpui::MouseButton::Left, none);
+    let dragged = left(cx);
+    assert!(
+        dragged < wheeled - 100.,
+        "{dragged} is far left of {wheeled}"
+    );
+}
+
+#[gpui::test]
 fn the_strip_controls_and_the_filter_select_are_44_px(cx: &mut TestAppContext) {
     use crate::theme::CONTROL_HEIGHT;
     let _fixture = setup(cx);

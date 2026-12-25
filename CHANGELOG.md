@@ -12,6 +12,8 @@ available for download, and those versions have to be updated by hand.
   A channel set to Headphones only now says OFF STREAM in the mixer.
 - Mixer: Desktop Audio, Mic/Aux and Mic/Aux 2 can be removed in the channel's panel, which also turns the device off
   in Settings › Audio.
+- Mixer: a scrollbar under the channels shows when there are more than fit, and the mouse wheel over a fader changes
+  only the volume.
 - Saving another audio setting no longer brings back Desktop Audio, nor deletes a microphone imported from OBS.
 
 ## [0.4.1]

@@ -15,11 +15,12 @@ use std::collections::HashMap;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
     AppContext as _, Context, ElementId, Entity, InteractiveElement as _, IntoElement,
-    KeyDownEvent, Keystroke, MouseButton, ParentElement, Render, SharedString,
+    KeyDownEvent, Keystroke, MouseButton, ParentElement, Render, ScrollHandle, SharedString,
     StatefulInteractiveElement as _, Styled, Subscription, Window, div, px,
 };
 use gpui_component::button::{Button, ButtonVariants as _};
 use gpui_component::input::{Input, InputState};
+use gpui_component::scroll::{Scrollbar, ScrollbarMode};
 use gpui_component::slider::{Slider, SliderEvent, SliderState, SliderValue};
 use gpui_component::tooltip::Tooltip;
 use gpui_component::{Selectable as _, h_flex, v_flex};
@@ -96,6 +97,7 @@ pub struct Expanded {
     detail: Option<(SourceId, Entity<Detail>)>,
     /// The strips of the last render, in their order: where Alt and an arrow key move one.
     shown: Vec<SourceId>,
+    strips_scroll: ScrollHandle,
     error: Option<SharedString>,
     _subscriptions: Vec<Subscription>,
 }
@@ -118,6 +120,7 @@ impl Expanded {
             entry: None,
             detail: None,
             shown: Vec::new(),
+            strips_scroll: ScrollHandle::new(),
             error: None,
             _subscriptions: subscriptions,
         }
@@ -515,6 +518,8 @@ impl Expanded {
                                     let steps = if event.modifiers.shift { 0.1 } else { 1. };
                                     if delta != px(0.) {
                                         let by = if delta > px(0.) { steps } else { -steps };
+                                        // Or the strips scroll away under the pointer as well.
+                                        cx.stop_propagation();
                                         expanded.step_volume(id, by, cx);
                                     }
                                 },
@@ -963,19 +968,40 @@ impl Render for Expanded {
                             // The meters paint over the strips: they come last in this container.
                             .child(
                                 div()
-                                    .id("strips")
-                                    .debug_selector(|| "strips".into())
-                                    .overflow_x_scroll()
+                                    .relative()
                                     .child(
                                         div()
-                                            .relative()
+                                            .id("strips")
+                                            .debug_selector(|| "strips".into())
+                                            .flex()
+                                            .overflow_x_scroll()
+                                            .track_scroll(&self.strips_scroll)
+                                            // Room for the scrollbar under the strips' buttons.
+                                            .pb(px(16.))
                                             .child(
-                                                h_flex()
-                                                    .items_start()
-                                                    .children(strips)
-                                                    .child(stream_mix),
-                                            )
-                                            .child(self.meters.clone()),
+                                                // As wide as the strips, not as the area: that
+                                                // is what there is to scroll.
+                                                div()
+                                                    .flex_none()
+                                                    .relative()
+                                                    .child(
+                                                        h_flex()
+                                                            .items_start()
+                                                            .children(strips)
+                                                            .child(stream_mix),
+                                                    )
+                                                    .child(self.meters.clone()),
+                                            ),
+                                    )
+                                    // Always shown while strips do not fit: nothing else says
+                                    // that there are more to the right.
+                                    .child(
+                                        div().absolute().inset_0().child(
+                                            Scrollbar::horizontal(&self.strips_scroll)
+                                                .id("strips-scrollbar")
+                                                .mode(ScrollbarMode::Always)
+                                                .viewport_from_layout(),
+                                        ),
                                     ),
                             )
                             .when(self.show_hidden && !hidden.is_empty(), |this| {
