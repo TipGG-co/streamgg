@@ -216,6 +216,7 @@ pub(super) fn devices() -> Vec<CaptureDevice> {
                 let id: Retained<NSString> = msg_send![&*device, uniqueID];
                 let name: Retained<NSString> = msg_send![&*device, localizedName];
                 CaptureDevice {
+                    game: false,
                     id: id.to_string(),
                     name: name.to_string(),
                 }

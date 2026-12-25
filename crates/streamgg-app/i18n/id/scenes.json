@@ -400,6 +400,7 @@
     "missing": "{id} (sudah tidak ada)",
     "missingNote": "Yang ditangkap sumber ini sudah tidak ada: jendelanya ditutup atau perangkatnya dicabut. Pilih yang lain.",
     "refresh": "Muat ulang daftar",
+    "showAll": "Tampilkan semua yang terbuka",
     "loading": "Mencari perangkat…",
     "unavailable": "Untuk memilih perangkat, mesin media harus berjalan.",
     "unavailableNew": "Perangkat butuh mesin media. Sumber dibuat tanpa perangkat.",
@@ -408,7 +409,9 @@
     "empty": {
       "title": "Tidak ada yang ditemukan",
       "screen": "Tidak ada yang bisa ditangkap. Di macOS, izinkan StreamGG di Pengaturan Sistem › Privasi & Keamanan › Perekaman Layar, lalu muat ulang daftarnya.",
-      "device": "Tidak ada perangkat yang terdeteksi. Sambungkan perangkatnya, lalu muat ulang daftarnya."
+      "device": "Tidak ada perangkat yang terdeteksi. Sambungkan perangkatnya, lalu muat ulang daftarnya.",
+      "gameTitle": "Tidak ada game yang ditemukan",
+      "game": "Buka game-nya, lalu muat ulang daftarnya. Kalau game tidak dikenali, tampilkan semua yang terbuka dan pilih dari situ."
     }
   }
 }

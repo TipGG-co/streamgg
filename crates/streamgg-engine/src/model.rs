@@ -798,6 +798,9 @@ pub struct CaptureDevice {
     /// The value to store in the source's settings.
     pub id: String,
     pub name: String,
+    /// It looks like a game. Only ever set in the list for [`SourceKind::Game`], which holds
+    /// everything else that is open too: a game nothing gives away can still be chosen.
+    pub game: bool,
 }
 
 /// A video encoder the media backend can use.

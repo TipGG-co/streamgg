@@ -400,6 +400,7 @@
     "missing": "{id} (không có)",
     "missingNote": "Thứ mà nguồn này quay không còn nữa: cửa sổ đã đóng hoặc thiết bị đã bị rút. Hãy chọn cái khác.",
     "refresh": "Làm mới danh sách",
+    "showAll": "Hiện mọi thứ đang mở",
     "loading": "Đang tìm thiết bị…",
     "unavailable": "Chọn thiết bị cần có engine media.",
     "unavailableNew": "Thiết bị cần có engine media. Nguồn được tạo mà chưa có thiết bị.",
@@ -408,7 +409,9 @@
     "empty": {
       "title": "Không tìm thấy gì",
       "screen": "Không tìm thấy gì để quay. Trên macOS, hãy cho phép StreamGG trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Ghi màn hình, rồi làm mới danh sách.",
-      "device": "Không tìm thấy thiết bị nào. Hãy kết nối một thiết bị rồi làm mới danh sách."
+      "device": "Không tìm thấy thiết bị nào. Hãy kết nối một thiết bị rồi làm mới danh sách.",
+      "gameTitle": "Không tìm thấy game nào",
+      "game": "Hãy mở game rồi làm mới danh sách. Nếu game không được nhận ra, hãy hiện mọi thứ đang mở và chọn ở đó."
     }
   }
 }

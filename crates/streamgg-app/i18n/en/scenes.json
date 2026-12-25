@@ -400,6 +400,7 @@
     "missing": "{id} (not available)",
     "missingNote": "What this source captured is not available any more: the window was closed or the device unplugged. Choose another.",
     "refresh": "Refresh list",
+    "showAll": "Show everything that is open",
     "loading": "Looking for devices…",
     "unavailable": "Choosing a device needs the media engine.",
     "unavailableNew": "Devices need the media engine. The source is created without a device.",
@@ -408,7 +409,9 @@
     "empty": {
       "title": "Nothing found",
       "screen": "Nothing to capture was found. On macOS, allow StreamGG under System Settings › Privacy & Security › Screen Recording, then refresh the list.",
-      "device": "No device was found. Connect one, then refresh the list."
+      "device": "No device was found. Connect one, then refresh the list.",
+      "gameTitle": "No game found",
+      "game": "Start the game, then refresh the list. If it is not recognised, show everything that is open and choose it there."
     }
   }
 }

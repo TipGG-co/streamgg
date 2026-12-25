@@ -107,6 +107,8 @@ windows = { version = "0.62.2", features = [
     # `PROPVARIANT`: how `ActivateAudioInterfaceAsync` is told the process.
     "Win32_System_Com_StructuredStorage",
     "Win32_System_Ole",
+    # The games Windows has recorded (`win/screen.rs`).
+    "Win32_System_Registry",
     # `SetThreadExecutionState`: no sleep while an output runs.
     "Win32_System_Power",
     "Win32_System_SystemInformation",
@@ -136,6 +138,8 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = [
     "NSColor",
     "NSGraphics",
     "NSResponder",
+    # Where an application is, to read whether it says it is a game (`src/media/mac/screen.rs`).
+    "NSRunningApplication",
     "NSScreen",
     "NSView",
     "NSWindow",

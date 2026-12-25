@@ -400,6 +400,7 @@
     "missing": "{id} (hindi available)",
     "missingNote": "Hindi na available ang kina-capture ng source na ito: naisara ang window o natanggal ang device. Pumili ng iba.",
     "refresh": "I-refresh ang listahan",
+    "showAll": "Ipakita ang lahat ng nakabukas",
     "loading": "Naghahanap ng mga device…",
     "unavailable": "Kailangan ang media engine para pumili ng device.",
     "unavailableNew": "Kailangan ng mga device ang media engine. Gagawin ang source nang walang device.",
@@ -408,7 +409,9 @@
     "empty": {
       "title": "Walang nahanap",
       "screen": "Walang nahanap na puwedeng i-capture. Sa macOS, payagan ang StreamGG sa System Settings › Privacy & Security › Screen Recording, tapos i-refresh ang listahan.",
-      "device": "Walang nahanap na device. Magkabit ng isa, tapos i-refresh ang listahan."
+      "device": "Walang nahanap na device. Magkabit ng isa, tapos i-refresh ang listahan.",
+      "gameTitle": "Walang nahanap na game",
+      "game": "Buksan ang game, tapos i-refresh ang listahan. Kung hindi ito nakilala, ipakita ang lahat ng nakabukas at doon pumili."
     }
   }
 }
