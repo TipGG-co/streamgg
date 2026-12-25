@@ -372,18 +372,14 @@
       }
     },
     "vst": {
-      "title": "Plugin VST",
+      "title": "Plugin VST3",
       "folders": "Thư mục plugin",
+      "help": "StreamGG chỉ tải plugin VST3 từ các thư mục này và thư mục con của chúng. Chỉ thêm thư mục nếu bạn tin tưởng nội dung bên trong.",
       "none": "Chưa có thư mục plugin.",
       "remove": "Gỡ thư mục {path}",
       "addLabel": "Thư mục plugin cần thêm",
       "placeholder": "Đường dẫn đầy đủ đến thư mục",
-      "add": "Thêm thư mục",
-      "scan": "Tìm plugin mới khi StreamGG khởi động",
-      "crash": {
-        "label": "Giữ stream chạy nếu plugin bị sập",
-        "help": "Plugin sẽ bị bỏ qua và bạn nhận được cảnh báo."
-      }
+      "add": "Thêm thư mục"
     }
   },
   "video": {

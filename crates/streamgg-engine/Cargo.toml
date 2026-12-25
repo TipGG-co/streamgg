@@ -44,6 +44,16 @@ harness = false
 name = "bench_record"
 harness = false
 
+# A VST3 plugin in its host process (`src/media/plugin.rs`): heard, edited, kept, crashed and hung.
+# The plugin is `examples/test_plugin.rs`.
+[[test]]
+name = "native_plugin"
+harness = false
+
+[[example]]
+name = "test_plugin"
+crate-type = ["cdylib"]
+
 [dependencies]
 # Audio devices of the native engine (`src/media/audio/device.rs`): WASAPI on Windows,
 # CoreAudio on macOS. Decided by the product owner on 2026-12-02.
@@ -65,6 +75,9 @@ log.workspace = true
 # streams through an LGPL FFmpeg (ADR 0008). Needs `scripts/fetch-ffmpeg.sh` to have run once.
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 streamgg-ffmpeg = { path = "../streamgg-ffmpeg" }
+# The VST3 interfaces (`src/media/plugin/`), generated from Steinberg's headers, which are MIT since
+# VST 3.8; the crate is MIT or Apache-2.0. Approved by the product owner on 2026-12-25.
+vst3 = "0.3.0"
 
 # The platform layers of the native engine (`src/media/win.rs`, `mac.rs`).
 [target.'cfg(windows)'.dependencies]
@@ -101,12 +114,16 @@ windows = { version = "0.62.2", features = [
     "Win32_Media_MediaFoundation",
     # `CreateEventW`.
     "Win32_Security",
+    # `SetStdHandle`: what a plugin prints stays out of its host's pipe (`plugin/win.rs`).
+    "Win32_System_Console",
     # `GetDiskFreeSpaceExW`: the space left for recordings.
     "Win32_Storage_FileSystem",
     "Win32_System_Com",
     # `PROPVARIANT`: how `ActivateAudioInterfaceAsync` is told the process.
     "Win32_System_Com_StructuredStorage",
     "Win32_System_Ole",
+    # `LoadLibraryExW`: a VST3 plugin, in its host process (`plugin/win.rs`).
+    "Win32_System_LibraryLoader",
     # `SetThreadExecutionState`: no sleep while an output runs.
     "Win32_System_Power",
     "Win32_System_SystemInformation",
@@ -136,6 +153,8 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = [
     "NSColor",
     "NSGraphics",
     "NSResponder",
+    # `NSApplicationActivationPolicy`: a plugin's host has no Dock icon (`src/media/plugin/mac.rs`).
+    "NSRunningApplication",
     "NSScreen",
     "NSView",
     "NSWindow",

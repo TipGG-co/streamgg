@@ -395,6 +395,7 @@ mod tests {
             enabled: true,
             settings: settings.as_object().cloned().unwrap(),
             raw: Settings::new(),
+            plugin: None,
         }
     }
 

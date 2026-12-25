@@ -372,18 +372,14 @@
       }
     },
     "vst": {
-      "title": "VST plugins",
+      "title": "Mga VST3 plugin",
       "folders": "Mga plugin folder",
+      "help": "VST3 plugins lang mula sa mga folder na ito at sa mga folder sa loob ng mga ito ang nilo-load ng StreamGG. Magdagdag lang ng folder kung pinagkakatiwalaan mo ang laman nito.",
       "none": "Wala pang plugin folder.",
       "remove": "Alisin ang folder na {path}",
       "addLabel": "Plugin folder na idadagdag",
       "placeholder": "Buong path ng folder",
-      "add": "Magdagdag ng folder",
-      "scan": "Maghanap ng bagong plugins pagbukas ng StreamGG",
-      "crash": {
-        "label": "Ituloy ang stream kapag nag-crash ang plugin",
-        "help": "Iba-bypass ang plugin at makakatanggap ka ng babala."
-      }
+      "add": "Magdagdag ng folder"
     }
   },
   "video": {
