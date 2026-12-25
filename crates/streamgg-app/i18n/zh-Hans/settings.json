@@ -372,18 +372,14 @@
       }
     },
     "vst": {
-      "title": "VST 插件",
+      "title": "VST3 插件",
       "folders": "插件文件夹",
+      "help": "StreamGG 只加载这些文件夹及其子文件夹中的 VST3 插件。请只添加你信任其内容的文件夹。",
       "none": "还没有插件文件夹。",
       "remove": "移除文件夹 {path}",
       "addLabel": "要添加的插件文件夹",
       "placeholder": "文件夹的完整路径",
-      "add": "添加文件夹",
-      "scan": "StreamGG 启动时查找新插件",
-      "crash": {
-        "label": "插件崩溃时保持直播运行",
-        "help": "插件会被绕过，并向你发出警告。"
-      }
+      "add": "添加文件夹"
     }
   },
   "video": {

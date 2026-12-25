@@ -6,6 +6,13 @@ the release workflow publishes the installers to
 section below as the release notes, shown as plain text in Settings › Updates. Releases up to 0.3.3 are no longer
 available for download, and those versions have to be updated by hand.
 
+## [Unreleased]
+
+- VST3 plugins: add the effects you have installed to any mixer channel, in the Mixer's audio filters. Each plugin
+  opens its own window, its settings are saved with the scene collection, and one that crashes or hangs is bypassed
+  while the stream goes on. Plugins are loaded only from the folders in Settings › Audio. VST2 and Audio Units are
+  not supported.
+
 ## [0.4.1]
 
 - HEVC recordings in MP4 and MOV, and clips trimmed from them, open in QuickTime and other Apple players again.

@@ -41,7 +41,7 @@ requirement**, not a nice-to-have.
    load on first use and unload afterwards, never at start-up.
 3. **One UI process, no WebView for app UI.** The only WebViews are the engine's off-screen pages, one
    per running browser source. Only Settings, the Mixer and the detached Chat and Tips panels get
-   windows of their own.
+   windows of their own. A VST3 plugin's window is the plugin's, in its host process.
 4. **One engine.** No second capture, compositing or encoding path, and no OS media API calls outside
    `streamgg-engine`. Prefer hardware encoders; the OS software encoder is the fallback.
 5. **Secrets live in the OS keychain only:** TipGG tokens, overlay tokens and stream keys never reach
@@ -52,11 +52,13 @@ requirement**, not a nice-to-have.
 8. **No GPL.** Do not add libobs, x264 or any GPL dependency, and do not copy or port OBS code.
    FFmpeg stays an LGPL build, dynamically linked.
 9. **`unsafe` only at the platform edge,** each block with a `// SAFETY:` comment: `streamgg-ffmpeg`,
-   the engine's `media/win*` and `media/mac*`, and in the app `preview/{appkit,win32}.rs` and
+   the engine's `media/win*`, `media/mac*` and `media/plugin/*`, and in the app `preview/{appkit,win32}.rs` and
    `platform/{media_access,keyboard,motion,termination}.rs`.
 10. **`vendor/` is patched upstream code.** Change it only as `vendor/PATCHES.md` describes.
-11. Never disable code signing, notarisation or update-signature checks. Telemetry is opt-in.
-12. **Ask before adding a dependency.**
+11. **Plugin code runs in a host process only** (`media/plugin.rs`), never in the app, and only from the
+    user's plugin folders: a scene collection can come from someone else.
+12. Never disable code signing, notarisation or update-signature checks. Telemetry is opt-in.
+13. **Ask before adding a dependency.**
 
 ## Conventions
 
@@ -90,6 +92,7 @@ requirement**, not a nice-to-have.
 | `crates/streamgg-app/src/services/` | Settings, keychain, TipGG, platforms, chat, decks, updater |
 | `crates/streamgg-app/src/preview/` | The native preview in a GPUI window |
 | `crates/streamgg-engine/src/media/` | The native engine: capture, compositing, encoders, outputs |
+| `crates/streamgg-engine/src/media/plugin.rs` | VST3 plugins: their host processes and the mixer's side |
 | `crates/streamgg-ffmpeg/src/shim.c` | The only code that sees FFmpeg's structs |
 | `integrations/streamdeck/` | Stream Deck plugin (its own npm package) |
 | `packaging/` | Icons, installers and signing |

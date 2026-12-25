@@ -1,5 +1,6 @@
 //! The strips under the header of the main window: that the session before ended unexpectedly,
-//! that signing in to TipGG put the tip alert in the scene, and where a screenshot was saved.
+//! that signing in to TipGG put the tip alert in the scene, where a screenshot was saved, and that
+//! a plugin does not run, so its channel is heard without it.
 //! None blocks anything and each can be dismissed. File and scene names are the user's own text:
 //! plain strings only.
 //!
@@ -16,11 +17,13 @@ use gpui::{
 };
 use gpui_component::button::{Button, ButtonVariants as _};
 use gpui_component::h_flex;
-use streamgg_engine::{CanvasKind, NewSource, SourceId, SourceKind, TipggWidget};
+use streamgg_engine::{
+    CanvasKind, FilterId, NewSource, PluginFailure, PluginStatus, SourceId, SourceKind, TipggWidget,
+};
 
 use crate::components::icon;
 use crate::components::tipgg::{SessionState, TipggSession, run_async};
-use crate::components::unique_name;
+use crate::components::{plugin_problem, unique_name};
 use crate::i18n::{t, t_args};
 use crate::services::ServiceEvents;
 use crate::services::db::Store;
@@ -48,6 +51,8 @@ pub struct Notices {
     tip_alert: Option<(SourceId, String)>,
     /// The last screenshot: its files, or why there are none.
     screenshot: Option<Result<Vec<PathBuf>, String>>,
+    /// The failed plugins whose strip was dismissed, until they run again.
+    plugins_dismissed: Vec<FilterId>,
     /// The account status last seen: only a sign-in from pairing adds the tip alert.
     tipgg: SessionState,
     _subscriptions: Vec<Subscription>,
@@ -69,12 +74,16 @@ impl Notices {
             .map(|output| PathBuf::from(output.recording_folder));
         let unclean_exit = take_unclean_exit(recordings.as_deref(), &VIDEO_EXTENSIONS, cx);
         let tipgg = TipggSession::global(cx);
+        let scenes = EngineState::global(cx).scenes.clone();
         let recording = unclean_exit
             .as_ref()
             .and_then(|exit| Some(recordings.as_ref()?.join(exit.recording.as_ref()?)));
         let events = AppHandle::try_global(cx).map(|app| app.events().clone());
         let notices = cx.new(|cx| {
-            let mut subscriptions = vec![cx.observe(&tipgg, Self::tipgg_changed)];
+            let mut subscriptions = vec![
+                cx.observe(&tipgg, Self::tipgg_changed),
+                cx.observe(&scenes, |this: &mut Self, _, cx| this.plugins_changed(cx)),
+            ];
             subscriptions.extend(events.map(|events| {
                 cx.subscribe(
                     &events,
@@ -89,6 +98,7 @@ impl Notices {
                 repair: None,
                 tip_alert: None,
                 screenshot: None,
+                plugins_dismissed: Vec::new(),
                 tipgg: tipgg.read(cx).state(),
                 _subscriptions: subscriptions,
             }
@@ -176,12 +186,47 @@ impl Notices {
         .detach();
     }
 
+    fn plugins_changed(&mut self, cx: &mut Context<Self>) {
+        let failed = failed_plugins(cx);
+        self.plugins_dismissed
+            .retain(|id| failed.iter().any(|plugin| plugin.filter == *id));
+        cx.notify();
+    }
+
     fn undo_tip_alert(&mut self, cx: &mut Context<Self>) {
         if let Some((source, _)) = self.tip_alert.take() {
             let _ = EngineService::global(cx).with(|engine| engine.remove_source(source));
         }
         cx.notify();
     }
+}
+
+/// A plugin that does not run, for its strip.
+struct FailedPlugin {
+    source: SourceId,
+    filter: FilterId,
+    source_name: String,
+    filter_name: String,
+    failure: PluginFailure,
+}
+
+fn failed_plugins(cx: &App) -> Vec<FailedPlugin> {
+    let sources = &EngineState::global(cx).scenes.read(cx).sources;
+    let filters = sources
+        .iter()
+        .flat_map(|source| source.filters.iter().map(move |filter| (source, filter)));
+    filters
+        .filter_map(|(source, filter)| match &filter.plugin {
+            Some(PluginStatus::Failed(failure)) => Some(FailedPlugin {
+                source: source.id,
+                filter: filter.id,
+                source_name: source.name.clone(),
+                filter_name: filter.name.clone(),
+                failure: failure.clone(),
+            }),
+            _ => None,
+        })
+        .collect()
 }
 
 /// Creates the tip alert in the working scene; returns the source and the scene's name.
@@ -352,11 +397,60 @@ impl Render for Notices {
                         })),
                 )
         });
+        // One at a time: the next one follows when this one is dismissed or runs.
+        let failed = failed_plugins(cx)
+            .into_iter()
+            .find(|plugin| !self.plugins_dismissed.contains(&plugin.filter));
+        let plugin = failed.map(|plugin| {
+            let (source, filter) = (plugin.source, plugin.filter);
+            let problem = plugin_problem(cx, &plugin.failure);
+            let text = t_args(
+                cx,
+                "scenes.filters.plugin.bypassed",
+                &[
+                    ("filter", &plugin.filter_name),
+                    ("source", &plugin.source_name),
+                    ("problem", &problem),
+                ],
+            );
+            strip(p.pending)
+                .debug_selector(|| "plugin-failed".into())
+                .bg(p.surface)
+                .child(icon("warning", 16.).text_color(p.pending))
+                .child(div().flex_1().min_w_0().py(px(4.)).child(text))
+                .child(
+                    Button::new("plugin-failed-restart")
+                        .label(t(cx, "scenes.filters.plugin.restart"))
+                        .h(px(CONTROL_HEIGHT))
+                        .debug_selector(|| "plugin-failed-restart".into())
+                        .on_click(move |_, _, cx| {
+                            let engine = EngineService::global(cx).clone();
+                            let restarted =
+                                engine.with(|engine| engine.restart_plugin(source, filter));
+                            if let Err(error) = restarted {
+                                log::warn!("the plugin was not started again: {error}");
+                            }
+                        }),
+                )
+                .child(
+                    Button::new("plugin-failed-dismiss")
+                        .ghost()
+                        .child(icon("close", 16.))
+                        .tooltip(t(cx, "scenes.filters.plugin.dismiss"))
+                        .size(px(CONTROL_HEIGHT))
+                        .debug_selector(|| "plugin-failed-dismiss".into())
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.plugins_dismissed.push(filter);
+                            cx.notify();
+                        })),
+                )
+        });
         div()
             .flex_none()
             .children(unclean)
             .children(tip_alert)
             .children(screenshot)
+            .children(plugin)
     }
 }
 

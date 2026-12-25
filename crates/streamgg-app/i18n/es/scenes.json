@@ -316,7 +316,23 @@
     "moveUp": "Mover {name} antes",
     "moveDown": "Mover {name} después",
     "remove": "Quitar {name}",
-    "pluginNote": "solo la descripción, el plugin aún no se ejecuta",
+    "plugin": {
+      "loading": "Cargando el plugin…",
+      "running": "En marcha",
+      "noWindow": "En marcha. Este plugin no tiene ventana propia.",
+      "open": "Abrir ventana",
+      "restart": "Reiniciar",
+      "unsupported": "StreamGG no puede ejecutar este tipo de plugin, solo VST3. El sonido pasa sin cambios.",
+      "bypassed": "“{filter}” en {source} se está omitiendo. {problem}",
+      "dismiss": "Descartar",
+      "failed": {
+        "notFound": "El archivo del plugin no está. Instala el plugin de nuevo o quita el filtro.",
+        "outsideFolders": "Este plugin está fuera de tus carpetas de plugins, así que no se cargó. Si confías en él, agrega su carpeta en Ajustes › Audio.",
+        "unusable": "No se puede usar el plugin: {reason}",
+        "crashed": "El plugin falló. Todo lo demás sigue en marcha.",
+        "notResponding": "El plugin dejó de responder y se cerró. Todo lo demás sigue en marcha."
+      }
+    },
     "params": {
       "threshold": "Umbral",
       "openThreshold": "Umbral de apertura",
@@ -353,7 +369,6 @@
     "gateOrder": "La puerta debe cerrarse por debajo del nivel en que se abre. Baja el nivel de cierre o sube el de apertura.",
     "addLabel": "Filtro que se agregará",
     "add": "Agregar filtro",
-    "pluginsUnavailable": "Aún no se pueden agregar plugins (VST, Audio Units): esta versión no incluye un host de plugins. Los demás ajustes de estos filtros no se pueden editar hasta que el motor los publique.",
     "confirmRemove": {
       "title": "¿Quitar “{name}”?",
       "body": "El filtro y sus ajustes se eliminan.",
@@ -365,7 +380,15 @@
       "search": "Buscar filtros",
       "noMatch": "Ningún filtro coincide con “{query}”.",
       "inChain": "AGREGADO",
-      "noPlugins": "Aún no se pueden agregar plugins VST ni Audio Unit: esta versión no tiene host de plugins."
+      "plugins": {
+        "title": "Plugins VST3",
+        "looking": "Buscando plugins…",
+        "none": "No hay plugins VST3 en tus carpetas de plugins. Instala uno o agrega su carpeta en Ajustes › Audio.",
+        "settings": "Abrir ajustes",
+        "again": "Buscar de nuevo",
+        "reading": "Leyendo el plugin…",
+        "more": "{count} más. Usa la búsqueda para encontrarlos."
+      }
     },
     "emptyAudioFlat": "Este canal aún no tiene filtros. Elige uno de la lista de al lado.",
     "about": {

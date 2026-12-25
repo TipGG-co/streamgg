@@ -42,6 +42,8 @@ pub(crate) fn bench_startup(cx: &mut gpui::App) {
 
 /// Builds and runs the app. Panics if the app cannot start, because nothing can run without it.
 pub fn run() {
+    // This process may be the host of a VST3 plugin, which is not an instance of the app.
+    streamgg_engine::run_plugin_host_if_asked();
     STARTED.get_or_init(std::time::Instant::now);
     // Before anything else can panic or log.
     services::logging::init();

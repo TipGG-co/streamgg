@@ -51,6 +51,9 @@ pub struct Engine {
     /// backend stops and starts: see [`Engine::set_monitor_device`].
     #[cfg(media)]
     pub(crate) monitor_device: Option<String>,
+    /// The plugins of the VST3 filters: see `media/plugin.rs`.
+    #[cfg(media)]
+    pub(crate) plugins: crate::media::plugin::Plugins,
     /// Whether alerts duck the game: see [`Engine::set_duck_alerts`].
     #[cfg(media)]
     pub(crate) duck_alerts: bool,
@@ -303,6 +306,8 @@ impl Engine {
             media: None,
             #[cfg(media)]
             monitor_device: None,
+            #[cfg(media)]
+            plugins: Default::default(),
             #[cfg(media)]
             duck_alerts: false,
             stream_mix_monitored: false,
@@ -1240,6 +1245,7 @@ impl Engine {
             obs_id: obs_id.to_owned(),
             enabled: true,
             settings: new.settings,
+            plugin: None,
             raw: Map::new(),
         });
         self.emit_source(index);
@@ -1296,6 +1302,85 @@ impl Engine {
         );
         self.emit_source(index);
         Ok(())
+    }
+
+    /// Takes what the plugins did since the last call into their filters: how they do, and what
+    /// they saved.
+    #[cfg(media)]
+    pub(crate) fn follow_plugins(&mut self) {
+        let filters = self.doc.sources.iter().flat_map(|source| &source.filters);
+        let filters: Vec<&Filter> = filters
+            .filter(|filter| filter.kind == FilterKind::Vst3)
+            .collect();
+        for change in self.plugins.changes(&filters) {
+            let mut sources = self.doc.sources.iter_mut().enumerate();
+            let found = sources.find_map(|(index, source)| {
+                let mut filters = source.filters.iter_mut();
+                let filter = filters.find(|filter| filter.id == change.filter)?;
+                Some((index, filter))
+            });
+            if let Some((index, filter)) = found {
+                filter.plugin = change.status;
+                if let Some((key, state)) = change.state {
+                    filter.settings.insert(key.to_owned(), state.into());
+                }
+                self.emit_source(index);
+            }
+        }
+    }
+
+    /// The VST3 filter `filter` of `source`.
+    #[cfg(media)]
+    fn plugin_filter(&self, source: SourceId, filter: FilterId) -> Result<(usize, &Filter), Error> {
+        let index = self.source_index(source)?;
+        let filter = &self.doc.sources[index].filters[self.filter_index(index, filter)?];
+        if filter.kind != FilterKind::Vst3 {
+            return Err(invalid("only a VST3 filter has a plugin"));
+        }
+        Ok((index, filter))
+    }
+
+    /// Opens the window of a filter's plugin, or brings it forward. It is the plugin's own, in the
+    /// plugin's process; `hidden_from_capture` keeps it out of screen captures. The plugin is
+    /// loaded for it when nothing listens to its channel. One without a window says so in
+    /// [`Filter::plugin`].
+    pub fn open_plugin_editor(
+        &mut self,
+        source: SourceId,
+        filter: FilterId,
+        hidden_from_capture: bool,
+    ) -> Result<(), Error> {
+        #[cfg(media)]
+        {
+            if self.media.is_none() {
+                return Err(Error::MediaBackendUnavailable);
+            }
+            let filter = self.plugin_filter(source, filter)?.1.clone();
+            let shown = self.plugins.show_editor(&filter, hidden_from_capture);
+            shown.map_err(Error::Media)
+        }
+        #[cfg(not(media))]
+        {
+            let _ = (source, filter, hidden_from_capture);
+            Err(Error::MediaBackendUnavailable)
+        }
+    }
+
+    /// Starts a filter's plugin again, with what it saved last, after it failed.
+    pub fn restart_plugin(&mut self, source: SourceId, filter: FilterId) -> Result<(), Error> {
+        #[cfg(media)]
+        {
+            self.follow_plugins();
+            let (index, _) = self.plugin_filter(source, filter)?;
+            self.plugins.forget(filter);
+            self.emit_source(index);
+            Ok(())
+        }
+        #[cfg(not(media))]
+        {
+            let _ = (source, filter);
+            Err(Error::MediaBackendUnavailable)
+        }
     }
 
     // -----------------------------------------------------------------------------------------

@@ -316,7 +316,23 @@
     "moveUp": "Iuna ang {name}",
     "moveDown": "Ihuli ang {name}",
     "remove": "Alisin ang {name}",
-    "pluginNote": "descriptor lang, hindi pa naka-host ang plugin",
+    "plugin": {
+      "loading": "Nilo-load ang plugin…",
+      "running": "Tumatakbo",
+      "noWindow": "Tumatakbo. Walang sariling window ang plugin na ito.",
+      "open": "Buksan ang window",
+      "restart": "I-restart",
+      "unsupported": "Hindi kayang patakbuhin ng StreamGG ang ganitong uri ng plugin, VST3 lang. Dumadaan ang tunog nang walang pagbabago.",
+      "bypassed": "Naka-bypass ang “{filter}” sa {source}. {problem}",
+      "dismiss": "Isara",
+      "failed": {
+        "notFound": "Wala ang plugin file. I-install muli ang plugin, o alisin ang filter.",
+        "outsideFolders": "Nasa labas ng mga plugin folder mo ang plugin na ito kaya hindi ito na-load. Kung pinagkakatiwalaan mo ito, idagdag ang folder nito sa Settings › Audio.",
+        "unusable": "Hindi magamit ang plugin: {reason}",
+        "crashed": "Nag-crash ang plugin. Tuloy ang lahat ng iba pa.",
+        "notResponding": "Hindi na tumutugon ang plugin kaya itinigil ito. Tuloy ang lahat ng iba pa."
+      }
+    },
     "params": {
       "threshold": "Threshold",
       "openThreshold": "Open threshold",
@@ -353,7 +369,6 @@
     "gateOrder": "Dapat magsara ang gate sa level na mas mababa sa level kung saan ito bumubukas. Babaan ang close level o taasan ang open level.",
     "addLabel": "Filter na idadagdag",
     "add": "Magdagdag ng filter",
-    "pluginsUnavailable": "Hindi pa maidadagdag ang mga plugin (VST, Audio Units): walang plugin host sa build na ito. Hindi mae-edit ang ibang settings ng mga filter na ito hangga't hindi inilalabas ng engine.",
     "confirmRemove": {
       "title": "Alisin ang “{name}”?",
       "body": "Ide-delete ang filter at ang settings nito.",
@@ -365,7 +380,15 @@
       "search": "Maghanap ng filter",
       "noMatch": "Walang filter na tumugma sa “{query}”.",
       "inChain": "NAIDAGDAG",
-      "noPlugins": "Hindi pa maidadagdag ang mga VST at Audio Unit plugin: walang plugin host ang build na ito."
+      "plugins": {
+        "title": "Mga VST3 plugin",
+        "looking": "Naghahanap ng plugins…",
+        "none": "Walang VST3 plugin sa mga plugin folder mo. Mag-install ng isa, o idagdag ang folder nito sa Settings › Audio.",
+        "settings": "Buksan ang settings",
+        "again": "Maghanap muli",
+        "reading": "Binabasa ang plugin…",
+        "more": "{count} pa. Mag-search para mahanap ang mga ito."
+      }
     },
     "emptyAudioFlat": "Wala pang filter ang channel na ito. Pumili sa listahan sa tabi nito.",
     "about": {
