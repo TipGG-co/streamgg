@@ -817,6 +817,12 @@ mod win_audio_format;
 #[path = "media/win/screen/fullscreen.rs"]
 #[cfg(media)]
 mod win_screen_fullscreen;
+// The same for the rules of telling a game's window from others (`win/screen.rs`).
+#[cfg(all(test, not(windows)))]
+#[allow(dead_code)]
+#[path = "media/win/screen/games.rs"]
+#[cfg(media)]
+mod win_screen_games;
 #[cfg(windows)]
 #[cfg(media)]
 use win as platform;

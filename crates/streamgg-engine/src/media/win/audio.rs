@@ -124,7 +124,7 @@ fn application(obs_id: &str) -> bool {
 /// window capture's.
 pub(crate) fn audio_devices(kind: SourceKind) -> Vec<CaptureDevice> {
     match kind {
-        SourceKind::AppAudio if supported() => screen::listed_windows(),
+        SourceKind::AppAudio if supported() => screen::listed_windows(kind),
         _ => Vec::new(),
     }
 }

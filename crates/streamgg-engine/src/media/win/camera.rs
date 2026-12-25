@@ -239,7 +239,11 @@ pub(super) fn listed() -> Vec<CaptureDevice> {
     };
     let listed = |device: IMFActivate| {
         let (id, name) = identity(&device);
-        (!id.is_empty()).then_some(CaptureDevice { id, name })
+        (!id.is_empty()).then_some(CaptureDevice {
+            id,
+            name,
+            game: false,
+        })
     };
     devices().into_iter().filter_map(listed).collect()
 }
