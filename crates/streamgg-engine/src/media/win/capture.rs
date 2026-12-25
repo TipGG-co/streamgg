@@ -316,7 +316,7 @@ pub(crate) fn captures(obs_id: &str) -> bool {
 pub(crate) fn capture_devices(kind: SourceKind) -> Vec<CaptureDevice> {
     match kind {
         SourceKind::Display => screen::listed_displays(),
-        SourceKind::Window | SourceKind::Game => screen::listed_windows(),
+        SourceKind::Window | SourceKind::Game => screen::listed_windows(kind),
         // The system does not tell a camera from a capture card: both list every video device.
         SourceKind::Camera | SourceKind::CaptureCard => camera::listed(),
         _ => Vec::new(),

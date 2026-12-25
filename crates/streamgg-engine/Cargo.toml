@@ -122,6 +122,8 @@ windows = { version = "0.62.2", features = [
     # `PROPVARIANT`: how `ActivateAudioInterfaceAsync` is told the process.
     "Win32_System_Com_StructuredStorage",
     "Win32_System_Ole",
+    # The games Windows has recorded (`win/screen.rs`).
+    "Win32_System_Registry",
     # `LoadLibraryExW`: a VST3 plugin, in its host process (`plugin/win.rs`).
     "Win32_System_LibraryLoader",
     # `SetThreadExecutionState`: no sleep while an output runs.
@@ -153,6 +155,7 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = [
     "NSColor",
     "NSGraphics",
     "NSResponder",
+    # Where an application is, to read whether it says it is a game (`src/media/mac/screen.rs`).
     # `NSApplicationActivationPolicy`: a plugin's host has no Dock icon (`src/media/plugin/mac.rs`).
     "NSRunningApplication",
     "NSScreen",

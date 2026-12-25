@@ -77,6 +77,7 @@ pub(crate) fn audio_captures(obs_id: &str) -> bool {
 pub(crate) fn audio_devices(kind: SourceKind) -> Vec<CaptureDevice> {
     match kind {
         SourceKind::AudioOutput => vec![CaptureDevice {
+            game: false,
             id: DEFAULT_DEVICE.to_owned(),
             // shortcut: English, like the default device `cpal` lists; give the UI a label for
             // this id in its catalogue when the device picker shows it.
@@ -105,7 +106,11 @@ fn applications(content: &SCShareableContent) -> Vec<CaptureDevice> {
         if let (0, Some((id, name))) = (layer, named)
             && !listed.iter().any(|known| known.id == id)
         {
-            listed.push(CaptureDevice { id, name });
+            listed.push(CaptureDevice {
+                id,
+                name,
+                game: false,
+            });
         }
     }
     listed.sort_by(|a, b| a.name.cmp(&b.name));

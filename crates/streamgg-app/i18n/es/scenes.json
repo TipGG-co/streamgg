@@ -423,6 +423,7 @@
     "missing": "{id} (no disponible)",
     "missingNote": "Lo que capturaba esta fuente ya no está disponible: se cerró la ventana o se desconectó el dispositivo. Elige otro.",
     "refresh": "Actualizar lista",
+    "showAll": "Mostrar todo lo que está abierto",
     "loading": "Buscando dispositivos…",
     "unavailable": "Elegir un dispositivo necesita el motor multimedia.",
     "unavailableNew": "Los dispositivos necesitan el motor multimedia. La fuente se crea sin dispositivo.",
@@ -431,7 +432,9 @@
     "empty": {
       "title": "No se encontró nada",
       "screen": "No se encontró nada que capturar. En macOS, permite StreamGG en Configuración del Sistema › Privacidad y seguridad › Grabación de pantalla y actualiza la lista.",
-      "device": "No se encontró ningún dispositivo. Conecta uno y actualiza la lista."
+      "device": "No se encontró ningún dispositivo. Conecta uno y actualiza la lista.",
+      "gameTitle": "No se encontró ningún juego",
+      "game": "Inicia el juego y actualiza la lista. Si no se reconoce, muestra todo lo que está abierto y elígelo ahí."
     }
   }
 }

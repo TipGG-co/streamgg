@@ -423,6 +423,7 @@
     "missing": "{id} (tidak tersedia)",
     "missingNote": "Apa yang ditangkap sumber ini tidak lagi tersedia: tetingkap telah ditutup atau peranti dicabut. Pilih yang lain.",
     "refresh": "Segar semula senarai",
+    "showAll": "Tunjukkan semua yang terbuka",
     "loading": "Mencari peranti…",
     "unavailable": "Memilih peranti memerlukan enjin media.",
     "unavailableNew": "Peranti memerlukan enjin media. Sumber dicipta tanpa peranti.",
@@ -431,7 +432,9 @@
     "empty": {
       "title": "Tiada ditemui",
       "screen": "Tiada apa-apa untuk ditangkap ditemui. Pada macOS, benarkan StreamGG di Tetapan Sistem › Privasi & Keselamatan › Rakaman Skrin, kemudian segar semula senarai.",
-      "device": "Tiada peranti ditemui. Sambungkan peranti, kemudian segar semula senarai."
+      "device": "Tiada peranti ditemui. Sambungkan peranti, kemudian segar semula senarai.",
+      "gameTitle": "Tiada game ditemui",
+      "game": "Mulakan game, kemudian segar semula senarai. Jika game tidak dikenali, tunjukkan semua yang terbuka dan pilih di situ."
     }
   }
 }
