@@ -78,6 +78,8 @@
   },
   "mixer": {
     "showAll": "Tampilkan semua {count} channel",
+    "asColumns": "Tampilkan channel vertikal",
+    "asRows": "Tampilkan channel horizontal",
     "mute": "Bisukan {name}",
     "mutedHeard": "Bisu, mendengar kamu"
   },

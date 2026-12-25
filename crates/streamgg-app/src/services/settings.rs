@@ -175,6 +175,8 @@ pub struct GeneralSettings {
     pub keep_running_in_tray: bool,
     pub snap_sources: bool,
     pub show_safe_area_guides: bool,
+    /// The Studio's Mixer dock shows its channels as columns, side by side, instead of rows.
+    pub mixer_columns: bool,
     pub confirm_go_live: bool,
     pub confirm_end_stream: bool,
     pub record_every_stream: bool,
@@ -205,6 +207,7 @@ impl Default for GeneralSettings {
             keep_running_in_tray: false,
             snap_sources: true,
             show_safe_area_guides: true,
+            mixer_columns: false,
             confirm_go_live: true,
             confirm_end_stream: true,
             record_every_stream: true,

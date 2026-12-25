@@ -78,6 +78,8 @@
   },
   "mixer": {
     "showAll": "Tunjuk semua {count} saluran",
+    "asColumns": "Tunjuk saluran secara menegak",
+    "asRows": "Tunjuk saluran secara mendatar",
     "mute": "Senyapkan {name}",
     "mutedHeard": "Senyap, mendengar anda"
   },

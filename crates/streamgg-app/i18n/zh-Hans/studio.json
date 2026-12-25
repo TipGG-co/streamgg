@@ -78,6 +78,8 @@
   },
   "mixer": {
     "showAll": "显示全部 {count, plural, other {# 个通道}}",
+    "asColumns": "纵向显示通道",
+    "asRows": "横向显示通道",
     "mute": "静音 {name}",
     "mutedHeard": "已静音，但能听到你说话"
   },
