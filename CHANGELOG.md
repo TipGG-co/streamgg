@@ -6,6 +6,11 @@ the release workflow publishes the installers to
 section below as the release notes, shown as plain text in Settings › Updates. Releases up to 0.3.3 are no longer
 available for download, and those versions have to be updated by hand.
 
+## [Unreleased]
+
+- Mixer: the headphones button of a channel no longer takes it off the stream; you and your viewers both hear it.
+  A channel set to Headphones only now says OFF STREAM in the mixer.
+
 ## [0.4.1]
 
 - HEVC recordings in MP4 and MOV, and clips trimmed from them, open in QuickTime and other Apple players again.

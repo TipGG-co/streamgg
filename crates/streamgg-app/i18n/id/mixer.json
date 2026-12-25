@@ -9,7 +9,8 @@
     "emptyBody": "Tambahkan mikrofon atau audio desktop agar tampil di sini.",
     "emptyAction": "Tambah sumber audio",
     "muted": "BISU",
-    "monitored": "Didengar di headphone"
+    "monitored": "Didengar di headphone",
+    "offStream": "LUAR SIARAN"
   },
   "expanded": {
     "title": "Mixer",

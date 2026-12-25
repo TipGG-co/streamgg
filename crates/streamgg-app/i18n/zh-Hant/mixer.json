@@ -9,7 +9,8 @@
     "emptyBody": "新增麥克風或桌面音訊，就會顯示在這裡。",
     "emptyAction": "新增音訊來源",
     "muted": "已靜音",
-    "monitored": "耳機監聽中"
+    "monitored": "耳機監聽中",
+    "offStream": "不進直播"
   },
   "expanded": {
     "title": "混音器",

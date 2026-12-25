@@ -130,10 +130,29 @@ fn mute_and_monitoring_are_engine_commands(cx: &mut TestAppContext) {
 
     assert!(channel(cx, mic).muted);
     assert!(!channel(cx, desktop).muted);
-    // The strip button toggles monitoring on, to the headphones only.
-    assert_eq!(channel(cx, desktop).monitoring, Monitoring::MonitorOnly);
+    // The strip button toggles monitoring on, and the channel stays on the stream.
+    assert_eq!(
+        channel(cx, desktop).monitoring,
+        Monitoring::MonitorAndOutput
+    );
     click(cx, selector("monitor", desktop.0));
     assert_eq!(channel(cx, desktop).monitoring, Monitoring::Off);
+}
+
+#[gpui::test]
+fn a_channel_in_the_headphones_only_says_it_is_off_the_stream(cx: &mut TestAppContext) {
+    let _fixture = setup(cx);
+    let mic = audio_source(cx, SourceKind::AudioInput, "Mic");
+    let tag = selector("off-stream", mic.0);
+    let (_mixer, cx) = mixer(cx);
+    for (mode, said) in [
+        (Monitoring::Off, false),
+        (Monitoring::MonitorOnly, true),
+        (Monitoring::MonitorAndOutput, false),
+    ] {
+        engine_in(cx, |engine| engine.set_monitoring(mic, mode));
+        assert_eq!(drawn(cx, tag), said, "{mode:?}");
+    }
 }
 
 #[gpui::test]

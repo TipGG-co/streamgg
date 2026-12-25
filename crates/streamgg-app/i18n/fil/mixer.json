@@ -9,7 +9,8 @@
     "emptyBody": "Magdagdag ng microphone o desktop audio para makita ito rito.",
     "emptyAction": "Magdagdag ng audio source",
     "muted": "NAKA-MUTE",
-    "monitored": "Mino-monitor sa headphones"
+    "monitored": "Mino-monitor sa headphones",
+    "offStream": "WALA SA LIVE"
   },
   "expanded": {
     "title": "Mixer",

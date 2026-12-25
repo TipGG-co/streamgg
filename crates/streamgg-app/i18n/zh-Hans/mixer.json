@@ -9,7 +9,8 @@
     "emptyBody": "添加麦克风或桌面音频后会显示在这里。",
     "emptyAction": "添加音频来源",
     "muted": "已静音",
-    "monitored": "正在用耳机监听"
+    "monitored": "正在用耳机监听",
+    "offStream": "不进直播"
   },
   "expanded": {
     "title": "混音器",

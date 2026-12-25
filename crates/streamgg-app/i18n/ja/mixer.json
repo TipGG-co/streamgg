@@ -9,7 +9,8 @@
     "emptyBody": "マイクやデスクトップ音声を追加すると、ここに表示されます。",
     "emptyAction": "音声ソースを追加",
     "muted": "ミュート中",
-    "monitored": "ヘッドホンでモニタリング中"
+    "monitored": "ヘッドホンでモニタリング中",
+    "offStream": "配信対象外"
   },
   "expanded": {
     "title": "ミキサー",

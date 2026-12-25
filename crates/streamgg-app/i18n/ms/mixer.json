@@ -9,7 +9,8 @@
     "emptyBody": "Tambah mikrofon atau audio desktop untuk melihatnya di sini.",
     "emptyAction": "Tambah sumber audio",
     "muted": "SENYAP",
-    "monitored": "Dipantau dalam fon kepala"
+    "monitored": "Dipantau dalam fon kepala",
+    "offStream": "LUAR STREAM"
   },
   "expanded": {
     "title": "Mixer",

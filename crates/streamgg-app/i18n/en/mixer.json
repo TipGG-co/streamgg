@@ -9,7 +9,8 @@
     "emptyBody": "Add a microphone or desktop audio to see it here.",
     "emptyAction": "Add an audio source",
     "muted": "MUTED",
-    "monitored": "Monitored in headphones"
+    "monitored": "Monitored in headphones",
+    "offStream": "OFF STREAM"
   },
   "expanded": {
     "title": "Mixer",

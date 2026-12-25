@@ -9,7 +9,8 @@
     "emptyBody": "마이크나 데스크톱 오디오를 추가하면 여기에 표시돼요.",
     "emptyAction": "오디오 소스 추가",
     "muted": "음소거됨",
-    "monitored": "헤드폰으로 모니터링 중"
+    "monitored": "헤드폰으로 모니터링 중",
+    "offStream": "방송 제외"
   },
   "expanded": {
     "title": "믹서",

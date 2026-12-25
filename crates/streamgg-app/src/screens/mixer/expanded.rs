@@ -287,6 +287,7 @@ impl Expanded {
         let db = gain_to_db(audio.volume);
         let fader = self.fader(id, db, window, cx);
         let monitored = audio.monitoring != Monitoring::Off;
+        let off_stream = audio.monitoring == Monitoring::MonitorOnly && !audio.muted;
         let filters = channel.filters.len();
         let readout = self.meters.read(cx).readout(id);
         let clipped = self.meters.read(cx).clipped(id);
@@ -424,12 +425,23 @@ impl Expanded {
                         .text_size(px(12.))
                         .text_color(sub_text)
                         .overflow_hidden()
-                        .when(channel.tipgg_widget.is_some(), |this| {
+                        // In place of the kind: a strip has no room for both.
+                        .when(off_stream, |this| {
+                            this.child(
+                                div()
+                                    .debug_selector(move || format!("off-stream-{}", id.0))
+                                    .child(MonoTag::new(
+                                        t(cx, "mixer.compact.offStream"),
+                                        Some(p.pending),
+                                    )),
+                            )
+                        })
+                        .when(channel.tipgg_widget.is_some() && !off_stream, |this| {
                             this.child(MonoTag::new("TipGG", None))
                         })
                         .when_some(
                             source_kind_label(cx, channel.kind)
-                                .filter(|_| channel.tipgg_widget.is_none()),
+                                .filter(|_| channel.tipgg_widget.is_none() && !off_stream),
                             |this, kind| this.child(kind),
                         )
                         .when(unavailable, |this| {
@@ -567,7 +579,9 @@ impl Expanded {
                                     let next = if monitored {
                                         Monitoring::Off
                                     } else {
-                                        Monitoring::MonitorOnly
+                                        // Never headphones only: listening must not take a
+                                        // channel off the stream. The detail panel offers that.
+                                        Monitoring::MonitorAndOutput
                                     };
                                     expanded.set_monitoring(id, next, cx);
                                 }));

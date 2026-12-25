@@ -185,6 +185,7 @@ impl Render for MixerDock {
                 let db = gain_to_db(audio.volume);
                 let fader = self.fader(id, db, window, cx);
                 let monitored = audio.monitoring != Monitoring::Off;
+                let off_stream = audio.monitoring == Monitoring::MonitorOnly && !audio.muted;
                 let unavailable = mirror.unavailable_sources.contains(&id);
                 let meters = self.meters.read(cx);
                 let readout = meters
@@ -232,6 +233,19 @@ impl Render for MixerDock {
                                                     .overflow_hidden()
                                                     .child(t(cx, "mixer.compact.monitored")),
                                             )
+                                    })
+                                    .when(off_stream, |this| {
+                                        this.child(
+                                            div()
+                                                .debug_selector(move || {
+                                                    format!("off-stream-{}", id.0)
+                                                })
+                                                .flex_none()
+                                                .child(MonoTag::new(
+                                                    t(cx, "mixer.compact.offStream"),
+                                                    Some(p.pending),
+                                                )),
+                                        )
                                     })
                                     .when(audio.muted && !heard, |this| {
                                         this.child(MonoTag::new(

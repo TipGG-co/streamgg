@@ -9,7 +9,8 @@
     "emptyBody": "Thêm micro hoặc âm thanh máy tính để thấy ở đây.",
     "emptyAction": "Thêm nguồn âm thanh",
     "muted": "TẮT TIẾNG",
-    "monitored": "Đang kiểm âm qua tai nghe"
+    "monitored": "Đang kiểm âm qua tai nghe",
+    "offStream": "NGOÀI STREAM"
   },
   "expanded": {
     "title": "Mixer",

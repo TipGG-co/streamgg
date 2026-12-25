@@ -9,7 +9,8 @@
     "emptyBody": "Adicione um microfone ou o áudio do computador para ver aqui.",
     "emptyAction": "Adicionar fonte de áudio",
     "muted": "MUDO",
-    "monitored": "Monitorado no fone"
+    "monitored": "Monitorado no fone",
+    "offStream": "FORA DA LIVE"
   },
   "expanded": {
     "title": "Mixer",
