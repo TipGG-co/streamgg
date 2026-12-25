@@ -27,7 +27,14 @@
       "replay": "Phát lại alert gần nhất",
       "skip": "Bỏ qua alert hiện tại",
       "skipVideo": "Bỏ qua video Mediashare",
-      "disabled": "Chưa dùng được: TipGG chưa cho StreamGG phát lại, bỏ qua hay tạm dừng alert, hoặc điều khiển Mediashare."
+      "resume": "Tiếp tục alert",
+      "paused": "Alert đang tạm dừng. Alert mới sẽ chờ đến khi bạn tiếp tục.",
+      "failure": {
+        "nothingToDo": "Không có gì để làm: chưa có alert nào để phát lại, hoặc widget này chưa được xuất bản trên TipGG.",
+        "unsupported": "TipGG này chưa hỗ trợ điều khiển alert.",
+        "tooFast": "Quá nhanh. Đợi một giây rồi thử lại.",
+        "other": "TipGG chưa nhận được lệnh. Kiểm tra kết nối rồi thử lại."
+      }
     }
   }
 }
