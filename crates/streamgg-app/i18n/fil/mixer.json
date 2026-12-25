@@ -46,6 +46,11 @@
       "renameSave": "I-save ang pangalan",
       "renameCancel": "Kanselahin",
       "hide": "Itago sa mixer",
+      "remove": "Alisin",
+      "confirmRemove": {
+        "title": "Alisin ang “{name}”?",
+        "body": "Ide-delete ang source at ang mga filter nito sa collection na ito, at magiging Off ang device sa Settings › Audio. I-on ito roon para idagdag ulit."
+      },
       "syncOffset": "Sync offset (ms)",
       "syncOffsetHint": "Mula -950 hanggang 20000. Kapag lampas 0, nade-delay ang channel na ito; kapag mas mababa sa 0, nauuna ito dahil dine-delay ang lahat ng ibang channel.",
       "balance": "Balance L / R",

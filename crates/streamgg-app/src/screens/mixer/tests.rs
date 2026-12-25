@@ -4,7 +4,7 @@
 use gpui::{AppContext as _, TestAppContext, VisualTestContext};
 use gpui_component::input::InputEvent;
 use gpui_component::slider::{SliderEvent, SliderValue};
-use streamgg_engine::{FilterKind, Monitoring, NewFilter, Settings, SourceKind};
+use streamgg_engine::{FilterKind, GlobalAudio, Monitoring, NewFilter, Settings, SourceKind};
 
 use super::detail::Detail;
 use super::expanded::Expanded;
@@ -227,6 +227,53 @@ fn the_detail_panel_follows_the_selected_strip_and_edits_its_channel(cx: &mut Te
     assert!(channel(cx, desktop).hidden_in_mixer);
     assert!(!drawn(cx, selector("strip", desktop.0)));
     assert!(drawn(cx, selector("strip", mic.0)));
+}
+
+#[gpui::test]
+fn a_global_device_is_removed_after_confirming_and_its_setting_goes_off(cx: &mut TestAppContext) {
+    use crate::services::settings::{self, AudioDevice, AudioSettings, SectionSettings};
+    use crate::services::{AppHandle, db::Store};
+    let _fixture = setup(cx);
+    let app = cx.update(|cx| {
+        let app = AppHandle::init(cx);
+        app.manage(Store::open_in_memory(std::env::temp_dir()));
+        app
+    });
+    let audio = AudioSettings {
+        microphone_device: AudioDevice::Default,
+        ..AudioSettings::default()
+    };
+    settings::update(&app, SectionSettings::Audio(audio)).unwrap();
+    let other = audio_source(cx, SourceKind::AudioInput, "Guest");
+    let mic = engine(cx, |engine| {
+        engine.set_global_audio(GlobalAudio::Microphone, Some("default"))?;
+        let global = |source: &&streamgg_engine::Source| source.global_audio.is_some();
+        Ok(engine.sources().iter().find(global).unwrap().id)
+    });
+    let (_root, cx) = cx.add_window_view(|window, cx| {
+        let page = cx.new(Expanded::new);
+        gpui_component::Root::new(page, window, cx)
+    });
+    let sources = |cx: &mut VisualTestContext| {
+        engine_in(cx, |engine| {
+            Ok(engine.sources().iter().map(|s| s.id).collect::<Vec<_>>())
+        })
+    };
+
+    // Only a global device can be removed here: any other source belongs to its scenes.
+    click(cx, selector("strip", other.0));
+    assert!(!drawn(cx, "remove"));
+    click(cx, selector("strip", mic.0));
+    click(cx, "remove");
+    click(cx, "confirm-cancel");
+    assert!(sources(cx).contains(&mic));
+
+    click(cx, "remove");
+    click(cx, "confirm-ok");
+    assert_eq!(sources(cx), [other]);
+    let stored = app.state::<Store>().settings().unwrap().audio;
+    assert_eq!(stored.microphone_device, AudioDevice::Off);
+    assert_eq!(stored.desktop_device, AudioDevice::Default);
 }
 
 #[gpui::test]

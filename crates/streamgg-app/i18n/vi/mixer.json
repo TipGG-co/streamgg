@@ -46,6 +46,11 @@
       "renameSave": "Lưu tên",
       "renameCancel": "Hủy",
       "hide": "Ẩn khỏi mixer",
+      "remove": "Gỡ",
+      "confirmRemove": {
+        "title": "Gỡ “{name}”?",
+        "body": "Nguồn và các bộ lọc của nó sẽ bị xóa khỏi bộ sưu tập này, và thiết bị sẽ được tắt trong Cài đặt › Âm thanh. Bật lại ở đó để thêm lại."
+      },
       "syncOffset": "Độ lệch đồng bộ (ms)",
       "syncOffsetHint": "Từ -950 đến 20000. Trên 0 làm kênh này trễ lại; dưới 0 phát kênh này sớm hơn bằng cách làm trễ mọi kênh khác.",
       "balance": "Cân bằng L / R",

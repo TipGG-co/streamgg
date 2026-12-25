@@ -46,6 +46,11 @@
       "renameSave": "Guardar nombre",
       "renameCancel": "Cancelar",
       "hide": "Ocultar del mezclador",
+      "remove": "Quitar",
+      "confirmRemove": {
+        "title": "¿Quitar “{name}”?",
+        "body": "La fuente y sus filtros se eliminan de esta colección, y el dispositivo queda desactivado en Ajustes › Audio. Actívalo allí para volver a añadirla."
+      },
       "syncOffset": "Ajuste de sincronía (ms)",
       "syncOffsetHint": "De -950 a 20000. Por encima de 0 retrasa este canal; por debajo de 0 lo adelanta retrasando todos los demás.",
       "balance": "Balance L / R",
