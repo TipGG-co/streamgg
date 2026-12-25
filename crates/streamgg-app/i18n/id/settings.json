@@ -372,18 +372,14 @@
       }
     },
     "vst": {
-      "title": "Plugin VST",
+      "title": "Plugin VST3",
       "folders": "Folder plugin",
+      "help": "StreamGG hanya memuat plugin VST3 dari folder ini dan folder di dalamnya. Tambahkan folder hanya kalau kamu memercayai isinya.",
       "none": "Belum ada folder plugin.",
       "remove": "Hapus folder {path}",
       "addLabel": "Folder plugin yang ditambahkan",
       "placeholder": "Path lengkap ke folder",
-      "add": "Tambah folder",
-      "scan": "Cari plugin baru saat StreamGG dimulai",
-      "crash": {
-        "label": "Biarkan siaran tetap jalan kalau plugin crash",
-        "help": "Plugin dilewati dan kamu mendapat peringatan."
-      }
+      "add": "Tambah folder"
     }
   },
   "video": {

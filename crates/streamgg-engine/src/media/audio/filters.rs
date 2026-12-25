@@ -13,14 +13,18 @@
 //! starts it fresh. Building a chain allocates; processing a block neither allocates nor locks,
 //! but for noise suppression once in its life (see [`Denoise`]).
 //!
-//! Two filters delay the sound of their channel, which the outputs do not make up for (nor for the
+//! Three filters delay the sound of their channel, which the outputs do not make up for (nor for the
 //! 30 to 60 ms the capture path holds, see `super`): the limiter by [`LIMITER_LOOKAHEAD`] frames
-//! (2 ms) and noise suppression by `DENOISE_LATENCY` frames (20 ms). The [`MixLimiter`] at the end
+//! (2 ms), noise suppression by `DENOISE_LATENCY` frames (20 ms) and a plugin by one block (21 ms)
+//! and what the plugin itself takes (`super::super::plugin`). The [`MixLimiter`] at the end
 //! of every track delays the whole mix by the same 2 ms.
+
+use std::sync::Arc;
 
 use nnnoiseless::DenoiseState;
 use serde_json::Value;
 
+use super::super::plugin::{Insert, Plugin};
 use super::RATE;
 use crate::{FilterId, FilterKind, Settings};
 
@@ -49,14 +53,14 @@ const GATE_DETECTOR_MS: f32 = 10.0;
 const COMPRESSOR_RMS_MS: f32 = 2.5;
 
 /// One enabled audio filter as the mixer needs it.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct FilterSpec {
     pub id: FilterId,
     pub params: Params,
 }
 
 /// A filter's settings, parsed and clamped. Levels in dB, times in milliseconds.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Params {
     Gain {
         db: f32,
@@ -89,6 +93,8 @@ pub(crate) enum Params {
     NoiseSuppression {
         dry: f32,
     },
+    /// A VST3 plugin, which has its settings itself.
+    Plugin(Arc<Plugin>),
 }
 
 /// libobs' strongest `suppress_level`: at or below it noise suppression runs at full strength.
@@ -98,8 +104,9 @@ const SPEEX_DEFAULT_DB: f32 = -30.0;
 
 impl Params {
     /// The params of a filter of `kind`. `None` for what the mixer passes through untouched: video
-    /// filters, plugin slots (there is no plugin host) and unknown types. A missing or non-numeric
-    /// key takes its default; a value out of range is clamped.
+    /// filters, VST2 and Audio Unit slots (nothing hosts them) and unknown types; and for a VST3
+    /// plugin, which is no number (`super::spec`). A missing or non-numeric key takes its default;
+    /// a value out of range is clamped.
     pub(crate) fn parse(kind: FilterKind, settings: &Settings) -> Option<Self> {
         let get = |key: &str, default: f32, min: f32, max: f32| {
             let value = settings.get(key).and_then(Value::as_f64);
@@ -366,6 +373,7 @@ enum Filter {
     Limiter(Limiter),
     Eq(Box<Eq>),
     Denoise(Box<Denoise>),
+    Plugin(Insert),
 }
 
 impl Filter {
@@ -421,6 +429,7 @@ impl Filter {
                 position: 0,
                 mono: true,
             })),
+            Params::Plugin(plugin) => Self::Plugin(Insert::new(plugin)),
         };
         filter.set(params);
         filter
@@ -428,7 +437,7 @@ impl Filter {
 
     /// Takes new settings and keeps the state; false when `params` are another kind of filter's.
     fn set(&mut self, params: &Params) -> bool {
-        match (self, *params) {
+        match (self, params.clone()) {
             (Self::Gain(gain), Params::Gain { db }) => gain.target = linear(db),
             (
                 Self::Gate(gate),
@@ -468,6 +477,7 @@ impl Filter {
             }
             (Self::Eq(eq), Params::Eq { low, mid, high }) => eq.target = [low, mid, high],
             (Self::Denoise(denoise), Params::NoiseSuppression { dry }) => denoise.target = dry,
+            (Self::Plugin(insert), Params::Plugin(plugin)) => return insert.is_of(&plugin),
             _ => return false,
         }
         true
@@ -482,6 +492,7 @@ impl Filter {
             Self::Limiter(limiter) => limiter.process(block),
             Self::Eq(eq) => eq.process(block),
             Self::Denoise(denoise) => denoise.process(block),
+            Self::Plugin(insert) => insert.process(block),
         }
     }
 }
@@ -1367,11 +1378,11 @@ mod tests {
             db(peak(&signal[signal.len() / 2..]))
         };
         // Gain then limiter: held at -6 dB. Limiter then gain: -6 + 12.
-        assert!((peak_after(&[gain, limiter]) + 6.0).abs() < 0.1);
-        assert!((peak_after(&[limiter, gain]) - 6.0).abs() < 0.1);
+        assert!((peak_after(&[gain.clone(), limiter.clone()]) + 6.0).abs() < 0.1);
+        assert!((peak_after(&[limiter, gain.clone()]) - 6.0).abs() < 0.1);
         // Disabled filters are left out of the spec: the chain passes the block through.
         assert!((peak_after(&[]) + 6.0).abs() < 0.01);
-        assert!((peak_after(&[gain]) - 6.0).abs() < 0.01);
+        assert!((peak_after(std::slice::from_ref(&gain)) - 6.0).abs() < 0.01);
 
         // A device's NaN does not poison the state.
         let mut chain = Chain::new(SourceId(1), &[gain]);
@@ -1458,7 +1469,11 @@ mod tests {
         };
         eprintln!("all six filters: {:.1} µs per block", time(&specs));
         for spec in &specs {
-            eprintln!("{:?}: {:.1} µs per block", spec.params, time(&[*spec]));
+            eprintln!(
+                "{:?}: {:.1} µs per block",
+                spec.params,
+                time(std::slice::from_ref(spec))
+            );
         }
     }
 }

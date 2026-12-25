@@ -3,11 +3,13 @@
 //! model changes.
 
 use std::collections::HashSet;
+use std::sync::Arc;
 
 use super::super::compose::SourceSpec;
+use super::super::plugin::Plugin;
 use super::filters::{FilterSpec, Params};
 use crate::collection::Document;
-use crate::{Monitoring, Source, SourceId, SourceKind, TipggWidget};
+use crate::{Filter, FilterKind, Monitoring, Source, SourceId, SourceKind, TipggWidget};
 
 /// One mixer channel that sounds.
 #[derive(Debug, Clone, PartialEq)]
@@ -135,7 +137,13 @@ impl AudioSpec {
 /// always sounds. One that scenes have items of sounds while the programme scene shows it: an
 /// item of it there that is visible on the horizontal canvas, which is the picture the mix
 /// belongs to.
-pub(crate) fn audio_spec(doc: &Document, capturable: &dyn Fn(&Source) -> bool) -> AudioSpec {
+///
+/// `plugin` gives the plugin of a VST3 filter.
+pub(crate) fn audio_spec(
+    doc: &Document,
+    capturable: &dyn Fn(&Source) -> bool,
+    plugin: &dyn Fn(&Filter) -> Arc<Plugin>,
+) -> AudioSpec {
     let lead = lead_ms(doc);
     let items = doc.scenes.iter().flat_map(|scene| &scene.items);
     let in_a_scene: HashSet<SourceId> = items.map(|item| item.source).collect();
@@ -160,7 +168,10 @@ pub(crate) fn audio_spec(doc: &Document, capturable: &dyn Fn(&Source) -> bool) -
                 .iter()
                 .filter(|filter| filter.enabled)
                 .filter_map(|filter| {
-                    let params = Params::parse(filter.kind, &filter.settings)?;
+                    let params = match filter.kind {
+                        FilterKind::Vst3 => Params::Plugin(plugin(filter)),
+                        kind => Params::parse(kind, &filter.settings)?,
+                    };
                     Some(FilterSpec {
                         id: filter.id,
                         params,
@@ -233,7 +244,11 @@ mod tests {
     }
 
     fn sounding(engine: &Engine) -> Vec<SourceId> {
-        let spec = audio_spec(&engine.doc, &|source| source.kind != SourceKind::AppAudio);
+        let spec = audio_spec(
+            &engine.doc,
+            &|source| source.kind != SourceKind::AppAudio,
+            &|filter| engine.plugins.of(filter),
+        );
         spec.channels
             .iter()
             .map(|channel| channel.source.id)
@@ -283,7 +298,11 @@ mod tests {
         let mic = add(&mut engine, None, SourceKind::AudioInput, "Mic");
         let patch = json!({ "device_id": "usb" }).as_object().cloned().unwrap();
         engine.update_source_settings(mic, patch).unwrap();
-        let channel = |engine: &Engine| audio_spec(&engine.doc, &|_| true).channels.remove(0);
+        let channel = |engine: &Engine| {
+            audio_spec(&engine.doc, &|_| true, &|filter| engine.plugins.of(filter))
+                .channels
+                .remove(0)
+        };
 
         let default = channel(&engine);
         assert_eq!(
@@ -302,7 +321,7 @@ mod tests {
         engine.set_monitoring(mic, Monitoring::MonitorOnly).unwrap();
         let only = channel(&engine);
         assert_eq!((only.gain, only.in_mix, only.monitor), (2.5, false, true));
-        assert!(audio_spec(&engine.doc, &|_| true).monitors());
+        assert!(audio_spec(&engine.doc, &|_| true, &|filter| engine.plugins.of(filter)).monitors());
 
         engine
             .set_monitoring(mic, Monitoring::MonitorAndOutput)
@@ -322,7 +341,9 @@ mod tests {
         engine.set_balance(mic, 0.5).unwrap();
         engine.set_mono(mic, true).unwrap();
         engine.set_audio_tracks(mic, 0b11).unwrap();
-        let channel = audio_spec(&engine.doc, &|_| true).channels.remove(0);
+        let channel = audio_spec(&engine.doc, &|_| true, &|filter| engine.plugins.of(filter))
+            .channels
+            .remove(0);
         // 250 ms at 48 kHz.
         assert_eq!(
             (channel.delay, channel.balance, channel.mono, channel.tracks),
@@ -340,7 +361,7 @@ mod tests {
         engine.set_sync_offset(desktop, 100).unwrap();
         assert!(engine.set_sync_offset(guest, -951).is_err());
         let delays = |engine: &Engine| -> Vec<usize> {
-            let spec = audio_spec(&engine.doc, &|_| true);
+            let spec = audio_spec(&engine.doc, &|_| true, &|filter| engine.plugins.of(filter));
             spec.channels.iter().map(|channel| channel.delay).collect()
         };
         // The mic 200 ms early: the others 200 ms later than their own offsets. 1 ms is 48 frames.
@@ -350,7 +371,9 @@ mod tests {
         let scene = engine.snapshot().studio.program_scene;
         let early = add(&mut engine, Some(scene), SourceKind::AudioInput, "Early");
         engine.set_sync_offset(early, -950).unwrap();
-        let spec = audio_spec(&engine.doc, &|source| source.id != early);
+        let spec = audio_spec(&engine.doc, &|source| source.id != early, &|filter| {
+            engine.plugins.of(filter)
+        });
         let delays: Vec<usize> = spec.channels.iter().map(|channel| channel.delay).collect();
         assert_eq!(delays, [750 * 48, 1050 * 48, 950 * 48]);
     }
@@ -376,7 +399,7 @@ mod tests {
             .unwrap();
         engine.set_volume(alert, 0.5).unwrap();
         let routed = |hear: Option<bool>| {
-            let mut spec = audio_spec(&engine.doc, &|_| true);
+            let mut spec = audio_spec(&engine.doc, &|_| true, &|filter| engine.plugins.of(filter));
             spec.route_monitor(false, hear);
             spec.widget_volumes(|widget| match widget {
                 TipggWidget::TipAlert => 0.5,
@@ -427,7 +450,7 @@ mod tests {
         engine.set_filter_enabled(mic, gate, false).unwrap();
         engine.move_filter(mic, limiter, 0).unwrap();
 
-        let spec = audio_spec(&engine.doc, &|_| true);
+        let spec = audio_spec(&engine.doc, &|_| true, &|filter| engine.plugins.of(filter));
         let filters = &spec.channels[0].filters;
         // The disabled gate is left out; the limiter moved first and its threshold is clamped.
         assert_eq!(

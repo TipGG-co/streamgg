@@ -522,10 +522,8 @@ pub struct AudioSettings {
     pub soundboard_volume: u8,
     pub duck_game_during_alerts: bool,
     pub hear_alerts: bool,
-    /// Absolute paths, no duplicates.
+    /// Absolute paths, no duplicates. VST3 plugins are loaded from these and nowhere else.
     pub vst_plugin_folders: Vec<String>,
-    pub scan_plugins_on_start: bool,
-    pub bypass_crashed_plugins: bool,
 }
 
 impl Default for AudioSettings {
@@ -546,25 +544,27 @@ impl Default for AudioSettings {
             soundboard_volume: 70,
             duck_game_during_alerts: true,
             hear_alerts: true,
-            vst_plugin_folders: DEFAULT_VST_FOLDERS.iter().map(|&f| f.into()).collect(),
-            scan_plugins_on_start: true,
-            bypass_crashed_plugins: true,
+            vst_plugin_folders: default_vst_folders(),
         }
     }
 }
 
-#[cfg(target_os = "windows")]
-const DEFAULT_VST_FOLDERS: &[&str] = &[
-    r"C:\Program Files\Common Files\VST3",
-    r"C:\Program Files\VSTPlugins",
-];
-#[cfg(target_os = "macos")]
-const DEFAULT_VST_FOLDERS: &[&str] = &[
-    "/Library/Audio/Plug-Ins/VST3",
-    "/Library/Audio/Plug-Ins/VST",
-];
-#[cfg(not(any(target_os = "windows", target_os = "macos")))]
-const DEFAULT_VST_FOLDERS: &[&str] = &[];
+/// Where VST3 plugins are installed, for everyone and for this user.
+fn default_vst_folders() -> Vec<String> {
+    let (everyone, home, user) = if cfg!(target_os = "windows") {
+        let everyone = r"C:\Program Files\Common Files\VST3";
+        (everyone, "LOCALAPPDATA", r"Programs\Common\VST3")
+    } else if cfg!(target_os = "macos") {
+        let everyone = "/Library/Audio/Plug-Ins/VST3";
+        (everyone, "HOME", "Library/Audio/Plug-Ins/VST3")
+    } else {
+        return Vec::new();
+    };
+    let user = std::env::var_os(home).map(|home| Path::new(&home).join(user));
+    let user = user.and_then(|folder| folder.to_str().map(str::to_owned));
+    let user = user.filter(|folder| absolute_folder(folder));
+    std::iter::once(everyone.to_owned()).chain(user).collect()
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1439,6 +1439,7 @@ pub fn apply_audio(engine: &mut streamgg_engine::Engine, audio: &AudioSettings) 
     engine.set_monitor_device(audio.monitor_device.id());
     engine.set_duck_alerts(audio.duck_game_during_alerts);
     engine.set_hear_alerts(audio.hear_alerts);
+    engine.set_plugin_folders(audio.vst_plugin_folders.iter().map(PathBuf::from).collect());
     for (widget, volume) in [
         (TipggWidget::TipAlert, audio.tip_alert_volume),
         (TipggWidget::Mediashare, audio.mediashare_volume),
@@ -1446,6 +1447,12 @@ pub fn apply_audio(engine: &mut streamgg_engine::Engine, audio: &AudioSettings) 
     ] {
         engine.set_widget_volume(widget, f64::from(volume) / 100.0);
     }
+}
+
+/// Settings › Audio's plugin folders, or the usual ones.
+pub fn plugin_folders(app: Option<&AppHandle>) -> Vec<PathBuf> {
+    let folders = stored_settings(app).audio.vst_plugin_folders;
+    folders.into_iter().map(PathBuf::from).collect()
 }
 
 /// Where recordings go: Settings › Output's folder, or the default one.

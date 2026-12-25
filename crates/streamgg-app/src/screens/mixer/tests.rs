@@ -13,7 +13,6 @@ use super::gain::db_to_gain;
 use super::hidden::HiddenChannels;
 use super::meters::{Meters, ReadoutsChanged, STREAM_MIX};
 use super::testing::{audio_source, channel, click, drawn, engine, engine_in, selector, setup};
-use crate::i18n::t;
 
 /// Version 1, one channel: source `id`, peak -14 dBFS both sides, RMS -20 dBFS both sides.
 fn frame(id: u8) -> Vec<u8> {
@@ -498,9 +497,7 @@ fn a_filter_can_be_bypassed_reordered_and_removed_only_after_confirming(cx: &mut
 }
 
 #[gpui::test]
-fn a_plugin_slot_shows_its_descriptor_and_the_setting_ranges_are_the_engines(
-    cx: &mut TestAppContext,
-) {
+fn the_setting_ranges_are_the_engines(cx: &mut TestAppContext) {
     use super::filter_chain::{number, params, stored};
     let compressor = params(FilterKind::Compressor);
     assert_eq!(
@@ -543,7 +540,6 @@ fn a_plugin_slot_shows_its_descriptor_and_the_setting_ranges_are_the_engines(
         (number(4.), number(-17.5), number(0.1 + 0.2)),
         ("4".into(), "-17.5".into(), "0.3".into())
     );
-    let _ = t;
 }
 
 #[gpui::test]
@@ -958,4 +954,141 @@ fn strips_are_reordered_by_dragging_or_alt_and_an_arrow_and_the_engine_keeps_the
     cx.simulate_keystrokes("alt-left");
     assert_eq!(order(cx), [mic, music, desktop]);
     assert!(left(cx, music, desktop));
+}
+
+/// The names, plugin files and class ids of the VST3 filters of `source`.
+fn plugins(
+    cx: &mut VisualTestContext,
+    source: streamgg_engine::SourceId,
+) -> Vec<(String, String, String)> {
+    engine_in(cx, |engine| {
+        let source = engine.sources().iter().find(|each| each.id == source);
+        let filters = source.expect("the source").filters.iter();
+        let text = |filter: &streamgg_engine::Filter, key: &str| {
+            let value = filter.settings.get(key).and_then(|value| value.as_str());
+            value.unwrap_or_default().to_owned()
+        };
+        let plugins = filters.filter(|filter| filter.kind == FilterKind::Vst3);
+        let plugins = plugins.map(|filter| {
+            let (path, class) = (text(filter, "plugin_path"), text(filter, "class_id"));
+            (filter.name.clone(), path, class)
+        });
+        Ok(plugins.collect())
+    })
+}
+
+#[gpui::test]
+fn plugins_in_the_users_folders_are_listed_and_picking_one_adds_it(cx: &mut TestAppContext) {
+    use crate::services::AppHandle;
+    use crate::services::settings::{AudioSettings, SectionSettings, update};
+    use streamgg_engine::PluginClass;
+
+    let dir = crate::components::testing::start(cx, "mixer-plugins");
+    let folder = dir.join("VST3");
+    let set_folder = |cx: &mut gpui::App| {
+        let audio = AudioSettings {
+            vst_plugin_folders: vec![folder.to_str().unwrap().into()],
+            ..AudioSettings::default()
+        };
+        let app = AppHandle::global(cx).clone();
+        update(&app, SectionSettings::Audio(audio)).expect("the folder is taken");
+    };
+    cx.update(set_folder);
+    let mic = audio_source(cx, SourceKind::AudioInput, "Mic");
+    let (page, cx) = cx.add_window_view(|window, cx| Filters::new(mic, window, cx));
+    cx.run_until_parked();
+    assert!(drawn(cx, "no-plugins"), "says so and where to add a folder");
+
+    // One is installed while the page is open. This one is an empty folder and cannot be loaded.
+    let file = folder.join("Vendor").join("Warm EQ.vst3");
+    std::fs::create_dir_all(&file).unwrap();
+    click(cx, "look-for-plugins");
+    assert!(!drawn(cx, "no-plugins"));
+    let row: &'static str = format!("add-plugin-{}", file.display()).leak();
+    cx.executor().allow_parking();
+    click(cx, row);
+    assert!(drawn(cx, "plugin-refused"), "why it cannot be used");
+    assert!(plugins(cx, mic).is_empty());
+
+    // What the engine reads in a real one is `tests/native_plugin.rs`' business.
+    let class = |id: &str, name: &str| PluginClass {
+        id: id.into(),
+        name: name.into(),
+        vendor: "Vendor".into(),
+    };
+    let list = page.read_with(cx, |page, cx| page.plugins_for_test(cx));
+    let read = |cx: &mut VisualTestContext, classes| {
+        list.update(cx, |list, cx| list.read(file.clone(), Ok(classes), cx));
+        cx.run_until_parked();
+    };
+    let path = file.to_str().unwrap().to_owned();
+    read(cx, vec![class("A1", "Warm EQ")]);
+    let first = ("Warm EQ".into(), path.clone(), "A1".into());
+    assert_eq!(plugins(cx, mic), std::slice::from_ref(&first), "added");
+    read(cx, vec![class("A1", "Warm EQ"), class("B2", "Warm EQ")]);
+    assert_eq!(plugins(cx, mic).len(), 1, "of several the user picks");
+    click(cx, "add-class-B2");
+    let second = ("Warm EQ 2".into(), path, "B2".into());
+    assert_eq!(plugins(cx, mic), [first, second]);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[gpui::test]
+fn a_plugin_that_failed_says_why_in_the_chain_and_the_main_window_and_starts_again(
+    cx: &mut TestAppContext,
+) {
+    use crate::app::Route;
+    use crate::state::EngineState;
+    use streamgg_engine::{FilterId, PluginFailure, PluginStatus};
+
+    let dir = crate::components::testing::start(cx, "mixer-plugin-failed");
+    let mic = audio_source(cx, SourceKind::AudioInput, "Mic");
+    let id = engine(cx, |engine| {
+        let mut settings = Settings::new();
+        settings.insert("plugin_path".into(), "/Plugins/EQ.vst3".into());
+        let filter = NewFilter {
+            kind: FilterKind::Vst3,
+            name: "EQ".into(),
+            settings,
+        };
+        engine.add_filter(mic, filter)
+    });
+    // As the engine's change set does.
+    fn status(cx: &mut VisualTestContext, filter: FilterId, status: PluginStatus) {
+        cx.update(|_, cx| {
+            let scenes = EngineState::global(cx).scenes.clone();
+            scenes.update(cx, |mirror, cx| {
+                let mut filters = mirror.sources.iter_mut().flat_map(|s| &mut s.filters);
+                filters.find(|each| each.id == filter).unwrap().plugin = Some(status);
+                cx.notify();
+            })
+        });
+        cx.run_until_parked();
+    }
+    let crashed = || PluginStatus::Failed(PluginFailure::Crashed);
+    {
+        let (_page, cx) = cx.add_window_view(|window, cx| Filters::new(mic, window, cx));
+        let problem = selector("plugin-problem", id.0);
+        assert!(drawn(cx, selector("plugin-open", id.0)) && !drawn(cx, problem));
+        // This engine draws and plays nothing: the window cannot open, and the row says so.
+        click(cx, selector("plugin-open", id.0));
+        status(cx, id, crashed());
+        assert!(drawn(cx, problem));
+        click(cx, selector("plugin-restart", id.0));
+        assert!(!drawn(cx, problem), "the engine starts it again");
+    }
+
+    let (_shell, cx) = crate::components::testing::window(cx, Route::HOME);
+    assert!(!drawn(cx, "plugin-failed"));
+    status(cx, id, crashed());
+    assert!(drawn(cx, "plugin-failed"));
+    click(cx, "plugin-failed-dismiss");
+    assert!(!drawn(cx, "plugin-failed"));
+    // It ran and crashed once more: that is news.
+    status(cx, id, PluginStatus::Running { editor: true });
+    status(cx, id, crashed());
+    assert!(drawn(cx, "plugin-failed"));
+    click(cx, "plugin-failed-restart");
+    assert!(!drawn(cx, "plugin-failed"));
+    let _ = std::fs::remove_dir_all(dir);
 }

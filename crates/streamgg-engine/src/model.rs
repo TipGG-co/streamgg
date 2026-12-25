@@ -1,5 +1,7 @@
 //! The engine's state model. These types are also the IPC types: the shell forwards them unchanged.
 
+use std::path::PathBuf;
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use specta::Type;
@@ -269,9 +271,13 @@ pub enum FilterKind {
     Limiter,
     NoiseGate,
     Eq,
-    /// Plugin slots. The engine stores the descriptor (`settings.plugin_path`); it hosts nothing.
+    /// Not hosted: the engine keeps the descriptor (`settings.plugin_path`) of an imported one.
     Vst2,
+    /// The plugin in the file `settings.plugin_path`, in a process of its own (`media/plugin.rs`):
+    /// `settings.class_id` says which one, for a file with several, and `settings.state` is what
+    /// the plugin saved.
     Vst3,
+    /// Not hosted, as [`FilterKind::Vst2`].
     AudioUnit,
     /// A libobs filter type StreamGG has no kind for; kept as loaded, cannot be created.
     Unknown,
@@ -314,9 +320,58 @@ pub struct Filter {
     pub enabled: bool,
     #[specta(type = JsonObject)]
     pub settings: Settings,
+    /// How a [`FilterKind::Vst3`] filter's plugin does; `None` while it does not run: the filter
+    /// is off, or nothing listens to its channel.
+    pub plugin: Option<PluginStatus>,
     #[serde(skip)]
     #[specta(skip)]
     pub(crate) raw: Settings,
+}
+
+/// How a filter's plugin does. Until it runs, and when it failed, its channel is heard without it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum PluginStatus {
+    Loading,
+    Running {
+        /// Whether it has a window to show, as far as is known.
+        editor: bool,
+    },
+    /// It stays so until [`crate::Engine::restart_plugin`] or the filter is turned off and on.
+    Failed(PluginFailure),
+}
+
+/// Why a plugin does not run.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum PluginFailure {
+    /// Its file is not there.
+    NotFound,
+    /// Its file is in none of the user's plugin folders, and only plugins in those are loaded.
+    OutsideFolders,
+    /// It could not be loaded; the message says why.
+    Unusable(String),
+    /// It ended its process.
+    Crashed,
+    NotResponding,
+}
+
+/// A plugin's file in one of the plugin folders. What is in it is not known until it is asked
+/// ([`crate::inspect_plugin`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PluginFile {
+    /// The file's name, without its extension.
+    pub name: String,
+    pub path: PathBuf,
+}
+
+/// One plugin in a file.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PluginClass {
+    /// For `settings.class_id`.
+    pub id: String,
+    pub name: String,
+    pub vendor: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
@@ -660,7 +715,8 @@ pub struct NewSource {
 pub struct NewFilter {
     pub kind: FilterKind,
     pub name: String,
-    /// Initial settings. Plugin slots take the plugin file in `plugin_path`.
+    /// Initial settings. A plugin takes its file in `plugin_path` and, of a file with several, its
+    /// `class_id`.
     #[specta(type = JsonObject)]
     pub settings: Settings,
 }
