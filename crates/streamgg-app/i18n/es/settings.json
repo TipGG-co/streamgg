@@ -459,6 +459,7 @@
     "scenesEmpty": "Los atajos de escenas y fuentes aparecen aquí cuando se cargan tus escenas.",
     "noEngine": "Necesita el motor multimedia, que no está en marcha.",
     "elsewhere": "Pertenece a otra colección de escenas. Vuelve a funcionar cuando esa colección está en uso.",
+    "alertsLive": "Funciona mientras estás en vivo y con la sesión iniciada en TipGG.",
     "offAir": "No está en la escena al aire. Funciona mientras está al aire una escena que muestra esta fuente.",
     "unknown": {
       "toggleMute": "Silenciar o reactivar un canal",

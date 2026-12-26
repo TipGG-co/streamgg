@@ -10,7 +10,7 @@ use gpui::{
     Render, SharedString, StatefulInteractiveElement as _, Styled, Window, div, px,
 };
 use gpui_component::button::{Button, ButtonVariants as _};
-use gpui_component::{Disableable as _, h_flex, v_flex};
+use gpui_component::{h_flex, v_flex};
 use streamgg_engine::TipggWidget;
 
 use super::dock::icon_button;
@@ -20,11 +20,12 @@ use crate::components::format::{format_money, parse_rfc3339_millis};
 use crate::components::icon;
 use crate::components::platform_rows::PlatformsMirror;
 use crate::components::settings_mirror::SettingsMirror;
-use crate::components::tipgg::{SessionState, TipggSession};
+use crate::components::tipgg::{SessionState, TipggSession, alert_button, alert_status};
 use crate::i18n::{t, t_args};
 use crate::screens::go_live::{Problem, Session, problem};
 use crate::screens::{scenes, settings, tip_control};
 use crate::services::platforms::{Platform, PlatformStatus, StreamSetup};
+use crate::services::tipgg_alerts::AlertAction;
 use crate::services::tipgg_realtime::{ConnectionState, TipConfirmed};
 use crate::state::EngineState;
 use crate::theme::{CONTROL_HEIGHT, Palette};
@@ -787,10 +788,9 @@ fn live_tips(cx: &mut App) -> impl IntoElement + use<> {
                 .child(summary),
         )
         .child(
-            h_flex()
-                .min_h(px(60.))
-                .px(px(16.))
-                .justify_between()
+            v_flex()
+                .p(px(16.))
+                .gap(px(8.))
                 .border_b_1()
                 .border_color(p.border)
                 .child(
@@ -799,20 +799,11 @@ fn live_tips(cx: &mut App) -> impl IntoElement + use<> {
                         .text_color(p.text_2)
                         .child(t(cx, "studio.live.aside.alertQueue").to_uppercase()),
                 )
-                .child(
-                    Button::new("pause-alerts")
-                        .label(t(cx, "tipControl.control.controls.pause"))
-                        .disabled(true)
-                        .h(px(CONTROL_HEIGHT)),
-                ),
-        )
-        .child(
-            div()
-                .px(px(16.))
-                .py(px(8.))
-                .text_size(px(12.))
-                .text_color(p.text_3)
-                .child(t(cx, "tipControl.control.controls.disabled")),
+                .child(alert_button("replay-alert", AlertAction::ReplayLast, cx).w_full())
+                .child(alert_button("skip-alert", AlertAction::Skip, cx).w_full())
+                .child(alert_button("pause-alerts", AlertAction::Pause, cx).w_full())
+                .child(alert_button("skip-media", AlertAction::SkipMedia, cx).w_full())
+                .children(alert_status(cx)),
         )
         .children(during.iter().map(|tip| tip_row(tip, p.text, &p)))
 }
@@ -858,6 +849,10 @@ mod tests {
             cx.debug_bounds("live-tips").is_some(),
             "on air, this stream's tips"
         );
+        for control in ["replay-alert", "skip-alert", "pause-alerts", "skip-media"] {
+            let bounds = cx.debug_bounds(control).expect(control);
+            assert_eq!(bounds.size.height, px(44.));
+        }
 
         let windows = cx.windows().len();
         cx.simulate_keystrokes("escape");

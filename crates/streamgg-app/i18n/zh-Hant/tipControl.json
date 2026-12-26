@@ -27,7 +27,14 @@
       "replay": "重播上一則通知",
       "skip": "略過目前通知",
       "skipVideo": "略過 Mediashare 影片",
-      "disabled": "尚無法使用：TipGG 還不允許 StreamGG 重播、略過或暫停通知，也不能控制 Mediashare。"
+      "resume": "恢復通知",
+      "paused": "通知已暫停。新的通知會等到你恢復後再顯示。",
+      "failure": {
+        "nothingToDo": "沒有可執行的動作：還沒有可重播的通知，或此小工具尚未在 TipGG 上發布。",
+        "unsupported": "此 TipGG 尚不支援通知控制。",
+        "tooFast": "動作太快。請等一秒再試。",
+        "other": "TipGG 未收到此動作。請檢查網路連線後再試一次。"
+      }
     }
   }
 }

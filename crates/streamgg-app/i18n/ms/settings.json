@@ -459,6 +459,7 @@
     "scenesEmpty": "Hotkey scene dan sumber muncul di sini setelah scene anda dimuatkan.",
     "noEngine": "Memerlukan enjin media, yang tidak berjalan.",
     "elsewhere": "Milik koleksi scene lain. Ia berfungsi semula apabila koleksi itu digunakan.",
+    "alertsLive": "Berfungsi semasa anda live dan log masuk ke TipGG.",
     "offAir": "Tiada dalam scene yang ke udara. Ia berfungsi semasa scene yang memaparkan sumber ini ke udara.",
     "unknown": {
       "toggleMute": "Senyapkan atau nyahsenyap saluran",

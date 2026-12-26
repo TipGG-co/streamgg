@@ -27,7 +27,14 @@
       "replay": "Putar ulang alert terakhir",
       "skip": "Lewati alert yang sedang tampil",
       "skipVideo": "Lewati video Mediashare",
-      "disabled": "Belum tersedia: TipGG belum mengizinkan StreamGG memutar ulang, melewati, atau menjeda alert, atau mengontrol Mediashare."
+      "resume": "Lanjutkan alert",
+      "paused": "Alert dijeda. Alert baru menunggu sampai dilanjutkan.",
+      "failure": {
+        "nothingToDo": "Tidak ada yang bisa dilakukan: belum ada alert untuk diputar ulang, atau widget ini belum dipublikasikan di TipGG.",
+        "unsupported": "TipGG ini belum mendukung kontrol alert.",
+        "tooFast": "Terlalu cepat. Tunggu sedetik lalu coba lagi.",
+        "other": "Perintah tidak sampai ke TipGG. Periksa koneksi lalu coba lagi."
+      }
     }
   }
 }

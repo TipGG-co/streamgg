@@ -459,6 +459,7 @@
     "scenesEmpty": "Phím tắt của cảnh và nguồn sẽ hiện ở đây khi các cảnh đã tải xong.",
     "noEngine": "Cần engine media, hiện engine không chạy.",
     "elsewhere": "Thuộc bộ cảnh khác. Phím hoạt động lại khi bộ cảnh đó được dùng.",
+    "alertsLive": "Hoạt động khi bạn đang live và đã đăng nhập TipGG.",
     "offAir": "Không nằm trong cảnh đang phát. Phím hoạt động khi cảnh có nguồn này đang phát.",
     "unknown": {
       "toggleMute": "Tắt hoặc bật tiếng một kênh",

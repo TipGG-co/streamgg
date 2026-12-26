@@ -459,6 +459,7 @@
     "scenesEmpty": "Lalabas dito ang mga hotkey ng scene at source kapag na-load na ang mga scene mo.",
     "noEngine": "Kailangan ang media engine, na hindi tumatakbo.",
     "elsewhere": "Nasa ibang scene collection ito. Gagana ulit ito kapag ginagamit ang collection na iyon.",
+    "alertsLive": "Gumagana habang naka-live ka at naka-sign in sa TipGG.",
     "offAir": "Wala sa scene na on air. Gumagana ito habang on air ang scene na nagpapakita ng source na ito.",
     "unknown": {
       "toggleMute": "I-mute o i-unmute ang isang channel",

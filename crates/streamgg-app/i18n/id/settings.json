@@ -459,6 +459,7 @@
     "scenesEmpty": "Tombol pintas scene dan sumber muncul di sini setelah scene-mu dimuat.",
     "noEngine": "Butuh mesin media, yang sedang tidak berjalan.",
     "elsewhere": "Milik koleksi scene lain. Berfungsi lagi saat koleksi itu dipakai.",
+    "alertsLive": "Berfungsi saat kamu live dan masuk ke TipGG.",
     "offAir": "Tidak ada di scene yang sedang tayang. Berfungsi saat scene yang menampilkan sumber ini sedang tayang.",
     "unknown": {
       "toggleMute": "Bisukan atau aktifkan sebuah kanal",

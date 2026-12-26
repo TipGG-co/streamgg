@@ -459,6 +459,7 @@
     "scenesEmpty": "Os atalhos de cenas e fontes aparecem aqui quando suas cenas terminarem de carregar.",
     "noEngine": "Precisa do motor de mídia, que não está rodando.",
     "elsewhere": "Pertence a outra coleção de cenas. Volta a funcionar quando essa coleção estiver em uso.",
+    "alertsLive": "Funciona enquanto você está ao vivo e conectado ao TipGG.",
     "offAir": "Não está na cena no ar. Funciona enquanto uma cena que mostra esta fonte estiver no ar.",
     "unknown": {
       "toggleMute": "Silenciar ou ativar o som de um canal",

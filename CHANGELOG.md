@@ -14,6 +14,9 @@ available for download, and those versions have to be updated by hand.
   opens its own window, its settings are saved with the scene collection, and one that crashes or hangs is bypassed
   while the stream goes on. Plugins are loaded only from the folders in Settings › Audio. VST2 and Audio Units are
   not supported.
+- Tips: replay the last alert, skip the one on screen, pause or resume all alerts, and skip the Mediashare video, from
+  the Tips tab while you are live, from Tip control, and with hotkeys or a control deck. The hotkeys (Alt+R, Alt+S,
+  Alt+P and Alt+Backspace unless you changed them) work while you are live and signed in to TipGG.
 
 ## [0.4.1]
 

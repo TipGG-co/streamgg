@@ -459,6 +459,7 @@
     "scenesEmpty": "Scene and source hotkeys appear here once your scenes have loaded.",
     "noEngine": "Needs the media engine, which is not running.",
     "elsewhere": "Belongs to another scene collection. It works again when that collection is in use.",
+    "alertsLive": "Works while you are live and signed in to TipGG.",
     "offAir": "Not in the scene on air. It works while a scene that shows this source is on air.",
     "unknown": {
       "toggleMute": "Mute or unmute a channel",

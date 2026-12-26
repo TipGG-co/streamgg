@@ -1,6 +1,6 @@
-//! The TipGG API calls the screens make, typed. The screens use two
-//! operations, `listStreamggWidgets` and `listStreamggTemplates`, so they are written out here
-//! instead of generated from TipGG's OpenAPI document. Every call goes through
+//! The TipGG API calls the screens make, typed. The app uses three
+//! operations, `listStreamggWidgets`, `listStreamggTemplates` and `controlStreamggAlerts`, so they are
+//! written out here instead of generated from TipGG's OpenAPI document. Every call goes through
 //! [`tipgg_auth::request`], which validates it and attaches the device token.
 //!
 //! Everything in a response is untrusted text: show it as plain text, never as markup.
@@ -10,6 +10,7 @@ use serde::de::DeserializeOwned;
 
 use crate::services::AppHandle;
 use crate::services::error::ServiceError;
+use crate::services::tipgg_alerts::AlertAction;
 use crate::services::tipgg_auth::{self, TipggRequest, TipggResponse};
 
 /// A failed TipGG call.
@@ -100,6 +101,27 @@ pub async fn list_widgets(app: &AppHandle) -> Result<Vec<StreamggWidget>, ApiErr
 /// `GET /api/streamgg/templates`: the overlay packs, with whether the profile owns each.
 pub async fn list_templates(app: &AppHandle) -> Result<Vec<Template>, ApiError> {
     get(app, "/api/streamgg/templates").await
+}
+
+/// `POST /api/streamgg/alert-control`: replays, skips or pauses the profile's alerts on every overlay.
+pub async fn control_alerts(app: &AppHandle, action: AlertAction) -> Result<(), ApiError> {
+    accepted(tipgg_auth::request(app, control_request(action)).await?)
+}
+
+fn control_request(action: AlertAction) -> TipggRequest {
+    TipggRequest {
+        method: "POST".into(),
+        path: "/api/streamgg/alert-control".into(),
+        body: Some(serde_json::json!({ "action": action }).to_string()),
+    }
+}
+
+/// An answer without a body (204) on success.
+fn accepted(response: TipggResponse) -> Result<(), ApiError> {
+    if (200..300).contains(&response.status) {
+        return Ok(());
+    }
+    parse(response)
 }
 
 async fn get<T: DeserializeOwned>(app: &AppHandle, path: &str) -> Result<T, ApiError> {
@@ -205,6 +227,18 @@ mod tests {
         assert_eq!(templates[0].scope, TemplateScope::Full);
         assert_eq!(templates[0].look.accent_color.as_deref(), Some("#ff0000"));
         assert_eq!(templates[0].price.amount, 0);
+    }
+
+    #[test]
+    fn an_alert_action_is_sent_as_tipgg_names_it_and_needs_no_body_back() {
+        let sent = |action| control_request(action).body.unwrap();
+        assert_eq!(sent(AlertAction::ReplayLast), r#"{"action":"replay_last"}"#);
+        assert_eq!(sent(AlertAction::SkipMedia), r#"{"action":"skip_media"}"#);
+        assert!(accepted(response(204, "")).is_ok());
+        assert!(matches!(
+            accepted(response(409, r#"{"error":{"code":"CONFLICT","message":"m"}}"#)),
+            Err(ApiError::Api { status: 409, ref code, .. }) if code == "CONFLICT"
+        ));
     }
 
     #[test]

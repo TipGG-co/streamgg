@@ -27,6 +27,7 @@ pub mod screenshot;
 pub mod session;
 pub mod settings;
 pub mod stats;
+pub mod tipgg_alerts;
 pub mod tipgg_api;
 pub mod tipgg_auth;
 pub mod tipgg_config;
@@ -54,6 +55,7 @@ pub fn start(cx: &mut App) -> Result<AppHandle, Box<dyn std::error::Error>> {
     platforms::start(&app);
     platforms::broadcast::start(&app);
     tipgg_auth::restore(&app);
+    app.manage(tipgg_alerts::TipggAlerts::default());
     tipgg_realtime::start(&app);
     tipgg_widgets::start(&app);
     live_chat::start(&app);
