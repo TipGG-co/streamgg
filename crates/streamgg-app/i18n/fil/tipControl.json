@@ -27,7 +27,14 @@
       "replay": "I-replay ang huling alert",
       "skip": "I-skip ang kasalukuyang alert",
       "skipVideo": "I-skip ang Mediashare video",
-      "disabled": "Hindi pa available: hindi pa pinapayagan ng TipGG ang StreamGG na mag-replay, mag-skip, o mag-pause ng mga alert o kontrolin ang Mediashare."
+      "resume": "Ituloy ang mga alert",
+      "paused": "Naka-pause ang mga alert. Maghihintay ang mga bago hanggang ituloy mo.",
+      "failure": {
+        "nothingToDo": "Walang magagawa: wala pang alert na mare-replay, o hindi pa naka-publish ang widget na ito sa TipGG.",
+        "unsupported": "Hindi pa sinusuportahan ng TipGG na ito ang mga alert control.",
+        "tooFast": "Masyadong mabilis. Maghintay ng isang segundo at subukan ulit.",
+        "other": "Hindi ito natanggap ng TipGG. Tingnan ang koneksyon at subukan ulit."
+      }
     }
   }
 }

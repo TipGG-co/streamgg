@@ -60,6 +60,7 @@ pub(crate) fn devices(kind: SourceKind) -> Vec<CaptureDevice> {
     let devices = listed(kind);
     let named = devices.iter().filter_map(|device| {
         Some(CaptureDevice {
+            game: false,
             id: id(device)?,
             name: name(device)?,
         })
@@ -69,6 +70,7 @@ pub(crate) fn devices(kind: SourceKind) -> Vec<CaptureDevice> {
         return named;
     }
     let default = CaptureDevice {
+        game: false,
         id: DEFAULT_DEVICE.to_owned(),
         // shortcut: the one name here that is not the system's own text, and it is English.
         // Give the UI a label for this id in its catalogue when the device picker shows it.

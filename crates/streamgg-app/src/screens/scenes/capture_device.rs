@@ -13,6 +13,7 @@ use gpui::{
 };
 use gpui_component::button::Button;
 use gpui_component::select::{Select, SelectEvent, SelectState};
+use gpui_component::switch::Switch;
 use gpui_component::{h_flex, v_flex};
 use streamgg_engine::{CaptureDevice, Error, SourceId, SourceKind};
 
@@ -70,6 +71,8 @@ pub struct CaptureDevicePicker {
     /// The stored device id (`None`: the default, or nothing chosen yet).
     value: Option<String>,
     devices: Devices,
+    /// A game source offers what looks like a game until the user asks for the rest.
+    show_all: bool,
     /// A round counts one search; an answer of an older round is dropped.
     round: u32,
     select: Option<(Entity<SelectState<Vec<Choice>>>, Subscription)>,
@@ -97,6 +100,7 @@ impl CaptureDevicePicker {
             } else {
                 Devices::None
             },
+            show_all: false,
             round: 0,
             select: None,
         };
@@ -173,6 +177,14 @@ impl CaptureDevicePicker {
             .filter(|value| !(self.has_default() && *value == DEFAULT))
     }
 
+    /// Whether the picker offers `device`: for a game source only a game, or what it captures now.
+    fn offers(&self, device: &CaptureDevice) -> bool {
+        self.kind != SourceKind::Game
+            || self.show_all
+            || device.game
+            || self.stored() == Some(device.id.as_str())
+    }
+
     /// The options of the select: the default, the devices, and a stored id that is gone.
     fn options(&self, cx: &gpui::App) -> Vec<Choice> {
         let Devices::Ready { list, .. } = &self.devices else {
@@ -183,7 +195,7 @@ impl CaptureDevicePicker {
         // option; keep only ours.
         let devices = list
             .iter()
-            .filter(|device| !(self.has_default() && device.id == DEFAULT));
+            .filter(|device| !(self.has_default() && device.id == DEFAULT) && self.offers(device));
         let mut options = Vec::new();
         if self.has_default() {
             options.push(Choice {
@@ -296,6 +308,31 @@ impl Render for CaptureDevicePicker {
                         .action(refresh(cx))
                         .into_any_element();
                 }
+                let show_all = (self.kind == SourceKind::Game).then(|| {
+                    div().debug_selector(|| "show-all".into()).child(
+                        Switch::new("show-all")
+                            .checked(self.show_all)
+                            .label(t(cx, "scenes.capture.showAll"))
+                            .on_click(cx.listener(|picker, on: &bool, window, cx| {
+                                picker.show_all = *on;
+                                picker.rebuild(window, cx);
+                                cx.notify();
+                            })),
+                    )
+                });
+                if !missing && !list.iter().any(|device| self.offers(device)) {
+                    return v_flex()
+                        .debug_selector(|| "no-games".into())
+                        .child(
+                            EmptyState::new(
+                                t(cx, "scenes.capture.empty.gameTitle"),
+                                t(cx, "scenes.capture.empty.game"),
+                            )
+                            .action(refresh(cx)),
+                        )
+                        .children(show_all)
+                        .into_any_element();
+                }
                 if self.select.is_none() {
                     self.rebuild(window, cx);
                 }
@@ -332,6 +369,7 @@ impl Render for CaptureDevicePicker {
                             )
                             .child(refresh(cx)),
                     )
+                    .children(show_all)
                     .when(missing, |this| {
                         this.child(
                             div()
@@ -371,6 +409,7 @@ mod tests {
                 list: vec![CaptureDevice {
                     id: "cam".into(),
                     name: "Camera".into(),
+                    game: false,
                 }],
             };
             cx.notify();
@@ -378,5 +417,56 @@ mod tests {
         cx.run_until_parked();
         let select = cx.debug_bounds("capture-select").expect("the select");
         assert_eq!(f32::from(select.size.height), CONTROL_HEIGHT);
+    }
+
+    #[gpui::test]
+    fn a_game_source_offers_games_until_everything_is_asked_for(cx: &mut TestAppContext) {
+        let _fixture = setup(cx);
+        let (picker, cx) = cx.add_window_view(|window, cx| {
+            CaptureDevicePicker::new(SourceKind::Game, None, true, None, window, cx)
+        });
+        cx.run_until_parked();
+        let device = |id: &str, game| CaptureDevice {
+            id: id.into(),
+            name: id.into(),
+            game,
+        };
+        let list = |list: Vec<CaptureDevice>, cx: &mut gpui::VisualTestContext| {
+            picker.update_in(cx, |picker, window, cx| {
+                picker.devices = Devices::Ready {
+                    key: "window".into(),
+                    list,
+                };
+                picker.rebuild(window, cx);
+                cx.notify();
+            });
+            cx.run_until_parked();
+        };
+        let offered = |cx: &mut gpui::VisualTestContext| {
+            picker.read_with(cx, |picker, cx| {
+                let options = picker.options(cx).into_iter();
+                options.map(|option| option.id).collect::<Vec<_>>()
+            })
+        };
+
+        list(vec![device("browser", false), device("game", true)], cx);
+        assert_eq!(offered(cx), ["game"]);
+
+        // What the source captures already stays, and is not called missing.
+        picker.update_in(cx, |picker, window, cx| {
+            picker.set_value(Some("browser".into()), window, cx);
+        });
+        assert_eq!(offered(cx), ["browser", "game"]);
+        picker.update_in(cx, |picker, window, cx| picker.set_value(None, window, cx));
+
+        // No game is open: the picker says so, and the switch still leads to the rest.
+        list(vec![device("browser", false)], cx);
+        assert!(cx.debug_bounds("no-games").is_some());
+        let switch = cx.debug_bounds("show-all").expect("the switch");
+        let knob = switch.origin + gpui::point(gpui::px(10.), switch.size.height / 2.);
+        cx.simulate_click(knob, gpui::Modifiers::default());
+        cx.run_until_parked();
+        assert_eq!(offered(cx), ["browser"]);
+        assert!(cx.debug_bounds("capture-select").is_some());
     }
 }

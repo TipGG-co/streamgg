@@ -25,6 +25,7 @@ use streamgg_engine::{
     Filter, FilterId, FilterKind, NewFilter, Settings, Source, SourceId, SourceKind,
 };
 
+use super::plugins::PluginList;
 use super::ui::{Choice, attempt, choice_state, icon_button};
 use crate::components::confirm::{self, Confirm};
 use crate::components::{ErrorLine, MonoTag, icon, is_press, keyboard_stop, unique_name};
@@ -33,7 +34,7 @@ use crate::screens::studio::source_file::FileKind;
 use crate::state::EngineState;
 use crate::theme::{CONTROL_HEIGHT, Palette};
 
-/// The filters the UI offers to add. Plugin slots are not offered: no plugin is hosted yet.
+/// The built-in filters the UI offers to add; plugins have a list of their own ([`PluginList`]).
 pub const ADDABLE_AUDIO: [FilterKind; 6] = [
     FilterKind::NoiseSuppression,
     FilterKind::Gain,
@@ -275,10 +276,13 @@ fn kind_label(cx: &gpui::App, kind: FilterKind) -> SharedString {
     t(cx, &format!("scenes.filters.kinds.{}", kind_key(kind)))
 }
 
-/// Creates a filter of `kind` at the end of the source's chain, named so the engine accepts it.
-fn add_filter(
+/// Creates a filter of `kind` at the end of the source's chain, called `name` or, when that is
+/// taken, something the engine accepts.
+pub(super) fn add_filter(
     source: SourceId,
     kind: FilterKind,
+    name: &str,
+    settings: Settings,
     cx: &gpui::App,
 ) -> Result<FilterId, SharedString> {
     let name = {
@@ -286,7 +290,7 @@ fn add_filter(
         let taken = current
             .iter()
             .flat_map(|source| source.filters.iter().map(|filter| filter.name.as_str()));
-        unique_name(&kind_label(cx, kind), taken)
+        unique_name(name, taken)
     };
     attempt(cx, |engine| {
         engine.add_filter(
@@ -294,7 +298,7 @@ fn add_filter(
             NewFilter {
                 kind,
                 name,
-                settings: Settings::new(),
+                settings,
             },
         )
     })
@@ -317,7 +321,7 @@ struct ParamState {
 /// The filter chain of one source: order, bypass, remove, the settings the engine knows, and (unless
 /// `flat`) adding built-in filters.
 pub struct FilterChain {
-    source: SourceId,
+    pub(super) source: SourceId,
     audio: bool,
     /// The Audio filters page: rows without boxes, and no add control (the page shows an
     /// [`AddFilterPanel`] beside it).
@@ -326,7 +330,7 @@ pub struct FilterChain {
     added: Option<FilterId>,
     kinds: Entity<SelectState<Vec<Choice>>>,
     params: HashMap<(FilterId, &'static str), ParamState>,
-    error: Option<SharedString>,
+    pub(super) error: Option<SharedString>,
     _mirror: Subscription,
 }
 
@@ -419,7 +423,8 @@ impl FilterChain {
 
     fn add(&mut self, cx: &mut Context<Self>) {
         if let Some(kind) = self.selected_kind(cx) {
-            self.error = add_filter(self.source, kind, cx).err();
+            let name = kind_label(cx, kind);
+            self.error = add_filter(self.source, kind, &name, Settings::new(), cx).err();
             cx.notify();
         }
     }
@@ -854,18 +859,7 @@ impl Render for FilterChain {
                             ),
                     )
                     .when(is_plugin(filter.kind), |this| {
-                        let path = filter
-                            .settings
-                            .get("plugin_path")
-                            .and_then(Value::as_str)
-                            .unwrap_or_default()
-                            .to_string();
-                        this.child(
-                            div()
-                                .text_size(px(12.))
-                                .text_color(p.text_2)
-                                .child(format!("{path} · {}", t(cx, "scenes.filters.pluginNote"))),
-                        )
+                        this.child(self.plugin_row(&filter, cx))
                     })
                     .when(reads_image(filter.kind), |this| {
                         let path = filter
@@ -978,12 +972,6 @@ impl Render for FilterChain {
                                 .on_click(cx.listener(|chain, _, _, cx| chain.add(cx))),
                         ),
                 )
-                .child(
-                    div()
-                        .text_size(px(12.))
-                        .text_color(p.text_2)
-                        .child(t(cx, "scenes.filters.pluginsUnavailable")),
-                )
             })
             .children(self.error.clone().map(ErrorLine))
             .into_any_element()
@@ -998,13 +986,14 @@ pub struct FilterAdded(pub FilterId);
 impl EventEmitter<FilterAdded> for AddFilterPanel {}
 
 /// The Audio filters side panel: a searchable list of the built-in filters, each with what it does
-/// and whether the channel already has one; picking one adds it at the end of the chain and
-/// reports its id as a [`FilterAdded`] event. Plugins get one line on why none can be added yet.
+/// and whether the channel already has one, and of the user's plugins; picking one adds it at the
+/// end of the chain and reports its id as a [`FilterAdded`] event.
 pub struct AddFilterPanel {
     source: SourceId,
     query: Entity<InputState>,
+    pub(super) plugins: Entity<PluginList>,
     error: Option<SharedString>,
-    _subscriptions: [Subscription; 2],
+    _subscriptions: [Subscription; 3],
 }
 
 impl AddFilterPanel {
@@ -1013,19 +1002,25 @@ impl AddFilterPanel {
             InputState::new(window, cx).placeholder(t(cx, "scenes.filters.panel.search"))
         });
         let scenes = EngineState::global(cx).scenes.clone();
+        let plugins = cx.new(|cx| PluginList::new(source, query.clone(), cx));
         Self {
             source,
             _subscriptions: [
+                cx.subscribe(&plugins, |_, _, added: &FilterAdded, cx| {
+                    cx.emit(FilterAdded(added.0));
+                }),
                 cx.observe(&scenes, |_, _, cx| cx.notify()),
                 cx.subscribe(&query, |_, _, _: &InputEvent, cx| cx.notify()),
             ],
             query,
+            plugins,
             error: None,
         }
     }
 
     fn add(&mut self, kind: FilterKind, cx: &mut Context<Self>) {
-        match add_filter(self.source, kind, cx) {
+        let name = kind_label(cx, kind);
+        match add_filter(self.source, kind, &name, Settings::new(), cx) {
             Ok(id) => {
                 self.error = None;
                 cx.emit(FilterAdded(id));
@@ -1145,29 +1140,23 @@ impl Render for AddFilterPanel {
                             .min_h(px(CONTROL_HEIGHT)),
                     ),
             )
-            .child(if rows.is_empty() {
-                div()
-                    .p(px(16.))
-                    .text_size(px(13.))
-                    .text_color(p.text_2)
-                    .child(t_args(
-                        cx,
-                        "scenes.filters.panel.noMatch",
-                        &[("query", &query)],
-                    ))
-                    .into_any_element()
-            } else {
-                v_flex().children(rows).into_any_element()
-            })
             .child(
-                div()
-                    .p(px(16.))
-                    .border_t_1()
-                    .border_color(p.border)
-                    .text_size(px(12.))
-                    .text_color(p.text_2)
-                    .child(t(cx, "scenes.filters.panel.noPlugins")),
+                if rows.is_empty() && self.plugins.read(cx).matching(cx).is_empty() {
+                    div()
+                        .p(px(16.))
+                        .text_size(px(13.))
+                        .text_color(p.text_2)
+                        .child(t_args(
+                            cx,
+                            "scenes.filters.panel.noMatch",
+                            &[("query", &query)],
+                        ))
+                        .into_any_element()
+                } else {
+                    v_flex().children(rows).into_any_element()
+                },
             )
+            .child(self.plugins.clone())
             .children(
                 self.error
                     .clone()

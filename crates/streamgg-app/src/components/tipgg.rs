@@ -22,6 +22,9 @@ use crate::app::{Route, navigate};
 use crate::i18n::{t, t_args};
 use crate::services::error::ServiceError;
 use crate::services::handle::{AppHandle, ServiceEvents, spawn};
+use crate::services::tipgg_alerts::{
+    self, AlertAction, AlertControls, AlertControlsChanged, AlertFailure, TipggAlerts,
+};
 use crate::services::tipgg_auth::{
     AccountStatus, SignInFailure, TipggAccount, TipggAccountChanged, TipggAuth, cancel_sign_in,
     sign_in,
@@ -63,6 +66,8 @@ pub struct TipggSession {
     pub tips: Vec<TipConfirmed>,
     /// Tips confirmed while the stream ran, since it last started.
     pub live_tip_count: u32,
+    /// Whether alerts are paused, and how the last tip-control action went.
+    pub alerts: AlertControls,
     streaming: bool,
     _subscriptions: Vec<Subscription>,
 }
@@ -86,16 +91,27 @@ impl TipggSession {
         let mut account = None;
         let mut connection = ConnectionState::Connecting;
         let mut tips = Vec::new();
+        let mut alerts = AlertControls::default();
         if let Some(app) = AppHandle::try_global(cx).cloned() {
             account = app.try_state::<TipggAuth>().map(|auth| auth.account());
             if let Some(realtime) = app.try_state::<TipggRealtime>() {
                 connection = realtime.get().state;
                 tips = realtime.recent_tips();
             }
+            if let Some(state) = app.try_state::<TipggAlerts>() {
+                alerts = state.get();
+            }
             let events = app.events().clone();
             subscriptions.push(cx.subscribe(&events, Self::account_changed));
             subscriptions.push(cx.subscribe(&events, Self::connection_changed));
             subscriptions.push(cx.subscribe(&events, Self::tip_confirmed));
+            subscriptions.push(cx.subscribe(
+                &events,
+                |this, _, event: &AlertControlsChanged, cx| {
+                    this.alerts = event.0;
+                    cx.notify();
+                },
+            ));
         }
         let outputs = EngineState::global(cx).outputs.clone();
         let streaming = outputs.read(cx).outputs.stream != streamgg_engine::OutputState::Idle;
@@ -125,6 +141,7 @@ impl TipggSession {
             connection,
             tips,
             live_tip_count: 0,
+            alerts,
             streaming,
             _subscriptions: subscriptions,
         }
@@ -219,6 +236,62 @@ pub fn offline_notice(session: &TipggSession, cx: &App) -> Option<gpui::AnyEleme
             })
             .into_any_element(),
     )
+}
+
+/// A tip-control button. `Pause` becomes "Resume alerts" while they are paused.
+pub fn alert_button(id: &'static str, action: AlertAction, cx: &mut App) -> Button {
+    let session = TipggSession::global(cx).read(cx);
+    let action = if action == AlertAction::Pause && session.alerts.paused {
+        AlertAction::Resume
+    } else {
+        action
+    };
+    let key = match action {
+        AlertAction::ReplayLast => "replay",
+        AlertAction::Skip => "skip",
+        AlertAction::Pause => "pause",
+        AlertAction::Resume => "resume",
+        AlertAction::SkipMedia => "skipVideo",
+    };
+    Button::new(id)
+        .label(t(cx, &format!("tipControl.control.controls.{key}")))
+        .disabled(session.state() != SessionState::SignedIn || session.alerts.pending)
+        .h(px(CONTROL_HEIGHT))
+        .debug_selector(move || id.to_string())
+        .on_click(move |_, _, cx| {
+            if let Some(app) = AppHandle::try_global(cx) {
+                tipgg_alerts::run(app, action);
+            }
+        })
+}
+
+/// Under the tip-control buttons: why the last action did nothing, else that alerts are paused.
+pub fn alert_status(cx: &mut App) -> Option<gpui::AnyElement> {
+    let p = *Palette::global(cx);
+    let alerts = TipggSession::global(cx).read(cx).alerts;
+    let line = |id: &'static str, color, text| {
+        div()
+            .id(id)
+            .debug_selector(move || id.to_string())
+            .text_size(px(12.))
+            .text_color(color)
+            .child(text)
+            .into_any_element()
+    };
+    if let Some(failure) = alerts.failure {
+        let key = match failure {
+            AlertFailure::NothingToDo => "nothingToDo",
+            AlertFailure::Unsupported => "unsupported",
+            AlertFailure::TooFast => "tooFast",
+            AlertFailure::Other => "other",
+        };
+        let text = t(cx, &format!("tipControl.control.controls.failure.{key}"));
+        return Some(line("alert-failure", p.danger, text));
+    }
+    alerts.paused.then(|| {
+        let text = t(cx, "tipControl.control.controls.paused");
+        line("alerts-paused", p.pending, text)
+    })
 }
 
 /// "The code expires at 14:03." in the computer's time zone; nothing when TipGG's time is unreadable.

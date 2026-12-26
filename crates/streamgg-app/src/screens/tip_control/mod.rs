@@ -5,17 +5,19 @@ use gpui::{
     AnyView, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
     Render, StatefulInteractiveElement, Styled, Subscription, Window, div, px,
 };
-use gpui_component::button::Button;
-use gpui_component::{Disableable as _, h_flex, v_flex};
+use gpui_component::{h_flex, v_flex};
 
 use crate::app::{Chrome, HeaderSlots};
 use crate::components::format::{format_money, format_time, parse_rfc3339_millis};
 use crate::components::screen_title;
 use crate::components::states::{empty, loading};
-use crate::components::tipgg::{SessionState, SignInPrompt, TipggSession, offline_notice};
+use crate::components::tipgg::{
+    SessionState, SignInPrompt, TipggSession, alert_button, alert_status, offline_notice,
+};
 use crate::i18n::{t, t_args};
+use crate::services::tipgg_alerts::AlertAction;
 use crate::services::tipgg_realtime::{ConnectionState, RECENT_TIPS, TipConfirmed};
-use crate::theme::{CONTROL_HEIGHT, Palette};
+use crate::theme::Palette;
 
 /// The screen's pages.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,9 +62,8 @@ pub fn totals(tips: &[TipConfirmed]) -> Vec<(String, i64, u32)> {
     sums
 }
 
-/// Tip control: the confirmed tips StreamGG received this session, newest first. Replaying,
-/// skipping and pausing alerts need TipGG endpoints that do not exist yet: those controls are drawn
-/// disabled with the reason beside them. Supporter names and messages are untrusted text.
+/// Tip control: the confirmed tips StreamGG received this session, newest first, and the
+/// controls that replay, skip and pause the alerts on every overlay. Supporter names and messages are untrusted text.
 pub struct TipControlScreen {
     session: Entity<TipggSession>,
     prompt: Entity<SignInPrompt>,
@@ -121,14 +122,6 @@ impl TipControlScreen {
                 ],
             )
         });
-        let reason = t(cx, "tipControl.control.controls.disabled");
-        let dead = |id: &'static str, key: &str| {
-            Button::new(id)
-                .label(t(cx, key))
-                .disabled(true)
-                .h(px(CONTROL_HEIGHT))
-                .debug_selector(move || id.to_string())
-        };
         let lead = totals.first().cloned();
         let totals_panel = v_flex()
             .id("tip-totals")
@@ -186,7 +179,7 @@ impl TipControlScreen {
             .child(
                 h_flex()
                     .p(px(12.))
-                    .child(dead("pause", "tipControl.control.controls.pause")),
+                    .child(alert_button("pause", AlertAction::Pause, cx)),
             );
         let list = v_flex()
             .id("tip-list")
@@ -283,19 +276,10 @@ impl TipControlScreen {
                 h_flex()
                     .gap(px(8.))
                     .p(px(12.))
-                    .child(dead("replay", "tipControl.control.controls.replay"))
-                    .child(dead("skip", "tipControl.control.controls.skip")),
+                    .child(alert_button("replay", AlertAction::ReplayLast, cx))
+                    .child(alert_button("skip", AlertAction::Skip, cx)),
             )
-            .child(
-                div()
-                    .id("tip-controls-reason")
-                    .debug_selector(|| "tip-controls-reason".into())
-                    .px(px(12.))
-                    .pb(px(12.))
-                    .text_size(px(12.))
-                    .text_color(p.text_2)
-                    .child(reason.clone()),
-            );
+            .children(alert_status(cx).map(|status| div().px(px(12.)).pb(px(12.)).child(status)));
         let media = v_flex()
             .w(px(320.))
             .border_1()
@@ -309,11 +293,11 @@ impl TipControlScreen {
                     .font_weight(gpui::FontWeight::SEMIBOLD)
                     .child(t(cx, "tipControl.control.media.title")),
             )
-            .child(
-                h_flex()
-                    .p(px(16.))
-                    .child(dead("skip-video", "tipControl.control.controls.skipVideo")),
-            );
+            .child(h_flex().p(px(16.)).child(alert_button(
+                "skip-video",
+                AlertAction::SkipMedia,
+                cx,
+            )));
         v_flex()
             .gap(px(16.))
             .child(
@@ -440,7 +424,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn lists_the_tips_newest_first_with_the_controls_off_and_announces_a_new_one(
+    fn lists_the_tips_newest_first_with_the_controls_and_announces_a_new_one(
         cx: &mut TestAppContext,
     ) {
         let dir = start(cx, "tips-list");
@@ -457,12 +441,6 @@ mod tests {
             cx.debug_bounds("pause").is_some()
                 && cx.debug_bounds("replay").is_some()
                 && cx.debug_bounds("skip-video").is_some()
-        );
-        // The reason sits right under the dead buttons, not at the foot of the page.
-        let reason = cx.debug_bounds("tip-controls-reason").expect("reason");
-        let replay = cx.debug_bounds("replay").expect("replay");
-        assert!(
-            reason.origin.y >= replay.origin.y && reason.origin.y - replay.origin.y < gpui::px(80.)
         );
 
         let session = cx.update(|_, cx| TipggSession::global(cx));
@@ -481,6 +459,38 @@ mod tests {
         // The connection drops: streaming goes on, and the screen says so.
         sign_in(cx, AccountStatus::SignedIn, ConnectionState::Offline);
         assert!(cx.debug_bounds("tipgg-offline").is_some());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+    /// A click goes through the service (no TipGG account behind it here, so it fails), and the
+    /// screen says so; a pause turns the button into "Resume alerts".
+    #[gpui::test]
+    fn an_alert_control_runs_and_the_screen_says_how_it_went(cx: &mut TestAppContext) {
+        use crate::services::handle::{AppHandle, copies, settle};
+        use crate::services::tipgg_alerts::{self, AlertFailure, TipggAlerts};
+
+        let dir = start(cx, "tips-controls");
+        let app = cx.read(|cx| AppHandle::global(cx).clone());
+        app.manage(TipggAlerts::default());
+        let (_shell, cx) = window(cx, Route::TipControl(Page::Control));
+        sign_in(cx, AccountStatus::SignedIn, ConnectionState::Online);
+        assert!(cx.debug_bounds("alert-failure").is_none());
+
+        let baseline = copies(&app);
+        let skip = cx.debug_bounds("skip").unwrap();
+        cx.simulate_click(skip.center(), Modifiers::none());
+        settle(&app, baseline);
+        cx.run_until_parked();
+        let session = cx.update(|_, cx| TipggSession::global(cx));
+        let alerts = cx.read(|cx| session.read(cx).alerts);
+        assert_eq!(alerts.failure, Some(AlertFailure::Other));
+        assert!(!alerts.pending, "the buttons work again");
+        assert!(cx.debug_bounds("alert-failure").is_some());
+
+        tipgg_alerts::signed_out(&app);
+        tipgg_alerts::relayed(&app, true);
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("alert-failure").is_none());
+        assert!(cx.debug_bounds("alerts-paused").is_some());
         let _ = std::fs::remove_dir_all(dir);
     }
 }

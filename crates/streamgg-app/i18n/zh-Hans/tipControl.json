@@ -27,7 +27,14 @@
       "replay": "重播上一条提醒",
       "skip": "跳过当前提醒",
       "skipVideo": "跳过 Mediashare 视频",
-      "disabled": "暂不可用：TipGG 还不允许 StreamGG 重播、跳过或暂停提醒，也不允许控制 Mediashare。"
+      "resume": "恢复提醒",
+      "paused": "提醒已暂停。新的提醒会等到你恢复后再显示。",
+      "failure": {
+        "nothingToDo": "没有可执行的操作：还没有可重播的提醒，或此小组件尚未在 TipGG 上发布。",
+        "unsupported": "此 TipGG 还不支持提醒控制。",
+        "tooFast": "操作太快。请等一秒再试。",
+        "other": "TipGG 未收到此操作。请检查网络连接后重试。"
+      }
     }
   }
 }

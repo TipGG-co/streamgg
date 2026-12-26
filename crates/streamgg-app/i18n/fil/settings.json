@@ -372,18 +372,14 @@
       }
     },
     "vst": {
-      "title": "VST plugins",
+      "title": "Mga VST3 plugin",
       "folders": "Mga plugin folder",
+      "help": "VST3 plugins lang mula sa mga folder na ito at sa mga folder sa loob ng mga ito ang nilo-load ng StreamGG. Magdagdag lang ng folder kung pinagkakatiwalaan mo ang laman nito.",
       "none": "Wala pang plugin folder.",
       "remove": "Alisin ang folder na {path}",
       "addLabel": "Plugin folder na idadagdag",
       "placeholder": "Buong path ng folder",
-      "add": "Magdagdag ng folder",
-      "scan": "Maghanap ng bagong plugins pagbukas ng StreamGG",
-      "crash": {
-        "label": "Ituloy ang stream kapag nag-crash ang plugin",
-        "help": "Iba-bypass ang plugin at makakatanggap ka ng babala."
-      }
+      "add": "Magdagdag ng folder"
     }
   },
   "video": {
@@ -463,6 +459,7 @@
     "scenesEmpty": "Lalabas dito ang mga hotkey ng scene at source kapag na-load na ang mga scene mo.",
     "noEngine": "Kailangan ang media engine, na hindi tumatakbo.",
     "elsewhere": "Nasa ibang scene collection ito. Gagana ulit ito kapag ginagamit ang collection na iyon.",
+    "alertsLive": "Gumagana habang naka-live ka at naka-sign in sa TipGG.",
     "offAir": "Wala sa scene na on air. Gumagana ito habang on air ang scene na nagpapakita ng source na ito.",
     "unknown": {
       "toggleMute": "I-mute o i-unmute ang isang channel",

@@ -372,18 +372,14 @@
       }
     },
     "vst": {
-      "title": "Plugins VST",
+      "title": "Plugins VST3",
       "folders": "Carpetas de plugins",
+      "help": "StreamGG solo carga plugins VST3 de estas carpetas y de las que contienen. Agrega una carpeta solo si confías en su contenido.",
       "none": "Aún no hay carpetas de plugins.",
       "remove": "Quitar la carpeta {path}",
       "addLabel": "Carpeta de plugins que se agregará",
       "placeholder": "Ruta completa de una carpeta",
-      "add": "Agregar carpeta",
-      "scan": "Buscar plugins nuevos al iniciar StreamGG",
-      "crash": {
-        "label": "Mantener la transmisión si falla un plugin",
-        "help": "El plugin se omite y recibes un aviso."
-      }
+      "add": "Agregar carpeta"
     }
   },
   "video": {
@@ -463,6 +459,7 @@
     "scenesEmpty": "Los atajos de escenas y fuentes aparecen aquí cuando se cargan tus escenas.",
     "noEngine": "Necesita el motor multimedia, que no está en marcha.",
     "elsewhere": "Pertenece a otra colección de escenas. Vuelve a funcionar cuando esa colección está en uso.",
+    "alertsLive": "Funciona mientras estás en vivo y con la sesión iniciada en TipGG.",
     "offAir": "No está en la escena al aire. Funciona mientras está al aire una escena que muestra esta fuente.",
     "unknown": {
       "toggleMute": "Silenciar o reactivar un canal",

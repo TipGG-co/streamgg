@@ -49,6 +49,11 @@ impl Filters {
         }
     }
 
+    #[cfg(test)]
+    pub fn plugins_for_test(&self, cx: &gpui::App) -> Entity<super::plugins::PluginList> {
+        self.add.read(cx).plugins.clone()
+    }
+
     pub fn source(&self) -> SourceId {
         self.source
     }

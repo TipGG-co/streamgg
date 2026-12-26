@@ -75,7 +75,9 @@ jobs:
       - run: cargo clippy -p streamgg-app --features signer --bin sign-update -- -D warnings
       - name: Test
         if: runner.os == 'macOS'
-        run: cargo test --workspace
+        run: |
+          cargo test --workspace --exclude streamgg-engine
+          scripts/test-engine.sh
 
       # The engine's integration tests need a signed-in desktop session with a graphics adapter
       # (CLAUDE.md, Testing). The hosted runner draws on Microsoft Basic Render Driver, which has no

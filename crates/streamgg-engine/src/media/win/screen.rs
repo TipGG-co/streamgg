@@ -33,6 +33,10 @@ use windows::Win32::Graphics::Gdi::{
     MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTONULL, MONITOR_DEFAULTTOPRIMARY, MONITORINFO,
     MONITORINFOEXW, MonitorFromPoint, MonitorFromWindow,
 };
+use windows::Win32::System::Registry::{
+    HKEY, HKEY_CURRENT_USER, KEY_READ, RRF_RT_REG_SZ, RegCloseKey, RegEnumKeyExW, RegGetValueW,
+    RegOpenKeyExW,
+};
 use windows::Win32::System::Threading::{
     OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
 };
@@ -48,16 +52,17 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetWindowLongW, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindow,
     IsWindowVisible, WS_EX_LAYERED, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
 };
-use windows::core::{BOOL, IInspectable, Interface, PCWSTR, PWSTR, factory};
+use windows::core::{BOOL, IInspectable, Interface, PCWSTR, PWSTR, factory, w};
 
 use self::fullscreen::{Above, Rect, Refusal, Watch, fills};
 use super::capture::{Frame, decode, encode};
 use super::duplication::{Duplication, End};
 use super::os;
 use crate::media::MediaError;
-use crate::{CaptureDevice, Settings};
+use crate::{CaptureDevice, Settings, SourceKind};
 
 pub(super) mod fullscreen;
+mod games;
 
 /// The source types of the scene collection format captured here.
 ///
@@ -791,6 +796,30 @@ fn related(
     (!other.is_invalid()).then_some(other)
 }
 
+/// The display `window` is on and where that is on the desktop. Asked within [`physical`].
+fn display_of(window: HWND) -> Option<(HMONITOR, Rect)> {
+    let mut info = MONITORINFO {
+        cbSize: size_of::<MONITORINFO>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: asks which display a window is on, and takes any handle; the structure says its
+    // size and outlives the call.
+    let known = unsafe {
+        let display = MonitorFromWindow(window, MONITOR_DEFAULTTONULL);
+        (!display.is_invalid() && GetMonitorInfoW(display, &mut info).as_bool()).then_some(display)
+    };
+    known.map(|display| (display, desktop_rect(info.rcMonitor)))
+}
+
+/// Whether `window` has the size and place of its display, whatever is in front of it: StreamGG
+/// itself is, while its user chooses a game.
+fn covers_screen(window: HWND) -> bool {
+    shown(window)
+        && physical(|| {
+            display_of(window).is_some_and(|(_, screen)| window_rect(window) == Some(screen))
+        })
+}
+
 /// The screen `window` fills, as [`fills`] says it: a picture of that screen is then a picture
 /// of the window.
 fn filled_screen(window: HWND) -> Option<usize> {
@@ -798,17 +827,7 @@ fn filled_screen(window: HWND) -> Option<usize> {
         return None;
     }
     physical(|| {
-        let mut info = MONITORINFO {
-            cbSize: size_of::<MONITORINFO>() as u32,
-            ..Default::default()
-        };
-        // SAFETY: asks which display a window is on, and takes any handle; the structure says
-        // its size and outlives the call.
-        let display = unsafe {
-            let display = MonitorFromWindow(window, MONITOR_DEFAULTTONULL);
-            (!display.is_invalid() && GetMonitorInfoW(display, &mut info).as_bool())
-                .then_some(display)
-        }?;
+        let (display, screen) = display_of(window)?;
         // From the frontmost window down to this one. Never without an end, should the order
         // change while it is read: a window that is never reached has all others in front.
         let above = std::iter::successors(next_window(None), |other| next_window(Some(*other)))
@@ -830,8 +849,7 @@ fn filled_screen(window: HWND) -> Option<usize> {
                     click_through: style & overlay == overlay,
                 })
             });
-        fills(window_rect(window)?, desktop_rect(info.rcMonitor), above)
-            .then_some(display.0 as usize)
+        fills(window_rect(window)?, screen, above).then_some(display.0 as usize)
     })
 }
 
@@ -996,9 +1014,12 @@ fn title_and_class(window: HWND) -> Option<(String, String)> {
     Some((text(&title), text(&class)))
 }
 
-/// The file name of the program that owns `window`; empty when the system does not say. Opens
-/// the process, so it is asked only for a window that is otherwise the one.
-fn executable(window: HWND) -> String {
+/// The path of the program that owns `window`; empty when the system does not say. Opens the
+/// process, so it is asked only for a window that is otherwise the one.
+///
+/// The right asked for only tells what the system knows of a process, as Task Manager does. Never
+/// ask a game for more (its memory, its modules): anti-cheat software looks for that.
+fn program(window: HWND) -> String {
     let mut process = 0;
     let mut path = [0_u16; MAX_PATH as usize];
     let mut length = path.len() as u32;
@@ -1020,8 +1041,53 @@ fn executable(window: HWND) -> String {
             return String::new();
         }
     }
-    let path = String::from_utf16_lossy(&path[..length as usize]);
-    path.rsplit('\\').next().unwrap_or_default().to_owned()
+    String::from_utf16_lossy(&path[..length as usize])
+}
+
+/// The file name of the program that owns `window`; empty when the system does not say.
+fn executable(window: HWND) -> String {
+    games::file_name(&program(window)).to_owned()
+}
+
+/// The programs Windows itself has recorded as games on this account, by path: what the Game Bar
+/// goes by. Not documented, so only one sign among others; none when it is not there.
+fn recorded_games() -> Vec<String> {
+    let mut games = Vec::new();
+    let mut key = HKEY::default();
+    // SAFETY: the names are NUL-terminated literals or buffers the system filled, each buffer is
+    // a local passed with its size, and the key is closed after its last use.
+    unsafe {
+        let children = w!(r"System\GameConfigStore\Children");
+        if RegOpenKeyExW(HKEY_CURRENT_USER, children, None, KEY_READ, &mut key).is_err() {
+            return games;
+        }
+        for index in 0.. {
+            // The longest name of a key, and its NUL.
+            let mut name = [0_u16; 256];
+            let mut length = name.len() as u32;
+            let name = PWSTR(name.as_mut_ptr());
+            if RegEnumKeyExW(key, index, Some(name), &mut length, None, None, None, None).is_err() {
+                break;
+            }
+            let mut path = [0_u16; MAX_PATH as usize];
+            let mut bytes = size_of_val(&path) as u32;
+            let read = RegGetValueW(
+                key,
+                PCWSTR(name.0),
+                w!("MatchedExeFullPath"),
+                RRF_RT_REG_SZ,
+                None,
+                Some(path.as_mut_ptr().cast()),
+                Some(&mut bytes),
+            );
+            // Most records are of games Windows knows of but never saw here: without a path.
+            if read.is_ok() {
+                games.push(text(&path));
+            }
+        }
+        let _ = RegCloseKey(key);
+    }
+    games
 }
 
 /// The window each `window` setting was last found to mean, as the address in its handle.
@@ -1092,6 +1158,7 @@ pub(super) fn listed_displays() -> Vec<CaptureDevice> {
         let (name, primary) = device_name(display)?;
         let ((width, height), _) = mode(&name);
         Some(CaptureDevice {
+            game: false,
             id: interface_path(&name),
             name: format!(
                 "Display {}: {width}x{height}{}",
@@ -1104,15 +1171,18 @@ pub(super) fn listed_displays() -> Vec<CaptureDevice> {
     displays().into_iter().filter_map(device).collect()
 }
 
-/// The windows a new source could capture.
-pub(super) fn listed_windows() -> Vec<CaptureDevice> {
+/// The windows a new source of `kind` (a window, a game, the audio of an application) could capture.
+pub(super) fn listed_windows(kind: SourceKind) -> Vec<CaptureDevice> {
+    let games = (kind == SourceKind::Game).then(recorded_games);
     let device = |window: HWND| {
         let (title, class) = title_and_class(window)?;
-        let executable = executable(window);
+        let program = program(window);
+        let executable = games::file_name(&program);
         Some(CaptureDevice {
-            id: [&title, &class, &executable]
-                .map(|part| encode(part))
-                .join(":"),
+            game: games
+                .as_ref()
+                .is_some_and(|games| games::is_game(&program, games, || covers_screen(window))),
+            id: [&title, &class, executable].map(encode).join(":"),
             name: format!("[{executable}]: {title}"),
         })
     };

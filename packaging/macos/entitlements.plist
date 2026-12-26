@@ -11,9 +11,10 @@
 	<!-- Audio input sources (microphones): the same, for the microphone. -->
 	<key>com.apple.security.device.audio-input</key>
 	<true/>
-	<!-- FFmpeg's dylibs in Contents/Frameworks: library validation only loads libraries signed by
-	     the same team, and the self-signed certificate has no team. Drop it once the app is signed
-	     with a Developer ID, which signs the dylibs as the same team. -->
+	<!-- VST3 plugins, which StreamGG loads in a process of its own binary: library validation only
+	     loads libraries signed by the same team, and plugins are signed by whoever makes them. Also
+	     FFmpeg's dylibs in Contents/Frameworks while the certificate is self-signed and has no team.
+	     Keep it with a Developer ID; notarisation allows it. -->
 	<key>com.apple.security.cs.disable-library-validation</key>
 	<true/>
 </dict>

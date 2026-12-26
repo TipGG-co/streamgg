@@ -6,7 +6,7 @@ How StreamGG Desktop is put together, and why. For the patterns the app's code f
 ## 1. The big picture
 
 StreamGG is one native process. The UI, the services and the media engine share it, and there is no web view for
-the app's own interface.
+the app's own interface. Only VST3 plugins run elsewhere, each in a process of its own (4.2).
 
 ```text
 ┌────────────────────────── streamgg (one process) ───────────────────────────┐
@@ -85,6 +85,15 @@ Device callbacks write into lock-free rings (`audio/ring.rs`). The audio thread 
 of 1024 frames at 48 kHz. Per channel it applies the sync offset, filters, ducking, fader and balance, then sums
 and limits a mix per track. Track 1 is what the stream hears.
 
+A VST3 plugin is a filter like the others, but its code runs in a **host process** (`plugin.rs`): StreamGG's own
+program, started again with an argument, that takes blocks on its standard input and gives them back on its
+standard output. A plugin that crashes or hangs is bypassed and the stream goes on.
+
+- The mixer never waits long: a plugin's channel is one block (21 ms) late, and a block that is not back in time is
+  heard without the plugin.
+- A host runs only while its channel is heard or its window is open. Its window belongs to the host process.
+- What a plugin saves is kept in the filter's settings, in the scene collection.
+
 ### 4.3 Outputs
 
 Streams, recordings and the replay buffer are all outputs, and follow one state machine (`src/outputs.rs`): idle,
@@ -128,6 +137,8 @@ threads of their own, and send events to the UI thread.
 - **Remote text** (chat, tips, release notes) is shown as plain text and never parsed as markup.
 - **Sign-in** happens in the system browser. The app receives a TipGG device token that can be revoked.
 - **Tips** are only ever received, already confirmed by TipGG. The app cannot create one.
+- **Plugins** are loaded only from the user's plugin folders (Settings › Audio), whatever a scene collection says,
+  and never into StreamGG's own process. They still run with the user's rights: a host is not a sandbox.
 - **Deep links** (`streamgg://`) can come from any program and are treated as untrusted.
 - **Updates** are installed only when their signature matches the key built into the app and names the version.
 
@@ -156,3 +167,4 @@ apps read. Version 0.3.3 and earlier read a feed that no longer exists and have 
 | What a platform must provide | The comment at the top of `crates/streamgg-engine/src/media.rs` |
 | Drawing | `crates/streamgg-engine/src/media/render.rs`, `compose.rs` |
 | Outputs | `crates/streamgg-engine/src/media/outputs.rs` |
+| VST3 plugins | `crates/streamgg-engine/src/media/plugin.rs`, then `plugin/host.rs` |

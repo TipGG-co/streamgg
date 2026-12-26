@@ -27,7 +27,14 @@
       "replay": "Main semula alert terakhir",
       "skip": "Langkau alert semasa",
       "skipVideo": "Langkau video Mediashare",
-      "disabled": "Belum tersedia: TipGG belum membenarkan StreamGG memainkan semula, melangkau atau menjeda alert, atau mengawal Mediashare."
+      "resume": "Sambung semula alert",
+      "paused": "Alert dijeda. Alert baharu menunggu sehingga disambung semula.",
+      "failure": {
+        "nothingToDo": "Tiada apa untuk dilakukan: belum ada alert untuk dimainkan semula, atau widget ini belum diterbitkan di TipGG.",
+        "unsupported": "TipGG ini belum menyokong kawalan alert.",
+        "tooFast": "Terlalu cepat. Tunggu sesaat dan cuba lagi.",
+        "other": "Arahan tidak sampai ke TipGG. Semak sambungan dan cuba lagi."
+      }
     }
   }
 }

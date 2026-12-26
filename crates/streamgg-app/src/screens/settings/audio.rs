@@ -392,34 +392,15 @@ impl Render for Audio {
                                     )),
                             )
                             .child(
-                                group(a(cx, "vst.title"), false, cx)
-                                    .child(
-                                        Row::new("vstPluginFolders", a(cx, "vst.folders"))
-                                            .error(
-                                                form.read(cx)
-                                                    .errors
-                                                    .get("vstPluginFolders")
-                                                    .cloned(),
-                                            )
-                                            .stack()
-                                            .control(list),
-                                    )
-                                    .child(toggle_row(
-                                        &form,
-                                        "scanPluginsOnStart",
-                                        a(cx, "vst.scan"),
-                                        None,
-                                        false,
-                                        cx,
-                                    ))
-                                    .child(toggle_row(
-                                        &form,
-                                        "bypassCrashedPlugins",
-                                        a(cx, "vst.crash.label"),
-                                        help(a(cx, "vst.crash.help")),
-                                        false,
-                                        cx,
-                                    )),
+                                group(a(cx, "vst.title"), false, cx).child(
+                                    Row::new("vstPluginFolders", a(cx, "vst.folders"))
+                                        .help(help(a(cx, "vst.help")))
+                                        .error(
+                                            form.read(cx).errors.get("vstPluginFolders").cloned(),
+                                        )
+                                        .stack()
+                                        .control(list),
+                                ),
                             ),
                     )
                     .into_any_element()

@@ -19,7 +19,7 @@ use dispatch2::{DispatchQoS, DispatchQueue, DispatchQueueAttr, GlobalQueueIdenti
 use objc2::rc::{Retained, autoreleasepool};
 use objc2::runtime::{AnyObject, NSObject, NSObjectProtocol, ProtocolObject};
 use objc2::{AllocAnyThread, DefinedClass, MainThreadMarker, define_class, msg_send, sel};
-use objc2_app_kit::{NSDeviceDescriptionKey, NSScreen};
+use objc2_app_kit::{NSDeviceDescriptionKey, NSRunningApplication, NSScreen};
 use objc2_core_foundation::{CFRetained, CFUUID, CGPoint, CGRect, CGSize};
 use objc2_core_graphics::{
     CGDirectDisplayID, CGDisplayChangeSummaryFlags, CGDisplayCopyDisplayMode, CGDisplayMode,
@@ -28,7 +28,7 @@ use objc2_core_graphics::{
 };
 use objc2_core_media::{CMSampleBuffer, CMTime};
 use objc2_core_video::kCVPixelFormatType_32BGRA;
-use objc2_foundation::{NSArray, NSDictionary, NSError, NSNumber, NSString, ns_string};
+use objc2_foundation::{NSArray, NSBundle, NSDictionary, NSError, NSNumber, NSString, ns_string};
 use objc2_screen_capture_kit::{
     SCContentFilter, SCDisplay, SCFrameStatus, SCRunningApplication, SCShareableContent, SCStream,
     SCStreamConfiguration, SCStreamDelegate, SCStreamFrameInfoStatus, SCStreamOutput,
@@ -893,6 +893,7 @@ fn listed(
                     );
                     let (width, height) = display_pixels(&display);
                     Some(CaptureDevice {
+                        game: false,
                         id: display_uuid(id)?,
                         name: format!("{name} ({width} × {height})"),
                     })
@@ -907,6 +908,7 @@ fn listed(
                     let title = window.title().filter(|title| !title.is_empty())?;
                     let application = window.owningApplication()?.applicationName();
                     (window.windowLayer() == 0 && window.isOnScreen()).then(|| CaptureDevice {
+                        game: false,
                         id: window.windowID().to_string(),
                         name: format!("{application} — {title}"),
                     })
@@ -916,7 +918,11 @@ fn listed(
             SourceKind::Game => {
                 let applications = content.applications();
                 let listed = applications.iter().filter_map(|application| {
-                    named_application(&application).map(|(id, name)| CaptureDevice { id, name })
+                    named_application(&application).map(|(id, name)| CaptureDevice {
+                        game: category(&id).is_some_and(|category| is_game(&category)),
+                        id,
+                        name,
+                    })
                 });
                 listed.collect()
             }
@@ -935,6 +941,23 @@ pub(super) fn named_application(application: &SCRunningApplication) -> Option<(S
         )
     };
     (!id.is_empty() && !name.is_empty()).then_some((id, name))
+}
+
+/// The App Store category the running application `bundle` declares; many declare none.
+fn category(bundle: &str) -> Option<String> {
+    let bundle = NSString::from_str(bundle);
+    let running = NSRunningApplication::runningApplicationsWithBundleIdentifier(&bundle);
+    let place = running.firstObject()?.bundleURL()?;
+    let category = NSBundle::bundleWithURL(&place)?
+        .objectForInfoDictionaryKey(ns_string!("LSApplicationCategoryType"))?;
+    Some(category.downcast::<NSString>().ok()?.to_string())
+}
+
+/// Whether an App Store category is the one of games or one of its genres (`puzzle-games`).
+fn is_game(category: &str) -> bool {
+    category
+        .strip_prefix("public.app-category.")
+        .is_some_and(|name| name == "games" || name.ends_with("-games"))
 }
 
 /// What a new source of `kind` could capture: displays, windows or applications. Empty while
@@ -965,6 +988,14 @@ mod tests {
 
     use super::*;
     use crate::SourceId;
+
+    #[test]
+    fn a_game_is_an_application_of_the_games_category_or_a_genre_of_it() {
+        assert!(is_game("public.app-category.games"));
+        assert!(is_game("public.app-category.role-playing-games"));
+        assert!(!is_game("public.app-category.video"));
+        assert!(!is_game(""));
+    }
 
     fn target(obs_id: &str, kind: SourceKind, settings: Value) -> Result<Target, MediaError> {
         Target::of(&SourceSpec {

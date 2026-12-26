@@ -372,18 +372,14 @@
       }
     },
     "vst": {
-      "title": "Plugin VST",
+      "title": "Plugin VST3",
       "folders": "Folder plugin",
+      "help": "StreamGG hanya memuatkan plugin VST3 daripada folder ini dan folder di dalamnya. Tambah folder hanya jika anda mempercayai kandungannya.",
       "none": "Belum ada folder plugin.",
       "remove": "Buang folder {path}",
       "addLabel": "Folder plugin untuk ditambah",
       "placeholder": "Laluan penuh ke folder",
-      "add": "Tambah folder",
-      "scan": "Cari plugin baharu apabila StreamGG bermula",
-      "crash": {
-        "label": "Teruskan stream jika plugin ranap",
-        "help": "Plugin dipintas dan anda menerima amaran."
-      }
+      "add": "Tambah folder"
     }
   },
   "video": {
@@ -463,6 +459,7 @@
     "scenesEmpty": "Hotkey scene dan sumber muncul di sini setelah scene anda dimuatkan.",
     "noEngine": "Memerlukan enjin media, yang tidak berjalan.",
     "elsewhere": "Milik koleksi scene lain. Ia berfungsi semula apabila koleksi itu digunakan.",
+    "alertsLive": "Berfungsi semasa anda live dan log masuk ke TipGG.",
     "offAir": "Tiada dalam scene yang ke udara. Ia berfungsi semasa scene yang memaparkan sumber ini ke udara.",
     "unknown": {
       "toggleMute": "Senyapkan atau nyahsenyap saluran",

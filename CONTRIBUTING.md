@@ -56,6 +56,7 @@ These start the real engine. On Windows they need a signed-in desktop session.
 | `native_record` | Records a short file and checks it |
 | `native_outputs` | Runs recordings, the replay buffer and streaming, with a synthetic picture and tone |
 | `native_audio` | Reads the meters |
+| `native_plugin` | Runs a small VST3 plugin (`examples/test_plugin.rs`) that is heard, edited, crashes and hangs |
 | `native_devices` | Records a real camera and microphone, only with `STREAMGG_TEST_DEVICES=1` |
 
 | Variable | Effect |
@@ -64,6 +65,7 @@ These start the real engine. On Windows they need a signed-in desktop session.
 | `STREAMGG_NATIVE_NO_CAPTURE` | `native_record` captures no display |
 | `STREAMGG_NATIVE_KEEP=<folder>` | Keeps a copy of the recordings |
 | `STREAMGG_TEST_CAMERA`, `STREAMGG_TEST_MIC` | Device ids for `native_devices`, or `none` |
+| `STREAMGG_TEST_PLUGIN=<path to a .vst3>` | `native_plugin` runs that plugin instead and shows its window for 8 seconds |
 | `STREAMGG_TEST_MEDIAMTX=<path>` | The RTMP server `native_outputs` starts for its streaming part |
 | `STREAMGG_TEST_RTMP=rtmp://host:port/app` | The server the publish test of `streamgg-ffmpeg` uses |
 

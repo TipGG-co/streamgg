@@ -14,7 +14,8 @@
 //!
 //! - `spec`: which channels sound for a state model, a pure function like `compose::frame_spec`.
 //! - `ring`: the lock-free queue between a device callback and the mixer, and the resampler.
-//! - `filters`: the built-in audio filters, run per channel before the fader.
+//! - `filters`: the audio filters, run per channel before the fader. A VST3 plugin is one of them, and
+//!   runs in a process of its own (`media/plugin.rs`).
 //! - `mixer`: the audio thread.
 //! - `device`: the devices `cpal` opens.
 //!
@@ -25,10 +26,10 @@
 //!
 //! The sound of a block is older than the block's time by what the path holds: the device's own
 //! buffer and the ring's cushion (20 ms, see `ring`), together some 30 to 60 ms. A channel's
-//! limiter adds 2 ms and its noise suppression 20 ms (see `filters`), and its sync offset what it
-//! says; the limiter at the end of every track 2 ms more. A device's clock is not the mixer's: the
-//! ring bends the device's rate by up to 0.1 % so that this delay stays what it is (see "Two
-//! clocks" in `ring`).
+//! limiter adds 2 ms, its noise suppression 20 ms (see `filters`), each VST3 plugin 21 ms and what
+//! the plugin itself holds, and its sync offset what it says; the limiter at the end of every track
+//! 2 ms more. A device's clock is not the mixer's: the ring bends the device's rate by up to 0.1 %
+//! so that this delay stays what it is (see "Two clocks" in `ring`).
 
 use std::sync::atomic::Ordering;
 use std::sync::mpsc::{self, Sender};

@@ -72,7 +72,7 @@ const FILTER_TYPES: [(FilterKind, &str); 16] = [
     (FilterKind::NoiseGate, "noise_gate_filter"),
     (FilterKind::Eq, "basic_eq_filter"),
     (FilterKind::Vst2, "vst_filter"),
-    // libobs has no VST3 or Audio Unit filter; these ids belong to the StreamGG plugin host.
+    // libobs has no VST3 or Audio Unit filter; these ids are StreamGG's own.
     (FilterKind::Vst3, "streamgg_vst3_filter"),
     (FilterKind::AudioUnit, "streamgg_au_filter"),
 ];
@@ -1021,6 +1021,7 @@ fn load_source(
                 obs_id,
                 enabled: filter.remove("enabled").and_then(|v| v.as_bool()) != Some(false),
                 settings: take_object(&mut filter, "settings"),
+                plugin: None,
                 raw: filter,
             }
         })

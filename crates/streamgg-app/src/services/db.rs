@@ -90,6 +90,14 @@ const MIGRATIONS: &[&str] = &[
     ) STRICT;
     INSERT INTO keychain_scope VALUES (1, lower(hex(randomblob(16))),
         EXISTS (SELECT 1 FROM stream_destinations WHERE has_key = 1));",
+    // 8: two plugin settings nothing ever read are gone, and plugin folders that are still the old defaults (which had
+    // a VST2 folder and not the user's own) become the new ones. The app ran no plugins before.
+    r#"UPDATE settings SET value = json_remove(value, '$.value.scanPluginsOnStart', '$.value.bypassCrashedPlugins')
+        WHERE section = 'audio' AND json_valid(value);
+    UPDATE settings SET value = json_remove(value, '$.value.vstPluginFolders')
+        WHERE section = 'audio' AND json_valid(value) AND json_extract(value, '$.value.vstPluginFolders') IN (
+            '["C:\\Program Files\\Common Files\\VST3","C:\\Program Files\\VSTPlugins"]',
+            '["/Library/Audio/Plug-Ins/VST3","/Library/Audio/Plug-Ins/VST"]');"#,
 ];
 
 /// The database handle, managed on the services' [`AppHandle`].
@@ -356,6 +364,48 @@ mod tests {
             r#"{"section":"general","value":{"snapSources":false}}"#
         );
         assert_eq!(value("advanced"), "not json");
+    }
+
+    #[test]
+    fn migration_8_gives_the_old_default_plugin_folders_the_new_defaults_and_keeps_the_users_own() {
+        let old = [
+            r"C:\Program Files\Common Files\VST3",
+            r"C:\Program Files\VSTPlugins",
+        ];
+        let own = ["/Library/Audio/Plug-Ins/VST3", "/my/plugins"];
+        for (stored, kept) in [
+            (old, None),
+            (
+                [
+                    "/Library/Audio/Plug-Ins/VST3",
+                    "/Library/Audio/Plug-Ins/VST",
+                ],
+                None,
+            ),
+            (own, Some(serde_json::json!(own))),
+        ] {
+            let mut conn = Connection::open_in_memory().unwrap();
+            migrate(&mut conn, 7).unwrap();
+            let document = serde_json::json!({ "section": "audio", "value": {
+                "hearAlerts": false, "vstPluginFolders": stored,
+                "scanPluginsOnStart": true, "bypassCrashedPlugins": true,
+            } });
+            conn.execute(
+                "INSERT INTO settings VALUES ('audio', ?1)",
+                [document.to_string()],
+            )
+            .unwrap();
+            migrate(&mut conn, 8).unwrap();
+            let value: String = conn
+                .query_row("SELECT value FROM settings", [], |row| row.get(0))
+                .unwrap();
+            let value: serde_json::Value = serde_json::from_str(&value).unwrap();
+            let mut expected = serde_json::json!({ "hearAlerts": false });
+            if let Some(folders) = kept {
+                expected["vstPluginFolders"] = folders;
+            }
+            assert_eq!(value["value"], expected);
+        }
     }
 
     #[test]

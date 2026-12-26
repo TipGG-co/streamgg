@@ -27,7 +27,14 @@
       "replay": "Replay last alert",
       "skip": "Skip current alert",
       "skipVideo": "Skip Mediashare video",
-      "disabled": "Not available yet: TipGG does not let StreamGG replay, skip or pause alerts or control Mediashare yet."
+      "resume": "Resume alerts",
+      "paused": "Alerts are paused. New ones wait until you resume.",
+      "failure": {
+        "nothingToDo": "Nothing to do: there is no alert to replay yet, or this widget is not published on TipGG.",
+        "unsupported": "This TipGG does not support alert controls yet.",
+        "tooFast": "Too fast. Wait a second and try again.",
+        "other": "TipGG did not get this. Check your connection and try again."
+      }
     }
   }
 }

@@ -23,6 +23,9 @@ use crate::services::error::ServiceError;
 use crate::services::outputs;
 use crate::services::platforms::broadcast;
 use crate::services::settings::{SectionSettings, SettingsChanged};
+use crate::services::tipgg_alerts::{self, AlertAction};
+use crate::services::tipgg_auth::TipggAccountChanged;
+use crate::state::EngineState;
 
 /// What a hotkey does. A channel, scene or source is named by its engine `uuid`, which survives
 /// restarts and collection switches. A binding whose target is not in the loaded collection
@@ -180,6 +183,8 @@ pub struct Targets {
     /// Uuids of the sources with a mixer channel.
     channels: HashSet<String>,
     pub(crate) microphone: bool,
+    /// On air and signed in to TipGG: only then are the alert keys taken from other apps.
+    alerts: bool,
 }
 
 impl Targets {
@@ -200,7 +205,17 @@ impl Targets {
             shown: uuids(&|source| shown.contains(&source.id)),
             channels: uuids(&|source| source.audio.is_some()),
             microphone: microphone(sources).is_some(),
+            alerts: false,
         }
+    }
+
+    /// What the bindings can act on in the running app.
+    fn now(cx: &App) -> Option<Self> {
+        let targets = EngineService::global(cx).with(|engine| Ok(Self::of(engine)));
+        Some(Self {
+            alerts: alerts_ready(cx),
+            ..targets.ok()?
+        })
     }
 
     /// Whether a press of `action` would do something. Only such bindings are registered.
@@ -215,15 +230,17 @@ impl Targets {
             ToggleMute { channel } => self.channels.contains(channel),
             SwitchScene { scene } => self.scenes.contains(scene),
             ToggleSource { source } => self.shown.contains(source),
-            // TipGG has no tip-control endpoints and there is no soundboard: nothing to run.
-            SkipAlert
-            | ReplayLastAlert
-            | ToggleAlertsPaused
-            | PlayNextMediashare
-            | SkipMediashare
-            | SoundboardPad { .. } => false,
+            SkipAlert | ReplayLastAlert | ToggleAlertsPaused | SkipMediashare => self.alerts,
+            // TipGG plays the next video by itself and there is no soundboard: nothing to run.
+            PlayNextMediashare | SoundboardPad { .. } => false,
         }
     }
+}
+
+/// Whether the alert hotkeys work now: on air and signed in to TipGG.
+pub fn alerts_ready(cx: &App) -> bool {
+    EngineState::global(cx).outputs.read(cx).outputs.stream != OutputState::Idle
+        && AppHandle::try_global(cx).is_some_and(tipgg_alerts::signed_in)
 }
 
 /// The microphone push-to-talk opens: the first audio input, with whether it is muted.
@@ -325,6 +342,16 @@ pub(crate) fn dispatch(
         SaveClip => Ok(engine.with(Engine::save_replay)?),
         // The Studio says where it went once the files are written.
         TakeScreenshot => crate::services::screenshot::take(app),
+        // The Tips panel says why one failed.
+        SkipAlert | ReplayLastAlert | SkipMediashare | ToggleAlertsPaused => {
+            match action {
+                SkipAlert => tipgg_alerts::run(app, AlertAction::Skip),
+                ReplayLastAlert => tipgg_alerts::run(app, AlertAction::ReplayLast),
+                SkipMediashare => tipgg_alerts::run(app, AlertAction::SkipMedia),
+                _ => tipgg_alerts::toggle_paused(app),
+            }
+            Ok(())
+        }
         _ => Ok(engine.with(|engine| press(engine, action))?),
     }
 }
@@ -458,6 +485,8 @@ pub fn init(cx: &mut App) {
             }
         })
         .detach();
+        cx.subscribe(&events, |_, _: &TipggAccountChanged, cx| follow(cx))
+            .detach();
     }
     sync(cx);
 }
@@ -519,7 +548,7 @@ pub fn sync(cx: &mut App) {
         Ok(settings) => settings,
         Err(error) => return log::warn!("hotkeys were not registered: {error}"),
     };
-    let Ok(targets) = EngineService::global(cx).with(|engine| Ok(Targets::of(engine))) else {
+    let Some(targets) = Targets::now(cx) else {
         return;
     };
     let mode = Mode {
@@ -552,12 +581,17 @@ pub fn sync(cx: &mut App) {
 
 /// Called on the UI thread after each engine change set (`services::engine_changed`):
 /// re-registers when the bindings were chosen for something else than what the engine has now (a
-/// collection was switched, a scene or source came or went, the media backend started).
+/// collection was switched, a scene or source came or went, the media backend started, the stream
+/// started or ended).
 pub fn engine_changed(_set: &ChangeSet, cx: &mut App) {
+    follow(cx);
+}
+
+fn follow(cx: &mut App) {
     let Some(runtime) = cx.try_global::<Runtime>() else {
         return;
     };
-    let Ok(targets) = EngineService::global(cx).with(|engine| Ok(Targets::of(engine))) else {
+    let Some(targets) = Targets::now(cx) else {
         return;
     };
     if runtime.targets.as_ref() != Some(&targets) {
@@ -720,7 +754,14 @@ mod tests {
         let targets = Targets::of(engine);
         assert_eq!(registered(&targets), ["Ctrl+M", "F1", "F3"]);
 
-        // With a media backend the output hotkeys and push-to-talk join; TipGG ones never do.
+        // On air with TipGG the alert key joins; the soundboard has nothing to run.
+        let on_air = Targets {
+            alerts: true,
+            ..Targets::of(engine)
+        };
+        assert_eq!(registered(&on_air), ["Ctrl+M", "F1", "F3", "Alt+S"]);
+
+        // With a media backend the output hotkeys and push-to-talk join.
         let with_media = Targets {
             media_backend: true,
             ..targets

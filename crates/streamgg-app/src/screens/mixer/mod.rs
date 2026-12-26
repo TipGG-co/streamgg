@@ -17,6 +17,7 @@ mod filters;
 pub mod gain;
 mod hidden;
 pub mod meters;
+mod plugins;
 #[cfg(test)]
 pub(crate) mod testing;
 #[cfg(test)]

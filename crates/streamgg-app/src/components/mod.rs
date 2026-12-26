@@ -19,7 +19,7 @@ pub mod tipgg;
 mod title;
 mod wordmark;
 
-pub use engine::{ErrorLine, error_text, unique_name};
+pub use engine::{ErrorLine, error_text, plugin_problem, unique_name};
 pub use icon::icon;
 pub use keyboard::{is_press, keyboard_stop};
 pub use mono_tag::MonoTag;

@@ -16,7 +16,7 @@ use super::page::Page;
 use super::rows::{help, toggle_row};
 use super::ui::{Commit, alert, bold_note, column, columns, field, group, input, note};
 use crate::i18n::{t, t_args};
-use crate::services::hotkeys::{HotkeyAction, HotkeyBinding};
+use crate::services::hotkeys::{HotkeyAction, HotkeyBinding, alerts_ready};
 use crate::state::EngineState;
 use crate::theme::Palette;
 
@@ -107,7 +107,13 @@ fn note_of(
                 _ => None,
             }
         }
-        // TipGG has no tip-control endpoints yet, and there is no soundboard.
+        HotkeyAction::SkipAlert
+        | HotkeyAction::ReplayLastAlert
+        | HotkeyAction::ToggleAlertsPaused
+        | HotkeyAction::SkipMediashare => {
+            (!alerts_ready(cx)).then(|| t(cx, "settings.hotkeys.alertsLive"))
+        }
+        // TipGG plays the next video by itself, and there is no soundboard.
         _ => Some(t(cx, "settings.unavailable")),
     }
 }

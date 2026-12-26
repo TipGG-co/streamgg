@@ -28,11 +28,11 @@ fails when the folder is missing, so run the script first.
 - The configuration signs ad-hoc (`signing-identity = "-"`). The release job puts the self-signed
   certificate's name there (`.github/workflows/release.yml`).
 - cargo-packager always signs with the hardened runtime, which notarisation requires. `macos/entitlements.plist`
-  keeps the camera, the microphone and FFmpeg's dylibs working under it; each entry says why.
+  keeps the camera, the microphone, VST3 plugins and FFmpeg's dylibs working under it; each entry says why.
 - Notarisation runs when the packager finds Apple credentials in the environment: `APPLE_ID`, `APPLE_PASSWORD`
   and `APPLE_TEAM_ID`, or `APPLE_API_KEY`, `APPLE_API_ISSUER` and `APPLE_API_KEY_PATH`. The release job sets none
-  yet: a Developer ID comes first. Then set `signing-identity` to it and drop
-  `com.apple.security.cs.disable-library-validation`.
+  yet: a Developer ID comes first. Then set `signing-identity` to it. Keep
+  `com.apple.security.cs.disable-library-validation`: VST3 plugins do not load without it.
 
 ## Windows
 

@@ -316,7 +316,23 @@
     "moveUp": "Awalkan {name}",
     "moveDown": "Lewatkan {name}",
     "remove": "Buang {name}",
-    "pluginNote": "maklumat sahaja, plugin belum dihoskan",
+    "plugin": {
+      "loading": "Memuatkan plugin…",
+      "running": "Berjalan",
+      "noWindow": "Berjalan. Plugin ini tiada tetingkap sendiri.",
+      "open": "Buka tetingkap",
+      "restart": "Mulakan semula",
+      "unsupported": "StreamGG tidak boleh menjalankan jenis plugin ini, hanya VST3. Bunyi melaluinya tanpa diubah.",
+      "bypassed": "“{filter}” pada {source} dipintas. {problem}",
+      "dismiss": "Tutup",
+      "failed": {
+        "notFound": "Fail plugin tiada. Pasang semula plugin itu, atau buang penapis ini.",
+        "outsideFolders": "Plugin ini berada di luar folder plugin anda, jadi ia tidak dimuatkan. Jika anda mempercayainya, tambah foldernya di Tetapan › Audio.",
+        "unusable": "Plugin tidak boleh digunakan: {reason}",
+        "crashed": "Plugin ranap. Yang lain terus berjalan.",
+        "notResponding": "Plugin berhenti bertindak balas dan ditamatkan. Yang lain terus berjalan."
+      }
+    },
     "params": {
       "threshold": "Ambang",
       "openThreshold": "Ambang buka",
@@ -353,7 +369,6 @@
     "gateOrder": "Gate mesti tutup di bawah aras ia dibuka. Rendahkan aras tutup atau naikkan aras buka.",
     "addLabel": "Penapis untuk ditambah",
     "add": "Tambah penapis",
-    "pluginsUnavailable": "Plugin (VST, Audio Units) belum boleh ditambah: binaan ini tiada hos plugin. Tetapan lain penapis ini tidak boleh diedit sehingga enjin menerbitkannya.",
     "confirmRemove": {
       "title": "Buang “{name}”?",
       "body": "Penapis dan tetapannya dipadam.",
@@ -365,7 +380,15 @@
       "search": "Cari penapis",
       "noMatch": "Tiada penapis sepadan dengan “{query}”.",
       "inChain": "DITAMBAH",
-      "noPlugins": "Plugin VST dan Audio Unit belum boleh ditambah: binaan ini tiada hos plugin."
+      "plugins": {
+        "title": "Plugin VST3",
+        "looking": "Mencari plugin…",
+        "none": "Tiada plugin VST3 dalam folder plugin anda. Pasang satu, atau tambah foldernya di Tetapan › Audio.",
+        "settings": "Buka tetapan",
+        "again": "Cari lagi",
+        "reading": "Membaca plugin…",
+        "more": "{count} lagi. Cari untuk menemuinya."
+      }
     },
     "emptyAudioFlat": "Belum ada penapis pada saluran ini. Pilih satu daripada senarai di sebelahnya.",
     "about": {
@@ -400,6 +423,7 @@
     "missing": "{id} (tidak tersedia)",
     "missingNote": "Apa yang ditangkap sumber ini tidak lagi tersedia: tetingkap telah ditutup atau peranti dicabut. Pilih yang lain.",
     "refresh": "Segar semula senarai",
+    "showAll": "Tunjukkan semua yang terbuka",
     "loading": "Mencari peranti…",
     "unavailable": "Memilih peranti memerlukan enjin media.",
     "unavailableNew": "Peranti memerlukan enjin media. Sumber dicipta tanpa peranti.",
@@ -408,7 +432,9 @@
     "empty": {
       "title": "Tiada ditemui",
       "screen": "Tiada apa-apa untuk ditangkap ditemui. Pada macOS, benarkan StreamGG di Tetapan Sistem › Privasi & Keselamatan › Rakaman Skrin, kemudian segar semula senarai.",
-      "device": "Tiada peranti ditemui. Sambungkan peranti, kemudian segar semula senarai."
+      "device": "Tiada peranti ditemui. Sambungkan peranti, kemudian segar semula senarai.",
+      "gameTitle": "Tiada game ditemui",
+      "game": "Mulakan game, kemudian segar semula senarai. Jika game tidak dikenali, tunjukkan semua yang terbuka dan pilih di situ."
     }
   }
 }

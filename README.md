@@ -19,7 +19,7 @@ is a native Rust app with its own media engine, made to be light to run while yo
 - **Streaming:** YouTube, Twitch, TikTok, Restream or any RTMP(S) server, several at once, with the bitrate
   lowered while a connection is congested.
 - **Recording:** Matroska, MP4 or MOV on your hardware encoder, a replay buffer, and a clip editor.
-- **Mixer:** filters, noise suppression, ducking, monitoring and separate recording tracks.
+- **Mixer:** filters, VST3 plugins, noise suppression, ducking, monitoring and separate recording tracks.
 - **Vertical canvas:** a 9:16 picture beside the main one.
 - **TipGG:** sign in to add tip alerts, widgets and live chat to the studio. An account is optional.
 - **Yours to move:** scene collections use OBS Studio's JSON format, and OBS Studio and Streamlabs Desktop

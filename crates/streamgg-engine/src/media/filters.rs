@@ -529,6 +529,7 @@ mod tests {
             enabled,
             settings: settings(value),
             raw: Settings::new(),
+            plugin: None,
         }
     }
 

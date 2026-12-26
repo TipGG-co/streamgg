@@ -29,7 +29,8 @@ use std::path::PathBuf;
 pub use engine::{Engine, find_importable};
 pub use media::{
     Container, EncoderPreset, MEDIA_BACKEND_AVAILABLE, MediaConfig, OutputConfig, OutputStats,
-    RecordingQuality, RecordingSplit, ScaleFilter, StreamTarget, VideoCodec, output_size,
+    RecordingQuality, RecordingSplit, ScaleFilter, StreamTarget, VideoCodec, find_plugins,
+    inspect_plugin, output_size, run_plugin_host_if_asked,
 };
 #[cfg(media)]
 pub use media::{MediaError, NativeView, PreviewStats, RenderStats, free_space, process_cpu_time};

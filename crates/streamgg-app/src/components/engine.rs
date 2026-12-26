@@ -1,9 +1,9 @@
 //! Engine failures in the user's words and the helpers the screens share around engine calls.
 
 use gpui::{App, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, px};
-use streamgg_engine::Error;
+use streamgg_engine::{Error, PluginFailure};
 
-use crate::i18n::t;
+use crate::i18n::{t, t_args};
 use crate::theme::Palette;
 
 /// Words for an engine failure, in the user's language. A refused request (`Invalid`) keeps the
@@ -36,6 +36,21 @@ pub fn error_text(cx: &App, error: &Error) -> SharedString {
         Error::Media(_) => "mediaFailed",
     };
     t(cx, &format!("common.errors.engine.{code}"))
+}
+
+/// Why a plugin does not run and what to do about it.
+pub fn plugin_problem(cx: &App, failure: &PluginFailure) -> SharedString {
+    let key = match failure {
+        PluginFailure::Unusable(reason) => {
+            let key = "scenes.filters.plugin.failed.unusable";
+            return t_args(cx, key, &[("reason", reason)]);
+        }
+        PluginFailure::NotFound => "notFound",
+        PluginFailure::OutsideFolders => "outsideFolders",
+        PluginFailure::Crashed => "crashed",
+        PluginFailure::NotResponding => "notResponding",
+    };
+    t(cx, &format!("scenes.filters.plugin.failed.{key}"))
 }
 
 /// `base`, or `base 2`, `base 3`, … when the engine would refuse it because it is taken (names

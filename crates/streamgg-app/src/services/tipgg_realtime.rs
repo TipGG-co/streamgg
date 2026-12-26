@@ -20,7 +20,7 @@ use tokio_tungstenite::tungstenite::protocol::WebSocketConfig;
 use tokio_tungstenite::tungstenite::{self, Message};
 
 use crate::services::tipgg_auth::{self, AccountStatus, TipggAccount, TipggAuth};
-use crate::services::{tipgg_config, tipgg_widgets};
+use crate::services::{tipgg_alerts, tipgg_config, tipgg_widgets};
 
 /// TipGG's overlay client pings at this rate; the gateway also sends WebSocket pings.
 const PING_EVERY: Duration = Duration::from_secs(25);
@@ -145,6 +145,7 @@ async fn run(app: AppHandle) {
             attempt = 0;
             // Tips belong to the account that received them.
             app.state::<TipggRealtime>().recent().clear();
+            tipgg_alerts::signed_out(&app);
             publish(&app, ConnectionState::SignedOut);
             if account.changed().await.is_err() {
                 return;
@@ -250,6 +251,9 @@ async fn connect(app: &AppHandle, inbox: &mut Inbox, attempt: &mut u32) -> Ended
                     if std::mem::take(&mut inbox.widgets_changed) {
                         tipgg_widgets::refresh(app);
                     }
+                    if let Some(paused) = inbox.alerts_paused.take() {
+                        tipgg_alerts::relayed(app, paused);
+                    }
                 }
                 Some(Ok(Message::Close(frame))) => {
                     let code = frame.map(|frame| u16::from(frame.code));
@@ -288,6 +292,9 @@ struct Inbox {
     last_event_id: Option<String>,
     /// Set by a `widget.config_published` or `token.revoked` event: the widgets' overlay pages may have changed.
     widgets_changed: bool,
+    /// Set by a `widget.command` event: the streamer paused or resumed the alerts, here or in the web studio.
+    // shortcut: one flag for all widgets, so the web studio resuming only one of them reads as resumed; keep it per widget if that confuses
+    alerts_paused: Option<bool>,
 }
 
 impl Inbox {
@@ -325,6 +332,17 @@ impl Inbox {
             "widget.config_published" | "token.revoked"
         ) {
             self.widgets_changed = true;
+        }
+        if envelope.kind == "widget.command" && envelope.version == Some(1) {
+            match envelope
+                .data
+                .as_ref()
+                .and_then(|data| data["command"].as_str())
+            {
+                Some("pause") => self.alerts_paused = Some(true),
+                Some("resume") => self.alerts_paused = Some(false),
+                _ => {}
+            }
         }
         if envelope.kind != "tip.confirmed" || envelope.version != Some(1) {
             return None;
@@ -452,6 +470,22 @@ mod tests {
             resume,
             serde_json::json!({ "type": "resume", "lastEventId": ID_B })
         );
+    }
+
+    #[test]
+    fn a_pause_or_resume_command_is_noted_and_other_commands_are_not() {
+        let mut inbox = Inbox::default();
+        let mut after = |n: u8, command: &str| {
+            let frame = format!(
+                r#"{{"id":"evt_01JD7Z5Q8K000000000000010{n}","type":"widget.command","version":1,"occurredAt":"x","data":{{"widgetId":"w","command":"{command}"}}}}"#
+            );
+            assert!(inbox.accept(&frame).is_none());
+            inbox.alerts_paused.take()
+        };
+        assert_eq!(after(1, "pause"), Some(true));
+        assert_eq!(after(2, "skip"), None);
+        assert_eq!(after(3, "resume"), Some(false));
+        assert_eq!(after(3, "pause"), None, "a repeated event");
     }
 
     #[test]
