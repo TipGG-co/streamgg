@@ -19,6 +19,7 @@ requirement**, not a nice-to-have.
 | Fast check | `cargo clippy -p <crate> --all-targets -- -D warnings` | Use this to check a change before running tests. |
 | App tests | `cargo test -p streamgg-app` | Draws the real views; no window opens. |
 | One engine test | `cargo test -p streamgg-engine --test native_record` | See Testing. |
+| Engine tests as CI | `CI=1 scripts/test-engine.sh` | macOS, about 5 minutes. Retries a test that a stall of the machine failed. |
 | Everything | `cargo test --workspace` | Slow. |
 | Licences | `cargo deny check bans licenses sources` | Run it after any dependency change. |
 
