@@ -869,29 +869,29 @@ impl Render for Expanded {
                 } else {
                     button.outline()
                 }
-            })
-            .when(mix_monitored, |this| {
-                this.child(
-                    div()
-                        .debug_selector(|| "stream-mix-monitor-note".into())
-                        .px(px(8.))
-                        .text_size(px(12.))
-                        .text_center()
-                        .text_color(p.text_2)
-                        .child(t(cx, "mixer.expanded.streamMixMonitorNote")),
-                )
-            })
-            .when(mix_monitored && loopback, |this| {
-                this.child(
-                    div()
-                        .debug_selector(|| "stream-mix-echo-warning".into())
-                        .px(px(8.))
-                        .text_size(px(12.))
-                        .text_center()
-                        .text_color(p.pending)
-                        .child(t(cx, "mixer.expanded.streamMixEchoWarning")),
-                )
             });
+        // Under the strips, as wide as the panel: in the stream mix's narrow column these would
+        // run on for many lines.
+        let listening = mix_monitored.then(|| {
+            v_flex()
+                .debug_selector(|| "stream-mix-monitor-note".into())
+                .gap(px(4.))
+                .px(px(16.))
+                .py(px(8.))
+                .border_t_1()
+                .border_color(p.border)
+                .text_size(px(12.))
+                .text_color(p.text_2)
+                .child(t(cx, "mixer.expanded.streamMixMonitorNote"))
+                .when(loopback, |this| {
+                    this.child(
+                        div()
+                            .debug_selector(|| "stream-mix-echo-warning".into())
+                            .text_color(p.pending)
+                            .child(t(cx, "mixer.expanded.streamMixEchoWarning")),
+                    )
+                })
+        });
 
         div()
             .id("mixer-expanded")
@@ -1004,6 +1004,7 @@ impl Render for Expanded {
                                         ),
                                     ),
                             )
+                            .children(listening)
                             .when(self.show_hidden && !hidden.is_empty(), |this| {
                                 this.child(hidden_list(
                                     &hidden,

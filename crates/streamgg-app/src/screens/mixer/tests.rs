@@ -1028,6 +1028,11 @@ fn the_stream_mix_is_listened_to_through_the_engine_in_place_of_channel_monitori
     assert!(monitored(cx));
     // The strip says what happens to the channels' own monitoring, which itself stays as it was.
     assert!(drawn(cx, "stream-mix-monitor-note"));
+    // Across the panel, not down the stream mix's narrow column.
+    let note = cx.debug_bounds("stream-mix-monitor-note").unwrap();
+    let strips = cx.debug_bounds("strips").unwrap();
+    assert_eq!(note.size.width, strips.size.width);
+    assert!(note.top() >= strips.bottom());
     assert_eq!(channel(cx, mic).monitoring, Monitoring::MonitorOnly);
     // Only Windows' desktop audio can hear the monitor come back.
     assert_eq!(drawn(cx, "stream-mix-echo-warning"), cfg!(windows));
