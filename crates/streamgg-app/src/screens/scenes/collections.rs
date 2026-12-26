@@ -22,10 +22,12 @@ use streamgg_engine::{
 use super::Page;
 use crate::app::{Route, navigate};
 use crate::components::confirm::{self, Confirm};
+use crate::components::error_text::error_text;
 use crate::components::{EmptyState, ErrorLine};
 use crate::i18n::{t, t_args};
 use crate::screens::go_live::is_running;
 use crate::screens::mixer::ui::{attempt, panel, segmented};
+use crate::services::settings;
 use crate::state::EngineState;
 use crate::theme::{CONTROL_HEIGHT, Palette};
 
@@ -161,7 +163,9 @@ impl Collections {
         let first_scene = t(cx, "scenes.collections.firstScene").to_string();
         match attempt(cx, |engine| engine.create_collection(&name, &first_scene)) {
             Ok(_) => {
-                self.error = None;
+                self.error = settings::add_desktop_audio(cx)
+                    .err()
+                    .map(|error| error_text(cx, &error).into());
                 self.name
                     .update(cx, |input, cx| input.set_value("", window, cx));
             }

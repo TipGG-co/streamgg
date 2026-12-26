@@ -498,9 +498,9 @@ pub fn sync_global_audio(saved: Option<(AudioSettings, AudioSettings)>, cx: &gpu
     }
 }
 
-/// Gives the collection its desktop audio at the end of first run, unless Settings › Audio has it
-/// off. The setting is on from the start, so no save ever adds the source ([`apply_global_audio`]),
-/// and a new user's game would be silent.
+/// Gives a new collection (first run's, or one made in Scenes) its desktop audio, unless
+/// Settings › Audio has it off. The setting is on from the start, so no save ever adds the source
+/// ([`apply_global_audio`]), and the game would be silent.
 pub fn add_desktop_audio(cx: &gpui::App) -> Result<(), ServiceError> {
     let audio = stored_settings(AppHandle::try_global(cx)).audio;
     if let Some(device) = audio.desktop_device.capture() {

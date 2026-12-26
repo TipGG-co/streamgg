@@ -22,6 +22,13 @@ fn scene_names(cx: &mut VisualTestContext) -> Vec<String> {
     })
 }
 
+fn source_names(cx: &mut VisualTestContext) -> Vec<String> {
+    cx.read(|cx| {
+        let scenes = EngineState::global(cx).scenes.read(cx);
+        scenes.sources.iter().map(|s| s.name.clone()).collect()
+    })
+}
+
 fn scene_ids(cx: &mut VisualTestContext) -> Vec<SceneId> {
     cx.read(|cx| {
         EngineState::global(cx)
@@ -491,6 +498,7 @@ fn creates_switches_renames_and_deletes_collections(cx: &mut TestAppContext) {
         .0
         .clone();
     assert_eq!(scene_names(cx), ["Scene"]);
+    assert_eq!(source_names(cx), ["Desktop Audio"], "a game is heard");
 
     // Switch back, then rename the other one.
     click(cx, leak(format!("switch-{first}")));
@@ -530,6 +538,31 @@ fn creates_switches_renames_and_deletes_collections(cx: &mut TestAppContext) {
     assert_eq!(collection_ids(cx).len(), 2);
     click(cx, "confirm-ok");
     assert_eq!(collection_ids(cx).len(), 1);
+}
+
+#[gpui::test]
+fn a_new_collection_has_no_desktop_audio_when_the_settings_have_it_off(cx: &mut TestAppContext) {
+    use crate::services::settings::{AudioDevice, AudioSettings, SectionSettings};
+    use crate::services::{AppHandle, db::Store};
+    let _fixture = setup(cx);
+    let (collections, cx) = collections(cx);
+    cx.update(|_, cx| {
+        let audio = AudioSettings {
+            desktop_device: AudioDevice::Off,
+            ..AudioSettings::default()
+        };
+        let app = AppHandle::init(cx);
+        app.manage(Store::open_in_memory(std::env::temp_dir()));
+        let store = app.state::<Store>();
+        store
+            .update_settings(SectionSettings::Audio(audio))
+            .unwrap();
+    });
+    let name = collections.read_with(cx, |collections, _| collections.name_input().clone());
+    type_in(cx, &name, "Valorant");
+    click(cx, "collection-create");
+    assert_eq!(collection_ids(cx).len(), 2);
+    assert!(source_names(cx).is_empty());
 }
 
 #[gpui::test]
