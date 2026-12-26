@@ -98,6 +98,12 @@ const MIGRATIONS: &[&str] = &[
         WHERE section = 'audio' AND json_valid(value) AND json_extract(value, '$.value.vstPluginFolders') IN (
             '["C:\\Program Files\\Common Files\\VST3","C:\\Program Files\\VSTPlugins"]',
             '["/Library/Audio/Plug-Ins/VST3","/Library/Audio/Plug-Ins/VST"]');"#,
+    // 9: a destination is on or off and takes the horizontal canvas, the vertical one or both. Those already there stay
+    // as they were: on, horizontal only. `has_vertical_key` says the keychain holds a second key, never the key.
+    "ALTER TABLE stream_destinations ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE stream_destinations ADD COLUMN horizontal INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE stream_destinations ADD COLUMN vertical INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE stream_destinations ADD COLUMN has_vertical_key INTEGER NOT NULL DEFAULT 0;",
 ];
 
 /// The database handle, managed on the services' [`AppHandle`].
@@ -292,6 +298,23 @@ mod tests {
                 )
                 .unwrap();
             assert_eq!(kept, "{}");
+        }
+    }
+
+    #[test]
+    fn migration_9_leaves_saved_destinations_on_and_horizontal_only() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        migrate(&mut conn, 8).unwrap();
+        conn.execute_batch(
+            "INSERT INTO stream_destinations (id, service, server_url, has_key) VALUES
+                (1, 'twitch', 'rtmp://live.example.com/app', 1), (2, 'kick', '', 0);",
+        )
+        .unwrap();
+        let store = Store::with_connection(conn, PathBuf::new()).unwrap();
+        for (destination, has_key) in store.destinations().unwrap().iter().zip([true, false]) {
+            assert_eq!(destination.has_key, has_key);
+            assert!(destination.enabled && destination.horizontal);
+            assert!(!destination.vertical && !destination.has_vertical_key);
         }
     }
 

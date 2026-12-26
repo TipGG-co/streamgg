@@ -12,8 +12,8 @@ use gpui::{
     StatefulInteractiveElement as _, Styled, Window, div, px,
 };
 use gpui_component::button::{Button, ButtonVariants as _};
-use gpui_component::menu::{ContextMenuExt as _, DropdownMenu as _, PopupMenuItem};
-use gpui_component::{Disableable as _, Icon, h_flex, v_flex};
+use gpui_component::menu::{ContextMenuExt as _, PopupMenuItem};
+use gpui_component::{Disableable as _, h_flex, v_flex};
 use streamgg_engine::{CanvasKind, Engine, Error, Folder, FolderId, ItemId, Scene, SceneId};
 
 use super::dock::{RenameField, command, dock, icon_button, plain, reorder_step, row};
@@ -633,7 +633,6 @@ impl SourcesDock {
         scene: &Scene,
         index: usize,
         canvas: CanvasKind,
-        page: Page,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let p = *Palette::global(cx);
@@ -724,7 +723,7 @@ impl SourcesDock {
                     cx.notify();
                 });
                 if event.click_count() == 2 {
-                    open_properties(&dock.ui, scene_id, item_id, false, cx);
+                    open_properties(&dock.ui, scene_id, item_id, false, None, cx);
                 }
             }))
             .on_key_down(cx.listener(move |dock, event, _, cx| {
@@ -779,7 +778,7 @@ impl SourcesDock {
                     ui.select(Some((scene_id, item_id)));
                     cx.notify();
                 });
-                source_menu(menu, &ui_entity, page, scene_id, item_id, window, cx)
+                source_menu(menu, &ui_entity, canvas, scene_id, item_id, window, cx)
             })
             .into_any_element(),
         )
@@ -789,7 +788,7 @@ impl SourcesDock {
 impl Render for SourcesDock {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let page = Self::page(window, cx);
-        let canvas = self.ui.read(cx).edited_canvas(page);
+        let canvas = self.ui.read(cx).edited_canvas(page, super::dual_output(cx));
         let scene = Self::scene(cx);
         let ui = self.ui.clone();
         if let Some(scene) = &scene {
@@ -879,7 +878,7 @@ impl Render for SourcesDock {
                             continue;
                         }
                     }
-                    rows.extend(self.item_row(scene, index, canvas, page, cx));
+                    rows.extend(self.item_row(scene, index, canvas, cx));
                 }
                 if cx.has_active_drag() {
                     // While dragging, the end of the list takes a drop at the back, out of any folder.
@@ -893,37 +892,21 @@ impl Render for SourcesDock {
             Some(scene) => t_args(cx, "studio.sources.titleIn", &[("scene", &scene.name)]),
             None => t(cx, "studio.sources.title"),
         };
-        let this = cx.entity();
-        let scene_name = scene.as_ref().map(|scene| scene.name.clone());
-        let add = icon_button("add-source", "plus", t(cx, "studio.sources.add"))
+        let ui = ui.clone();
+        let add_source = icon_button("add-source", "plus", t(cx, "studio.sources.add"))
             .debug_selector(|| "add-source".into())
             .disabled(scene.is_none())
-            .dropdown_menu(move |menu, _, cx| {
-                let (source, folder) = (this.clone(), this.clone());
-                let name = scene_name.clone().unwrap_or_default();
-                // A title row like the other menus, and a width that fits it.
-                menu.min_w(px(200.))
-                    .label(t_args(cx, "studio.sources.addMenu", &[("scene", &name)]).to_uppercase())
-                    .item(
-                        PopupMenuItem::new(t(cx, "studio.sources.addSource"))
-                            .icon(Icon::empty().path("icons/plus.svg"))
-                            .on_click(move |_, _, cx| {
-                                source.update(cx, |dock, cx| {
-                                    dock.ui.update(cx, |ui, cx| {
-                                        ui.adding = true;
-                                        cx.notify();
-                                    })
-                                });
-                            }),
-                    )
-                    .item(
-                        PopupMenuItem::new(t(cx, "studio.sources.addFolder"))
-                            .icon(Icon::empty().path("icons/folder.svg"))
-                            .on_click(move |_, window, cx| {
-                                folder.update(cx, |dock, cx| dock.add_folder(window, cx));
-                            }),
-                    )
+            .on_click(move |_, _, cx| {
+                ui.update(cx, |ui, cx| {
+                    ui.adding = true;
+                    cx.notify();
+                })
             });
+        let add_folder = icon_button("add-folder", "folder", t(cx, "studio.sources.addFolder"))
+            .debug_selector(|| "add-folder".into())
+            .disabled(scene.is_none())
+            .on_click(cx.listener(|dock, _, window, cx| dock.add_folder(window, cx)));
+        let add = h_flex().child(add_source).child(add_folder);
         let errors = self
             .error
             .clone()

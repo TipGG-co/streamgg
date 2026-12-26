@@ -6,6 +6,8 @@
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+use crate::SourceId;
+
 /// Which picture a preview shows. The UI reserves a rectangle per preview and the media backend
 /// draws into a native view placed there; at most one preview of each kind exists.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
@@ -18,6 +20,10 @@ pub enum PreviewKind {
     Horizontal,
     /// The scene being edited, on the vertical canvas. Empty while that canvas is off.
     Vertical,
+    /// One source with its filters, whole and in the middle of the view, on black, whether or
+    /// not a scene shows it. The view has any shape; the picture has the view's pixels. The
+    /// source runs for as long as such a preview, or a picture that is drawn, shows it.
+    Source(SourceId),
 }
 
 /// Where the UI reserved a preview: the box that stands for the whole canvas, in CSS pixels

@@ -149,6 +149,7 @@ pub fn start_media(cx: &mut App) -> Option<String> {
             fps: settings.fps.into(),
             recording_dir: settings.recording_folder,
             browser_data_dir,
+            channels: settings.audio.channels,
         };
         service
             .with(|engine| {

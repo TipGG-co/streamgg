@@ -69,6 +69,7 @@ impl Render for Output {
                         .destinations
                         .iter()
                         .flatten()
+                        .filter(|destination| destination.enabled)
                         .map(|destination| destination.service)
                         .collect();
                     (store.settings.as_ref().map(|s| s.video.clone()), services)

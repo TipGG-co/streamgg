@@ -26,6 +26,7 @@ fn rows(cx: &App) -> Vec<(SharedString, SharedString)> {
         ("F2".into(), "rename"),
         ("Alt+Up / Alt+Down".into(), "reorder"),
         ("Shift+F10".into(), "menu"),
+        (super::source_tools::crop_keys(cx), "crop"),
         ("Esc".into(), "cancelDrag"),
     ]
     .into_iter()
@@ -53,6 +54,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                         .text_size(px(13.))
                         .children(rows.iter().map(|(keys, what)| {
                             h_flex()
+                                .items_start()
                                 .gap(px(16.))
                                 .child(
                                     div()
@@ -60,7 +62,15 @@ pub fn open(window: &mut Window, cx: &mut App) {
                                         .flex_none()
                                         .child(MonoTag::new(keys.clone(), Some(p.text))),
                                 )
-                                .child(div().flex_1().text_color(p.text_soft).child(what.clone()))
+                                .child(
+                                    // A long one wraps instead of running out of the dialog.
+                                    div()
+                                        .debug_selector(|| format!("shortcut-{keys}"))
+                                        .flex_1()
+                                        .min_w_0()
+                                        .text_color(p.text_soft)
+                                        .child(what.clone()),
+                                )
                         })),
                 )
             })

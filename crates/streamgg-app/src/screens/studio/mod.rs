@@ -9,6 +9,7 @@ mod add_source;
 mod aside;
 mod canvas;
 mod chat;
+mod crop;
 mod dock;
 mod folder_drag;
 mod history;
@@ -17,17 +18,16 @@ mod mixer_dock;
 mod properties;
 mod resize;
 mod scenes_dock;
+mod setup;
 mod shortcuts;
 mod snap;
+mod source_dialog;
 pub(crate) mod source_file;
 mod source_tools;
 mod sources_dock;
 #[cfg(test)]
 mod tests;
 mod ui;
-
-use std::cell::Cell;
-use std::rc::Rc;
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
@@ -39,6 +39,7 @@ use gpui::{
 use gpui_component::button::{Button, ButtonVariants as _};
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::menu::{DropdownMenu as _, PopupMenuItem};
+use gpui_component::switch::Switch;
 use gpui_component::tooltip::Tooltip;
 use gpui_component::{Disableable as _, Icon, Selectable as _, h_flex, v_flex};
 use streamgg_engine::{
@@ -49,18 +50,18 @@ use streamgg_engine::{
 use self::add_source::AddSource;
 
 use self::aside::Aside;
-use self::canvas::{EditableCanvas, Emphasis, PreviewSurface, canvas_listener, fit, measure};
+use self::canvas::{EditableCanvas, Emphasis, PreviewSurface, canvas_listener, fit, sized};
 use self::dock::icon_button;
 use self::history::Direction;
 use self::mixer_dock::MixerDock;
-use self::properties::PropertiesPanel;
 use self::scenes_dock::ScenesDock;
+use self::source_dialog::SourceDialog;
 use self::source_file::FileKind;
 use self::source_tools::open_removal;
 use self::sources_dock::SourcesDock;
 use self::ui::{StudioUi, VerticalView, selected};
 use crate::app::{ChildWindow, Chrome, HeaderSlots, Route, Router, navigate};
-use crate::components::{EmptyState, ErrorLine, error_text};
+use crate::components::{EmptyState, ErrorLine, error_text, icon};
 use crate::i18n::{t, t_args};
 use crate::screens::{clips, go_live, settings};
 use crate::services::engine::EngineService;
@@ -162,10 +163,8 @@ pub struct StudioScreen {
     aside: Entity<Aside>,
     horizontal: Entity<EditableCanvas>,
     vertical: Entity<EditableCanvas>,
-    properties: Option<Entity<PropertiesPanel>>,
+    properties: Option<Entity<SourceDialog>>,
     adding: Option<Entity<AddSource>>,
-    /// The program preview's area (studio mode, on air).
-    program_area: Rc<Cell<gpui::Size<Pixels>>>,
     focus: FocusHandle,
     error: Option<SharedString>,
     /// While "Clip saved" shows: the timer that takes it away, so a second clip shows it anew.
@@ -176,7 +175,7 @@ pub struct StudioScreen {
     stinger_point: Entity<InputState>,
     /// The open panel failed, or the file picked is not a video the engine plays.
     stinger_failed: bool,
-    /// The bar over the canvas: the vertical layout and studio mode toggles, screenshot, shortcuts.
+    /// The bar over the canvas: the dual output and studio mode switches, screenshot, shortcuts.
     view_bar: Entity<ViewBar>,
     /// The docks' top edge, which changes their height from the keyboard.
     dock_edge: FocusHandle,
@@ -194,6 +193,8 @@ pub fn view(_header: &Entity<HeaderSlots>, window: &mut Window, cx: &mut App) ->
 impl StudioScreen {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let ui = cx.new(|_| StudioUi::default());
+        #[cfg(test)]
+        cx.set_global(tests::Ui(ui.clone()));
         let state = EngineState::global(cx);
         let (scenes, outputs) = (state.scenes.clone(), state.outputs.clone());
         cx.observe(&scenes, |_, _, cx| cx.notify()).detach();
@@ -245,6 +246,16 @@ impl StudioScreen {
             }
         })
         .detach();
+        // Another screen came up (the nav rail and the header stay usable), and that one does not
+        // hear the router any more: a dialog left open is a cancelled one, and a crop is kept as
+        // when anything else ends it.
+        cx.on_release(|screen, cx| {
+            if let Some(dialog) = screen.properties.take() {
+                dialog.update(cx, |dialog, cx| dialog.put_back(cx));
+            }
+            crop::finish(&screen.ui, true, cx);
+        })
+        .detach();
         let focus = cx.focus_handle();
         // The Studio's keys work before anything in it was clicked.
         let handle = focus.clone();
@@ -258,11 +269,13 @@ impl StudioScreen {
             sources: cx.new(|cx| SourcesDock::new(ui.clone(), cx)),
             mixer: cx.new(|cx| MixerDock::new(ui.clone(), cx)),
             aside: cx.new(Aside::new),
-            horizontal: cx.new(|cx| EditableCanvas::new(CanvasKind::Horizontal, ui.clone(), cx)),
-            vertical: cx.new(|cx| EditableCanvas::new(CanvasKind::Vertical, ui.clone(), cx)),
+            horizontal: cx.new(|cx| {
+                EditableCanvas::new(CanvasKind::Horizontal, ui.clone(), focus.clone(), cx)
+            }),
+            vertical: cx
+                .new(|cx| EditableCanvas::new(CanvasKind::Vertical, ui.clone(), focus.clone(), cx)),
             properties: None,
             adding: None,
-            program_area: Rc::default(),
             ui,
             focus,
             error: None,
@@ -388,6 +401,9 @@ impl StudioScreen {
             _ => None,
         };
         let left_mode = self.page == Some(Page::Mode) && page == Some(Page::Main);
+        if self.page != page {
+            crop::finish(&self.ui, true, cx);
+        }
         self.page = page;
         let on = EngineState::global(cx)
             .scenes
@@ -419,15 +435,13 @@ impl StudioScreen {
     fn step(&mut self, direction: Direction, cx: &mut Context<Self>) {
         // Nothing happens behind a dialog: the canvas is not what the user is looking at.
         let ui = self.ui.read(cx);
-        if ui.adding {
+        if ui.adding || ui.cropping.is_some() || self.properties.is_some() {
             return;
         }
         let mirror = EngineState::global(cx).scenes.read(cx).clone();
         let result = self.ui.update(cx, |ui, cx| {
-            ui.history.step(direction, &mirror, |entry, transform| {
-                engine(cx, |engine| {
-                    engine.set_item_transform(entry.scene, entry.item, entry.canvas, transform)
-                })
+            ui.history.step(direction, &mirror, |edit, look| {
+                engine(cx, |engine| look.apply(engine, edit.scene, edit.item))
             })
         });
         let error = result.err().map(|error| error_text(cx, &error));
@@ -445,6 +459,10 @@ impl StudioScreen {
             self.ui.update(cx, |ui, cx| {
                 match request {
                     crate::screens::scenes::StudioRequest::AddSource => ui.adding = true,
+                    crate::screens::scenes::StudioRequest::AddKind(kind) => {
+                        ui.adding = true;
+                        ui.adding_kind = Some(kind);
+                    }
                     crate::screens::scenes::StudioRequest::Properties(item) => {
                         if item.is_some() {
                             ui.select(item);
@@ -455,20 +473,18 @@ impl StudioScreen {
                 cx.notify();
             });
         }
-        let mirror = EngineState::global(cx).scenes.read(cx);
-        let ui = self.ui.read(cx);
-        let wanted = ui
+        crop::check(&self.ui, page, cx);
+        // An open dialog stays with its item, whatever is selected or on air meanwhile.
+        let open = self
             .properties
-            .and(selected(mirror, ui))
-            .map(|(scene, item, _)| (scene.id, item.id));
+            .as_ref()
+            .map(|dialog| dialog.read(cx).target());
+        let ui = self.ui.read(cx);
         let adding = ui.adding;
-        let canvas = ui.edited_canvas(page);
-        // The item was removed while the popup was open. Asked of the engine: a source added a
+        // The item was removed while the dialog was open. Asked of the engine: a source added a
         // moment ago is there before its change set reaches the mirror.
-        let selection = ui.selection;
         if ui.properties.is_some()
-            && wanted.is_none()
-            && !selection.is_some_and(|(scene, item)| {
+            && !open.or(ui.selection).is_some_and(|(scene, item)| {
                 EngineService::global(cx)
                     .with(|engine| {
                         let scenes = engine.scenes();
@@ -480,20 +496,23 @@ impl StudioScreen {
         {
             self.ui.update(cx, |ui, _| ui.properties = None);
         }
-        match wanted {
-            Some((scene, item)) => {
-                let current = self.properties.as_ref().map(|panel| {
-                    let panel = panel.read(cx);
-                    (panel.scene, panel.item, panel.canvas)
-                });
-                if current != Some((scene, item, canvas)) {
+        let ui = self.ui.read(cx);
+        match ui.properties {
+            None => self.properties = None,
+            Some(filters) if open.is_none() => {
+                let mirror = EngineState::global(cx).scenes.read(cx);
+                if let Some((scene, item, source)) = selected(mirror, ui) {
+                    let (target, source) = ((scene.id, item.id), source.clone());
+                    let edited = ui.edited_canvas(page, dual_output(cx));
                     let ui = self.ui.clone();
-                    self.properties = Some(
-                        cx.new(|cx| PropertiesPanel::new(ui, scene, item, canvas, window, cx)),
-                    );
+                    let asked = ui.update(cx, |ui, _| ui.properties_canvas.take());
+                    let canvas = asked.unwrap_or(edited);
+                    self.properties = Some(cx.new(|cx| {
+                        SourceDialog::new(ui, target, canvas, source, filters, window, cx)
+                    }));
                 }
             }
-            None => self.properties = None,
+            Some(_) => {}
         }
         if adding && self.adding.is_none() {
             let ui = self.ui.clone();
@@ -521,7 +540,10 @@ impl StudioScreen {
                     .flex_1()
                     .min_w_0()
                     .min_h_0()
-                    .when(narrow(window), |this| this.overflow_y_scroll())
+                    .when(narrow(window), |this| {
+                        this.overflow_y_scroll()
+                            .track_scroll(&self.ui.read(cx).column)
+                    })
                     .child(
                         div()
                             .id("canvas-area")
@@ -529,7 +551,8 @@ impl StudioScreen {
                             .flex()
                             .flex_col()
                             .flex_1()
-                            .min_h(px(240.))
+                            // A narrow window's column scrolls: room for a canvas to work on.
+                            .min_h(px(if narrow(window) { 400. } else { 240. }))
                             .p(px(16.))
                             .on_mouse_down(
                                 MouseButton::Left,
@@ -540,7 +563,17 @@ impl StudioScreen {
                                     })
                                 }),
                             )
-                            .child(self.view_bar.clone())
+                            .child(
+                                h_flex()
+                                    .flex_none()
+                                    .items_start()
+                                    .child(div().flex_1().min_w_0().child(self.view_bar.clone()))
+                                    // Up to the area's edge, past its padding.
+                                    .children(
+                                        setup::tab(&self.aside, window, cx)
+                                            .map(|tab| div().ml(px(8.)).mr(px(-16.)).child(tab)),
+                                    ),
+                            )
                             .child(area),
                     )
                     .child(self.docks(window, cx)),
@@ -708,11 +741,7 @@ impl StudioScreen {
         };
         let label = transition_label(transition.kind, transition.duration_ms, cx);
         self.horizontal.update(cx, |canvas, _| {
-            canvas.configure(
-                Page::Mode,
-                "studio.mode.previewLabel",
-                Some(Emphasis::Preview),
-            )
+            canvas.configure("studio.mode.previewLabel", Some(Emphasis::Preview))
         });
 
         // The engine may hold a transition or duration this screen has no preset for; keep it.
@@ -915,10 +944,13 @@ impl StudioScreen {
                 )
         };
         let canvas = mirror.canvases.horizontal;
-        let program_size = fit(self.program_area.get(), canvas);
+        let program_label = t(cx, "studio.mode.programLabel");
         let on_air = t(cx, "studio.mode.onAir");
         h_flex()
-            .size_full()
+            .w_full()
+            .flex_1()
+            .min_h_0()
+            .items_stretch()
             .gap(px(16.))
             .child(
                 v_flex()
@@ -933,67 +965,78 @@ impl StudioScreen {
                     .child(div().flex_1().min_h_0().child(self.horizontal.clone())),
             )
             .child(
-                v_flex()
+                // Its controls can be taller than the canvases: they scroll, in the middle while
+                // there is room.
+                div()
                     .id("transition")
                     .debug_selector(|| "transition-panel".into())
                     .w(px(200.))
                     .flex_none()
-                    .gap(px(12.))
-                    .justify_center()
+                    .flex()
+                    .flex_col()
+                    .min_h_0()
+                    .overflow_y_scroll()
                     // A press here is on its controls, not on the canvas area.
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .child(
-                        Button::new("transition-to-program")
-                            .primary()
-                            .label(t(cx, "studio.mode.toProgram"))
-                            .debug_selector(|| "transition-to-program".into())
+                        v_flex()
+                            .flex_none()
+                            .my_auto()
                             .w_full()
-                            .h(px(56.))
-                            .on_click(cx.listener(|screen, _, _, cx| {
-                                screen.run(cx, |engine| engine.transition());
-                            })),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .text_color(p.text_2)
-                            .debug_selector(|| "transition-current".into())
-                            .child(label),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .text_color(p.text_2)
-                            .child(t(cx, "studio.mode.kind")),
-                    )
-                    .child(h_flex().flex_wrap().gap(px(4.)).children(kind_buttons))
-                    .children(stinger)
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .text_color(p.text_2)
-                            .child(t(cx, "studio.mode.duration")),
-                    )
-                    .child(h_flex().flex_wrap().gap(px(4.)).children(duration_buttons))
-                    .child(
-                        h_flex()
-                            .justify_between()
+                            .gap(px(12.))
+                            .child(
+                                Button::new("transition-to-program")
+                                    .primary()
+                                    .label(t(cx, "studio.mode.toProgram"))
+                                    .debug_selector(|| "transition-to-program".into())
+                                    .w_full()
+                                    .h(px(56.))
+                                    .on_click(cx.listener(|screen, _, _, cx| {
+                                        screen.run(cx, |engine| engine.transition());
+                                    })),
+                            )
                             .child(
                                 div()
                                     .text_size(px(12.))
                                     .text_color(p.text_2)
-                                    .child(t(cx, "studio.mode.quick").to_uppercase()),
+                                    .debug_selector(|| "transition-current".into())
+                                    .child(label),
                             )
-                            .child(add_quick),
-                    )
-                    .children(quick)
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .text_color(p.text_3)
-                            .child(t(cx, "studio.mode.noManual")),
-                    )
-                    .children(self.error.clone().map(ErrorLine)),
+                            .child(
+                                div()
+                                    .text_size(px(12.))
+                                    .text_color(p.text_2)
+                                    .child(t(cx, "studio.mode.kind")),
+                            )
+                            .child(h_flex().flex_wrap().gap(px(4.)).children(kind_buttons))
+                            .children(stinger)
+                            .child(
+                                div()
+                                    .text_size(px(12.))
+                                    .text_color(p.text_2)
+                                    .child(t(cx, "studio.mode.duration")),
+                            )
+                            .child(h_flex().flex_wrap().gap(px(4.)).children(duration_buttons))
+                            .child(
+                                h_flex()
+                                    .justify_between()
+                                    .child(
+                                        div()
+                                            .text_size(px(12.))
+                                            .text_color(p.text_2)
+                                            .child(t(cx, "studio.mode.quick").to_uppercase()),
+                                    )
+                                    .child(add_quick),
+                            )
+                            .children(quick)
+                            .child(
+                                div()
+                                    .text_size(px(12.))
+                                    .text_color(p.text_3)
+                                    .child(t(cx, "studio.mode.noManual")),
+                            )
+                            .children(self.error.clone().map(ErrorLine)),
+                    ),
             )
             .child(
                 v_flex()
@@ -1007,27 +1050,17 @@ impl StudioScreen {
                         if live { p.live } else { p.text },
                         None,
                     ))
-                    .child(
-                        div()
-                            .relative()
-                            .flex_1()
-                            .min_h_0()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .child(measure(&self.program_area))
-                            .child(
-                                PreviewSurface::new(
-                                    "program-preview",
-                                    canvas,
-                                    PreviewKind::Program,
-                                    program_size,
-                                    t(cx, "studio.mode.programLabel"),
-                                )
-                                .emphasis(live.then_some(Emphasis::Live))
-                                .when(live, |this| this.child(on_air_badge(on_air, p))),
-                            ),
-                    ),
+                    .child(div().flex_1().min_h_0().child(sized(move |area, _, _| {
+                        PreviewSurface::new(
+                            "program-preview",
+                            canvas,
+                            PreviewKind::Program,
+                            fit(area, canvas),
+                            program_label,
+                        )
+                        .emphasis(live.then_some(Emphasis::Live))
+                        .when(live, |this| this.child(on_air_badge(on_air, p)))
+                    }))),
             )
             .into_any_element()
     }
@@ -1037,30 +1070,8 @@ impl StudioScreen {
     fn vertical(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let p = *Palette::global(cx);
         let canvases = EngineState::global(cx).scenes.read(cx).canvases;
-        let Some(vertical) = canvases.vertical else {
-            return v_flex()
-                .child(
-                    EmptyState::new(
-                        t(cx, "studio.vertical.offTitle"),
-                        t(cx, "studio.vertical.offBody"),
-                    )
-                    .action(
-                        Button::new("vertical-on")
-                            .primary()
-                            .label(t(cx, "studio.vertical.turnOn"))
-                            .debug_selector(|| "vertical-on".into())
-                            .h(px(CONTROL_HEIGHT))
-                            .on_click(cx.listener(|screen, _, _, cx| {
-                                screen.run(cx, |engine| {
-                                    engine.set_vertical_canvas(true);
-                                    Ok(())
-                                });
-                            })),
-                    ),
-                )
-                .children(self.error.clone().map(ErrorLine))
-                .into_any_element();
-        };
+        // Drawn only while dual output is on; the default is never reached.
+        let vertical = canvases.vertical.unwrap_or(canvases.horizontal);
         let view = self.ui.read(cx).vertical_view;
         let horizontal = canvases.horizontal;
         let shown: Vec<_> = [
@@ -1087,22 +1098,33 @@ impl StudioScreen {
             .map(|(_, size, _)| size.width as f32 / size.height as f32)
             .sum();
         let views = [
-            (VerticalView::Both, "both"),
-            (VerticalView::Horizontal, "horizontal"),
-            (VerticalView::Vertical, "vertical"),
+            (VerticalView::Vertical, "vertical", "phone"),
+            (VerticalView::Horizontal, "horizontal", "landscape"),
+            (VerticalView::Both, "both", "both-canvases"),
         ]
-        .map(|(each, key)| {
-            Button::new(gpui::ElementId::Name(format!("view-{key}").into()))
-                .label(t(cx, &format!("studio.vertical.views.{key}")))
-                .debug_selector(move || format!("view-{key}"))
-                .selected(view == each)
-                .h(px(CONTROL_HEIGHT))
-                .on_click(cx.listener(move |screen, _, _, cx| {
-                    screen.ui.update(cx, |ui, cx| {
-                        ui.vertical_view = each;
-                        cx.notify();
-                    })
-                }))
+        .map(|(each, key, icon)| {
+            let selected = view == each;
+            icon_button(
+                gpui::ElementId::Name(format!("view-{key}").into()),
+                icon,
+                t(cx, &format!("studio.vertical.views.{key}")),
+            )
+            .debug_selector(move || format!("view-{key}"))
+            .selected(selected)
+            .toggled(selected)
+            // A bar under the chosen view, so the choice does not rest on colour.
+            .border_b_2()
+            .border_color(if selected {
+                p.text
+            } else {
+                gpui::transparent_black()
+            })
+            .on_click(cx.listener(move |screen, _, _, cx| {
+                screen.ui.update(cx, |ui, cx| {
+                    ui.vertical_view = each;
+                    cx.notify();
+                })
+            }))
         });
         let canvases = shown
             .iter()
@@ -1112,9 +1134,7 @@ impl StudioScreen {
                     CanvasKind::Vertical => self.vertical.clone(),
                 };
                 let emphasis = (*kind == CanvasKind::Vertical).then_some(Emphasis::Vertical);
-                entity.update(cx, |canvas, _| {
-                    canvas.configure(Page::Vertical, label, emphasis)
-                });
+                entity.update(cx, |canvas, _| canvas.configure(label, emphasis));
                 // Widths in proportion to the canvases' ratios give every shown canvas one height.
                 let share = size.width as f32 / size.height as f32 / ratios;
                 v_flex()
@@ -1146,7 +1166,9 @@ impl StudioScreen {
         let has_scene =
             ui::working_scene(EngineState::global(cx).scenes.read(cx)).map(|scene| scene.id);
         v_flex()
-            .size_full()
+            .w_full()
+            .flex_1()
+            .min_h_0()
             .child(
                 h_flex()
                     .flex_none()
@@ -1157,6 +1179,7 @@ impl StudioScreen {
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .child(
                         h_flex()
+                            .debug_selector(|| "view-selector".into())
                             .gap(px(2.))
                             .border_1()
                             .border_color(p.border)
@@ -1166,9 +1189,8 @@ impl StudioScreen {
                         h_flex()
                             .gap(px(8.))
                             .child(
-                                Button::new("reflow")
-                                    .label(t(cx, "studio.vertical.reflow"))
-                                    .h(px(CONTROL_HEIGHT))
+                                icon_button("reflow", "reflow", t(cx, "studio.vertical.reflow"))
+                                    .debug_selector(|| "reflow".into())
                                     .disabled(has_scene.is_none())
                                     .on_click(cx.listener(move |screen, _, _, cx| {
                                         if let Some(scene) = has_scene {
@@ -1177,24 +1199,15 @@ impl StudioScreen {
                                     })),
                             )
                             .child(
-                                Button::new("vertical-settings")
-                                    .label(t(cx, "studio.vertical.settings"))
-                                    .h(px(CONTROL_HEIGHT))
-                                    .on_click(|_, _, cx| {
-                                        navigate(Route::Settings(settings::Page::Video), cx)
-                                    }),
-                            )
-                            .child(
-                                Button::new("vertical-off")
-                                    .label(t(cx, "studio.vertical.turnOff"))
-                                    .debug_selector(|| "vertical-off".into())
-                                    .h(px(CONTROL_HEIGHT))
-                                    .on_click(cx.listener(|screen, _, _, cx| {
-                                        screen.run(cx, |engine| {
-                                            engine.set_vertical_canvas(false);
-                                            Ok(())
-                                        });
-                                    })),
+                                icon_button(
+                                    "vertical-settings",
+                                    "sliders",
+                                    t(cx, "studio.vertical.settings"),
+                                )
+                                .debug_selector(|| "vertical-settings".into())
+                                .on_click(|_, _, cx| {
+                                    navigate(Route::Settings(settings::Page::Video), cx)
+                                }),
                             ),
                     ),
             )
@@ -1239,14 +1252,21 @@ impl StudioScreen {
             .destinations
             .iter()
             .flatten()
-            .map(|destination| {
-                t(
-                    cx,
-                    &format!(
-                        "settings.stream.destinations.services.{}",
-                        go_live::service_key(destination.service)
-                    ),
-                )
+            .flat_map(|destination| {
+                // What is sent: one stream per chosen canvas that has a key.
+                let sent = destination.outputs().into_iter();
+                let sent = sent.filter_map(|(canvas, key)| key.map(|_| canvas));
+                sent.map(|canvas| {
+                    let key = go_live::service_key(destination.service);
+                    let name = t(cx, &format!("settings.stream.destinations.services.{key}"));
+                    match canvas {
+                        CanvasKind::Horizontal => name,
+                        CanvasKind::Vertical => {
+                            format!("{name} · {}", t(cx, "goLive.setup.vertical")).into()
+                        }
+                    }
+                })
+                .collect::<Vec<_>>()
             })
             .collect();
         let stream_key = match outputs.stream {
@@ -1255,7 +1275,7 @@ impl StudioScreen {
             OutputState::Stopping => "studio.live.stream.stopping",
             OutputState::Active | OutputState::Idle => "studio.live.stream.active",
         };
-        let size = fit(self.program_area.get(), canvas);
+        let label = t(cx, "studio.live.preview");
         let buffering = outputs.replay_buffer == OutputState::Active;
         let on_air = t(cx, "studio.live.onAir");
         let narrow = narrow(window);
@@ -1271,28 +1291,19 @@ impl StudioScreen {
                     .min_h_0()
                     // Stacked docks scroll rather than being cut off.
                     .when(narrow, |this| this.overflow_y_scroll())
-                    .child(
-                        div()
-                            .relative()
-                            .flex_1()
-                            .min_h(px(240.))
-                            .p(px(16.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .child(measure(&self.program_area))
-                            .child(
-                                PreviewSurface::new(
-                                    "program-preview",
-                                    canvas,
-                                    PreviewKind::Program,
-                                    size,
-                                    t(cx, "studio.live.preview"),
-                                )
-                                .emphasis(Some(Emphasis::Live))
-                                .child(on_air_badge(on_air, p)),
-                            ),
-                    )
+                    .child(div().flex_1().min_h(px(240.)).p(px(16.)).child(sized(
+                        move |area, _, _| {
+                            PreviewSurface::new(
+                                "program-preview",
+                                canvas,
+                                PreviewKind::Program,
+                                fit(area, canvas),
+                                label,
+                            )
+                            .emphasis(Some(Emphasis::Live))
+                            .child(on_air_badge(on_air, p))
+                        },
+                    )))
                     .child(
                         h_flex()
                             .min_h(px(56.))
@@ -1504,13 +1515,22 @@ impl Render for StudioScreen {
                 let area = self.mode(cx);
                 self.frame(area, window, cx).into_any_element()
             }
-            Page::Vertical => {
+            Page::Main | Page::Vertical if dual_output(cx) => {
                 let area = self.vertical(cx);
+                self.frame(area, window, cx).into_any_element()
+            }
+            Page::Vertical => {
+                // Only a deep link or the scene menu gets here with dual output off.
+                let area = EmptyState::new(
+                    t(cx, "studio.vertical.offTitle"),
+                    t(cx, "studio.vertical.offBody"),
+                )
+                .into_any_element();
                 self.frame(area, window, cx).into_any_element()
             }
             _ => {
                 self.horizontal.update(cx, |canvas, _| {
-                    canvas.configure(Page::Main, "studio.main.preview", None)
+                    canvas.configure("studio.main.preview", None)
                 });
                 let area = div()
                     .flex_1()
@@ -1566,9 +1586,32 @@ fn screenshot_button(id: &'static str, cx: &App) -> Button {
         .disabled(!runs)
 }
 
-/// The bar over the canvas on the Studio's editing pages: the vertical layout and studio mode
-/// toggles, then the screenshot and keyboard shortcut buttons. A toggle that is on leads back to
-/// the main Studio, so the way out is where the way in was. Studio mode is engine state; this only
+/// Dual output is the engine's vertical canvas.
+fn dual_output(cx: &App) -> bool {
+    EngineState::global(cx)
+        .scenes
+        .read(cx)
+        .canvases
+        .vertical
+        .is_some()
+}
+
+/// A switch with its icon and name, 44 px tall. `id` names both the icon and the switch.
+fn labelled_switch(id: &'static str, label: SharedString, switch: Switch) -> impl IntoElement {
+    h_flex()
+        .h(px(CONTROL_HEIGHT))
+        .gap(px(8.))
+        .child(icon(id, 18.))
+        .child(
+            div()
+                .debug_selector(move || format!("{id}-toggle"))
+                .child(switch.label(label)),
+        )
+}
+
+/// The bar over the canvas on the Studio's editing pages: the dual output and studio mode
+/// switches, then the screenshot and keyboard shortcut buttons. Turning a switch off leads back to the
+/// main Studio, so the way out is where the way in was. Studio mode is engine state; this only
 /// asks for it.
 struct ViewBar {
     error: Option<SharedString>,
@@ -1597,7 +1640,43 @@ impl Render for ViewBar {
             .is_some();
         let live = EngineState::global(cx).outputs.read(cx).outputs.stream != OutputState::Idle;
         let inside = route == Route::Studio(Page::Mode);
-        let vertical = route == Route::Studio(Page::Vertical);
+        let dual = dual_output(cx);
+        // As the vertical layout always has: not changed on air, where a destination may use it.
+        let dual_label = t(
+            cx,
+            if live {
+                "studio.view.dualOutputWhileLive"
+            } else {
+                "studio.view.dualOutput"
+            },
+        );
+        let dual_switch = labelled_switch(
+            "dual-output",
+            t(cx, "studio.view.dualOutput"),
+            Switch::new("dual-output")
+                .checked(dual)
+                .disabled(live)
+                .tooltip(dual_label.clone())
+                .accessibility_label(dual_label)
+                .on_click(cx.listener(move |bar, checked: &bool, _, cx| {
+                    let checked = *checked;
+                    let result = engine(cx, |engine| {
+                        engine.set_vertical_canvas(checked);
+                        Ok(())
+                    });
+                    bar.error = result.err().map(|error| error_text(cx, &error));
+                    // Studio mode shows one canvas and the vertical page nothing without two.
+                    if bar.error.is_none() {
+                        crate::state::catch_up(cx);
+                        if checked && inside {
+                            navigate(Route::Studio(Page::Vertical), cx);
+                        } else if !checked && route == Route::Studio(Page::Vertical) {
+                            navigate(Route::HOME, cx);
+                        }
+                    }
+                    cx.notify();
+                })),
+        );
         let mode_label = t(
             cx,
             if inside {
@@ -1606,65 +1685,37 @@ impl Render for ViewBar {
                 "studio.bar.studioMode"
             },
         );
-        let mode = Button::new("studio-mode-toggle")
-            .debug_selector(|| "studio-mode-toggle".into())
-            .label(t(cx, "studio.view.studioMode"))
-            .selected(inside)
-            .tooltip(mode_label.clone())
-            .accessibility_label(mode_label)
-            .h(px(CONTROL_HEIGHT))
-            .on_click(cx.listener(move |bar, _, _, cx| {
-                if on && !inside {
-                    navigate(Route::Studio(Page::Mode), cx);
-                    return;
-                }
-                let result = engine(cx, |engine| {
-                    engine.set_studio_mode(!inside);
-                    Ok(())
-                });
-                bar.error = result.err().map(|error| error_text(cx, &error));
-                if bar.error.is_none() {
-                    navigate(
-                        if inside {
-                            Route::HOME
-                        } else {
-                            Route::Studio(Page::Mode)
-                        },
-                        cx,
-                    );
-                }
-                cx.notify();
-            }));
-        // The vertical layout does not open on air; on it, the toggle still leads back.
-        let shut = live && !vertical;
-        let layout_label = t(
-            cx,
-            if shut {
-                "studio.view.verticalWhileLive"
-            } else if vertical {
-                "common.header.exitVerticalLayout"
-            } else {
-                "common.header.verticalLayout"
-            },
+        let mode_switch = labelled_switch(
+            "studio-mode",
+            t(cx, "studio.view.studioMode"),
+            Switch::new("studio-mode")
+                .checked(inside)
+                .tooltip(mode_label.clone())
+                .accessibility_label(mode_label)
+                .on_click(cx.listener(move |bar, _: &bool, _, cx| {
+                    if on && !inside {
+                        navigate(Route::Studio(Page::Mode), cx);
+                        return;
+                    }
+                    let result = engine(cx, |engine| {
+                        engine.set_studio_mode(!inside);
+                        Ok(())
+                    });
+                    bar.error = result.err().map(|error| error_text(cx, &error));
+                    if bar.error.is_none() {
+                        crate::state::catch_up(cx);
+                        navigate(
+                            if inside {
+                                Route::HOME
+                            } else {
+                                Route::Studio(Page::Mode)
+                            },
+                            cx,
+                        );
+                    }
+                    cx.notify();
+                })),
         );
-        let layout = Button::new("studio-vertical-toggle")
-            .debug_selector(|| "studio-vertical-toggle".into())
-            .label(t(cx, "studio.view.vertical"))
-            .selected(vertical)
-            .disabled(shut)
-            .tooltip(layout_label.clone())
-            .accessibility_label(layout_label)
-            .h(px(CONTROL_HEIGHT))
-            .on_click(move |_, _, cx| {
-                navigate(
-                    if vertical {
-                        Route::HOME
-                    } else {
-                        Route::Studio(Page::Vertical)
-                    },
-                    cx,
-                )
-            });
         let screenshot =
             screenshot_button("studio-screenshot", cx).on_click(cx.listener(|bar, _, _, cx| {
                 bar.error = take_screenshot(cx);
@@ -1681,9 +1732,10 @@ impl Render for ViewBar {
             .debug_selector(|| "view-bar".into())
             .flex_none()
             .pb(px(12.))
-            .gap(px(8.))
-            .child(mode)
-            .child(layout)
+            .items_center()
+            .gap(px(16.))
+            .child(dual_switch)
+            .child(mode_switch)
             .children(self.error.clone().map(|error| {
                 div()
                     .min_w_0()

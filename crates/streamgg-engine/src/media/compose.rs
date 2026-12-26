@@ -11,10 +11,11 @@ use std::collections::HashMap;
 use serde_json::Value;
 
 use super::filters::{self, VideoFilter};
+use crate::camera::KEEP_ACTIVE;
 use crate::collection::Document;
 use crate::{
-    CanvasKind, CanvasSize, Fit, Placement, SceneId, SceneItem, Settings, Shape, Sizing, Source,
-    SourceId, SourceKind, TransitionKind, VerticalLayout,
+    CanvasKind, CanvasSize, Crop, Fit, ItemId, Placement, SceneId, SceneItem, Settings, Shape,
+    Sizing, Source, SourceId, SourceKind, SourcePlace, Transform, TransitionKind, VerticalLayout,
 };
 
 /// A source as the render thread needs it.
@@ -32,7 +33,7 @@ pub(crate) struct SourceSpec {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Bounds {
     pub fit: Fit,
-    pub size: (f32, f32),
+    pub size: (f64, f64),
     /// Where the picture sits in the box when it does not fill it; the bits of [`Layout::alignment`].
     pub alignment: u32,
     /// Cut off what overflows the box.
@@ -42,11 +43,11 @@ pub(crate) struct Bounds {
 /// Where an item sits on its canvas, in the terms of the scene collection format.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Layout {
-    pub pos: (f32, f32),
+    pub pos: (f64, f64),
     /// Degrees, clockwise, around `pos`.
-    pub rotation: f32,
+    pub rotation: f64,
     /// Used without bounds; with bounds only its signs matter (a negative axis is mirrored).
-    pub scale: (f32, f32),
+    pub scale: (f64, f64),
     /// Which point of the item (or of its box) is at `pos`: bit 1 left, 2 right, 4 top, 8 bottom;
     /// neither bit of an axis means its centre.
     pub alignment: u32,
@@ -79,8 +80,12 @@ pub(crate) struct Picture {
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct FrameSpec {
     pub fps: u32,
-    /// The sources some layer shows.
+    /// The sources some layer or a preview of its own shows, and those of `keep_active`.
     pub sources: Vec<SourceSpec>,
+    /// The cameras and capture cards whose device stays open whatever is shown (the setting
+    /// [`KEEP_ACTIVE`]). Apart from `sources`, so that turning it on or off does not restart one
+    /// that runs.
+    pub keep_active: Vec<SourceId>,
     /// The scene on air, on the horizontal canvas: what the outputs get.
     pub program: Picture,
     /// Studio mode's preview scene on the horizontal canvas. `None` outside studio mode, where
@@ -88,6 +93,16 @@ pub(crate) struct FrameSpec {
     pub edit: Option<Picture>,
     /// The scene being edited on the vertical canvas, while that canvas is on.
     pub vertical: Option<Picture>,
+    /// The scene on air on the vertical canvas: what a vertical stream gets. `None` outside
+    /// studio mode, where it is `vertical`.
+    pub vertical_program: Option<Picture>,
+    /// What the preview of a canvas shows instead while one of its items is being cropped: the
+    /// scene being edited with all of that item's source ([`crate::Engine::show_uncropped`]).
+    /// Apart from the pictures above, so that no output ever gets it.
+    pub uncropped: Option<(CanvasKind, Picture)>,
+    /// The shape the preview of a source has ([`crate::Engine::show_shape`]), its lengths in
+    /// widths of the source's picture.
+    pub shaped: Option<(SourceId, Shape)>,
     /// The scene `program` shows. When it changes, the programme fades for `fade_ms`.
     pub program_scene: SceneId,
     /// 0 is a cut.
@@ -97,6 +112,11 @@ pub(crate) struct FrameSpec {
     pub filters: HashMap<SourceId, Vec<VideoFilter>>,
     /// While the transition is a stinger with a video: the programme changes scene under it.
     pub stinger: Option<StingerSpec>,
+}
+
+fn keeps_active(source: &Source) -> bool {
+    matches!(source.kind, SourceKind::Camera | SourceKind::CaptureCard)
+        && source.settings.get(KEEP_ACTIVE) == Some(&Value::Bool(true))
 }
 
 /// The id the stinger's video plays under, as a media source no collection has: ids count up
@@ -144,48 +164,39 @@ pub(crate) fn stinger(transition: &crate::Transition, fps: u32) -> Option<Stinge
     })
 }
 
-/// The layout of `placement`. What the model does not interpret (alignment, crop) comes from the
-/// item's fields in the collection file, which both canvases share; its saved scale describes
-/// the horizontal placement only.
-pub(crate) fn layout(item: &SceneItem, placement: &Placement, canvas: CanvasKind) -> Layout {
+/// The layout of `placement`. What the model does not interpret (the alignments) comes from the
+/// item's fields in the collection file, which both canvases share.
+pub(crate) fn layout(item: &SceneItem, placement: &Placement) -> Layout {
     let raw = &item.raw;
-    let integer = |key: &str| raw.get(key).and_then(Value::as_u64).unwrap_or(0) as u32;
-    let saved_scale = || {
-        let axis = |axis: &str| {
-            let value = raw.get("scale").and_then(|pair| pair.get(axis));
-            value.and_then(Value::as_f64).map_or(1.0, |n| n as f32)
-        };
-        match canvas {
-            CanvasKind::Horizontal => (axis("x"), axis("y")),
-            CanvasKind::Vertical => (1.0, 1.0),
-        }
-    };
     let transform = &placement.transform;
     let (bounds, scale) = match transform.sizing {
         Sizing::Box { width, height, fit } => {
-            // The flip decides the sign of a box's x scale, on both canvases, as the collection
-            // file has it: the box stays where it is and the source is mirrored inside it.
-            let (x, y) = saved_scale();
-            let x = if transform.flip_horizontal {
-                -x.abs()
-            } else {
-                x.abs()
-            };
+            // The box stays where it is and the source is mirrored inside it.
+            let sign = |flipped: bool| if flipped { -1.0 } else { 1.0 };
             (
                 Some(Bounds {
                     fit,
-                    size: (width as f32, height as f32),
-                    alignment: integer("bounds_align"),
+                    size: (width, height),
+                    alignment: raw.get("bounds_align").and_then(Value::as_u64).unwrap_or(0) as u32,
                     crop: raw.get("bounds_crop") == Some(&Value::Bool(true)),
                 }),
-                (x, y),
+                (
+                    sign(transform.flip_horizontal),
+                    sign(transform.flip_vertical),
+                ),
             )
         }
-        Sizing::Scale { x, y } => (None, (x as f32, y as f32)),
+        Sizing::Scale { x, y } => (None, (x, y)),
     };
+    let Crop {
+        left,
+        top,
+        right,
+        bottom,
+    } = item.crop;
     Layout {
-        pos: (transform.x as f32, transform.y as f32),
-        rotation: transform.rotation as f32,
+        pos: (transform.x, transform.y),
+        rotation: transform.rotation,
         scale,
         // The format's default is the top-left corner.
         alignment: raw
@@ -193,13 +204,13 @@ pub(crate) fn layout(item: &SceneItem, placement: &Placement, canvas: CanvasKind
             .and_then(Value::as_u64)
             .map_or(5, |align| align as u32),
         bounds,
-        crop: ["crop_left", "crop_top", "crop_right", "crop_bottom"].map(integer),
+        crop: [left, top, right, bottom],
         shape: item.shape,
     }
 }
 
 /// A box at `pos` of `size` that `fit` fills, cropped to it and centred in it.
-fn boxed(pos: (f32, f32), size: (f32, f32), fit: Fit) -> Layout {
+fn boxed(pos: (f64, f64), size: (f64, f64), fit: Fit) -> Layout {
     Layout {
         pos,
         rotation: 0.0,
@@ -216,6 +227,20 @@ fn boxed(pos: (f32, f32), size: (f32, f32), fit: Fit) -> Layout {
     }
 }
 
+/// `source` by itself, whole and in the middle of a picture of `size`: what a preview of one
+/// source shows ([`crate::PreviewKind::Source`]).
+pub(crate) fn alone(source: SourceId, size: CanvasSize) -> Picture {
+    let whole = (f64::from(size.width), f64::from(size.height));
+    Picture {
+        size,
+        layers: vec![Layer {
+            source,
+            layout: boxed((0.0, 0.0), whole, Fit::Contain),
+        }],
+        blurred: false,
+    }
+}
+
 /// The vertical canvas of `size` laid out from the horizontal one (and a camera), for the layouts
 /// that are not the scenes' own: `None` for [`VerticalLayout::Scenes`].
 fn derived_vertical(
@@ -224,7 +249,7 @@ fn derived_vertical(
     size: CanvasSize,
     drawable: &dyn Fn(&Source) -> bool,
 ) -> Option<Picture> {
-    let (width, height) = (size.width as f32, size.height as f32);
+    let (width, height) = (f64::from(size.width), f64::from(size.height));
     let horizontal = |layout| Layer {
         source: HORIZONTAL,
         layout,
@@ -256,12 +281,14 @@ fn derived_vertical(
     }
 }
 
+/// `whole` is an item to draw with all of its source, and that source's size.
 fn picture(
     doc: &Document,
     scene: SceneId,
     canvas: CanvasKind,
     size: CanvasSize,
     drawable: &dyn Fn(&Source) -> bool,
+    whole: Option<(ItemId, (u32, u32))>,
 ) -> Picture {
     let items = doc.scenes.iter().find(|candidate| candidate.id == scene);
     let items = items.map_or(&[][..], |scene| &scene.items);
@@ -277,7 +304,10 @@ fn picture(
         };
         (placement.visible && shown(item.source)).then(|| Layer {
             source: item.source,
-            layout: layout(item, placement, canvas),
+            layout: whole
+                .filter(|(id, _)| *id == item.id)
+                .and_then(|(_, size)| uncropped_layout(item, placement, size))
+                .unwrap_or_else(|| layout(item, placement)),
         })
     });
     Picture {
@@ -303,17 +333,39 @@ pub(crate) fn frame_spec(
         CanvasKind::Horizontal,
         horizontal,
         drawable,
+        None,
     );
-    let edit = studio
-        .preview_scene
-        .map(|scene| picture(doc, scene, CanvasKind::Horizontal, horizontal, drawable));
-    let edited = studio.preview_scene.unwrap_or(studio.program_scene);
-    let vertical = doc.canvases.vertical.map(|size| {
-        derived_vertical(doc, vertical_layout, size, drawable)
-            .unwrap_or_else(|| picture(doc, edited, CanvasKind::Vertical, size, drawable))
+    let edit = studio.preview_scene.map(|scene| {
+        picture(
+            doc,
+            scene,
+            CanvasKind::Horizontal,
+            horizontal,
+            drawable,
+            None,
+        )
     });
+    let edited = studio.preview_scene.unwrap_or(studio.program_scene);
+    let on_vertical = |scene| {
+        let size = doc.canvases.vertical?;
+        let derived = derived_vertical(doc, vertical_layout, size, drawable);
+        Some(
+            derived
+                .unwrap_or_else(|| picture(doc, scene, CanvasKind::Vertical, size, drawable, None)),
+        )
+    };
+    let vertical = on_vertical(edited);
+    let vertical_program = edit
+        .is_some()
+        .then(|| on_vertical(studio.program_scene))
+        .flatten();
 
-    let pictures = [Some(&program), edit.as_ref(), vertical.as_ref()];
+    let pictures = [
+        Some(&program),
+        edit.as_ref(),
+        vertical.as_ref(),
+        vertical_program.as_ref(),
+    ];
     let used = |id: SourceId| {
         let mut layers = pictures
             .iter()
@@ -321,21 +373,14 @@ pub(crate) fn frame_spec(
             .flat_map(|picture| &picture.layers);
         layers.any(|layer| layer.source == id)
     };
+    let kept = doc.sources.iter();
+    let kept = kept.filter(|source| keeps_active(source) && drawable(source));
+    let keep_active: Vec<SourceId> = kept.map(|source| source.id).collect();
     let used: Vec<&Source> = doc
         .sources
         .iter()
-        .filter(|source| used(source.id))
+        .filter(|source| used(source.id) || keep_active.contains(&source.id))
         .collect();
-    let sources = used.iter().map(|source| SourceSpec {
-        id: source.id,
-        kind: source.kind,
-        obs_id: source.obs_id.clone(),
-        settings: source.settings.clone(),
-    });
-    let filters = used.iter().filter_map(|source| {
-        let filters = filters::video_filters(&source.filters);
-        (!filters.is_empty()).then_some((source.id, filters))
-    });
     let transition = &studio.transition;
     let fade_ms = match transition.kind {
         TransitionKind::Cut => 0,
@@ -344,16 +389,68 @@ pub(crate) fn frame_spec(
         // shortcut: a move fades (Open in the tech stack); move the items when that is decided.
         TransitionKind::Move => transition.duration_ms,
     };
-    FrameSpec {
+    let mut spec = FrameSpec {
         fps,
-        sources: sources.collect(),
+        sources: Vec::new(),
+        keep_active,
         program,
         edit,
         vertical,
+        vertical_program,
+        uncropped: None,
+        shaped: None,
         program_scene: studio.program_scene,
         fade_ms,
-        filters: filters.collect(),
+        filters: HashMap::new(),
         stinger: stinger(transition, fps),
+    };
+    for source in used {
+        spec.add(source);
+    }
+    spec
+}
+
+/// The scene being edited on `canvas` with all of the source of `item`, `source` pixels, as
+/// large and in the place its kept part has. `None` when it is no item of that scene, or the
+/// canvas does not show the scene's items.
+pub(crate) fn uncropped(
+    doc: &Document,
+    (scene, item, canvas): (SceneId, ItemId, CanvasKind),
+    source: (u32, u32),
+    vertical_layout: &VerticalLayout,
+    drawable: &dyn Fn(&Source) -> bool,
+) -> Option<Picture> {
+    let studio = &doc.studio;
+    let size = match canvas {
+        CanvasKind::Horizontal => doc.canvases.horizontal,
+        CanvasKind::Vertical => doc
+            .canvases
+            .vertical
+            .filter(|_| *vertical_layout == VerticalLayout::Scenes)?,
+    };
+    (scene == studio.preview_scene.unwrap_or(studio.program_scene))
+        .then(|| picture(doc, scene, canvas, size, drawable, Some((item, source))))
+}
+
+impl FrameSpec {
+    /// Has `source` drawn when a picture shows it, one of these or a preview's own
+    /// ([`alone`]).
+    pub(crate) fn add(&mut self, source: &Source) {
+        if self.sources.iter().any(|known| known.id == source.id) {
+            return;
+        }
+        let mut settings = source.settings.clone();
+        settings.remove(KEEP_ACTIVE);
+        self.sources.push(SourceSpec {
+            id: source.id,
+            kind: source.kind,
+            obs_id: source.obs_id.clone(),
+            settings,
+        });
+        let filters = filters::video_filters(&source.filters);
+        if !filters.is_empty() {
+            self.filters.insert(source.id, filters);
+        }
     }
 }
 
@@ -427,8 +524,8 @@ pub(crate) struct Placed {
 }
 
 /// The offset of the point `alignment` names in something `width` × `height`.
-fn anchor(alignment: u32, width: f32, height: f32) -> (f32, f32) {
-    let along = |near: u32, far: u32, length: f32| {
+fn anchor(alignment: u32, width: f64, height: f64) -> (f64, f64) {
+    let along = |near: u32, far: u32, length: f64| {
         if alignment & near != 0 {
             0.0
         } else if alignment & far != 0 {
@@ -441,7 +538,7 @@ fn anchor(alignment: u32, width: f32, height: f32) -> (f32, f32) {
 }
 
 /// Cuts the span `start..start + length` down to `0..limit` and the texture span `uv` with it.
-fn clip(start: &mut f32, length: &mut f32, limit: f32, uv: (&mut f32, &mut f32)) {
+fn clip(start: &mut f64, length: &mut f64, limit: f64, uv: (&mut f64, &mut f64)) {
     let per_pixel = (*uv.1 - *uv.0) / *length;
     if *start < 0.0 {
         *uv.0 -= *start * per_pixel;
@@ -455,16 +552,153 @@ fn clip(start: &mut f32, length: &mut f32, limit: f32, uv: (&mut f32, &mut f32))
     }
 }
 
+/// The width and height of a source of `source` pixels that `crop` leaves. `None` when it leaves
+/// less than a pixel.
+fn cropped(source: (u32, u32), crop: [u32; 4]) -> Option<(f64, f64)> {
+    let [left, top, right, bottom] = crop.map(f64::from);
+    let (width, height) = (
+        f64::from(source.0) - left - right,
+        f64::from(source.1) - top - bottom,
+    );
+    (width >= 1.0 && height >= 1.0).then_some((width, height))
+}
+
+/// The rectangle a picture of `width` × `height` source pixels gets with `layout`, before the
+/// rotation and before its box cuts it: its left, top, width and height in canvas pixels, from
+/// `layout.pos`.
+fn rectangle(layout: &Layout, (width, height): (f64, f64)) -> [f64; 4] {
+    let Some(bounds) = layout.bounds else {
+        let (w, h) = (width * layout.scale.0.abs(), height * layout.scale.1.abs());
+        let origin = anchor(layout.alignment, w, h);
+        return [-origin.0, -origin.1, w, h];
+    };
+    let (box_width, box_height) = bounds.size;
+    let (fill_x, fill_y) = (box_width / width, box_height / height);
+    let (scale_x, scale_y) = match bounds.fit {
+        Fit::Stretch => (fill_x, fill_y),
+        Fit::Contain => (fill_x.min(fill_y), fill_x.min(fill_y)),
+        Fit::Cover => (fill_x.max(fill_y), fill_x.max(fill_y)),
+        Fit::Width => (fill_x, fill_x),
+        Fit::Height => (fill_y, fill_y),
+        Fit::MaxOnly => {
+            let scale = fill_x.min(fill_y).min(1.0);
+            (scale, scale)
+        }
+    };
+    let (w, h) = (width * scale_x, height * scale_y);
+    let (x, y) = anchor(bounds.alignment, box_width - w, box_height - h);
+    let origin = anchor(layout.alignment, box_width, box_height);
+    [x - origin.0, y - origin.1, w, h]
+}
+
+/// Moves and sizes `item`, whose crop is about to become `crop`, on both canvases, so that what
+/// shows of its `source` pixels before and after stays where it is and as large as it is; see
+/// [`crate::Engine::set_item_crop`].
+pub(crate) fn keep_place(item: &mut SceneItem, crop: Crop, source: (u32, u32)) {
+    let horizontal = kept(item, &item.horizontal, crop, source);
+    let vertical = item
+        .vertical
+        .map(|placement| kept(item, &placement, crop, source));
+    item.horizontal.transform = horizontal;
+    if let (Some(placement), Some(transform)) = (&mut item.vertical, vertical) {
+        placement.transform = transform;
+    }
+}
+
+fn kept(item: &SceneItem, placement: &Placement, crop: Crop, source: (u32, u32)) -> Transform {
+    let mut transform = placement.transform;
+    let layout = layout(item, placement);
+    let crop = [crop.left, crop.top, crop.right, crop.bottom];
+    // A picture that did not show, or will not, has no place to keep.
+    let (Some(before), Some(after)) = (cropped(source, layout.crop), cropped(source, crop)) else {
+        return transform;
+    };
+    let [x, y, w, h] = rectangle(&layout, before);
+    let overflows = |bounds: Bounds| {
+        // A hair of rounding is no overflow.
+        bounds.crop && (w > bounds.size.0 + 1e-6 || h > bounds.size.1 + 1e-6)
+    };
+    if layout.bounds.is_some_and(overflows) {
+        return transform;
+    }
+    let scale = (w / before.0, h / before.1);
+    // What is cut more on the side that is at the left, and at the top, on the canvas.
+    let cut = |near: usize, far: usize, mirrored: bool| {
+        let side = if mirrored { far } else { near };
+        f64::from(crop[side]) - f64::from(layout.crop[side])
+    };
+    let x = x + cut(0, 2, layout.scale.0 < 0.0) * scale.0;
+    let y = y + cut(1, 3, layout.scale.1 < 0.0) * scale.1;
+    let (w, h) = (after.0 * scale.0, after.1 * scale.1);
+    if let Sizing::Box { width, height, .. } = &mut transform.sizing {
+        (*width, *height) = (w, h);
+    }
+    let origin = anchor(layout.alignment, w, h);
+    (transform.x, transform.y) = turned(&layout, x + origin.0, y + origin.1);
+    transform
+}
+
+/// The layout that draws all of `item`'s `source` pixels where its kept part has them now, square
+/// cornered. `None` when nothing is kept.
+fn uncropped_layout(item: &SceneItem, placement: &Placement, source: (u32, u32)) -> Option<Layout> {
+    let layout = layout(item, placement);
+    let kept = cropped(source, layout.crop)?;
+    let [x, y, w, h] = rectangle(&layout, kept);
+    let scale = (w / kept.0, h / kept.1);
+    let [left, top, right, bottom] = layout.crop.map(f64::from);
+    let near_x = if layout.scale.0 < 0.0 { right } else { left };
+    let near_y = if layout.scale.1 < 0.0 { bottom } else { top };
+    let pos = turned(&layout, x - near_x * scale.0, y - near_y * scale.1);
+    let size = (f64::from(source.0) * scale.0, f64::from(source.1) * scale.1);
+    Some(Layout {
+        rotation: layout.rotation,
+        scale: (layout.scale.0.signum(), layout.scale.1.signum()),
+        ..boxed(pos, size, Fit::Stretch)
+    })
+}
+
+/// Where `item`'s `source` pixels lie on the canvas of `placement`; see
+/// [`crate::Engine::source_place`].
+pub(crate) fn source_place(
+    item: &SceneItem,
+    placement: &Placement,
+    source: (u32, u32),
+) -> Option<SourcePlace> {
+    let layout = uncropped_layout(item, placement, source)?;
+    let (width, height) = layout.bounds?.size;
+    let far = |length: f64, sign: f64| if sign < 0.0 { length } else { 0.0 };
+    let origin = turned(
+        &layout,
+        far(width, layout.scale.0),
+        far(height, layout.scale.1),
+    );
+    let (sin, cos) = layout.rotation.to_radians().sin_cos();
+    let across = layout.scale.0 * width / f64::from(source.0);
+    let down = layout.scale.1 * height / f64::from(source.1);
+    Some(SourcePlace {
+        origin,
+        across: (across * cos, across * sin),
+        down: (-down * sin, down * cos),
+    })
+}
+
+/// The canvas pixel `(dx, dy)` away from `layout.pos` before the rotation.
+fn turned(layout: &Layout, dx: f64, dy: f64) -> (f64, f64) {
+    let (sin, cos) = layout.rotation.to_radians().sin_cos();
+    // y points down, so this turns clockwise on screen.
+    (
+        layout.pos.0 + dx * cos - dy * sin,
+        layout.pos.1 + dx * sin + dy * cos,
+    )
+}
+
 /// Where a source of `source` pixels lands with `layout`. `None` when nothing of it shows.
 // shortcut: a mirrored item is mirrored in place, where the format mirrors it around `pos`; and
 // the scale filter and blend mode of an imported item are not applied (bilinear, alpha blend).
 pub(crate) fn place(layout: &Layout, source: (u32, u32)) -> Option<Placed> {
-    let [left, top, right, bottom] = layout.crop.map(|pixels| pixels as f32);
-    let (source_width, source_height) = (source.0 as f32, source.1 as f32);
-    let (width, height) = (source_width - left - right, source_height - top - bottom);
-    if width < 1.0 || height < 1.0 {
-        return None;
-    }
+    let visible = cropped(source, layout.crop)?;
+    let [left, top, right, bottom] = layout.crop.map(f64::from);
+    let (source_width, source_height) = (f64::from(source.0), f64::from(source.1));
     let mut uv = [
         left / source_width,
         top / source_height,
@@ -472,39 +706,15 @@ pub(crate) fn place(layout: &Layout, source: (u32, u32)) -> Option<Placed> {
         (source_height - bottom) / source_height,
     ];
 
-    // The picture's rectangle relative to `pos`, before rotation.
-    let (mut x, mut y, mut w, mut h);
-    match layout.bounds {
-        Some(bounds) => {
-            let (box_width, box_height) = bounds.size;
-            let (fill_x, fill_y) = (box_width / width, box_height / height);
-            let (scale_x, scale_y) = match bounds.fit {
-                Fit::Stretch => (fill_x, fill_y),
-                Fit::Contain => (fill_x.min(fill_y), fill_x.min(fill_y)),
-                Fit::Cover => (fill_x.max(fill_y), fill_x.max(fill_y)),
-                Fit::Width => (fill_x, fill_x),
-                Fit::Height => (fill_y, fill_y),
-                Fit::MaxOnly => {
-                    let scale = fill_x.min(fill_y).min(1.0);
-                    (scale, scale)
-                }
-            };
-            (w, h) = (width * scale_x, height * scale_y);
-            (x, y) = anchor(bounds.alignment, box_width - w, box_height - h);
-            if bounds.crop {
-                let (u, v) = uv.split_at_mut(2);
-                let ((u0, v0), (u1, v1)) = (u.split_at_mut(1), v.split_at_mut(1));
-                clip(&mut x, &mut w, box_width, (&mut u0[0], &mut u1[0]));
-                clip(&mut y, &mut h, box_height, (&mut v0[0], &mut v1[0]));
-            }
-            let origin = anchor(layout.alignment, box_width, box_height);
-            (x, y) = (x - origin.0, y - origin.1);
-        }
-        None => {
-            (w, h) = (width * layout.scale.0.abs(), height * layout.scale.1.abs());
-            let origin = anchor(layout.alignment, w, h);
-            (x, y) = (-origin.0, -origin.1);
-        }
+    let [mut x, mut y, mut w, mut h] = rectangle(layout, visible);
+    if let Some(bounds) = layout.bounds.filter(|bounds| bounds.crop) {
+        let (box_width, box_height) = bounds.size;
+        let origin = anchor(layout.alignment, box_width, box_height);
+        (x, y) = (x + origin.0, y + origin.1);
+        let [u0, v0, u1, v1] = &mut uv;
+        clip(&mut x, &mut w, box_width, (u0, u1));
+        clip(&mut y, &mut h, box_height, (v0, v1));
+        (x, y) = (x - origin.0, y - origin.1);
     }
     if !(w > 0.0 && h > 0.0) {
         return None;
@@ -516,22 +726,13 @@ pub(crate) fn place(layout: &Layout, source: (u32, u32)) -> Option<Placed> {
         uv.swap(1, 3);
     }
 
-    let (sin, cos) = layout.rotation.to_radians().sin_cos();
-    // y points down, so this turns clockwise on screen.
-    let turned = |dx: f32, dy: f32| {
-        [
-            layout.pos.0 + dx * cos - dy * sin,
-            layout.pos.1 + dx * sin + dy * cos,
-        ]
-    };
+    let corners = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)];
     Some(Placed {
-        corners: [
-            turned(x, y),
-            turned(x + w, y),
-            turned(x + w, y + h),
-            turned(x, y + h),
-        ],
-        uv,
+        corners: corners.map(|(dx, dy)| {
+            let (x, y) = turned(layout, dx, dy);
+            [x as f32, y as f32]
+        }),
+        uv: uv.map(|part| part as f32),
     })
 }
 
@@ -540,7 +741,7 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    fn boxed(fit: Fit, size: (f32, f32)) -> Layout {
+    fn boxed(fit: Fit, size: (f64, f64)) -> Layout {
         Layout {
             pos: (100.0, 50.0),
             rotation: 0.0,
@@ -636,12 +837,41 @@ mod tests {
                 fit: Fit::Contain,
             },
             flip_horizontal: false,
+            flip_vertical: false,
         };
+        // A scale saved flipped: the model's flags, not these signs, say whether it is.
+        let raw = json!({ "scale": { "x": -1.0, "y": -1.0 } });
+        let mut item = item(transform, raw);
+        let corners = [
+            [100.0, 137.5],
+            [500.0, 137.5],
+            [500.0, 362.5],
+            [100.0, 362.5],
+        ];
+        // The same rectangle, read from right to left, from bottom to top, or both.
+        for (horizontal, vertical, uv) in [
+            (false, false, WHOLE),
+            (true, false, [1.0, 0.0, 0.0, 1.0]),
+            (false, true, [0.0, 1.0, 1.0, 0.0]),
+            (true, true, [1.0, 1.0, 0.0, 0.0]),
+        ] {
+            let transform = &mut item.horizontal.transform;
+            (transform.flip_horizontal, transform.flip_vertical) = (horizontal, vertical);
+            item.vertical = Some(item.horizontal);
+            for placement in [item.horizontal, item.vertical.unwrap()] {
+                let placed = place(&layout(&item, &placement), (1920, 1080)).unwrap();
+                close(placed, corners, uv);
+            }
+        }
+    }
+
+    /// An item placed with `transform` on both canvases; `raw` is its entry in the file.
+    fn item(transform: Transform, raw: Value) -> SceneItem {
         let placement = Placement {
             visible: true,
             transform,
         };
-        let mut item = SceneItem {
+        SceneItem {
             id: crate::ItemId(1),
             source: SourceId(1),
             locked: false,
@@ -649,31 +879,169 @@ mod tests {
             vertical: Some(placement),
             folder: None,
             shape: Shape::default(),
-            // A scale saved flipped: the model's flag, not this sign, says whether it is.
-            raw: serde_json::json!({ "scale": { "x": -1.0, "y": 1.0 } })
-                .as_object()
-                .cloned()
-                .unwrap(),
+            crop: Crop::default(),
+            raw: raw.as_object().cloned().unwrap(),
+        }
+    }
+
+    /// Where the source pixel `(x, y)` of a picture of `source` pixels lands on the canvas.
+    fn lands(item: &SceneItem, source: (u32, u32), (x, y): (f32, f32)) -> [f32; 2] {
+        let placed = place(&layout(item, &item.horizontal), source).expect("something shows");
+        let [u0, v0, u1, v1] = placed.uv;
+        let across = (x / source.0 as f32 - u0) / (u1 - u0);
+        let down = (y / source.1 as f32 - v0) / (v1 - v0);
+        let [origin, right, _, bottom] = placed.corners;
+        std::array::from_fn(|axis| {
+            origin[axis]
+                + across * (right[axis] - origin[axis])
+                + down * (bottom[axis] - origin[axis])
+        })
+    }
+
+    #[test]
+    fn what_a_crop_leaves_stays_where_it_is_and_as_large_as_it_is() {
+        let source = (1920, 1080);
+        let plain = Transform {
+            x: 300.0,
+            y: 200.0,
+            rotation: 0.0,
+            sizing: Sizing::Scale { x: 0.5, y: 0.25 },
+            flip_horizontal: false,
+            flip_vertical: false,
         };
-        let corners = [
-            [100.0, 137.5],
-            [500.0, 137.5],
-            [500.0, 362.5],
-            [100.0, 362.5],
+        let boxed = |fit| Sizing::Box {
+            width: 800.0,
+            height: 700.0,
+            fit,
+        };
+        let fits = [
+            Fit::Stretch,
+            Fit::Contain,
+            Fit::Cover,
+            Fit::Width,
+            Fit::Height,
+            Fit::MaxOnly,
         ];
-        for canvas in [CanvasKind::Horizontal, CanvasKind::Vertical] {
-            let plain = layout(&item, &placement, canvas);
-            assert_eq!(plain.scale, (1.0, 1.0));
-            close(place(&plain, (1920, 1080)).unwrap(), corners, WHOLE);
+        let mirrored = Sizing::Scale { x: -0.5, y: -0.25 };
+        let sizings = fits.map(boxed).into_iter().chain([plain.sizing, mirrored]);
+        // Top left, and bottom right with the picture at the right of its box.
+        let aligned = [json!({}), json!({ "align": 10, "bounds_align": 2 })];
+        let crops = [
+            Crop {
+                left: 200,
+                top: 100,
+                right: 0,
+                bottom: 40,
+            },
+            // From there: less on one side, more on another.
+            Crop {
+                left: 50,
+                top: 100,
+                right: 300,
+                bottom: 0,
+            },
+            Crop::default(),
+        ];
+        for sizing in sizings {
+            let scaled = matches!(sizing, Sizing::Scale { .. });
+            for (rotation, flip) in [(0.0, false), (0.0, true), (30.0, false), (200.0, true)] {
+                for raw in &aligned {
+                    let transform = Transform {
+                        rotation,
+                        sizing,
+                        flip_horizontal: flip && !scaled,
+                        flip_vertical: flip && !scaled,
+                        ..plain
+                    };
+                    let mut item = item(transform, raw.clone());
+                    let points = [(400.0, 300.0), (1500.0, 900.0)];
+                    let before = points.map(|point| lands(&item, source, point));
+                    for crop in crops {
+                        keep_place(&mut item, crop, source);
+                        item.crop = crop;
+                        // The place of the source says the same of every pixel, cut or not.
+                        let place = source_place(&item, &item.horizontal, source).unwrap();
+                        for ((x, y), landed) in points.into_iter().zip(before) {
+                            let point = (f64::from(x), f64::from(y));
+                            let at = place.on_canvas(point);
+                            let back = place.in_source(at);
+                            assert!((back.0 - point.0).hypot(back.1 - point.1) < 0.01);
+                            let [x, y] = landed.map(f64::from);
+                            let off = (at.0 - x).hypot(at.1 - y);
+                            assert!(off < 0.01, "{transform:?} {raw} {crop:?}: off by {off}");
+                        }
+                        assert_eq!(Some(item.horizontal), item.vertical);
+                        let after = points.map(|point| lands(&item, source, point));
+                        let moved = before.iter().flatten().zip(after.iter().flatten());
+                        let most = moved.map(|(a, b)| (a - b).abs()).fold(0.0, f32::max);
+                        assert!(most < 0.01, "{transform:?} {raw} {crop:?}: moved by {most}");
+                    }
+                }
+            }
         }
-        item.horizontal.transform.flip_horizontal = true;
-        for canvas in [CanvasKind::Horizontal, CanvasKind::Vertical] {
-            let flipped = layout(&item, &item.horizontal, canvas);
-            assert_eq!(flipped.scale, (-1.0, 1.0));
-            // The same rectangle, read from right to left.
-            let placed = place(&flipped, (1920, 1080)).unwrap();
-            close(placed, corners, [1.0, 0.0, 0.0, 1.0]);
-        }
+    }
+
+    #[test]
+    fn a_crop_takes_the_bars_off_a_box_and_leaves_one_that_cuts_its_picture() {
+        let source = (1920, 1080);
+        let sizing = |fit| Sizing::Box {
+            width: 960.0,
+            height: 960.0,
+            fit,
+        };
+        let transform = |fit| Transform {
+            x: 0.0,
+            y: 0.0,
+            rotation: 0.0,
+            sizing: sizing(fit),
+            flip_horizontal: false,
+            flip_vertical: false,
+        };
+        let crop = Crop {
+            left: 480,
+            ..Crop::default()
+        };
+        // Half size in its box, 210 above and below: a quarter off the left leaves 720 × 540.
+        let mut contained = item(transform(Fit::Contain), json!({}));
+        keep_place(&mut contained, crop, source);
+        let placed = contained.horizontal.transform;
+        assert_eq!((placed.x, placed.y), (240.0, 210.0));
+        let left = Sizing::Box {
+            width: 720.0,
+            height: 540.0,
+            fit: Fit::Contain,
+        };
+        assert_eq!(placed.sizing, left);
+
+        // A box that hides what overflows it: its place says what may show.
+        let mut covered = item(transform(Fit::Cover), json!({ "bounds_crop": true }));
+        keep_place(&mut covered, crop, source);
+        assert_eq!(covered.horizontal.transform, transform(Fit::Cover));
+        // A crop of all of it has no place to keep.
+        let all = Crop {
+            left: 1920,
+            ..Crop::default()
+        };
+        keep_place(&mut contained, all, source);
+        assert_eq!(contained.horizontal.transform, placed);
+    }
+
+    #[test]
+    fn a_source_alone_is_fitted_into_any_shape_of_view() {
+        let view = CanvasSize {
+            width: 300,
+            height: 300,
+        };
+        let picture = alone(SourceId(7), view);
+        assert_eq!((picture.size, picture.layers.len()), (view, 1));
+        assert_eq!(picture.layers[0].source, SourceId(7));
+        let placed = place(&picture.layers[0].layout, (640, 320)).unwrap();
+        let (top, bottom) = (75.0, 225.0);
+        close(
+            placed,
+            [[0.0, top], [300.0, top], [300.0, bottom], [0.0, bottom]],
+            WHOLE,
+        );
     }
 
     #[test]
@@ -803,6 +1171,7 @@ mod tests {
         let spec = |scene: u32, fade_ms: u32| FrameSpec {
             fps: 60,
             sources: Vec::new(),
+            keep_active: Vec::new(),
             program: Picture {
                 size: CanvasSize {
                     width: 16,
@@ -813,6 +1182,9 @@ mod tests {
             },
             edit: None,
             vertical: None,
+            vertical_program: None,
+            uncropped: None,
+            shaped: None,
             program_scene: SceneId(scene),
             fade_ms,
             filters: HashMap::new(),

@@ -8,10 +8,10 @@
     "error": "Não foi possível ler o motor. Reinicie o StreamGG.",
     "noBackend": "Sem prévia: o motor de mídia não está rodando (esta versão pode não incluí-lo, ou ele não conseguiu iniciar), então nada é capturado. Reinicie o StreamGG para tentar de novo. Você ainda pode organizar cenas e fontes.",
     "selection": "{name}, seleção no canvas",
-    "selectionHelp": "As setas movem 1 px, Shift+seta move 10 px. Ctrl+Z desfaz e Ctrl+Shift+Z refaz (Cmd no Mac). Arraste uma alça para redimensionar (Shift libera a proporção nos cantos) ou defina o tamanho em Editar propriedades.",
+    "selectionHelp": "As setas movem 1 px, Shift+seta move 10 px. Ctrl+Z desfaz e Ctrl+Shift+Z refaz (Cmd no Mac). Arraste uma alça para redimensionar (Shift libera a proporção nos cantos) ou arraste com Alt (Option no Mac) para cortar.",
     "selectionLocked": "Bloqueada. Desbloqueie na lista Fontes para mover.",
     "lockedTag": "Bloqueada",
-    "rotatedTag": "Girada: redimensione em Editar propriedades"
+    "rotatedTag": "Inclinada: redefina a rotação para redimensionar"
   },
   "bar": {
     "noSelection": "Selecione uma fonte para ver e mudar a posição dela.",
@@ -61,9 +61,7 @@
     "addAction": "Adicionar fonte",
     "renameLabel": "Novo nome para {name}",
     "menuHint": "Clique direito ou Shift+F10 abre mais ações. F2 renomeia, Del remove.",
-    "addMenu": "Adicionar a {scene}",
-    "addSource": "Fonte…",
-    "addFolder": "Pasta",
+    "addFolder": "Adicionar pasta",
     "newFolder": "Pasta",
     "folderToggle": "{name}, pasta com {count, plural, =1 {# fonte} other {# fontes}}",
     "folderEmpty": "Pasta vazia",
@@ -90,9 +88,6 @@
       "tips": "Gorjetas",
       "chat": "Chat"
     },
-    "ready": "Tudo pronto para a live",
-    "almostReady": "Quase pronto",
-    "summary": "{passed} de {total} verificações OK.",
     "canGoLive": "Você já pode iniciar a live.",
     "cannotGoLive": "Corrija o destino da live antes de começar.",
     "alertInScenes": "O Tip Alert está nas suas cenas",
@@ -111,7 +106,6 @@
     "chatBody": "O chat do YouTube e da Twitch aparece aqui enquanto você está ao vivo.",
     "signIn": "Entrar",
     "signInTipgg": "Entrar com o TipGG",
-    "needsAttention": "Precisa de atenção:",
     "fix": "Corrigir",
     "noDestination": "Nenhum destino para a live.",
     "noKey": "Nenhum destino tem chave de transmissão ainda.",
@@ -122,7 +116,25 @@
     "detach": "Abrir {panel} em uma janela",
     "dock": "Devolver {panel} ao Estúdio",
     "fold": "Ocultar painel lateral",
-    "unfold": "Mostrar painel lateral"
+    "unfold": "Mostrar painel lateral",
+    "setup": {
+      "progress": "Preparação {done}/{total}",
+      "title": "Conclua a preparação para entrar ao vivo",
+      "microphone": "Microfone",
+      "screen": "Tela ou jogo",
+      "destination": "Destino da transmissão",
+      "test": "Testar",
+      "testing": "Testando. Leva cerca de 10 segundos…",
+      "untested": "Ainda não testada. O teste envia dados ao teste de velocidade público da Cloudflare.",
+      "good": "Boa · {mbps, number} Mbps",
+      "slow": "Lenta demais para o seu bitrate · {mbps, number} Mbps",
+      "unreachable": "Não foi possível acessar o teste de velocidade.",
+      "noMicrophone": "Nenhum microfone ainda.",
+      "noCamera": "Nenhuma câmera nas suas cenas ainda.",
+      "noScreen": "Nenhuma tela, janela ou jogo nas suas cenas ainda.",
+      "muted": "{name} está sem som no mixer.",
+      "notRunning": "{name} não funciona neste computador."
+    }
   },
   "screenshot": {
     "take": "Captura de tela",
@@ -212,8 +224,6 @@
     "loading": "Carregando os canvas",
     "offTitle": "Canvas vertical desativado",
     "offBody": "Ative para dar a cada cena um layout 9:16, transmitido e gravado junto com o canvas principal. Ele só é carregado enquanto está ativado.",
-    "turnOn": "Ativar canvas vertical",
-    "turnOff": "Desativar canvas vertical",
     "view": "Visão do canvas",
     "views": {
       "horizontal": "Horizontal",
@@ -228,8 +238,6 @@
   "menu": {
     "label": "Ações para {name}",
     "editProperties": "Editar propriedades",
-    "centerOnCanvas": "Centralizar no canvas",
-    "fitToCanvas": "Ajustar ao canvas",
     "editFilters": "Editar filtros",
     "editVertical": "Editar layout vertical",
     "rename": "Renomear",
@@ -245,7 +253,45 @@
     "showInMixer": "Mostrar no mixer",
     "moveToFolder": "Mover para a pasta “{name}”",
     "removeFromFolder": "Tirar da pasta",
-    "refreshPage": "Recarregar página"
+    "refreshPage": "Recarregar página",
+    "fullScreen": "Tela cheia",
+    "fit": "Ajustar (imagem inteira)",
+    "fill": "Preencher (corta o excesso)",
+    "stretch": "Esticar",
+    "center": "Centralizar",
+    "both": "Nos dois sentidos",
+    "horizontally": "Horizontalmente",
+    "vertically": "Verticalmente",
+    "crop": "Cortar",
+    "cropKeys": "{key} + arrastar",
+    "resetCrop": "Redefinir corte",
+    "rotate": "Girar",
+    "right90": "90° à direita",
+    "left90": "90° à esquerda",
+    "turn180": "180°",
+    "resetRotation": "Redefinir rotação",
+    "flip": "Inverter",
+    "horizontal": "Horizontal",
+    "vertical": "Vertical",
+    "layer": "Camada",
+    "toFront": "Trazer para a frente",
+    "forward": "Avançar",
+    "backward": "Recuar",
+    "toBack": "Enviar para o fundo",
+    "shape": "Forma",
+    "rectangle": "Original",
+    "rounded": "Retângulo arredondado",
+    "circle": "Círculo",
+    "filters": "Filtros avançados"
+  },
+  "crop": {
+    "unknown": "Cortar: aguardando a imagem",
+    "help": "Arraste uma borda ou use as setas. Enter aplica o corte e Esc cancela.",
+    "handle": "Alça de corte: {side}",
+    "left": "esquerda",
+    "right": "direita",
+    "top": "em cima",
+    "bottom": "embaixo"
   },
   "properties": {
     "title": "Propriedades de {name}",
@@ -254,10 +300,8 @@
     "close": "Fechar",
     "name": "Nome",
     "remove": "Remover fonte",
-    "autosave": "As alterações valem ao apertar Enter ou sair de um campo",
     "none": "A fonte selecionada não existe mais.",
     "device": {
-      "title": "Dispositivo",
       "camera": "Câmera",
       "loading": "Procurando dispositivos…",
       "none": "Nenhum dispositivo encontrado.",
@@ -266,7 +310,6 @@
       "captureAudio": "Capturar o áudio do aplicativo"
     },
     "file": {
-      "title": "Arquivo",
       "none": "Nenhum arquivo escolhido.",
       "choose": "Escolher arquivo…",
       "change": "Trocar arquivo…",
@@ -279,7 +322,6 @@
       }
     },
     "text": {
-      "title": "Texto",
       "label": "Texto exibido",
       "placeholder": "Digite o texto a mostrar",
       "font": "Tipo de letra",
@@ -296,7 +338,6 @@
       "shadow": "Sombra"
     },
     "color": {
-      "title": "Cor",
       "label": "Cor de preenchimento"
     },
     "tipgg": {
@@ -304,24 +345,50 @@
       "note": "O visual, os sons e as regras são definidos no TipGG, então são iguais em todas as cenas.",
       "open": "Abrir ajustes do TipGG"
     },
-    "flip": {
-      "label": "Inverter na horizontal",
-      "scaleNote": "Inverter requer largura e altura, que só o motor de mídia sabe para esta fonte."
-    },
     "shape": {
       "title": "Forma",
       "radius": "Raio dos cantos",
       "border": "Largura da borda",
-      "circle": "Círculo",
       "borderColor": "Cor da borda",
-      "note": "Vale para este item nos dois canvas."
+      "note": "Vale para este item nos dois canvas.",
+      "corners": "Ajustar cada canto separadamente",
+      "topLeft": "Superior esquerdo",
+      "topRight": "Superior direito",
+      "bottomRight": "Inferior direito",
+      "bottomLeft": "Inferior esquerdo",
+      "feather": "Suavização da borda"
     },
     "look": {
       "title": "Visual",
       "opacity": "Opacidade",
       "delay": "Atraso de vídeo",
       "note": "Opacidade e atraso de vídeo são filtros, então valem para esta fonte em todas as cenas."
-    }
+    },
+    "general": "Configurações gerais",
+    "reset": "Redefinir",
+    "more": "Mais configurações",
+    "performance": "Desempenho",
+    "cursor": "Capturar cursor",
+    "keepActive": {
+      "label": "Manter sempre ativa",
+      "help": "Mantém esta fonte aberta em segundo plano entre as cenas para que apareça na hora. Usa mais recursos e mantém o dispositivo ocupado."
+    },
+    "adjust": {
+      "title": "Ajustes da câmera",
+      "rotate": "Girar",
+      "flip": "Inverter"
+    },
+    "camera": {
+      "resolution": "Resolução",
+      "fps": "FPS",
+      "format": "Formato de vídeo",
+      "automatic": "Automático",
+      "loading": "Perguntando ao dispositivo o que ele oferece…",
+      "unknown": "O dispositivo não informa quais modos tem. Ele pode estar desconectado ou em uso por outro app.",
+      "recommended": "{value} (recomendado)"
+    },
+    "noPicture": "Sem prévia: esta fonte não pode funcionar aqui agora.",
+    "pictureNote": "Esta é a fonte em si, com sua forma. Rotação e inversão aparecem no canvas."
   },
   "chat": {
     "placeholder": "Escreva no chat do YouTube",
@@ -359,9 +426,9 @@
     }
   },
   "view": {
-    "vertical": "Layout vertical",
+    "dualOutput": "Saída dupla",
     "studioMode": "Modo estúdio",
-    "verticalWhileLive": "O layout vertical abre depois que a live terminar."
+    "dualOutputWhileLive": "Não é possível mudar a saída dupla durante a transmissão."
   },
   "docks": {
     "resize": "Altura do painel. Arraste ou use as setas para cima e para baixo."
@@ -376,6 +443,7 @@
     "rename": "Renomear a cena ou fonte em foco",
     "reorder": "Mover a cena ou fonte em foco para cima ou para baixo",
     "menu": "Abrir o menu da linha em foco",
+    "crop": "Cortar a fonte selecionada por uma alça",
     "cancelDrag": "Cancelar o movimento de uma fonte no canvas",
     "keys": {
       "arrows": "Setas",

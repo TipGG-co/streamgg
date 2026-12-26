@@ -343,7 +343,14 @@ impl Render for Video {
                                         engine(
                                             |engine| {
                                                 engine.set_vertical_canvas(enabled);
-                                                Ok(())
+                                                // It stays on while a stream takes it.
+                                                let on =
+                                                    engine.snapshot().canvases.vertical.is_some();
+                                                if on == enabled {
+                                                    Ok(())
+                                                } else {
+                                                    Err(streamgg_engine::Error::OutputActive)
+                                                }
                                             },
                                             cx,
                                         )

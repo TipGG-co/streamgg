@@ -178,6 +178,7 @@ impl Test {
             fps: 30,
             recording_dir: dir.join("recordings"),
             browser_data_dir: dir.join("browser"),
+            channels: Default::default(),
         };
         if let Err(error) = engine.start_media(config) {
             println!("native_plugin: skipped, the native engine did not start: {error}");

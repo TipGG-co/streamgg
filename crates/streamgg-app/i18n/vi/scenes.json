@@ -140,9 +140,8 @@
     "scene": "Cảnh đích",
     "noScene": "Không có cảnh (luôn bật)",
     "groups": {
-      "capture": "Quay",
+      "general": "Chung",
       "audio": "Âm thanh",
-      "content": "Media",
       "existing": "Nguồn bạn đã có"
     },
     "kinds": {
@@ -162,19 +161,20 @@
       "color": "Màu"
     },
     "kindHelp": {
-      "display": "Quay toàn bộ một màn hình.",
-      "window": "Quay cửa sổ của một ứng dụng.",
-      "game": "Quay game đang chạy.",
-      "camera": "Webcam hoặc camera khác.",
-      "captureCard": "Capture card HDMI hoặc màn hình điện thoại.",
-      "audioInput": "Micro hoặc ngõ line in.",
-      "audioOutput": "Những gì máy tính của bạn phát ra.",
-      "appAudio": "Âm thanh của một ứng dụng.",
-      "media": "Một file video hoặc âm thanh.",
-      "image": "Một file ảnh.",
-      "text": "Chữ hiện trên canvas.",
-      "browser": "Một trang web.",
-      "color": "Một màu đồng nhất."
+      "display": "Hiện toàn bộ một màn hình. Dùng khi bạn chuyển qua lại giữa các ứng dụng và muốn người xem theo dõi.",
+      "window": "Chỉ hiện cửa sổ của một ứng dụng. Dùng cho trình duyệt, trình chiếu hoặc công cụ bạn đang làm việc.",
+      "game": "Quay game đang chạy. Dùng khi chơi game, phần còn lại của màn hình nền vẫn riêng tư.",
+      "camera": "Hiện webcam hoặc camera khác. Dùng để đưa khuôn mặt bạn lên stream.",
+      "captureCard": "Hiện tín hiệu từ capture card HDMI hoặc màn hình điện thoại. Dùng cho máy chơi game, PC thứ hai, điện thoại.",
+      "audioInput": "Thu micro hoặc ngõ line in. Dùng cho giọng nói của bạn.",
+      "audioOutput": "Thu mọi âm thanh máy tính phát ra. Dùng để người xem nghe được game, nhạc và thông báo.",
+      "appAudio": "Thu âm thanh của một ứng dụng. Dùng để chỉnh riêng tiếng game hoặc trò chuyện thoại.",
+      "media": "Phát một file video hoặc âm thanh. Dùng cho đoạn mở đầu, màn hình nghỉ hoặc clip.",
+      "music": "Phát lặp lại một file âm thanh. Dùng làm nhạc nền.",
+      "image": "Hiện một file ảnh. Dùng cho logo, khung hình hoặc màn hình sắp bắt đầu.",
+      "text": "Viết chữ của bạn lên canvas. Dùng cho tiêu đề, lịch phát hoặc tên tài khoản mạng xã hội.",
+      "browser": "Hiện một trang web. Dùng cho widget hoặc overlay có đường link.",
+      "color": "Tô một vùng bằng một màu. Dùng làm nền hoặc khung trơn phía sau các nguồn khác."
     },
     "pickTitle": "Chọn nguồn",
     "pickBody": "Chọn một mục trong danh sách để thiết lập và thêm.",
@@ -218,6 +218,21 @@
         "liveChat": "Live Chat",
         "qrCode": "QR Code",
         "soundboard": "Soundboard"
+      },
+      "unknownKind": "Phiên bản StreamGG này chưa biết widget này. Hãy cập nhật ứng dụng để thêm.",
+      "help": {
+        "tipAlert": "Hiện lên màn hình khi có tip. Dùng để cảm ơn người ủng hộ ngay trên sóng.",
+        "recentTips": "Liệt kê các tip mới nhất. Dùng để người xem thấy ai vừa ủng hộ bạn.",
+        "goal": "Cho thấy bạn đã đạt bao nhiêu so với mục tiêu tip. Dùng khi bạn đang quyên cho một việc.",
+        "leaderboard": "Xếp hạng những người ủng hộ nhiều nhất. Dùng để ghi nhận người tip nhiều nhất.",
+        "mediashare": "Hiện thông báo tip và phát video người ủng hộ chia sẻ. Dùng để người xem chọn thứ bạn xem.",
+        "poll": "Hiện cuộc bình chọn mà người xem bỏ phiếu bằng tip. Dùng để chat quyết định.",
+        "marathon": "Hiện đồng hồ đếm ngược được tip kéo dài thêm. Dùng cho buổi stream dài do người xem giữ nhịp.",
+        "spinWheel": "Quay vòng quay với các lựa chọn của bạn. Dùng cho phần thưởng hoặc thử thách theo tip.",
+        "runningText": "Chạy một dòng chữ ngang màn hình. Dùng cho tip và thông báo mà không che nhiều.",
+        "liveChat": "Hiện tin nhắn chat trên màn hình. Dùng để người xem và bản ghi thấy được cuộc trò chuyện.",
+        "qrCode": "Hiện mã mở trang TipGG của bạn. Dùng để người xem tip từ điện thoại.",
+        "soundboard": "Phát âm thanh người ủng hộ mua trên trang TipGG của bạn. Dùng để người xem góp vui."
       }
     },
     "toScene": "vào {scene}",
@@ -229,7 +244,10 @@
       "media": "File video và âm thanh",
       "music": "File âm thanh",
       "failed": "Không mở được trình chọn file. Hãy thử lại."
-    }
+    },
+    "add": "Thêm",
+    "needsWindows11": "Cần Windows 11. Đầu ra âm thanh vẫn thu mọi âm thanh máy tính phát ra.",
+    "inSceneHelp": "Cảnh này đã có nguồn này."
   },
   "sourceProperties": {
     "title": "Thuộc tính nguồn",
@@ -239,36 +257,12 @@
     "name": "Tên nguồn",
     "save": "Lưu tên",
     "properties": {
-      "title": "Thuộc tính",
       "unknown": "Loại nguồn StreamGG chưa có trình chỉnh sửa. Nó được giữ nguyên như khi nhập:",
       "noSettings": "Chưa sửa được cài đặt của nguồn này: engine không công bố mỗi loại có những cài đặt nào.",
       "tipggAddress": "Địa chỉ overlay của widget TipGG không bao giờ được lưu nên không hiện ở đây.",
       "url": "Địa chỉ web",
       "apply": "Áp dụng",
       "reroute": "Điều khiển âm thanh của trang này trong mixer"
-    },
-    "position": {
-      "title": "Vị trí trên canvas",
-      "canvas": "Canvas",
-      "horizontal": "Ngang (16:9)",
-      "vertical": "Dọc (9:16)",
-      "width": "Rộng",
-      "height": "Cao",
-      "scaleX": "Tỷ lệ X",
-      "scaleY": "Tỷ lệ Y",
-      "rotation": "Xoay",
-      "fit": "Vừa trong khung",
-      "fits": {
-        "stretch": "Kéo giãn",
-        "contain": "Vừa bên trong",
-        "cover": "Lấp đầy và cắt",
-        "width": "Khớp chiều rộng",
-        "height": "Khớp chiều cao",
-        "maxOnly": "Chỉ thu nhỏ"
-      },
-      "fitToCanvas": "Vừa canvas",
-      "center": "Căn giữa",
-      "scaleNote": "Nguồn này có cỡ theo tỷ lệ so với kích thước gốc. Chiều rộng, chiều cao, Vừa canvas và Căn giữa cần kích thước nguồn, chỉ engine media mới biết."
     },
     "filters": {
       "title": "Bộ lọc",
@@ -303,14 +297,13 @@
       "chromaKey": "Chroma key",
       "mask": "Mặt nạ",
       "sharpen": "Làm nét",
-      "lut": "LUT màu",
+      "lut": "Bảng tra màu (LUT)",
       "vst2": "Plugin VST2",
       "vst3": "Plugin VST3",
       "audioUnit": "Plugin Audio Unit",
       "videoDelay": "Trễ video"
     },
-    "emptyAudio": "Chưa có bộ lọc âm thanh. Hãy thêm bên dưới.",
-    "emptyVideo": "Chưa có bộ lọc. Hãy thêm bên dưới.",
+    "emptyVideo": "Chưa có bộ lọc.",
     "bypassed": "đang bỏ qua",
     "enabled": "Bật bộ lọc: {name}",
     "moveUp": "Chuyển {name} lên trước",
@@ -367,8 +360,7 @@
       "image": "Ảnh"
     },
     "gateOrder": "Cổng phải đóng ở mức thấp hơn mức mở. Hãy giảm ngưỡng đóng hoặc tăng ngưỡng mở.",
-    "addLabel": "Bộ lọc cần thêm",
-    "add": "Thêm bộ lọc",
+    "add": "Thêm",
     "confirmRemove": {
       "title": "Xóa “{name}”?",
       "body": "Bộ lọc và cài đặt của nó sẽ bị xóa.",
@@ -401,7 +393,9 @@
     },
     "noImage": "Chưa chọn ảnh: bộ lọc chưa có tác dụng.",
     "chooseImage": "Chọn ảnh",
-    "imageRefused": "File đó không phải ảnh mà StreamGG đọc được. Hãy chọn file PNG, JPG, GIF, BMP hoặc WebP."
+    "imageRefused": "File đó không phải ảnh mà StreamGG đọc được. Hãy chọn file PNG, JPG, GIF, BMP hoặc WebP.",
+    "advanced": "Bộ lọc nâng cao cho {name}",
+    "videoNote": "Bộ lọc thay đổi nguồn này trong mọi cảnh hiển thị nó, theo thứ tự trong danh sách."
   },
   "gate": {
     "loading": "Đang tải studio",

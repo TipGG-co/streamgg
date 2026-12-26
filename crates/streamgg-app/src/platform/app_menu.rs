@@ -2,13 +2,11 @@
 //! an Edit menu for text fields and a Window menu. Windows has no app menu, so Settings stays in
 //! the nav rail there.
 
-use gpui::{
-    App, KeyBinding, Menu, MenuItem, OsAction, PromptLevel, SystemMenuType, Window, actions,
-};
+use gpui::{App, KeyBinding, Menu, MenuItem, OsAction, SystemMenuType, Window, actions};
 use gpui_component::input::{Copy, Cut, Paste, Redo, SelectAll, Undo};
 
 use crate::app::{Route, navigate, quit, request_close};
-use crate::i18n::{t, t_args};
+use crate::i18n::t;
 use crate::screens::settings;
 
 actions!(
@@ -40,7 +38,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("cmd-m", Minimize, None),
         KeyBinding::new("cmd-w", CloseWindow, None),
     ]);
-    cx.on_action(|_: &About, cx| with_window(cx, about));
+    cx.on_action(|_: &About, cx| navigate(Route::Settings(settings::Page::About), cx));
     cx.on_action(|_: &OpenSettings, cx| navigate(Route::Settings(settings::Page::General), cx));
     cx.on_action(|_: &Hide, cx| cx.hide());
     cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
@@ -117,17 +115,4 @@ fn with_window(cx: &mut App, f: impl FnOnce(&mut Window, &mut App)) {
     if let Some(window) = cx.active_window() {
         let _ = window.update(cx, |_, window, cx| f(window, cx));
     }
-}
-
-/// The version this build runs, in a plain dialog: the standard About panel of AppKit is out of
-/// reach without unsafe code here.
-fn about(window: &mut Window, cx: &mut App) {
-    let version = t_args(
-        cx,
-        "common.menu.aboutVersion",
-        &[("version", &env!("CARGO_PKG_VERSION"))],
-    );
-    let ok: &str = &t(cx, "common.menu.ok");
-    // Shown at once; nothing waits for the answer.
-    drop(window.prompt(PromptLevel::Info, "StreamGG", Some(&version), &[ok], cx));
 }

@@ -85,7 +85,8 @@
 //!
 //! # Audio
 //!
-//! The audio engine is shared (`audio`): 48 kHz, stereo, `f32`, in blocks of 1024 frames. `cpal`
+//! The audio engine is shared (`audio`): 48 kHz, `f32`, in blocks of 1024 frames, in stereo or the
+//! layout of [`MediaConfig::channels`]. `cpal`
 //! opens microphones and line inputs on both platforms and, on Windows, records what an output
 //! device plays. What `cpal` does not do is the platform module's, in its `audio` module, with
 //! the same items and signatures on both platforms. An item that is not built yet is a stub that
@@ -106,16 +107,19 @@
 //!   again every two seconds). It reads the source's settings in the scene collection format and
 //!   delivers the sound to `sink` on whatever thread the OS calls back on, one call at a time:
 //!   `Sink::write` for interleaved `f32`, `Sink::write_planar` for one buffer per side, each
-//!   with the sample rate of that buffer. The sink converts to 48 kHz stereo and queues. The
+//!   with the sample rate of that buffer. The sink converts to 48 kHz and the layout of the mix and
+//!   queues. The
 //!   engine made the queue; a write takes no lock, allocates nothing and never waits, and the
 //!   module's callback must not either. A capture that is over for good stores `true` in
 //!   `Sink::lost_flag()`, and the mixer starts a new one. Dropping the `AudioCapture` ends the
 //!   capture and frees what it held.
 //! - `AacEncoder`: AAC-LC from the mix, `Send`.
-//!   `AacEncoder::new(kbps: u32, packets: Sender<Encoded>) -> Result<AacEncoder, MediaError>`
-//!   may take a moment and is called off the audio thread.
+//!   `AacEncoder::new(kbps: u32, layout: ChannelLayout, packets: Sender<Encoded>) ->
+//!   Result<AacEncoder, MediaError>` may take a moment and is called off the audio thread. The
+//!   layout is one [`ChannelLayout::encoded`] gives, its channels in the order of
+//!   `audio/layout.rs`; `kbps` is for all of them together.
 //!   `encode(&mut self, block: &[f32], pts_nanos: i64) -> Result<(), MediaError>` takes one block
-//!   of the mix (`audio::BLOCK_SAMPLES` interleaved samples) and the time of its first frame,
+//!   of the mix (`audio::BLOCK_FRAMES` frames, interleaved) and the time of its first frame,
 //!   counted like a video frame's. It is called once per block, in order, possibly on the audio
 //!   thread: it encodes there and waits for nothing. On Windows `cpal` makes the audio thread a
 //!   single-threaded COM apartment when it opens a device there, so the encoder must not depend
@@ -139,7 +143,7 @@
 use std::fmt;
 use std::path::PathBuf;
 
-use crate::{CanvasKind, CanvasSize, CaptureDevice, Encoder, Engine, Error, SourceKind};
+use crate::{CanvasKind, CanvasSize, CaptureDevice, Encoder, Engine, Error, SourceId, SourceKind};
 
 #[cfg(doc)]
 use crate::OutputState;
@@ -160,6 +164,70 @@ pub struct MediaConfig {
     /// data folder of their WebView2, apart from the app UI's (ADR 0010). WebKit on macOS keeps
     /// the app's own. Created when the first browser source starts.
     pub browser_data_dir: PathBuf,
+    /// The channels of the mix, and with them of every recording and stream.
+    pub channels: ChannelLayout,
+}
+
+/// The channels of the mix (Settings › Audio › Channels).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ChannelLayout {
+    Mono,
+    #[default]
+    Stereo,
+    /// Front left and right, and the low frequencies (LFE).
+    #[serde(rename = "2.1")]
+    TwoPointOne,
+    /// Front left, right and centre, and one channel at the back.
+    #[serde(rename = "4.0")]
+    Four,
+    /// 4.0 with the low frequencies.
+    #[serde(rename = "4.1")]
+    FourPointOne,
+    /// Front left, right and centre, the low frequencies, and two channels at the back.
+    #[serde(rename = "5.1")]
+    FivePointOne,
+    /// 5.1 with one more channel on each side.
+    #[serde(rename = "7.1")]
+    SevenPointOne,
+}
+
+impl ChannelLayout {
+    /// Every layout, the fewest channels first.
+    pub const ALL: [Self; 7] = [
+        Self::Mono,
+        Self::Stereo,
+        Self::TwoPointOne,
+        Self::Four,
+        Self::FourPointOne,
+        Self::FivePointOne,
+        Self::SevenPointOne,
+    ];
+
+    /// The layout recordings and streams have when this one is chosen. The systems' AAC encoders
+    /// do not take every layout: Windows' takes one, two or six channels ("AAC Encoder",
+    /// Microsoft Learn), and macOS' neither 2.1 nor 4.1. What they do not take goes out as 5.1,
+    /// which has a place for every channel of it but 7.1's sides, and those are mixed into the
+    /// back.
+    pub const fn encoded(self) -> Self {
+        match self {
+            Self::Mono | Self::Stereo | Self::FivePointOne => self,
+            Self::Four | Self::SevenPointOne if !cfg!(windows) => self,
+            _ => Self::FivePointOne,
+        }
+    }
+
+    pub const fn channels(self) -> usize {
+        match self {
+            Self::Mono => 1,
+            Self::Stereo => 2,
+            Self::TwoPointOne => 3,
+            Self::Four => 4,
+            Self::FourPointOne => 5,
+            Self::FivePointOne => 6,
+            Self::SevenPointOne => 8,
+        }
+    }
 }
 
 /// How the outputs encode and where their files go: Settings › Output and Settings › Stream, as
@@ -201,6 +269,9 @@ pub struct OutputConfig {
     /// Output resolution), as [`output_size`] fits it to the horizontal canvas; `None` is the
     /// canvas' own size.
     pub output_size: Option<CanvasSize>,
+    /// The frame rate of the vertical canvas' stream (Settings › Video › Vertical frame rate),
+    /// never above the canvases'. It is encoded at that canvas' own size.
+    pub vertical_fps: u32,
     /// How the programme is scaled to an output size that is not the canvas'.
     pub scale_filter: ScaleFilter,
     /// Start a new file when the recording's file holds this much (Settings › Output › Split
@@ -238,6 +309,7 @@ impl OutputConfig {
             lower_bitrate_when_congested: true,
             stream_delay_seconds: 0,
             output_size: None,
+            vertical_fps: 30,
             scale_filter: ScaleFilter::Lanczos,
             recording_split: None,
         }
@@ -363,6 +435,17 @@ impl fmt::Debug for StreamTarget {
     }
 }
 
+/// Whether this system can capture a source of `kind` at all, so that the app does not offer one
+/// that would stay silent: application audio needs Windows' process loopback (Windows 11).
+pub fn kind_supported(kind: SourceKind) -> bool {
+    #[cfg(windows)]
+    if kind == SourceKind::AppAudio {
+        return platform::app_audio_supported();
+    }
+    let _ = kind;
+    true
+}
+
 /// The VST3 plugins in `folders`, by name. Only lists files, which is quick: nothing is loaded.
 pub fn find_plugins(folders: &[PathBuf]) -> Vec<crate::PluginFile> {
     #[cfg(media)]
@@ -386,6 +469,20 @@ pub fn inspect_plugin(
     {
         let _ = (path, folders);
         Err(crate::PluginFailure::NotFound)
+    }
+}
+
+/// The modes the camera or capture card `device` offers, the largest and fastest first: a
+/// [`CaptureDevice::id`], or empty for the device a source without one opens. Empty when it is not
+/// there or does not say. Starts no capture, but asks the device, which can take a moment: not on
+/// the UI thread.
+pub fn camera_modes(device: &str) -> Vec<crate::CameraMode> {
+    #[cfg(media)]
+    return platform::camera_modes(device);
+    #[cfg(not(media))]
+    {
+        let _ = device;
+        Vec::new()
     }
 }
 
@@ -420,6 +517,27 @@ impl Engine {
         return self.media.is_some();
         #[cfg(not(media))]
         false
+    }
+
+    /// The size of a source's picture in source pixels, which an item's [`crate::Crop`] is counted
+    /// in: after the source's crop filters, before any item's crop. As the source was last drawn,
+    /// so `None` until the backend has shown it once; a colour source's is always known.
+    pub fn source_size(&self, source: SourceId) -> Option<(u32, u32)> {
+        let source = self.doc.sources.iter().find(|known| known.id == source)?;
+        let size = match source.kind {
+            SourceKind::Color => Some(crate::collection::color_size(&source.settings)),
+            #[cfg(media)]
+            _ => self.source_sizes.get(&source.id).copied(),
+            #[cfg(not(media))]
+            _ => None,
+        };
+        #[cfg(media)]
+        let size = size.map(|size| {
+            let filters = filters::video_filters(&source.filters);
+            let [left, top, right, bottom] = filters::crop(&filters, size);
+            (size.0 - left - right, size.1 - top - bottom)
+        });
+        size
     }
 
     /// Takes what the backend did on its own threads since the last call into the engine state
@@ -764,7 +882,7 @@ use serde_json::Value;
 #[cfg(media)]
 use crate::collection::Document;
 #[cfg(media)]
-use crate::{Change, PreviewKind, Source, SourceId};
+use crate::{Change, PreviewKind, Source};
 
 #[cfg(media)]
 mod audio;
@@ -828,6 +946,8 @@ mod win_screen_games;
 use win as platform;
 
 #[cfg(media)]
+pub(crate) use outputs::streams_vertical;
+#[cfg(media)]
 use outputs::{
     encoders_in_use, pause_recording, save_replay, start_recording, start_replay_buffer,
     start_stream, stop_recording, stop_replay_buffer, stop_stream, stop_stream_now, stream_stats,
@@ -849,6 +969,8 @@ pub fn free_space(path: &std::path::Path) -> Option<u64> {
     let existing = path.ancestors().find(|folder| folder.is_dir())?;
     platform::free_space(existing)
 }
+#[cfg(media)]
+pub(crate) use compose::{keep_place, source_place};
 #[cfg(media)]
 use render::Renderer;
 
@@ -940,7 +1062,7 @@ pub(crate) struct Quad<'a> {
     pub uv: [f32; 4],
     /// 0..=1, multiplied into the fill.
     pub opacity: f32,
-    /// Rounded corners or a circle, and a border, fitted to `corners`.
+    /// Rounded corners or a circle, a border and a fading edge, fitted to `corners`.
     pub shape: crate::Shape,
 }
 
@@ -948,9 +1070,11 @@ pub(crate) struct Quad<'a> {
 #[cfg(media)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Outline {
-    /// The quad's width and height in target pixels, its corner radius (negative: an ellipse)
-    /// and its border width. All zero: a plain picture.
+    /// The quad's width and height, its border width and how far its edge fades out, in target
+    /// pixels. All zero: a plain picture.
     pub shape: [f32; 4],
+    /// The radius of each corner, clockwise from the top left; negative: an ellipse.
+    pub radii: [f32; 4],
     /// The border's colour, premultiplied and times the quad's opacity.
     pub border: [f32; 4],
 }
@@ -959,6 +1083,7 @@ pub(crate) struct Outline {
 impl Outline {
     pub(crate) const PLAIN: Self = Self {
         shape: [0.0; 4],
+        radii: [0.0; 4],
         border: [0.0; 4],
     };
 }
@@ -973,10 +1098,11 @@ impl Quad<'_> {
         }
         let [top_left, top_right, _, bottom_left] = self.corners;
         let length = |[x, y]: [f32; 2]| (x - top_left[0]).hypot(y - top_left[1]);
-        let radius = if shape.circle {
-            -1.0
+        let (width, height) = (length(top_right), length(bottom_left));
+        let radii = if shape.circle {
+            [-1.0; 4]
         } else {
-            shape.corner_radius as f32
+            shape.radii().map(|radius| radius as f32)
         };
         let [red, green, blue, alpha] = shape
             .border_color
@@ -985,11 +1111,12 @@ impl Quad<'_> {
         let alpha = alpha * self.opacity.clamp(0.0, 1.0);
         Outline {
             shape: [
-                length(top_right),
-                length(bottom_left),
-                radius,
+                width,
+                height,
                 shape.border_width as f32,
+                shape.feather as f32 / 100.0 * width.min(height) / 2.0,
             ],
+            radii,
             border: [red * alpha, green * alpha, blue * alpha, alpha],
         }
     }
@@ -1002,6 +1129,9 @@ pub(crate) struct VideoSettings {
     /// What to encode. A platform that has no encoder of the codec fails with
     /// [`MediaError::Unsupported`], and the outputs encode H.264 instead and say so.
     pub codec: VideoCodec,
+    /// The canvas the render thread hands it: the programme, or the scene on air laid out on the
+    /// vertical canvas.
+    pub canvas: CanvasKind,
     pub size: CanvasSize,
     pub fps: u32,
     pub kbps: u32,
@@ -1113,6 +1243,34 @@ fn unavailable(doc: &Document) -> Vec<SourceId> {
 #[cfg(media)]
 pub(crate) fn spec(engine: &Engine, fps: u32) -> compose::FrameSpec {
     let mut spec = compose::frame_spec(&engine.doc, fps, &engine.vertical_layout, &drawable);
+    for kind in engine.media.iter().flat_map(|media| media.previews.keys()) {
+        if let PreviewKind::Source(id) = kind {
+            let source = engine.doc.sources.iter().find(|source| source.id == *id);
+            source.into_iter().for_each(|source| spec.add(source));
+        }
+    }
+    if let Some((scene, item, canvas)) = engine.uncropped {
+        let items = engine.doc.scenes.iter().find(|known| known.id == scene);
+        let mut items = items.iter().flat_map(|scene| &scene.items);
+        let shown = items.find(|known| known.id == item);
+        let size = shown.and_then(|item| engine.source_size(item.source));
+        let picture = size.and_then(|size| {
+            let item = (scene, item, canvas);
+            compose::uncropped(&engine.doc, item, size, &engine.vertical_layout, &drawable)
+        });
+        spec.uncropped = picture.map(|picture| (canvas, picture));
+    }
+    if let Some((scene, item, canvas)) = engine.shaped {
+        let items = engine.doc.scenes.iter().find(|known| known.id == scene);
+        let mut items = items.iter().flat_map(|scene| &scene.items);
+        let shown = items.find(|known| known.id == item);
+        spec.shaped = shown.and_then(|shown| {
+            let (width, _) = engine.source_size(shown.source)?;
+            let (x, y) = engine.source_place(scene, item, canvas)?.across;
+            let on_canvas = f64::from(width) * x.hypot(y);
+            (on_canvas > 0.0).then(|| (shown.source, shown.shape.scaled(1.0 / on_canvas)))
+        });
+    }
     // A browser source shows the address `browser_url` gives: a TipGG widget's is not in the
     // collection, as it holds a token. Another address is another page.
     for source in &mut spec.sources {
@@ -1205,7 +1363,7 @@ fn start(engine: &mut Engine, config: MediaConfig) -> Result<(), Error> {
     platform::set_browser_data_dir(config.browser_data_dir);
     engine.media = Some(Media {
         renderer,
-        audio: audio::Audio::new(audio_spec(engine)),
+        audio: audio::Audio::new(audio_spec(engine), config.channels),
         outputs: outputs::Outputs::new(),
         config: OutputConfig::in_folder(config.recording_dir),
         fps: config.fps,
@@ -1340,8 +1498,9 @@ impl Engine {
         changes
     }
 
-    /// Hands the render thread the vertical canvas' new layout.
-    pub(crate) fn follow_vertical_layout(&mut self) {
+    /// Hands the render thread what is shown after something outside the model changed that: the
+    /// vertical canvas' layout, or a preview of one source.
+    pub(crate) fn follow_shown(&mut self) {
         let Some(fps) = self.media.as_ref().map(|media| media.fps) else {
             return;
         };
@@ -1386,7 +1545,9 @@ impl Engine {
 impl Engine {
     /// Draws the preview `kind` into `view`, `size` device pixels, until
     /// [`Engine::detach_preview`]; a view the preview already had is let go. The whole canvas
-    /// fills the whole view, so the caller gives the view the canvas' shape.
+    /// fills the whole view, so the caller gives the view the canvas' shape. A preview of one
+    /// source ([`PreviewKind::Source`]) takes a view of any shape and fits the source into it; it
+    /// fails for a source that does not exist or has no picture the backend can draw.
     pub fn attach_preview(
         &mut self,
         kind: PreviewKind,
@@ -1394,8 +1555,21 @@ impl Engine {
         size: (u32, u32),
     ) -> Result<(), Error> {
         let media = self.media.as_mut().ok_or(Error::MediaBackendUnavailable)?;
+        if let PreviewKind::Source(id) = kind {
+            let source = self.doc.sources.iter().find(|source| source.id == id);
+            let source = source.ok_or_else(|| Error::NotFound(format!("source {}", id.0)))?;
+            if !drawable(source) {
+                return Err(Error::Invalid(format!(
+                    "\"{}\" has no picture to preview",
+                    source.name
+                )));
+            }
+        }
         media.renderer.attach(kind, view, size)?;
         media.previews.insert(kind, size);
+        if matches!(kind, PreviewKind::Source(_)) {
+            self.follow_shown();
+        }
         Ok(())
     }
 
@@ -1415,6 +1589,9 @@ impl Engine {
             && media.previews.remove(&kind).is_some()
         {
             media.renderer.detach(kind);
+            if matches!(kind, PreviewKind::Source(_)) {
+                self.follow_shown();
+            }
         }
     }
 
@@ -1442,7 +1619,9 @@ impl Engine {
 
 /// Made-up audio devices for tests: every audio input source plays a sine of the
 /// `test_tone_hz` in its settings (440 Hz when it has none) at half of full scale, 480 frames
-/// every 10 ms like a real device. Nothing is opened and nothing asks for a permission.
+/// every 10 ms like a real device. With `test_channels` it is a device of that many channels, whose
+/// channel `n` (from 0) plays `n + 1` times that frequency, at a tenth of full scale. Nothing is
+/// opened and nothing asks for a permission.
 #[cfg(media)]
 struct Synthetic;
 
@@ -1467,16 +1646,25 @@ impl audio::Devices for Synthetic {
     ) -> Result<Box<dyn Send>, MediaError> {
         let hz = source.settings.get("test_tone_hz").and_then(Value::as_f64);
         let step = hz.unwrap_or(440.0) * std::f64::consts::TAU / f64::from(audio::RATE);
+        let channels = source.settings.get("test_channels").and_then(Value::as_u64);
         let stop = Arc::new(AtomicBool::new(false));
         let stopped = Arc::clone(&stop);
         let play = move || {
             let (mut next, mut index) = (Instant::now(), 0u64);
             while !stopped.load(Ordering::Relaxed) {
-                let frames = (index..index + 480).map(|at| {
-                    let sample = ((at as f64 * step).sin() * 0.5) as f32;
-                    [sample, sample]
-                });
-                sink.frames(frames, audio::RATE);
+                if let Some(channels) = channels {
+                    let samples = (index..index + 480).flat_map(|at| {
+                        (1..=channels).map(move |n| ((at * n) as f64 * step).sin() as f32 * 0.1)
+                    });
+                    let samples: Vec<f32> = samples.collect();
+                    sink.write(&samples, channels as usize, audio::RATE);
+                } else {
+                    let frames = (index..index + 480).map(|at| {
+                        let sample = ((at as f64 * step).sin() * 0.5) as f32;
+                        [sample, sample]
+                    });
+                    sink.frames(frames, audio::RATE);
+                }
                 index += 480;
                 next += Duration::from_millis(10);
                 std::thread::sleep(next.saturating_duration_since(Instant::now()));
@@ -1489,7 +1677,11 @@ impl audio::Devices for Synthetic {
         Ok(Box::new(Tone(stop, Some(thread))))
     }
 
-    fn monitor(&self, _: Option<&str>) -> Result<(Box<dyn Send>, audio::Sink), MediaError> {
+    fn monitor(
+        &self,
+        _: Option<&str>,
+        _: ChannelLayout,
+    ) -> Result<(Box<dyn Send>, audio::Sink), MediaError> {
         Err(MediaError::Unsupported("monitoring synthetic audio"))
     }
 }
@@ -1504,7 +1696,8 @@ impl Engine {
         let spec = audio_spec(self);
         let media = self.media.as_mut().ok_or(Error::MediaBackendUnavailable)?;
         let devices: Arc<dyn audio::Devices> = Arc::new(Synthetic);
-        media.audio = audio::Audio::with_devices(spec, devices);
+        let layout = media.audio.layout();
+        media.audio = audio::Audio::with_devices(spec, layout, devices);
         Ok(())
     }
 

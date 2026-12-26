@@ -8,10 +8,11 @@ use std::collections::HashSet;
 use gpui::SharedString;
 
 use streamgg_engine::{
-    CanvasKind, FolderId, ItemId, Placement, Scene, SceneId, SceneItem, Sizing, Source,
+    CanvasKind, FolderId, ItemId, Placement, Scene, SceneId, SceneItem, Sizing, Source, SourceKind,
 };
 
 use super::Page;
+use super::crop::Cropping;
 use super::history::History;
 use super::source_file::draws_nothing;
 use crate::state::SceneMirror;
@@ -27,22 +28,30 @@ pub enum VerticalView {
 
 #[derive(Default)]
 pub struct StudioUi {
+    /// How far the canvas and the docks are scrolled, where a narrow window stacks them.
+    pub column: gpui::ScrollHandle,
     pub selection: Option<(SceneId, ItemId)>,
     /// The item whose removal waits for confirmation.
     pub removing: Option<(SceneId, ItemId)>,
     /// The source row whose name is being edited.
     pub renaming: Option<ItemId>,
-    /// The properties popup of the selected item, `Some(true)` with the filters focused.
+    /// The dialog about the selected item: its properties, `Some(true)` for its video filters.
     pub properties: Option<bool>,
+    /// The canvas whose menu asked for that dialog; `None` is the edited one. The dialog takes it.
+    pub properties_canvas: Option<CanvasKind>,
     /// Where the properties popup was last left in the Studio area; `None` centres it.
     pub properties_at: Option<gpui::Point<gpui::Pixels>>,
     /// The size the properties popup was last resized to; `None` is its first size.
     pub properties_size: Option<gpui::Size<gpui::Pixels>>,
     /// The add-source popup.
     pub adding: bool,
+    /// The kind that popup starts on; the popup takes it.
+    pub adding_kind: Option<SourceKind>,
     /// Collapsed folders. View state only: every folder opens expanded after a restart.
     pub collapsed: HashSet<(SceneId, FolderId)>,
     pub vertical_view: VerticalView,
+    /// The item in crop mode; only `crop` starts and ends it.
+    pub cropping: Option<Cropping>,
     pub history: History,
     /// Why the last action on a source (its menu, the canvas, undo) failed, in words.
     pub error: Option<SharedString>,
@@ -53,10 +62,12 @@ impl StudioUi {
         self.selection = selection;
     }
 
-    /// The canvas the Studio edits on `page`: on the vertical layout the vertical one, unless only
-    /// the horizontal canvas is shown; otherwise the horizontal one.
-    pub fn edited_canvas(&self, page: Page) -> CanvasKind {
-        if page == Page::Vertical && self.vertical_view != VerticalView::Horizontal {
+    /// The canvas the Studio edits on `page`: where both canvases show (the main Studio and the
+    /// vertical layout with `dual` output on) the vertical one, unless only the horizontal canvas
+    /// is shown; otherwise the horizontal one.
+    pub fn edited_canvas(&self, page: Page, dual: bool) -> CanvasKind {
+        let both = dual && matches!(page, Page::Main | Page::Vertical);
+        if both && self.vertical_view != VerticalView::Horizontal {
             CanvasKind::Vertical
         } else {
             CanvasKind::Horizontal
@@ -190,6 +201,7 @@ mod tests {
                 fit: Fit::Stretch,
             },
             flip_horizontal: false,
+            flip_vertical: false,
         };
         engine
             .set_item_transform(

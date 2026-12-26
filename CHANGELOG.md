@@ -17,6 +17,24 @@ available for download, and those versions have to be updated by hand.
 - Tips: replay the last alert, skip the one on screen, pause or resume all alerts, and skip the Mediashare video, from
   the Tips tab while you are live, from Tip control, and with hotkeys or a control deck. The hotkeys (Alt+R, Alt+S,
   Alt+P and Alt+Backspace unless you changed them) work while you are live and signed in to TipGG.
+- Right-click a source to fit, center, rotate, flip, layer, shape or crop it. Cropping is done on the canvas, with
+  handles, or by dragging a handle with Option or Alt.
+- Source properties and Advanced filters are dialogs with a live preview of the source, Cancel and Apply. Cameras offer
+  their resolutions, frame rates and formats and can stay active across scenes; game, window and display captures have
+  a "Capture cursor" checkbox. The resolution and frame rate that suit your canvas best are marked as recommended.
+- Shapes: a rounded rectangle can have its own radius at each corner, and the edges of any shape can be feathered.
+- Go Live: turn each destination on or off and send it the horizontal canvas, the vertical canvas or both. Both on one
+  platform needs a second stream key.
+- Studio: Dual output and Studio mode are switches, the canvas view is an icon selector, and the Sources dock has
+  separate buttons for a source and a folder.
+- Add a source: a grid of tiles with icons, and a panel that says what each source is for. App audio is greyed out on
+  Windows 10, where it never worked.
+- Settings › Audio › Channels works and offers mono, stereo, 2.1, 4.0, 4.1, 5.1 and 7.1, after a restart. Many platforms
+  expect stereo.
+- Studio: Get ready is a list of setup cards for the upload speed, microphone, camera, screen or game, destination and
+  TipGG, each with a button that adds or fixes it. Close it and a "Setup 2/6" tab beside the canvas opens it again.
+- Settings › About StreamGG shows the version, the licence and links to the website, what's new and problem reports.
+- The pointer setting of display and game captures on Windows is no longer overridden by another key.
 - Mixer: the headphones button of a channel no longer takes it off the stream; you and your viewers both hear it.
   A channel set to Headphones only now says OFF STREAM in the mixer.
 - Mixer: Desktop Audio, Mic/Aux and Mic/Aux 2 can be removed in the channel's panel, which also turns the device off

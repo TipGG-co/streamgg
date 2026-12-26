@@ -165,6 +165,48 @@ fn writes_each_kind_of_file() {
     assert!(mkv.starts_with(&[0x1a, 0x45, 0xdf, 0xa3]) && contains(&mkv, b"matroska"));
 }
 
+/// The files and streams say how many channels their sound has.
+#[test]
+fn the_header_has_the_channels_of_the_sound() {
+    // AAC-LC at 48 kHz: mono, stereo, 4.0, 5.1 and 7.1.
+    for (channels, config) in [
+        (1u16, [0x11, 0x88]),
+        (2, [0x11, 0x90]),
+        (4, [0x11, 0xa0]),
+        (6, [0x11, 0xb0]),
+        (8, [0x11, 0xe0]),
+    ] {
+        let audio = Audio {
+            channels: channels.into(),
+            config: &config,
+            ..AUDIO
+        };
+        let written = |name: &str| {
+            let path = file(name);
+            let target = path.to_str().unwrap();
+            let mut muxer = Muxer::open(target, None, &VIDEO, &[audio], &[], never()).unwrap();
+            write_stream(&mut muxer).unwrap();
+            muxer.finish().unwrap();
+            let data = std::fs::read(&path).unwrap();
+            std::fs::remove_file(&path).unwrap();
+            data
+        };
+        let mp4 = written(&format!("channels-{channels}.mp4"));
+        // An AudioSampleEntry: its name, 6 reserved bytes, an index, 8 reserved bytes, the count.
+        let entry = mp4.windows(4).position(|name| name == b"mp4a").unwrap();
+        let said = [mp4[entry + 20], mp4[entry + 21]];
+        assert_eq!(u16::from_be_bytes(said), channels);
+        assert!(contains(&mp4, &config));
+
+        // An FLV has it in the AudioSpecificConfig: an AAC sequence header (af 00) with it.
+        let flv = written(&format!("channels-{channels}.flv"));
+        assert!(
+            contains(&flv, &[0xaf, 0x00, config[0], config[1]]),
+            "{channels}"
+        );
+    }
+}
+
 #[test]
 fn writes_several_audio_streams_and_refuses_one_it_was_not_given() {
     let path = file("tracks.mp4");

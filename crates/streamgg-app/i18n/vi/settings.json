@@ -160,6 +160,9 @@
         "customRtmp": "RTMP tùy chỉnh"
       },
       "keySaved": "Đã lưu stream key",
+      "noVerticalKey": "Chưa có stream key dọc",
+      "verticalKey": "Stream key dọc",
+      "verticalKeyHelp": "Dùng cho canvas dọc. Phải khác với stream key chính.",
       "noKey": "Chưa có stream key",
       "noServer": "Chưa có địa chỉ máy chủ",
       "server": "Máy chủ {name}",
@@ -357,7 +360,10 @@
       "channels": {
         "label": "Số kênh",
         "stereo": "Stereo",
-        "mono": "Mono"
+        "mono": "Mono",
+        "help": "Nhiều nền tảng phát trực tiếp yêu cầu âm thanh stereo. Âm thanh vòm cần bitrate âm thanh cao hơn: từ 320 kbit/s trở lên.",
+        "encoded": "{chosen} được ghi và phát dưới dạng {encoded}, định dạng gần nhất mà bộ mã hóa âm thanh hỗ trợ.",
+        "windowsBitrate": "Trên Windows, âm thanh vòm dùng ít nhất 576 kbit/s, bất kể bitrate âm thanh đã đặt."
       }
     },
     "tipgg": {
@@ -676,6 +682,16 @@
   },
   "tipgg": {
     "title": "TipGG & tài khoản"
+  },
+  "about": {
+    "what": "Studio phát trực tiếp miễn phí, mã nguồn mở cho Windows và macOS, do TipGG phát triển.",
+    "website": "Trang web",
+    "releases": "Có gì mới",
+    "source": "Mã nguồn",
+    "report": "Báo cáo sự cố",
+    "licence": "Giấy phép",
+    "terms": "Điều khoản và quyền riêng tư",
+    "freeSoftware": "StreamGG là phần mềm tự do theo GNU General Public License phiên bản 3. Bạn có thể chia sẻ và sửa đổi theo giấy phép đó. Phần mềm không kèm theo bất kỳ bảo đảm nào."
   },
   "unavailable": "Không có trong bản dựng này"
 }

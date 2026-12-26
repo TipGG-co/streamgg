@@ -3,13 +3,14 @@
 //!
 //! Video frames come out as VideoToolbox frames on macOS when the hardware decodes them (a BGRA
 //! `CVPixelBuffer` over an IOSurface, no copy in system memory), otherwise as BGRA in system
-//! memory with premultiplied alpha. Audio comes out as interleaved 48 kHz stereo `f32`.
+//! memory with premultiplied alpha. Audio comes out as interleaved 48 kHz `f32`, in stereo or the
+//! channels asked for ([`Player::set_channel_mask`]).
 //! Timestamps are nanoseconds of media time from the start of the file.
 
 use std::collections::VecDeque;
 use std::ffi::{c_char, c_int, c_void};
 use std::ptr::{self, NonNull};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
@@ -112,17 +113,22 @@ impl Drop for VideoFrame {
     }
 }
 
-/// Decoded sound: interleaved 48 kHz stereo `f32`.
+/// The WAVE channel mask of stereo: front left and right.
+const STEREO: u64 = 0x3;
+
+/// Decoded sound: interleaved 48 kHz `f32`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AudioFrame {
     pub pts_nanos: i64,
+    /// Two, or as many as the channel mask that was asked for has.
+    pub channels: usize,
     pub samples: Vec<f32>,
 }
 
 impl AudioFrame {
     /// When the sound ends.
     pub fn end_nanos(&self) -> i64 {
-        self.pts_nanos + (self.samples.len() / 2) as i64 * SECOND / 48_000
+        self.pts_nanos + (self.samples.len() / self.channels.max(1)) as i64 * SECOND / 48_000
     }
 }
 
@@ -176,6 +182,8 @@ pub struct Demuxer {
     cancel: Arc<AtomicBool>,
     url: String,
     info: Info,
+    /// The channels the sound comes out with.
+    channel_mask: u64,
     /// For [`Demuxer::decode_next`]: whether the file was read to its end and each decoder was told.
     read_all: bool,
     drained: [bool; 2],
@@ -220,6 +228,7 @@ impl Demuxer {
                     .then_some((info.width.max(0) as u32, info.height.max(0) as u32)),
                 audio: info.has_audio != 0,
             },
+            channel_mask: STEREO,
             read_all: false,
             drained: [false; 2],
         })
@@ -227,6 +236,11 @@ impl Demuxer {
 
     pub fn info(&self) -> Info {
         self.info
+    }
+
+    /// See [`Player::set_channel_mask`].
+    pub fn set_channel_mask(&mut self, mask: u64) {
+        self.channel_mask = mask;
     }
 
     fn check(&self, code: c_int) -> Result<c_int, Error> {
@@ -286,10 +300,11 @@ impl Demuxer {
     }
 
     fn receive_audio(&mut self) -> Result<Received<AudioFrame>, Error> {
+        let (mask, channels) = (self.channel_mask, self.channel_mask.count_ones() as usize);
         let (mut samples, mut frames, mut pts) = (ptr::null(), 0, 0);
         // SAFETY: a live demuxer and writable locals.
         let code = unsafe {
-            sgg_demuxer_receive_audio(self.raw.as_ptr(), &mut samples, &mut frames, &mut pts)
+            sgg_demuxer_receive_audio(self.raw.as_ptr(), mask, &mut samples, &mut frames, &mut pts)
         };
         match code {
             AGAIN => Ok(Received::Hungry),
@@ -299,12 +314,14 @@ impl Demuxer {
                 let samples = if samples.is_null() || frames <= 0 {
                     Vec::new()
                 } else {
-                    // SAFETY: the shim's buffer of `frames` stereo frames, valid until the next
-                    // call on this demuxer.
-                    unsafe { std::slice::from_raw_parts(samples, frames as usize * 2) }.to_vec()
+                    // SAFETY: the shim's buffer of `frames` frames of `channels` samples, valid
+                    // until the next call on this demuxer.
+                    unsafe { std::slice::from_raw_parts(samples, frames as usize * channels) }
+                        .to_vec()
                 };
                 Ok(Received::Frame(AudioFrame {
                     pts_nanos: pts,
+                    channels,
                     samples,
                 }))
             }
@@ -476,6 +493,8 @@ impl State {
 struct Shared {
     state: Mutex<State>,
     changed: Condvar,
+    /// The channels the sound is asked for with; see [`Player::set_channel_mask`].
+    channel_mask: AtomicU64,
 }
 
 impl Shared {
@@ -506,6 +525,7 @@ impl Player {
         let shared = Arc::new(Shared {
             state: Mutex::default(),
             changed: Condvar::new(),
+            channel_mask: AtomicU64::new(STEREO),
         });
         let cancel = Arc::new(AtomicBool::new(false));
         let (url, inner, flag) = (url.to_owned(), Arc::clone(&shared), Arc::clone(&cancel));
@@ -577,6 +597,14 @@ impl Player {
             self.shared.changed.notify_all();
         }
         newest
+    }
+
+    /// Has the sound decoded from now on come out for these speakers, a WAVE channel mask of two to
+    /// eight with front left and right; stereo until then. A file with other channels is put on them
+    /// by FFmpeg's rules, but mono, which goes to front left and right as it is. What was decoded
+    /// already keeps its channels: see [`AudioFrame::channels`].
+    pub fn set_channel_mask(&self, mask: u64) {
+        self.shared.channel_mask.store(mask, Ordering::Relaxed);
     }
 
     /// The next piece of sound, in order.
@@ -698,6 +726,7 @@ fn decode(mut demuxer: Demuxer, shared: &Shared, looping: bool) -> Result<(), Er
             if !wanted[index] {
                 continue;
             }
+            demuxer.set_channel_mask(shared.channel_mask.load(Ordering::Relaxed));
             match demuxer.receive(stream)? {
                 Received::Frame(frame) => {
                     let (end, mut frame) = match frame {
@@ -822,6 +851,7 @@ unsafe extern "C" {
     ) -> c_int;
     fn sgg_demuxer_receive_audio(
         demuxer: *mut RawDemuxer,
+        mask: u64,
         samples: *mut *const f32,
         frames: *mut c_int,
         pts_nanos: *mut i64,

@@ -62,14 +62,18 @@ fn movie() -> Option<PathBuf> {
 
 /// A WAV of `seconds` of a 1 kHz tone at 44.1 kHz, mono, 16 bits.
 fn wav(seconds: u32) -> PathBuf {
-    let out = folder().join(format!("tone-{seconds}.wav"));
     let rate = 44_100u32;
-    let samples: Vec<i16> = (0..rate * seconds)
-        .map(|n| {
-            let phase = std::f64::consts::TAU * 1000.0 * f64::from(n) / f64::from(rate);
-            (phase.sin() * 16_000.0) as i16
-        })
-        .collect();
+    let samples = (0..rate * seconds).map(|n| {
+        let phase = std::f64::consts::TAU * 1000.0 * f64::from(n) / f64::from(rate);
+        (phase.sin() * 16_000.0) as i16
+    });
+    write_wav(&format!("tone-{seconds}.wav"), rate, 1, samples.collect())
+}
+
+/// A WAV of interleaved 16-bit `samples`.
+fn write_wav(name: &str, rate: u32, channels: u16, samples: Vec<i16>) -> PathBuf {
+    let out = folder().join(name);
+    let frame = channels * 2;
     let data = (samples.len() * 2) as u32;
     let mut bytes = Vec::new();
     bytes.extend_from_slice(b"RIFF");
@@ -77,10 +81,10 @@ fn wav(seconds: u32) -> PathBuf {
     bytes.extend_from_slice(b"WAVEfmt ");
     bytes.extend_from_slice(&16u32.to_le_bytes());
     bytes.extend_from_slice(&1u16.to_le_bytes()); // PCM
-    bytes.extend_from_slice(&1u16.to_le_bytes()); // mono
+    bytes.extend_from_slice(&channels.to_le_bytes());
     bytes.extend_from_slice(&rate.to_le_bytes());
-    bytes.extend_from_slice(&(rate * 2).to_le_bytes());
-    bytes.extend_from_slice(&2u16.to_le_bytes());
+    bytes.extend_from_slice(&(rate * u32::from(frame)).to_le_bytes());
+    bytes.extend_from_slice(&frame.to_le_bytes());
     bytes.extend_from_slice(&16u16.to_le_bytes());
     bytes.extend_from_slice(b"data");
     bytes.extend_from_slice(&data.to_le_bytes());
@@ -391,6 +395,51 @@ fn a_player_that_does_not_loop_finishes() {
     assert!(player.finished());
     assert_eq!(player.info().unwrap().video, None);
     assert!(frames.abs_diff(48_000) < 1024, "{frames}");
+}
+
+#[test]
+fn sound_comes_out_with_the_channels_asked_for() {
+    const FIVE_POINT_ONE: u64 = 0x3f;
+    // 5.1, each channel at its own level: front left and right, centre, LFE, back left and right.
+    let levels = [1000i16, 2000, 3000, 4000, 5000, 6000];
+    let surround = write_wav("surround.wav", 48_000, 6, levels.repeat(4800));
+    let heard = |file: &Path, mask: Option<u64>| -> Vec<f32> {
+        let mut demuxer = open(file, false);
+        if let Some(mask) = mask {
+            demuxer.set_channel_mask(mask);
+        }
+        let (_, audio) = decode_all(&mut demuxer);
+        let channels = mask.unwrap_or(0x3).count_ones() as usize;
+        assert!(audio.iter().all(|frame| frame.channels == channels));
+        let frames: usize = audio
+            .iter()
+            .map(|frame| frame.samples.len() / channels)
+            .sum();
+        let end = audio.last().unwrap().end_nanos();
+        assert!((end - frames as i64 * SECOND / 48_000).abs() < SECOND / 1000);
+        // One frame, in the file's units.
+        let frame = &audio[0].samples[..channels];
+        frame
+            .iter()
+            .map(|sample| (sample * 32_768.0).round())
+            .collect()
+    };
+    let same = levels.map(f32::from);
+    assert_eq!(heard(&surround, Some(FIVE_POINT_ONE)), same);
+    // Stereo unless it is asked for; the centre and the back 3 dB down, no LFE.
+    let half = 0.5f32.sqrt();
+    let left = (1000.0 + (3000.0 + 5000.0) * half).round();
+    let right = (2000.0 + (3000.0 + 6000.0) * half).round();
+    assert_eq!(heard(&surround, None), [left, right]);
+    assert_eq!(heard(&surround, Some(0xb)), [left, right, 4000.0]);
+
+    // Fewer channels than asked for: stereo and mono are the front pair.
+    let stereo = write_wav("stereo.wav", 48_000, 2, [1000i16, 2000].repeat(4800));
+    let front = [1000.0, 2000.0, 0.0, 0.0, 0.0, 0.0];
+    assert_eq!(heard(&stereo, Some(FIVE_POINT_ONE)), front);
+    let mono = write_wav("mono.wav", 48_000, 1, vec![1000; 4800]);
+    let both = [1000.0, 1000.0, 0.0, 0.0, 0.0, 0.0];
+    assert_eq!(heard(&mono, Some(FIVE_POINT_ONE)), both);
 }
 
 #[test]

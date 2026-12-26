@@ -23,7 +23,7 @@ use tokio::sync::watch;
 use crate::services::db::Store;
 use crate::services::error::ServiceError;
 use crate::services::settings::{
-    DestinationInput, IngestServers, StreamDestinationsChanged, StreamService,
+    DestinationInput, IngestServers, StreamDestinationsChanged, StreamKey, StreamService,
 };
 use crate::services::tipgg_auth::{
     self, AccessError, AccountStatus, Connection, PlatformAccess, Secret, TipggAuth,
@@ -371,9 +371,13 @@ async fn prepare_youtube(app: &AppHandle) -> Prepared {
     };
     let auth = app.state::<TipggAuth>();
     let http = auth.http();
+    let store = app.state::<Store>();
+    let Ok(vertical_key) = vertical_key(&store, StreamService::Youtube) else {
+        return failed(PlatformFailure::Failed);
+    };
     let linked = async {
         let channel = youtube::channel(http, &access).await?;
-        let ingest = youtube::ingest(http, &access).await?;
+        let ingest = youtube::ingest(http, &access, vertical_key.as_deref()).await?;
         Ok::<_, PlatformFailure>((channel, ingest))
     }
     .await;
@@ -381,7 +385,6 @@ async fn prepare_youtube(app: &AppHandle) -> Prepared {
         Ok(linked) => linked,
         Err(failure) => return failed(failure),
     };
-    let store = app.state::<Store>();
     let saved = link_destination(&store, StreamService::Youtube, &ingest);
     // Announced even after a failure, which may have saved the destination without its key.
     if let Ok(destinations) = store.destinations() {
@@ -520,6 +523,21 @@ pub(crate) struct Ingest {
     key: Secret,
     /// The live stream's ID on the platform, which a broadcast is bound to.
     stream: Option<String>,
+}
+
+/// The key the streamer gave the vertical canvas of the destination this module manages for `service`: linking must not
+/// give the horizontal canvas the same one.
+fn vertical_key(store: &Store, service: StreamService) -> Result<Option<String>, ServiceError> {
+    let managed = store
+        .destinations()?
+        .into_iter()
+        .find(|destination| destination.service == service);
+    match managed.filter(|destination| destination.has_vertical_key) {
+        Some(destination) => Ok(crate::services::keychain::get_secret(
+            &store.output_key_name(destination.id, StreamKey::Vertical),
+        )?),
+        None => Ok(None),
+    }
 }
 
 /// The first destination for `service` is the one this module manages; it is created when there is none.

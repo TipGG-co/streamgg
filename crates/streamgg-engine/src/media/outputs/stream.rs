@@ -38,7 +38,7 @@ use super::super::VideoSettings;
 use super::file::ffmpeg_failure;
 use super::queue::Queue;
 use super::{Event, Headers, ffmpeg_audio, ffmpeg_video};
-use crate::{OutputFailure, OutputSignal, OutputState, OutputStats, VideoCodec};
+use crate::{CanvasKind, OutputFailure, OutputSignal, OutputState, OutputStats, VideoCodec};
 
 /// The most video a destination queues while its connection does not keep up: beyond it, frames
 /// are dropped.
@@ -106,6 +106,14 @@ pub(crate) fn stream_state(stopping: bool, destinations: &[OutputState]) -> Outp
     }
 }
 
+/// What the log calls an output of the destination `id` of the settings.
+pub(crate) fn name(id: u32, canvas: CanvasKind) -> String {
+    match canvas {
+        CanvasKind::Horizontal => id.to_string(),
+        CanvasKind::Vertical => format!("{id} (vertical)"),
+    }
+}
+
 /// The URL to publish to: the server's URL and the key as its last part. `None` for a protocol
 /// the native engine does not stream to yet (SRT, WHIP).
 pub(crate) fn publish_url(url: &str, key: &str) -> Option<String> {
@@ -160,7 +168,7 @@ fn code(error: &streamgg_ffmpeg::Error) -> Option<i32> {
 
 pub(crate) fn run(
     id: u64,
-    destination: u32,
+    destination: &str,
     url: &str,
     video: &VideoSettings,
     reconnect: bool,

@@ -8,10 +8,10 @@
     "error": "エンジンを読み込めませんでした。StreamGGを再起動してください。",
     "noBackend": "プレビューできません。メディアエンジンが動作していないため（このビルドに含まれていないか、起動できなかった可能性があります）、何もキャプチャされていません。StreamGGを再起動してお試しください。シーンとソースの配置はできます。",
     "selection": "{name}、キャンバスで選択中",
-    "selectionHelp": "矢印キーで1 px、Shift+矢印で10 px移動します。Ctrl+Zで取り消し、Ctrl+Shift+Zでやり直します（MacではCmd）。ハンドルをドラッグするとサイズを変更できます（角ではShiftで縦横比を固定しません）。「プロパティを編集」でもサイズを設定できます。",
+    "selectionHelp": "矢印キーで1 px、Shift+矢印で10 px移動します。Ctrl+Zで取り消し、Ctrl+Shift+Zでやり直します（MacではCmd）。ハンドルをドラッグするとサイズを変更できます（角ではShiftで縦横比を固定しません）。Alt（MacではOption）を押しながらドラッグすると切り抜けます。",
     "selectionLocked": "ロック中です。移動するには、ソースの一覧でロックを解除してください。",
     "lockedTag": "ロック中",
-    "rotatedTag": "回転中：サイズは「プロパティを編集」で変更"
+    "rotatedTag": "傾き中：サイズ変更は回転をリセットしてから"
   },
   "bar": {
     "noSelection": "ソースを選ぶと、位置の確認と変更ができます。",
@@ -61,9 +61,7 @@
     "addAction": "ソースを追加",
     "renameLabel": "{name}の新しい名前",
     "menuHint": "右クリックまたはShift+F10でその他の操作を開きます。F2で名前を変更、Delで削除します。",
-    "addMenu": "{scene}に追加",
-    "addSource": "ソース…",
-    "addFolder": "フォルダ",
+    "addFolder": "フォルダを追加",
     "newFolder": "フォルダ",
     "folderToggle": "{name}、{count, plural, other {ソース#個}}のフォルダ",
     "folderEmpty": "空のフォルダ",
@@ -90,9 +88,6 @@
       "tips": "投げ銭",
       "chat": "チャット"
     },
-    "ready": "配信の準備完了",
-    "almostReady": "あと少しで準備完了",
-    "summary": "{total}項目中{passed}項目がOKです。",
     "canGoLive": "配信を開始できます。",
     "cannotGoLive": "配信を開始する前に、配信先を修正してください。",
     "alertInScenes": "投げ銭アラートはシーンにあります",
@@ -111,7 +106,6 @@
     "chatBody": "配信中、YouTubeとTwitchのチャットがここに表示されます。",
     "signIn": "ログイン",
     "signInTipgg": "TipGGにログイン",
-    "needsAttention": "要確認：",
     "fix": "修正",
     "noDestination": "配信先がありません。",
     "noKey": "ストリームキーのある配信先がまだありません。",
@@ -122,7 +116,25 @@
     "detach": "{panel}を別ウィンドウで開く",
     "dock": "{panel}をスタジオに戻す",
     "fold": "サイドパネルを隠す",
-    "unfold": "サイドパネルを表示"
+    "unfold": "サイドパネルを表示",
+    "setup": {
+      "progress": "準備 {done}/{total}",
+      "title": "準備を完了して配信を始めましょう",
+      "microphone": "マイク",
+      "screen": "画面またはゲーム",
+      "destination": "配信先",
+      "test": "テスト",
+      "testing": "テスト中です。約10秒かかります…",
+      "untested": "まだテストしていません。テストデータをCloudflareの公開スピードテストに送信します。",
+      "good": "良好 · {mbps, number} Mbps",
+      "slow": "ビットレートに対して遅すぎます · {mbps, number} Mbps",
+      "unreachable": "スピードテストに接続できませんでした。",
+      "noMicrophone": "マイクがまだありません。",
+      "noCamera": "シーンにカメラがまだありません。",
+      "noScreen": "シーンに画面、ウィンドウ、ゲームがまだありません。",
+      "muted": "{name}はミキサーでミュートされています。",
+      "notRunning": "{name}はこのコンピューターで動作していません。"
+    }
   },
   "screenshot": {
     "take": "スクリーンショット",
@@ -212,8 +224,6 @@
     "loading": "キャンバスを読み込み中",
     "offTitle": "縦型キャンバスはオフです",
     "offBody": "オンにすると、各シーンに9:16のレイアウトが追加され、メインのキャンバスと同時に配信、録画できます。読み込まれるのはオンの間だけです。",
-    "turnOn": "縦型キャンバスをオンにする",
-    "turnOff": "縦型キャンバスをオフにする",
     "view": "キャンバスの表示",
     "views": {
       "horizontal": "横型",
@@ -228,8 +238,6 @@
   "menu": {
     "label": "{name}の操作",
     "editProperties": "プロパティを編集",
-    "centerOnCanvas": "キャンバスの中央に配置",
-    "fitToCanvas": "キャンバスに合わせる",
     "editFilters": "フィルタを編集",
     "editVertical": "縦型レイアウトを編集",
     "rename": "名前を変更",
@@ -245,7 +253,45 @@
     "showInMixer": "ミキサーに表示",
     "moveToFolder": "フォルダ「{name}」へ移動",
     "removeFromFolder": "フォルダから出す",
-    "refreshPage": "ページを再読み込み"
+    "refreshPage": "ページを再読み込み",
+    "fullScreen": "全画面",
+    "fit": "全体を表示",
+    "fill": "画面を埋める（はみ出しはカット）",
+    "stretch": "引き伸ばし",
+    "center": "中央に配置",
+    "both": "縦横とも",
+    "horizontally": "左右の中央",
+    "vertically": "上下の中央",
+    "crop": "切り抜き",
+    "cropKeys": "{key}＋ドラッグ",
+    "resetCrop": "切り抜きをリセット",
+    "rotate": "回転",
+    "right90": "右に90°",
+    "left90": "左に90°",
+    "turn180": "180°",
+    "resetRotation": "回転をリセット",
+    "flip": "反転",
+    "horizontal": "左右",
+    "vertical": "上下",
+    "layer": "重なり順",
+    "toFront": "最前面へ",
+    "forward": "前面へ",
+    "backward": "背面へ",
+    "toBack": "最背面へ",
+    "shape": "形",
+    "rectangle": "元の形",
+    "rounded": "角丸長方形",
+    "circle": "円",
+    "filters": "詳細フィルタ"
+  },
+  "crop": {
+    "unknown": "切り抜き：映像を待っています",
+    "help": "辺をドラッグするか矢印キーで調整します。Enterで適用、Escでキャンセルします。",
+    "handle": "切り抜きハンドル：{side}",
+    "left": "左",
+    "right": "右",
+    "top": "上",
+    "bottom": "下"
   },
   "properties": {
     "title": "{name}のプロパティ",
@@ -254,10 +300,8 @@
     "close": "閉じる",
     "name": "名前",
     "remove": "ソースを削除",
-    "autosave": "Enterを押すか入力欄を離れると、変更が適用されます",
     "none": "選択していたソースはもうありません。",
     "device": {
-      "title": "デバイス",
       "camera": "カメラ",
       "loading": "デバイスを検索中…",
       "none": "デバイスが見つかりません。",
@@ -266,7 +310,6 @@
       "captureAudio": "アプリの音声もキャプチャ"
     },
     "file": {
-      "title": "ファイル",
       "none": "ファイルが選択されていません。",
       "choose": "ファイルを選択…",
       "change": "ファイルを変更…",
@@ -279,7 +322,6 @@
       }
     },
     "text": {
-      "title": "テキスト",
       "label": "表示するテキスト",
       "placeholder": "表示するテキストを入力",
       "font": "フォント",
@@ -296,7 +338,6 @@
       "shadow": "ドロップシャドウ"
     },
     "color": {
-      "title": "色",
       "label": "塗りつぶしの色"
     },
     "tipgg": {
@@ -304,24 +345,50 @@
       "note": "見た目、音、ルールはTipGGで設定するため、どのシーンでも同じになります。",
       "open": "TipGGの設定を開く"
     },
-    "flip": {
-      "label": "左右反転",
-      "scaleNote": "反転には幅と高さが必要ですが、このソースではメディアエンジンにしかわかりません。"
-    },
     "shape": {
       "title": "形",
       "radius": "角の丸み",
       "border": "枠線の太さ",
-      "circle": "円形",
       "borderColor": "枠線の色",
-      "note": "両方のキャンバスで、この項目に適用されます。"
+      "note": "両方のキャンバスで、この項目に適用されます。",
+      "corners": "角ごとに設定",
+      "topLeft": "左上",
+      "topRight": "右上",
+      "bottomRight": "右下",
+      "bottomLeft": "左下",
+      "feather": "縁のぼかし"
     },
     "look": {
       "title": "見た目",
       "opacity": "不透明度",
       "delay": "映像の遅延",
       "note": "不透明度と映像の遅延はフィルタなので、すべてのシーンでこのソースに適用されます。"
-    }
+    },
+    "general": "一般設定",
+    "reset": "リセット",
+    "more": "その他の設定",
+    "performance": "パフォーマンス",
+    "cursor": "カーソルをキャプチャ",
+    "keepActive": {
+      "label": "常に有効にしておく",
+      "help": "シーンをまたいでこのソースをバックグラウンドで開いたままにし、すぐに表示できるようにします。リソースの使用量が増え、デバイスは使用中のままになります。"
+    },
+    "adjust": {
+      "title": "カメラの調整",
+      "rotate": "回転",
+      "flip": "反転"
+    },
+    "camera": {
+      "resolution": "解像度",
+      "fps": "FPS",
+      "format": "映像形式",
+      "automatic": "自動",
+      "loading": "デバイスの対応モードを確認中…",
+      "unknown": "デバイスから対応モードを取得できませんでした。取り外されているか、ほかのアプリが使用中の可能性があります。",
+      "recommended": "{value}（推奨）"
+    },
+    "noPicture": "プレビューなし：このソースは今ここでは動作できません。",
+    "pictureNote": "形を適用したソースそのものの映像です。回転と反転はキャンバスに表示されます。"
   },
   "chat": {
     "placeholder": "YouTubeのチャットに書き込む",
@@ -359,9 +426,9 @@
     }
   },
   "view": {
-    "vertical": "縦型レイアウト",
+    "dualOutput": "デュアル出力",
     "studioMode": "スタジオモード",
-    "verticalWhileLive": "縦型レイアウトは配信の終了後に開けます。"
+    "dualOutputWhileLive": "配信中はデュアル出力を変更できません。"
   },
   "docks": {
     "resize": "ドックの高さ。ドラッグするか、上下の矢印キーで変更します。"
@@ -376,6 +443,7 @@
     "rename": "フォーカス中のシーンまたはソースの名前を変更",
     "reorder": "フォーカス中のシーンまたはソースを上下に移動",
     "menu": "フォーカス中の行のメニューを開く",
+    "crop": "選択中のソースをハンドルから切り抜く",
     "cancelDrag": "キャンバス上でのソースの移動をキャンセル",
     "keys": {
       "arrows": "矢印キー",

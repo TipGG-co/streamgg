@@ -3,18 +3,20 @@
 //! as soon as it is sent and only "has a key" is shown.
 
 use gpui::{
-    AnyElement, App, Context, Entity, IntoElement, ParentElement, SharedString, Styled, Window,
-    div, px,
+    AnyElement, App, Context, Div, Entity, IntoElement, ParentElement, SharedString, Styled,
+    Window, div, px,
 };
 use gpui_component::button::ButtonVariants;
 use gpui_component::{Disableable, h_flex, v_flex};
 
-use super::ui::{Choice, Commit, Confirm, Dropdown, alert, button, error_text, field, input, note};
+use super::ui::{
+    Choice, Commit, Confirm, Dropdown, Field, alert, button, error_text, field, input, note,
+};
 use crate::i18n::{t, t_args};
 use crate::services::AppHandle;
 use crate::services::error::ServiceError;
 use crate::services::settings::{
-    self, DestinationInput, StreamDestination, StreamService, YoutubeIngest,
+    self, DestinationInput, StreamDestination, StreamKey, StreamService, YoutubeIngest,
 };
 use crate::theme::Palette;
 
@@ -40,7 +42,7 @@ pub fn key_of<T: serde::Serialize>(value: &T) -> String {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Where {
     Url,
-    Key,
+    Key(StreamKey),
     Remove,
 }
 
@@ -121,12 +123,108 @@ impl DestinationEditor {
     }
 
     /// Sends the key to the keychain. True when it left the field.
-    fn save_key(&mut self, key: &str, cx: &mut Context<Self>) -> bool {
+    fn save_key(&mut self, which: StreamKey, key: &str, cx: &mut Context<Self>) -> bool {
         let Some(app) = Self::app(cx) else {
             return false;
         };
-        let result = settings::set_stream_key(&app, self.id, key);
-        self.run(Where::Key, result, cx)
+        let result = match which {
+            StreamKey::Main => settings::set_stream_key(&app, self.id, key),
+            StreamKey::Vertical => settings::set_vertical_key(&app, self.id, key),
+        };
+        self.run(Where::Key(which), result, cx)
+    }
+
+    fn clear_key(&mut self, which: StreamKey, cx: &mut Context<Self>) {
+        let Some(app) = Self::app(cx) else { return };
+        let result = match which {
+            StreamKey::Main => settings::clear_stream_key(&app, self.id),
+            StreamKey::Vertical => settings::clear_vertical_key(&app, self.id),
+        };
+        self.run(Where::Key(which), result, cx);
+    }
+
+    /// One write-only key: its field with Show, then Save and Remove. The key leaves the field as soon as it is sent;
+    /// it is never kept or shown again.
+    fn key_entry(
+        this: &Entity<Self>,
+        which: StreamKey,
+        saved: bool,
+        label: SharedString,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (Entity<Field>, AnyElement, Div) {
+        let editor = this.read(cx);
+        let (id, show_key, error) = (editor.id, editor.show_key, editor.error.clone());
+        let slug = match which {
+            StreamKey::Main => format!("key-{id}"),
+            StreamKey::Vertical => format!("vertical-key-{id}"),
+        };
+        let d = |cx: &App, key: &str| t(cx, &format!("settings.stream.destinations.{key}"));
+        let entry = field(
+            window,
+            cx,
+            SharedString::from(format!("field-{slug}")),
+            "",
+            saved.then(|| d(cx, "keyReplace")),
+            !show_key,
+            Commit::OnEnter,
+            {
+                let target = this.clone();
+                move |typed, _, cx| {
+                    !typed.is_empty()
+                        && target.update(cx, |editor, cx| editor.save_key(which, typed, cx))
+                }
+            },
+        );
+        let empty = entry.read(cx).text(cx).is_empty();
+        let (toggle, save, clear) = (this.clone(), this.clone(), this.clone());
+        let row = v_flex()
+            .gap(px(4.))
+            .child(note(label, cx))
+            .child(
+                h_flex()
+                    .gap(px(8.))
+                    .items_center()
+                    .child(div().flex_1().child(input(&entry, slug.clone(), cx)))
+                    .child(button(
+                        format!("show-{slug}"),
+                        d(cx, if show_key { "hideKey" } else { "showKey" }),
+                        move |_, cx| {
+                            toggle.update(cx, |editor, cx| {
+                                editor.show_key = !editor.show_key;
+                                cx.notify();
+                            })
+                        },
+                    )),
+            )
+            .children(
+                error
+                    .filter(|(place, _)| *place == Where::Key(which))
+                    .map(|(_, message)| alert(message, cx)),
+            )
+            .into_any_element();
+        let actions = h_flex()
+            .flex_wrap()
+            .gap(px(8.))
+            .child(
+                button(format!("save-{slug}"), d(cx, "saveKey"), {
+                    let entry = entry.clone();
+                    move |window, cx| {
+                        let typed = entry.read(cx).text(cx);
+                        // Taken out of the field first, then sent.
+                        if save.update(cx, |editor, cx| editor.save_key(which, &typed, cx)) {
+                            entry.update(cx, |field, cx| field.clear(window, cx));
+                        }
+                    }
+                })
+                .disabled(empty),
+            )
+            .children(saved.then(|| {
+                button(format!("clear-{slug}"), d(cx, "clearKey"), move |_, cx| {
+                    clear.update(cx, |editor, cx| editor.clear_key(which, cx))
+                })
+            }));
+        (entry, row, actions)
     }
 
     /// Removes the destination; `keep_key` once the user chose to leave a key the keychain refused to delete.
@@ -191,7 +289,7 @@ impl DestinationEditor {
         cx: &mut App,
     ) -> AnyElement {
         let editor = this.read(cx);
-        let (plain, show_key, ingest_open) = (editor.plain, editor.show_key, editor.ingest_open);
+        let (plain, ingest_open) = (editor.plain, editor.ingest_open);
         let key_stuck = editor.key_stuck;
         let error = editor.error.clone();
         let d = |cx: &App, key: &str| t(cx, &format!("settings.stream.destinations.{key}"));
@@ -319,28 +417,36 @@ impl DestinationEditor {
             }
         };
 
-        // The key leaves the field as soon as it is sent; it is never kept or shown again.
-        let key_field = field(
-            window,
-            cx,
-            SharedString::from(format!("field-key-{id}")),
-            "",
-            destination.has_key.then(|| d(cx, "keyReplace")),
-            !show_key,
-            Commit::OnEnter,
-            {
-                let target = this.clone();
-                move |typed, _, cx| {
-                    !typed.is_empty() && target.update(cx, |editor, cx| editor.save_key(typed, cx))
-                }
-            },
-        );
         let key_label = if plain {
             d(cx, "keyPlain")
         } else {
             t_args(cx, "settings.stream.destinations.key", &[("name", &name)])
         };
-        let empty = key_field.read(cx).text(cx).is_empty();
+        let (key_field, key_row, key_actions) = Self::key_entry(
+            this,
+            StreamKey::Main,
+            destination.has_key,
+            key_label,
+            window,
+            cx,
+        );
+        // The second key is asked for only where it is used.
+        let vertical = (destination.vertical || destination.has_vertical_key).then(|| {
+            let label = d(cx, "verticalKey");
+            let (_, row, actions) = Self::key_entry(
+                this,
+                StreamKey::Vertical,
+                destination.has_vertical_key,
+                label,
+                window,
+                cx,
+            );
+            v_flex()
+                .gap(px(8.))
+                .child(row)
+                .child(actions)
+                .child(note(d(cx, "verticalKeyHelp"), cx))
+        });
         if this.update(cx, |editor, _| {
             std::mem::take(&mut editor.focus_first_empty)
         }) {
@@ -353,13 +459,7 @@ impl DestinationEditor {
                 .clone()
                 .update(cx, |input, cx| input.focus(window, cx));
         }
-        let (toggle_key, save, clear, remove, anyway) = (
-            this.clone(),
-            this.clone(),
-            this.clone(),
-            this.clone(),
-            this.clone(),
-        );
+        let (remove, anyway) = (this.clone(), this.clone());
         // A refused key gets its own message and the way out; any other remove error is shown as is.
         let remove_error = error
             .as_ref()
@@ -395,84 +495,21 @@ impl DestinationEditor {
             .child(
                 v_flex()
                     .gap(px(8.))
+                    .child(key_row)
                     .child(
-                        v_flex()
-                            .gap(px(4.))
-                            .child(note(key_label, cx))
-                            .child(
-                                h_flex()
-                                    .gap(px(8.))
-                                    .items_center()
-                                    .child(div().flex_1().child(input(
-                                        &key_field,
-                                        format!("key-{id}"),
-                                        cx,
-                                    )))
-                                    .child(button(
-                                        format!("show-key-{id}"),
-                                        d(cx, if show_key { "hideKey" } else { "showKey" }),
-                                        move |_, cx| {
-                                            toggle_key.update(cx, |editor, cx| {
-                                                editor.show_key = !editor.show_key;
-                                                cx.notify();
-                                            })
-                                        },
-                                    )),
+                        key_actions.child(div().flex_1()).child(
+                            button(
+                                format!("remove-destination-{id}"),
+                                d(cx, "remove"),
+                                move |_, cx| {
+                                    remove.update(cx, |editor, cx| {
+                                        editor.confirm_remove = true;
+                                        cx.notify();
+                                    })
+                                },
                             )
-                            .children(
-                                error
-                                    .as_ref()
-                                    .filter(|(place, _)| *place == Where::Key)
-                                    .map(|(_, message)| alert(message.clone(), cx)),
-                            ),
-                    )
-                    .child(
-                        h_flex()
-                            .flex_wrap()
-                            .gap(px(8.))
-                            .child(
-                                button(format!("save-key-{id}"), d(cx, "saveKey"), {
-                                    let key_field = key_field.clone();
-                                    move |window, cx| {
-                                        let typed = key_field.read(cx).text(cx);
-                                        // Taken out of the field first, then sent.
-                                        if save.update(cx, |editor, cx| editor.save_key(&typed, cx))
-                                        {
-                                            key_field
-                                                .update(cx, |field, cx| field.clear(window, cx));
-                                        }
-                                    }
-                                })
-                                .disabled(empty),
-                            )
-                            .children(destination.has_key.then(|| {
-                                button(
-                                    format!("clear-key-{id}"),
-                                    d(cx, "clearKey"),
-                                    move |_, cx| {
-                                        clear.update(cx, |editor, cx| {
-                                            if let Some(app) = Self::app(cx) {
-                                                let result = settings::clear_stream_key(&app, id);
-                                                editor.run(Where::Key, result, cx);
-                                            }
-                                        })
-                                    },
-                                )
-                            }))
-                            .child(div().flex_1())
-                            .child(
-                                button(
-                                    format!("remove-destination-{id}"),
-                                    d(cx, "remove"),
-                                    move |_, cx| {
-                                        remove.update(cx, |editor, cx| {
-                                            editor.confirm_remove = true;
-                                            cx.notify();
-                                        })
-                                    },
-                                )
-                                .danger(),
-                            ),
+                            .danger(),
+                        ),
                     )
                     .children(remove_error)
                     .child(
@@ -482,6 +519,7 @@ impl DestinationEditor {
                             .child(d(cx, if plain { "hiddenHint" } else { "keyHelp" })),
                     ),
             )
+            .children(vertical)
             .into_any_element()
     }
 }

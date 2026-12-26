@@ -151,6 +151,19 @@ pub fn follow_capture_setting(cx: &mut App) {
     .detach();
 }
 
+#[cfg(all(test, media))]
+thread_local! {
+    /// The previews that live now, for tests: without a media backend the engine has none, but
+    /// each is made and dropped as with one.
+    static SHOWN: std::cell::RefCell<Vec<PreviewKind>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Whether the preview `kind` lives in this thread's windows.
+#[cfg(all(test, media))]
+pub fn is_shown(kind: PreviewKind) -> bool {
+    SHOWN.with_borrow(|shown| shown.contains(&kind))
+}
+
 #[cfg(media)]
 mod native {
     use std::cell::RefCell;
@@ -205,6 +218,8 @@ mod native {
             if engine.is_some() && surface.is_none() {
                 log::warn!("the window has no place for the {kind:?} preview");
             }
+            #[cfg(test)]
+            super::SHOWN.with_borrow_mut(|shown| shown.push(kind));
             let host = surface.as_ref().map(|surface| Rc::new(surface.host()));
             if let Some(host) = &host {
                 HOSTS.with_borrow_mut(|hosts| hosts.push(Rc::downgrade(host)));
@@ -273,6 +288,11 @@ mod native {
         fn drop(&mut self) {
             // The engine lets go of the surface first; the surface leaves the window after.
             self.detach();
+            #[cfg(test)]
+            super::SHOWN.with_borrow_mut(|shown| {
+                let at = shown.iter().position(|kind| *kind == self.kind);
+                shown.remove(at.expect("it was put there when it was made"));
+            });
         }
     }
 
@@ -296,12 +316,13 @@ mod native {
         }
     }
 
-    /// The key of a preview's state in the window: one per kind.
+    /// The key of a preview's state in the window: one per kind, and one per source.
     fn key(kind: PreviewKind) -> ElementId {
         ElementId::from(match kind {
             PreviewKind::Program => "native-preview-program",
             PreviewKind::Horizontal => "native-preview-horizontal",
             PreviewKind::Vertical => "native-preview-vertical",
+            PreviewKind::Source(id) => return ("native-preview-source", id.0).into(),
         })
     }
 

@@ -16,9 +16,10 @@ use serde_json::Value;
 
 use super::super::compose::SourceSpec;
 use super::super::{MediaError, media_source, platform};
-use super::ring::{Reader, Sink, ring};
+use super::layout::{self, PAIR, Speakers};
+use super::ring::{Reader, Sink, ring_for};
 use super::{DEFAULT_DEVICE, Devices};
-use crate::{CaptureDevice, SourceKind};
+use crate::{CaptureDevice, ChannelLayout, SourceKind};
 
 /// The settings key of an audio source that names its device.
 const DEVICE_KEY: &str = "device_id";
@@ -171,19 +172,17 @@ where
     let (channels, rate) = (usize::from(config.channels).max(1), config.sample_rate);
     let error = on_error("an audio capture", &sink);
     let data = move |samples: &[T], _: &cpal::InputCallbackInfo| {
-        // One channel goes to both sides; of more than two, the front pair is taken.
-        let side = |frame: &[T], side: usize| f32::from_sample_(frame[side.min(channels - 1)]);
-        let frames = samples.chunks_exact(channels);
-        sink.frames(frames.map(|frame| [side(frame, 0), side(frame, 1)]), rate);
+        sink.write_as(samples, channels, rate, f32::from_sample_);
     };
     device.build_input_stream(config, data, error, None)
 }
 
-/// An output stream of samples of type `T` that plays what `reader` has.
+/// An output stream of samples of type `T` that plays what `reader` has, which is sound for the
+/// speakers `held`.
 fn output<T>(
     device: &cpal::Device,
     config: cpal::StreamConfig,
-    mut reader: Reader,
+    (mut reader, held): (Reader, Speakers),
     error: impl FnMut(cpal::Error) + Send + 'static,
 ) -> Result<cpal::Stream, cpal::Error>
 where
@@ -192,7 +191,26 @@ where
     /// Frames converted at a time, on the stack.
     const CHUNK: usize = 256;
     let channels = usize::from(config.channels).max(1);
+    let places = (0..channels).map(|index| layout::source_of(held, channels, index));
+    let places: Vec<_> = places.collect();
     let data = move |samples: &mut [T], _: &cpal::OutputCallbackInfo| {
+        if held != PAIR {
+            // Each speaker the device has plays its own channel; what the device does not have was
+            // put on the others by the mixer.
+            let width = reader.channels();
+            let mut chunk = [0.0f32; CHUNK * layout::MOST];
+            for frames in samples.chunks_mut(CHUNK * channels) {
+                let chunk = &mut chunk[..frames.len() / channels * width];
+                reader.read(chunk);
+                let frames = frames.chunks_exact_mut(channels);
+                for (frame, sound) in frames.zip(chunk.chunks_exact(width)) {
+                    for (sample, from) in frame.iter_mut().zip(&places) {
+                        *sample = from.map_or(T::EQUILIBRIUM, |from| T::from_sample_(sound[from]));
+                    }
+                }
+            }
+            return;
+        }
         let mut stereo = [0.0f32; CHUNK * 2];
         for frames in samples.chunks_mut(CHUNK * channels) {
             let stereo = &mut stereo[..frames.len() / channels * 2];
@@ -249,12 +267,23 @@ impl Devices for System {
         Ok(Box::new(stream))
     }
 
-    fn monitor(&self, wanted: Option<&str>) -> Result<(Box<dyn Send>, Sink), MediaError> {
+    fn monitor(
+        &self,
+        wanted: Option<&str>,
+        mix: ChannelLayout,
+    ) -> Result<(Box<dyn Send>, Sink), MediaError> {
         let device = device(SourceKind::AudioOutput, wanted)?;
         let supported = device.default_output_config();
         let supported = supported.map_err(failed("the output device's format"))?;
         let config = supported.config();
-        let (sink, reader) = ring(config.sample_rate);
+        // shortcut: only the speakers that the mix and the device both have are played on, so a
+        // 4.0 mix's back channel is heard in front on a 5.1 device. Give the ring the device's
+        // speakers when somebody monitors 4.0 on one.
+        let mixed = layout::speakers(mix.encoded());
+        let heard = mixed & layout::usual(config.channels.into());
+        let held = if heard == PAIR { PAIR } else { mixed };
+        let (sink, reader) = ring_for(heard, held, config.sample_rate);
+        let reader = (reader, held);
         let error = on_error("the monitor output", &sink);
         let stream = match supported.sample_format() {
             SampleFormat::F32 => output::<f32>(&device, config, reader, error),
@@ -363,7 +392,9 @@ mod tests {
     #[test]
     #[ignore = "opens the default output device; run it by hand on a machine that has one"]
     fn the_monitor_output_plays_what_is_written_to_its_ring() {
-        let (stream, mut sink) = System.monitor(None).expect("an output device");
+        let (stream, mut sink) = System
+            .monitor(None, ChannelLayout::Stereo)
+            .expect("an output device");
         // More than the reader's cushion, so that it starts reading.
         sink.write(&[0.0; 9600], 2, super::super::RATE);
         let written = sink.held();

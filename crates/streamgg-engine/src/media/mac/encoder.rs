@@ -879,6 +879,7 @@ mod tests {
 
     use super::super::super::{Fill, Quad};
     use super::*;
+    use crate::CanvasKind;
 
     /// Encodes `frames` frames of one colour, and returns whether the encoder was a hardware
     /// one and what it sent.
@@ -973,6 +974,7 @@ mod tests {
     #[test]
     fn a_bitrate_set_while_encoding_holds_from_then_on() {
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 1280,
@@ -1033,6 +1035,7 @@ mod tests {
     #[test]
     fn the_software_encoder_sends_a_header_and_then_every_frame_in_order() {
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 640,
@@ -1054,6 +1057,7 @@ mod tests {
     #[test]
     fn the_software_encoder_holds_a_constant_bitrate_on_a_picture_that_needs_none() {
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 1280,
@@ -1086,6 +1090,7 @@ mod tests {
     #[test]
     fn the_default_encoder_takes_a_constant_bitrate_and_leaves_the_keyframes_to_itself() {
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 1280,
@@ -1107,6 +1112,7 @@ mod tests {
     #[test]
     fn hevc_comes_with_its_record_and_the_record_built_from_its_sets_says_the_same() {
         let mut settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::Hevc,
             size: CanvasSize {
                 width: 1280,
@@ -1167,6 +1173,7 @@ mod tests {
             "every Mac the engine runs on encodes HEVC"
         );
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::Av1,
             size: CanvasSize {
                 width: 640,
@@ -1195,6 +1202,7 @@ mod tests {
         // Ten seconds between keyframes: within this second only the first frame is one by
         // itself.
         let mut settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 640,

@@ -82,7 +82,7 @@ fn codec_id(codec: VideoCodec) -> &'static [u8] {
     }
 }
 
-/// The audio track of a recording: AAC-LC, 48 kHz, stereo.
+/// The audio track of a recording: AAC-LC, 48 kHz, with the channels its `config` says.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct AudioTrack {
     /// The `AudioSpecificConfig`.
@@ -217,7 +217,10 @@ impl<W: Write + Seek> Writer<W> {
         for (number, audio) in (2..).zip(audio) {
             let mut sound = Element::default();
             sound.float(SAMPLING_FREQUENCY, 48_000.0);
-            sound.uint(CHANNELS, 2);
+            sound.uint(
+                CHANNELS,
+                super::bitstream::aac_channels(&audio.config).into(),
+            );
             let mut track = Element::default();
             track.uint(TRACK_NUMBER, number);
             track.uint(TRACK_UID, number);

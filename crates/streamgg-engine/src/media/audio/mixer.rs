@@ -7,6 +7,9 @@
 //! It also listens to every muted microphone, after its filters: one that keeps picking up a
 //! voice is in [`Shared::talking`], for the app to say that the microphone is muted.
 //!
+//! A block has `N` channels: 2 for stereo and mono, else those of the layout the outputs encode
+//! (`super::layout`). Mono is a stereo mix whose sides are averaged before the limiter.
+//!
 //! The thread exists only while something needs the sound (`super::Audio` starts and ends it),
 //! and it opens a device only for a channel of its spec. It never touches the engine: the main
 //! thread sends [`Command`]s, and the levels are read from [`Shared`].
@@ -26,10 +29,11 @@ use std::time::{Duration, Instant};
 use super::super::compose::SourceSpec;
 use super::super::platform;
 use super::filters::{Chain, MixLimiter, Ramp};
-use super::ring::{Reader, Sink, ring};
+use super::layout::{self, Matrix, Speakers};
+use super::ring::{Reader, Sink, ring_for};
 use super::spec::{AudioSpec, ChannelSpec, Duck};
-use super::{BLOCK_FRAMES, BLOCK_SAMPLES, Devices, RATE, TRACKS, Tap, TapId};
-use crate::{STREAM_MIX, SourceId, SourceKind};
+use super::{BLOCK_FRAMES, Devices, RATE, TRACKS, Tap, TapId};
+use crate::{ChannelLayout, STREAM_MIX, SourceId, SourceKind};
 
 /// How long a device that did not open (it is unplugged, the OS has not allowed it) waits before
 /// the next try, and how often an open one is asked whether it is still the one its source
@@ -69,18 +73,25 @@ pub(crate) fn block_time(index: u64) -> Duration {
     Duration::from_nanos(index * 64_000_000 / 3)
 }
 
-/// The levels of one interleaved stereo block.
-pub(crate) fn measure(block: &[f32]) -> Levels {
-    let (mut peak, mut squares) = ([0.0f32; 2], [0.0f32; 2]);
-    for frame in block.as_chunks::<2>().0 {
-        for (side, sample) in frame.iter().enumerate() {
-            peak[side] = peak[side].max(sample.abs());
-            squares[side] += sample * sample;
+/// The levels of one interleaved block. The two bars of a meter are the two sides: of a surround
+/// block each shows its loudest channel, and those in the middle count for both.
+pub(crate) fn measure<const N: usize>(block: &[f32]) -> Levels {
+    let (mut peak, mut squares) = ([0.0f32; N], [0.0f32; N]);
+    for frame in block.as_chunks::<N>().0 {
+        for (channel, sample) in frame.iter().enumerate() {
+            peak[channel] = peak[channel].max(sample.abs());
+            squares[channel] += sample * sample;
         }
     }
-    let frames = (block.len() / 2).max(1) as f32;
+    let frames = (block.len() / N).max(1) as f32;
     let rms = squares.map(|sum| (sum / frames).sqrt());
-    [peak[0], peak[1], rms[0], rms[1]]
+    let side = |levels: &[f32; N], side: usize| {
+        let on_it =
+            |(channel, _): &(usize, &f32)| layout::side(*channel).is_none_or(|on| on == side);
+        let levels = levels.iter().enumerate().filter(on_it);
+        levels.fold(0.0f32, |loudest, (_, level)| loudest.max(*level))
+    };
+    [side(&peak, 0), side(&peak, 1), side(&rms, 0), side(&rms, 1)]
 }
 
 /// The loudest sample of a block, linear.
@@ -170,6 +181,13 @@ pub(crate) fn balance(balance: f32) -> [f32; 2] {
     [away(balance), away(-balance)]
 }
 
+/// The gain of every channel for a balance and a fader. What is in the middle is on neither side, and
+/// the balance leaves it alone.
+fn gains<const N: usize>(channel: &ChannelSpec) -> [f32; N] {
+    let sides = balance(channel.balance).map(|side| side * channel.gain);
+    std::array::from_fn(|index| layout::side(index).map_or(channel.gain, |side| sides[side]))
+}
+
 /// Gives both sides of an interleaved stereo block the average of the two.
 pub(crate) fn downmix(block: &mut [f32]) {
     for frame in block.as_chunks_mut::<2>().0 {
@@ -183,16 +201,15 @@ pub(crate) fn downmix(block: &mut [f32]) {
 /// `tracks[0]`) and to the monitor output, as the channel says. A fader or a balance that moved,
 /// or a mute, glides there across the block (`fader` is where it was): a jump is heard as a
 /// click.
-pub(crate) fn route(
+pub(crate) fn route<const N: usize>(
     channel: &ChannelSpec,
-    fader: &mut Ramp,
+    fader: &mut Ramp<N>,
     block: &mut [f32],
     tracks: &mut [impl AsMut<[f32]>],
     mixed: u8,
     monitor: &mut [f32],
 ) {
-    let gains = balance(channel.balance).map(|side| side * channel.gain);
-    fader.apply_sides(block, gains);
+    fader.apply_sides(block, gains(channel));
     let add = |sum: &mut [f32]| {
         sum.iter_mut()
             .zip(&*block)
@@ -336,8 +353,13 @@ impl Input {
     }
 }
 
-pub(crate) struct Mixer {
+pub(crate) struct Mixer<const N: usize> {
     devices: Arc<dyn Devices>,
+    /// The layout the user chose, the speakers a block is for ([`ChannelLayout::encoded`]'s), and
+    /// what makes a surround channel that is set to mono.
+    layout: ChannelLayout,
+    speakers: Speakers,
+    mono: Matrix,
     /// The devices' thread: what it is to open, and what it opened.
     opens: Sender<Open>,
     opened: Receiver<Opened>,
@@ -349,7 +371,7 @@ pub(crate) struct Mixer {
     changed: bool,
     inputs: HashMap<SourceId, Input>,
     /// The filters of every channel of the spec, in the same order.
-    chains: Vec<Chain>,
+    chains: Vec<Chain<N>>,
     /// The monitor output, while some channel monitors.
     monitor: Option<Device<Sink>>,
     /// The device the monitor output was opened on: the spec's `monitor_device` then.
@@ -359,15 +381,15 @@ pub(crate) struct Mixer {
     /// And the track each one listens to.
     taps: Vec<(TapId, u8, Tap)>,
     /// One channel's block and the monitor's sum.
-    blocks: Box<[[f32; BLOCK_SAMPLES]; 2]>,
+    blocks: Box<[[[f32; N]; BLOCK_FRAMES]; 2]>,
     /// The mix of every track; the first is the stream mix. Only the tracks a tap listens to
     /// are mixed, and track 1, which the meters show.
-    mixes: Box<[[f32; BLOCK_SAMPLES]; TRACKS]>,
+    mixes: Box<[Vec<f32>; TRACKS]>,
     /// The limiter of every track's mix, and the tracks that were mixed in the last block: a
     /// track that starts being mixed starts with a fresh one.
-    limiters: Box<[MixLimiter; TRACKS]>,
+    limiters: Box<[MixLimiter<N>; TRACKS]>,
     limited: u8,
-    monitor_limiter: MixLimiter,
+    monitor_limiter: MixLimiter<N>,
     measured: Vec<(SourceId, Levels)>,
     ducker: Ducker,
     /// Whether an alert sounded in the last block.
@@ -377,15 +399,22 @@ pub(crate) struct Mixer {
     talking: Vec<SourceId>,
 }
 
-impl Mixer {
+impl<const N: usize> Mixer<N> {
+    /// A mixer for `layout`, which is mixed in `N` channels.
     pub(crate) fn new(
         devices: Arc<dyn Devices>,
         shared: Arc<Shared>,
         spec: Arc<AudioSpec>,
+        layout: ChannelLayout,
     ) -> Self {
+        let speakers = layout::speakers(layout.encoded());
+        debug_assert_eq!(layout::count(speakers), N, "{layout:?}");
         let (opens, opened) = opener();
         let mut mixer = Self {
             devices,
+            layout,
+            speakers,
+            mono: layout::mono(speakers),
             opens,
             opened,
             asked: 0,
@@ -398,8 +427,8 @@ impl Mixer {
             monitor_device: None,
             monitor_said: None,
             taps: Vec::new(),
-            blocks: Box::new([[0.0; BLOCK_SAMPLES]; 2]),
-            mixes: Box::new([[0.0; BLOCK_SAMPLES]; TRACKS]),
+            blocks: Box::new([[[0.0; N]; BLOCK_FRAMES]; 2]),
+            mixes: Box::new(std::array::from_fn(|_| vec![0.0; BLOCK_FRAMES * N])),
             limiters: Box::new(std::array::from_fn(|_| MixLimiter::new())),
             limited: 0,
             monitor_limiter: MixLimiter::new(),
@@ -444,7 +473,7 @@ impl Mixer {
                 None => {
                     let mut chain = Chain::new(id, &channel.filters);
                     // A channel starts at its fader, not on the way there.
-                    chain.fader = Ramp(balance(channel.balance).map(|side| side * channel.gain));
+                    chain.fader = Ramp(gains(channel));
                     chain
                 }
             };
@@ -576,8 +605,9 @@ impl Mixer {
             };
             self.inputs.insert(source.id, input);
             let (devices, wanted) = (Arc::clone(&self.devices), source.clone());
+            let (heard, held) = (layout::speakers(self.layout), self.speakers);
             let open = move || {
-                let (sink, reader) = ring(RATE);
+                let (sink, reader) = ring_for(heard, held, RATE);
                 let opened = devices.capture(&wanted, sink);
                 let opened = opened.map(|stream| (reader, stream));
                 Opened::Input(wanted.id, number, opened.map_err(|error| error.to_string()))
@@ -602,8 +632,9 @@ impl Mixer {
             self.monitor = Some(Device::Opening(number));
             self.monitor_device.clone_from(&spec.monitor_device);
             let (devices, wanted) = (Arc::clone(&self.devices), spec.monitor_device.clone());
+            let layout = self.layout;
             let open = move || {
-                let opened = devices.monitor(wanted.as_deref());
+                let opened = devices.monitor(wanted.as_deref(), layout);
                 let opened = opened.map(|(stream, sink)| (sink, stream));
                 Opened::Monitor(number, opened.map_err(|error| error.to_string()))
             };
@@ -616,6 +647,7 @@ impl Mixer {
         self.sync_devices(Instant::now());
         let metering = self.shared.metering.load(Ordering::Relaxed);
         let [block, monitor] = &mut *self.blocks;
+        let (block, monitor) = (block.as_flattened_mut(), monitor.as_flattened_mut());
         let mixes = &mut *self.mixes;
         let mixed = self.taps.iter().fold(1u8, |mixed, tap| mixed | 1 << tap.1);
         let is_mixed = |track: &usize| mixed & 1 << track != 0;
@@ -639,8 +671,10 @@ impl Mixer {
             chain.delay.process(block);
             // Like libobs: mono before the filters; and the filters before the fader and the
             // balance, which change the level, not what a filter does.
-            if channel.mono {
+            if channel.mono && N == 2 {
                 downmix(block);
+            } else if channel.mono {
+                layout::apply::<N>(&self.mono, block);
             }
             chain.process(block);
             if channel.muted && channel.source.kind == SourceKind::AudioInput {
@@ -652,14 +686,14 @@ impl Mixer {
                 self.talks.remove(&id);
             }
             if channel.duck == Duck::Game && (duck_from < 1.0 || duck_to < 1.0) {
-                Ramp::new(duck_from).apply(block, duck_to);
+                Ramp::<N>::new(duck_from).apply(block, duck_to);
             }
             route(channel, &mut chain.fader, block, mixes, mixed, monitor);
             if channel.duck == Duck::Alert && peak(block) >= ALERT_PEAK {
                 self.alerted = true;
             }
             if metering {
-                self.measured.push((id, measure(block)));
+                self.measured.push((id, measure::<N>(block)));
             }
         }
         let fresh = mixed & !self.limited;
@@ -667,6 +701,9 @@ impl Mixer {
         for track in (0..TRACKS).filter(is_mixed) {
             if fresh & 1 << track != 0 {
                 self.limiters[track] = MixLimiter::new();
+            }
+            if self.layout == ChannelLayout::Mono {
+                downmix(&mut mixes[track]);
             }
             self.limiters[track].process(&mut mixes[track]);
         }
@@ -678,7 +715,7 @@ impl Mixer {
             }
         }
         if metering {
-            self.measured.push((STREAM_MIX, measure(&mixes[0])));
+            self.measured.push((STREAM_MIX, measure::<N>(&mixes[0])));
             let levels = self.shared.levels.lock();
             let mut levels = levels.unwrap_or_else(PoisonError::into_inner);
             for (id, new) in &self.measured {
@@ -691,15 +728,21 @@ impl Mixer {
             tap(&mixes[usize::from(*track)], start);
         }
         if let Some(Device::Open(sink, _)) = &mut self.monitor {
+            // What viewers hear, on the speakers there are here.
+            if self.layout == ChannelLayout::Mono {
+                downmix(monitor);
+            } else if N > 2 {
+                layout::apply::<N>(&sink.matrix(self.speakers), monitor);
+            }
             self.monitor_limiter.process(monitor);
-            sink.write(monitor, 2, RATE);
+            sink.frames(monitor.as_chunks::<N>().0.iter().copied(), RATE);
         }
         self.shared.blocks.fetch_add(1, Ordering::Relaxed);
     }
 }
 
 /// The thread's loop, until [`Command::Shutdown`] or until its `Audio` is gone.
-pub(crate) fn run(mut mixer: Mixer, commands: &Receiver<Command>) {
+pub(crate) fn run<const N: usize>(mut mixer: Mixer<N>, commands: &Receiver<Command>) {
     // The same priority and timer resolution as the thread that produces the frames: a block
     // that is late is a gap in what a device plays or an output sends.
     platform::render_thread_started();
@@ -744,8 +787,17 @@ const _: () = assert!(
 mod tests {
     use std::f32::consts::TAU;
 
+    use super::super::BLOCK_SAMPLES;
     use super::*;
     use crate::{SourceKind, encode_meter_frame};
+
+    // Stereo, what nearly every mix is; the surround tests name their channels.
+    type MixLimiter = super::MixLimiter<2>;
+    type Ramp = super::Ramp<2>;
+
+    fn measure(block: &[f32]) -> Levels {
+        super::measure::<2>(block)
+    }
 
     fn channel(gain: f32, in_mix: bool, monitor: bool) -> ChannelSpec {
         ChannelSpec {
@@ -802,6 +854,21 @@ mod tests {
         assert_eq!(levels(&constant), [12, 24, 12, 24]);
         assert_eq!(levels(&[0.0; BLOCK_SAMPLES]), [255; 4]);
         assert_eq!(levels(&sine(0.1)), [40, 52, 46, 58]);
+    }
+
+    #[test]
+    fn a_surround_mix_has_two_bars_and_a_balance_that_leaves_the_middle_alone() {
+        // Front, centre, LFE, back: each bar is its side's loudest, and the middle is on both.
+        let block = [0.1, 0.2, 0.3, 0.0, 0.5, 0.1].repeat(BLOCK_FRAMES);
+        let levels = super::measure::<6>(&block);
+        for (level, wanted) in levels.iter().zip([0.5, 0.3, 0.5, 0.3]) {
+            assert!((level - wanted).abs() < 1e-3, "{levels:?}");
+        }
+        let left = ChannelSpec {
+            balance: -1.0,
+            ..channel(0.5, true, false)
+        };
+        assert_eq!(gains::<6>(&left), [0.5, 0.0, 0.5, 0.5, 0.5, 0.0]);
     }
 
     #[test]
@@ -923,7 +990,7 @@ mod tests {
         let mut block = [0.0, 1.0];
         downmix(&mut block);
         let mut mix = [0.0; 2];
-        let mut fader = Ramp(balance(-1.0));
+        let mut fader = super::Ramp(balance(-1.0));
         let tracks = std::slice::from_mut(&mut mix);
         route(&left, &mut fader, &mut block, tracks, 1, &mut [0.0; 2]);
         assert_eq!((block, mix), ([0.5, 0.0], [0.5, 0.0]));
@@ -1043,6 +1110,74 @@ mod tests {
         assert!(talk.hear(0.0, at(2_000)));
         assert!(talk.hear(0.001, at(2_299)));
         assert!(!talk.hear(0.0, at(2_300)));
+    }
+
+    /// Stereo is what it was before the mixer knew other layouts, to the bit: the digest of a
+    /// channel with every built-in filter, resampled, balanced, summed and limited, was taken from
+    /// the code of that time. Only here, where the maths library is the one it was taken with.
+    #[test]
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    fn stereo_sounds_as_it_did_before_there_were_other_layouts() {
+        use super::super::filters::{FilterSpec, Params};
+        use crate::{FilterId, FilterKind};
+
+        let kinds = [
+            (
+                FilterKind::NoiseSuppression,
+                serde_json::json!({ "suppress_level": -20 }),
+            ),
+            (
+                FilterKind::Eq,
+                serde_json::json!({ "low": 3, "mid": -2, "high": 4 }),
+            ),
+            (
+                FilterKind::NoiseGate,
+                serde_json::json!({ "open_threshold": -40 }),
+            ),
+            (
+                FilterKind::Compressor,
+                serde_json::json!({ "output_gain": 12 }),
+            ),
+            (FilterKind::Limiter, serde_json::json!({})),
+            (FilterKind::Gain, serde_json::json!({ "db": 9 })),
+        ];
+        let filters = kinds
+            .into_iter()
+            .enumerate()
+            .map(|(id, (kind, settings))| FilterSpec {
+                id: FilterId(id as u32),
+                params: Params::parse(kind, settings.as_object().unwrap()).unwrap(),
+            });
+        let mut chain = Chain::<2>::new(SourceId(1), &filters.collect::<Vec<_>>());
+        chain.delay.set(100);
+        let mut spec = channel(1.5, true, true);
+        let mut limiter = MixLimiter::new();
+        let (mut sink, mut reader) = super::super::ring::ring(RATE);
+        let mut digest = 0xcbf2_9ce4_8422_2325u64;
+        let mut seed = 1u32;
+        for index in 0..100usize {
+            let frames = (index * 941..(index + 1) * 941).map(|n| {
+                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                let noise = (seed >> 16) as f32 / 65_536.0 - 0.5;
+                let tone = (TAU * 440.0 * n as f32 / 44_100.0).sin();
+                [0.6 * tone + 0.1 * noise, 0.3 * tone - 0.2 * noise]
+            });
+            sink.frames(frames, 44_100);
+            let mut block = [0.0; BLOCK_SAMPLES];
+            let (mut mix, mut monitor) = ([0.0; BLOCK_SAMPLES], [0.0; BLOCK_SAMPLES]);
+            reader.read(&mut block);
+            chain.delay.process(&mut block);
+            chain.process(&mut block);
+            spec.balance = index as f32 / 200.0;
+            let tracks = std::slice::from_mut(&mut mix);
+            route(&spec, &mut chain.fader, &mut block, tracks, 1, &mut monitor);
+            limiter.process(&mut mix);
+            let levels = measure(&mix);
+            for sample in mix.iter().chain(&monitor).chain(&levels) {
+                digest = (digest ^ u64::from(sample.to_bits())).wrapping_mul(0x100_0000_01b3);
+            }
+        }
+        assert_eq!(digest, 0xa31e_a155_a65c_5412, "{digest:#x}");
     }
 
     #[test]

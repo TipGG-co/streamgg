@@ -62,6 +62,18 @@ pub(crate) fn nal_units(stream: &[u8]) -> impl Iterator<Item = &[u8]> {
     })
 }
 
+/// The channels of the AAC an `AudioSpecificConfig` describes (ISO/IEC 14496-3): stereo when it
+/// does not say, which none of the engine's encoders does.
+pub(crate) fn aac_channels(config: &[u8]) -> u32 {
+    // Five bits of object type, four of sampling frequency, four of channel configuration.
+    match config.get(1).map(|byte| byte >> 3 & 0xf) {
+        Some(channels @ 1..=6) => channels.into(),
+        // 7.1, with its two extra channels in front, at the back or above.
+        Some(7 | 12 | 14) => 8,
+        _ => 2,
+    }
+}
+
 /// One OBU of an AV1 stream.
 struct Obu<'a> {
     kind: u8,
@@ -578,6 +590,22 @@ pub(crate) fn in_band(codec: VideoCodec, record: &[u8]) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_audio_specific_config_says_how_many_channels_there_are() {
+        // As AudioToolbox and Media Foundation write them for 48 kHz.
+        for (config, channels) in [
+            ([0x11, 0x88], 1),
+            ([0x11, 0x90], 2),
+            ([0x11, 0xa0], 4),
+            ([0x11, 0xb0], 6),
+            ([0x11, 0xb8], 8),
+            ([0x11, 0xe0], 8),
+        ] {
+            assert_eq!(aac_channels(&config), channels, "{config:02x?}");
+        }
+        assert_eq!(aac_channels(&[]), 2);
+    }
 
     #[test]
     fn filler_is_one_unit_of_the_length_asked_for_and_no_keyframe() {

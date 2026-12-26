@@ -160,6 +160,9 @@
         "customRtmp": "RTMP personalizado"
       },
       "keySaved": "Clave de transmisión guardada",
+      "noVerticalKey": "Sin clave de transmisión vertical",
+      "verticalKey": "Clave de transmisión vertical",
+      "verticalKeyHelp": "Se usa para el lienzo vertical. Debe ser distinta de la clave de transmisión principal.",
       "noKey": "Sin clave de transmisión",
       "noServer": "Sin dirección de servidor",
       "server": "Servidor de {name}",
@@ -357,7 +360,10 @@
       "channels": {
         "label": "Canales",
         "stereo": "Estéreo",
-        "mono": "Mono"
+        "mono": "Mono",
+        "help": "Muchas plataformas de streaming esperan sonido estéreo. El sonido envolvente necesita una tasa de bits de audio mayor: 320 kbit/s o más.",
+        "encoded": "{chosen} se graba y se transmite como {encoded}, lo más parecido que admite el codificador de audio.",
+        "windowsBitrate": "En Windows, el sonido envolvente usa al menos 576 kbit/s, sea cual sea la tasa de bits de audio elegida."
       }
     },
     "tipgg": {
@@ -676,6 +682,16 @@
   },
   "tipgg": {
     "title": "TipGG y cuentas"
+  },
+  "about": {
+    "what": "Un estudio de transmisión en vivo gratuito y de código abierto para Windows y macOS, creado por TipGG.",
+    "website": "Sitio web",
+    "releases": "Novedades",
+    "source": "Código fuente",
+    "report": "Informar de un problema",
+    "licence": "Licencia",
+    "terms": "Términos y privacidad",
+    "freeSoftware": "StreamGG es software libre bajo la GNU General Public License, versión 3. Puedes compartirlo y modificarlo según esa licencia. No tiene ninguna garantía."
   },
   "unavailable": "No disponible en esta versión"
 }

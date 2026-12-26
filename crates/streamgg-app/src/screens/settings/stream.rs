@@ -2,6 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use gpui::prelude::FluentBuilder as _;
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
     Render, SharedString, Styled, Subscription, Window, div, px,
@@ -457,8 +458,8 @@ impl Stream {
         let editor = self.editor(id, cx);
         let this = cx.entity();
         v_flex()
-            .border_t_1()
-            .border_color(p.border)
+            // A row that belongs to the one above it has no line between them.
+            .when(!attached, |this| this.border_t_1().border_color(p.border))
             .child(
                 h_flex()
                     .flex_wrap()
@@ -485,7 +486,11 @@ impl Stream {
                             }))
                             .child(div().text_size(px(12.)).text_color(p.text_2).child(d(
                                 cx,
-                                if destination.has_key {
+                                if destination.has_key && destination.needs_vertical_key() {
+                                    "noVerticalKey"
+                                } else if destination.has_key
+                                    || (destination.has_vertical_key && !destination.horizontal)
+                                {
                                     "keySaved"
                                 } else if destination.server_url.is_empty()
                                     && destination.ingest.is_none()

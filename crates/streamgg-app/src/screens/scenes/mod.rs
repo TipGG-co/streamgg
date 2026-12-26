@@ -19,7 +19,7 @@ use gpui::{
 };
 use gpui_component::button::{Button, ButtonVariants as _};
 use gpui_component::{Icon, h_flex};
-use streamgg_engine::{ItemId, SceneId};
+use streamgg_engine::{ItemId, SceneId, SourceKind};
 
 #[allow(unused_imports)] // The Studio's popups mount these.
 pub use capture_device::{CAPTURE, CaptureDevicePicker, DeviceChosen, NO_DEFAULT};
@@ -81,6 +81,8 @@ impl Page {
 pub enum StudioRequest {
     /// The add-source popup.
     AddSource,
+    /// The add-source popup with this kind selected.
+    AddKind(SourceKind),
     /// The properties popup of one item of a scene (the item is selected first), or, with `None`,
     /// of the item the Studio has selected.
     Properties(Option<(SceneId, ItemId)>),

@@ -72,6 +72,13 @@ pub struct Engine {
     /// Page addresses set at run time, per browser source. Never saved: a TipGG overlay address
     /// carries the widget's overlay token. See [`Engine::set_browser_url`].
     browser_urls: HashMap<SourceId, String>,
+    /// The item a preview shows with all of its source: see [`Engine::show_uncropped`].
+    pub(crate) uncropped: Option<(SceneId, ItemId, CanvasKind)>,
+    /// The item whose shape the preview of its source has: see [`Engine::show_shape`].
+    pub(crate) shaped: Option<(SceneId, ItemId, CanvasKind)>,
+    /// The size of each source's picture when it was last drawn: see [`Engine::source_size`].
+    #[cfg(media)]
+    pub(crate) source_sizes: HashMap<SourceId, (u32, u32)>,
     /// How often each browser source's page was reloaded ([`Engine::reload_browser`]). Not saved.
     pub(crate) browser_reloads: HashMap<SourceId, u32>,
 }
@@ -196,9 +203,10 @@ fn merge(settings: &mut Settings, patch: Settings) {
 }
 
 fn validate_transform(transform: &Transform) -> Result<(), Error> {
-    if transform.flip_horizontal && matches!(transform.sizing, Sizing::Scale { .. }) {
+    let flipped = transform.flip_horizontal || transform.flip_vertical;
+    if flipped && matches!(transform.sizing, Sizing::Scale { .. }) {
         return Err(invalid(
-            "only an item with a box can be flipped; a scaled item flips with a negative x scale",
+            "only an item with a box can be flipped; a scaled item flips with a negative scale",
         ));
     }
     let (a, b, positive) = match transform.sizing {
@@ -242,6 +250,7 @@ fn full_canvas(canvas: CanvasSize) -> Placement {
                 fit: Fit::Contain,
             },
             flip_horizontal: false,
+            flip_vertical: false,
         },
     }
 }
@@ -317,6 +326,10 @@ impl Engine {
             revision: 0,
             on_change: Box::new(on_change),
             browser_urls: HashMap::new(),
+            uncropped: None,
+            shaped: None,
+            #[cfg(media)]
+            source_sizes: HashMap::new(),
             browser_reloads: HashMap::new(),
         };
         engine.refresh_collections();
@@ -511,6 +524,7 @@ impl Engine {
                 vertical,
                 folder: None,
                 shape: Shape::default(),
+                crop: Crop::default(),
                 raw: Map::new(),
             },
         );
@@ -862,6 +876,21 @@ impl Engine {
         Ok(collection::device_key(&source.obs_id, capture))
     }
 
+    /// The settings key that says whether a display, window or game capture shows the pointer: a
+    /// boolean, on when it is missing. `source` as in [`Engine::capture_device_key`]. `None` for
+    /// a kind without a pointer.
+    pub fn capture_cursor_key(
+        &self,
+        kind: SourceKind,
+        source: Option<SourceId>,
+    ) -> Result<Option<&'static str>, Error> {
+        let obs_id = match source {
+            Some(id) => Some(self.doc.sources[self.source_index(id)?].obs_id.as_str()),
+            None => new_source_type(kind).map(|(obs_id, _)| obs_id),
+        };
+        Ok(obs_id.and_then(collection::cursor_key))
+    }
+
     /// Sets the page a browser source shows for this run only, or with `None` goes back to its
     /// saved `url` setting. The address is kept in memory and never written to the collection,
     /// so it may carry a credential (a TipGG overlay token). Reports the source as changed so the
@@ -914,6 +943,24 @@ impl Engine {
         // game capture with `capture_audio`.
         source.audio =
             has_audio(source.kind, &source.settings).then(|| source.audio.unwrap_or_default());
+        self.emit_source(index);
+        Ok(())
+    }
+
+    /// Puts a source back to `before`, a copy that [`Engine::sources`] gave earlier, in one change:
+    /// its name, its settings, its filters (one removed since comes back as it was) and its mixer
+    /// channel, which it only has while its settings give it one.
+    pub fn restore_source(&mut self, before: Source) -> Result<(), Error> {
+        let index = self.source_index(before.id)?;
+        if self.doc.sources[index].name != before.name {
+            self.free_name(&before.name)?;
+        }
+        let source = &mut self.doc.sources[index];
+        source.audio =
+            has_audio(source.kind, &before.settings).then(|| before.audio.unwrap_or_default());
+        source.name = before.name;
+        source.settings = before.settings;
+        source.filters = before.filters;
         self.emit_source(index);
         Ok(())
     }
@@ -1077,9 +1124,9 @@ impl Engine {
                     Some(Value::Bool(true)) => (size, (1.0, 1.0)),
                     _ => (basis, ratio),
                 };
-                let crop = |key: &str| item.raw.get(key).and_then(Value::as_f64).unwrap_or(0.0);
-                let width = f64::from(basis.0) - crop("crop_left") - crop("crop_right");
-                let height = f64::from(basis.1) - crop("crop_top") - crop("crop_bottom");
+                let crop = &mut item.crop;
+                let width = f64::from(basis.0) - f64::from(crop.left) - f64::from(crop.right);
+                let height = f64::from(basis.1) - f64::from(crop.top) - f64::from(crop.bottom);
                 for placement in std::iter::once(&mut item.horizontal).chain(item.vertical.as_mut())
                 {
                     let transform = &mut placement.transform;
@@ -1104,16 +1151,13 @@ impl Engine {
                     }
                 }
                 if ratio != (1.0, 1.0) {
-                    for (key, ratio) in [
-                        ("crop_left", ratio.0),
-                        ("crop_right", ratio.0),
-                        ("crop_top", ratio.1),
-                        ("crop_bottom", ratio.1),
+                    for (pixels, ratio) in [
+                        (&mut crop.left, ratio.0),
+                        (&mut crop.right, ratio.0),
+                        (&mut crop.top, ratio.1),
+                        (&mut crop.bottom, ratio.1),
                     ] {
-                        if let Some(pixels) = item.raw.get(key).and_then(Value::as_f64) {
-                            item.raw
-                                .insert(key.into(), json!((pixels * ratio).round() as i64));
-                        }
+                        *pixels = (f64::from(*pixels) * ratio).round() as u32;
                     }
                     let private = item
                         .raw
@@ -1176,6 +1220,84 @@ impl Engine {
         Ok(())
     }
 
+    /// Cuts `crop` from an item's picture, on both canvases. What stays visible keeps its place and
+    /// its size on each of them: the item's box becomes the rectangle of the cropped picture, so
+    /// a box the picture did not fill (its bars) shrinks to it. A box of an imported item that
+    /// cuts off what overflows it stays, and the picture fills it anew.
+    ///
+    /// At least one pixel of [`Engine::source_size`] has to stay in each direction. While that is
+    /// not known the crop is taken as it is and the boxes stay, the picture fitted into them.
+    pub fn set_item_crop(&mut self, scene: SceneId, item: ItemId, crop: Crop) -> Result<(), Error> {
+        let source = self.item_mut(scene, item)?.1.source;
+        let size = self.source_size(source);
+        // No source is larger than the largest texture.
+        let (width, height) = size.unwrap_or((16384, 16384));
+        let leaves =
+            |near: u32, far: u32, side: u32| u64::from(near) + u64::from(far) < u64::from(side);
+        let leaves = leaves(crop.left, crop.right, width) && leaves(crop.top, crop.bottom, height);
+        // Taking the crop away always works, whatever became of the source.
+        if !leaves && crop != Crop::default() {
+            return Err(invalid("a crop has to leave a part of the source"));
+        }
+        let (index, item) = self.item_mut(scene, item)?;
+        if item.crop == crop {
+            return Ok(());
+        }
+        #[cfg(media)]
+        if let Some(size) = size {
+            crate::media::keep_place(item, crop, size);
+        }
+        item.crop = crop;
+        self.emit_scene(index);
+        Ok(())
+    }
+
+    /// Has the preview of a canvas show all of an item's source, what its crop cuts and its
+    /// corners hide included, while the user crops it; `None` ends that. Only the preview of the
+    /// scene being edited does: the outputs, the Program preview and screenshots keep the crop.
+    pub fn show_uncropped(&mut self, item: Option<(SceneId, ItemId, CanvasKind)>) {
+        if self.uncropped != item {
+            self.uncropped = item;
+            #[cfg(media)]
+            self.follow_shown();
+        }
+    }
+
+    /// Has the preview of an item's source ([`crate::PreviewKind::Source`]) show the item's shape
+    /// as it is on `canvas`, while the user sets it; `None` ends that.
+    pub fn show_shape(&mut self, item: Option<(SceneId, ItemId, CanvasKind)>) {
+        if self.shaped != item {
+            self.shaped = item;
+            #[cfg(media)]
+            self.follow_shown();
+        }
+    }
+
+    /// Where the pixels of an item's source lie on `canvas`, the ones its crop cuts included:
+    /// what stays visible of them keeps its place when the crop changes. `None` while
+    /// [`Engine::source_size`] is not known, and for an item without a place on that canvas.
+    pub fn source_place(
+        &self,
+        scene: SceneId,
+        item: ItemId,
+        canvas: CanvasKind,
+    ) -> Option<SourcePlace> {
+        let scene = self.doc.scenes.iter().find(|known| known.id == scene)?;
+        let item = scene.items.iter().find(|known| known.id == item)?;
+        let placement = match canvas {
+            CanvasKind::Horizontal => &item.horizontal,
+            CanvasKind::Vertical => item.vertical.as_ref()?,
+        };
+        let size = self.source_size(item.source)?;
+        #[cfg(media)]
+        return crate::media::source_place(item, placement, size);
+        #[cfg(not(media))]
+        {
+            let _ = (placement, size);
+            None
+        }
+    }
+
     /// Sets an item's corners and border, which it has on both canvases.
     pub fn set_item_shape(
         &mut self,
@@ -1185,7 +1307,8 @@ impl Engine {
     ) -> Result<(), Error> {
         if !collection::valid_shape(&shape) {
             return Err(invalid(
-                "a corner radius and a border width are canvas pixels from 0 to the canvas' size",
+                "a corner radius and a border width are canvas pixels from 0 to the canvas' size, \
+                 and feathering is a percentage",
             ));
         }
         let (index, item) = self.item_mut(scene, item)?;
@@ -1482,8 +1605,14 @@ impl Engine {
 
     /// Creates or drops the vertical 9:16 canvas. Enabling it gives every item that has no
     /// vertical placement yet one derived from its horizontal placement; disabling it keeps the
-    /// placements, so the layout is back when the canvas is enabled again.
+    /// placements, so the layout is back when the canvas is enabled again. It stays on while a
+    /// stream takes it.
     pub fn set_vertical_canvas(&mut self, enabled: bool) {
+        #[cfg(media)]
+        if !enabled && crate::media::streams_vertical(self) {
+            log::warn!("the vertical canvas stays on: it is being streamed");
+            return;
+        }
         let canvases = &mut self.doc.canvases;
         if enabled == canvases.vertical.is_some() {
             return;
@@ -1534,7 +1663,7 @@ impl Engine {
         if self.vertical_layout != layout {
             self.vertical_layout = layout;
             #[cfg(media)]
-            self.follow_vertical_layout();
+            self.follow_shown();
         }
     }
 
@@ -1616,6 +1745,8 @@ impl Engine {
         self.doc = doc;
         self.browser_urls.clear();
         self.browser_reloads.clear();
+        self.uncropped = None;
+        self.shaped = None;
         self.refresh_collections();
         self.emit_snapshot();
         Ok(())

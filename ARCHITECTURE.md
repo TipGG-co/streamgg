@@ -85,6 +85,10 @@ Device callbacks write into lock-free rings (`audio/ring.rs`). The audio thread 
 of 1024 frames at 48 kHz. Per channel it applies the sync offset, filters, ducking, fader and balance, then sums
 and limits a mix per track. Track 1 is what the stream hears.
 
+The mixer works in the layout the outputs encode, fixed when the backend starts (`ChannelLayout`, stereo unless set
+otherwise). `audio/layout.rs` maps every source into it as the sound enters the ring, and folds the monitor mix to
+what the output device has. A layout the system's AAC encoder does not have becomes 5.1 (`ChannelLayout::encoded`).
+
 A VST3 plugin is a filter like the others, but its code runs in a **host process** (`plugin.rs`): StreamGG's own
 program, started again with an argument, that takes blocks on its standard input and gives them back on its
 standard output. A plugin that crashes or hangs is bypassed and the stream goes on.

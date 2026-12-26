@@ -43,6 +43,7 @@ fn main() {
         fps,
         recording_dir: recordings.clone(),
         browser_data_dir: dir.0.join("browser"),
+        channels: Default::default(),
     };
     engine
         .start_media(config)

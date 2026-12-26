@@ -160,6 +160,9 @@
         "customRtmp": "Custom RTMP"
       },
       "keySaved": "Stream key saved",
+      "noVerticalKey": "No vertical stream key",
+      "verticalKey": "Vertical stream key",
+      "verticalKeyHelp": "Used for the vertical canvas. It must be different from the main stream key.",
       "noKey": "No stream key",
       "noServer": "No server address",
       "server": "{name} server",
@@ -357,7 +360,10 @@
       "channels": {
         "label": "Channels",
         "stereo": "Stereo",
-        "mono": "Mono"
+        "mono": "Mono",
+        "help": "Many streaming platforms expect stereo. Surround sound needs a higher audio bitrate: 320 kbit/s or more.",
+        "encoded": "{chosen} is recorded and streamed as {encoded}, the nearest the audio encoder has.",
+        "windowsBitrate": "On Windows, surround sound takes at least 576 kbit/s, whatever the audio bitrate says."
       }
     },
     "tipgg": {
@@ -676,6 +682,16 @@
   },
   "tipgg": {
     "title": "TipGG & accounts"
+  },
+  "about": {
+    "what": "A free, open-source live-streaming studio for Windows and macOS, made by TipGG.",
+    "website": "Website",
+    "releases": "What's new",
+    "source": "Source code",
+    "report": "Report a problem",
+    "licence": "Licence",
+    "terms": "Terms and privacy",
+    "freeSoftware": "StreamGG is free software under the GNU General Public License, version 3. You may share and change it under that licence. It comes with no warranty."
   },
   "unavailable": "Not available in this build"
 }

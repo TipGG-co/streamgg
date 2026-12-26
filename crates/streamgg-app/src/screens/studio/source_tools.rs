@@ -1,19 +1,26 @@
 //! What the Studio opens from a source: its menu (right-click or Shift+F10 on a Sources row or on
 //! the canvas box) and the confirmation before removing it.
 
-use gpui::{App, Context, Entity, Window};
+use gpui::{App, Context, Entity, ParentElement, SharedString, Styled, Window, div, px};
 use gpui_component::menu::{PopupMenu, PopupMenuItem};
-use streamgg_engine::{Engine, Error, ItemId, SceneId, SourceKind, Transform};
+use gpui_component::{Icon, h_flex};
+use streamgg_engine::{
+    CanvasKind, Crop, Engine, Error, Fit, ItemId, Scene, SceneId, SourceKind, Transform,
+};
 
-use super::history::Entry;
+use super::crop;
+use super::history::{Edit, Look};
+use super::properties::Form;
 use super::source_file::draws_nothing;
 use super::ui::{StudioUi, placement, shown_on};
 use super::{Page, engine};
+use crate::app::{Route, Router};
 use crate::components::confirm::{self, Confirm};
 use crate::components::error_text;
 use crate::i18n::{t, t_args};
-use crate::screens::scenes::transform::{center_on_canvas, fit_to_canvas};
+use crate::screens::scenes::transform::{center, flip, flips, full_screen, item_size, turn};
 use crate::state::{EngineState, SceneMirror};
+use crate::theme::Palette;
 
 /// Runs one engine operation for the Studio's source tools; a failure is shown in the Sources
 /// dock (`StudioUi::error`), success clears it. The change itself comes back through the mirror.
@@ -31,21 +38,22 @@ pub fn act<T>(
     result.ok()
 }
 
-/// Sets an item's transform on `canvas` and records it for undo once the engine took it.
-pub fn place(ui: &Entity<StudioUi>, entry: Entry, cx: &mut App) {
-    let Entry {
-        scene,
-        item,
-        canvas,
-        after,
-        ..
-    } = entry;
-    if act(ui, cx, |engine| {
-        engine.set_item_transform(scene, item, canvas, after)
-    })
-    .is_some()
+/// Changes the item with `op` as one undo step, once the engine took it.
+pub fn edit(
+    ui: &Entity<StudioUi>,
+    scene: SceneId,
+    item: ItemId,
+    cx: &mut App,
+    op: impl FnOnce(&mut Engine) -> Result<(), Error>,
+) {
+    let looks = act(ui, cx, |engine| {
+        let before = Look::of(engine, scene, item)?;
+        op(engine)?;
+        Ok((before, Look::of(engine, scene, item)?))
+    });
+    if let Some(edit) = looks.and_then(|(before, after)| Edit::between(scene, item, before, after))
     {
-        ui.update(cx, |ui, _| ui.history.push(entry));
+        ui.update(cx, |ui, _| ui.history.push(edit));
     }
 }
 
@@ -77,17 +85,20 @@ pub fn start_rename(ui: &Entity<StudioUi>, scene: SceneId, item: ItemId, cx: &mu
     });
 }
 
-/// Opens the properties popup of the item.
+/// Opens the properties of the item, or its video filters. Its place is changed on `canvas`, or on
+/// the edited canvas without one.
 pub fn open_properties(
     ui: &Entity<StudioUi>,
     scene: SceneId,
     item: ItemId,
     filters: bool,
+    canvas: Option<CanvasKind>,
     cx: &mut App,
 ) {
     ui.update(cx, |ui, cx| {
         ui.select(Some((scene, item)));
         ui.properties = Some(filters);
+        ui.properties_canvas = canvas;
         cx.notify();
     });
 }
@@ -95,14 +106,15 @@ pub fn open_properties(
 /// A menu item's action, given the Studio's view state.
 type Action = Box<dyn Fn(&Entity<StudioUi>, &mut App)>;
 
-/// The source menu of `item` in `scene`, as the engine has it when the menu opens.
+/// The source menu of `item` in `scene`, as the engine has it when the menu opens. What moves the
+/// item acts on `canvas`.
 pub fn source_menu(
     menu: PopupMenu,
     ui: &Entity<StudioUi>,
-    page: Page,
+    canvas: CanvasKind,
     scene_id: SceneId,
     item_id: ItemId,
-    _window: &mut Window,
+    window: &mut Window,
     cx: &mut Context<PopupMenu>,
 ) -> PopupMenu {
     let mirror = EngineState::global(cx).scenes.read(cx).clone();
@@ -120,42 +132,16 @@ pub fn source_menu(
     else {
         return menu;
     };
-    let canvas = ui.read(cx).edited_canvas(page);
     let visible = shown_on(item, canvas);
-    // Center and Fit act on the edited canvas, as the properties popup does, and are undoable.
-    let size = match canvas {
-        streamgg_engine::CanvasKind::Horizontal => Some(mirror.canvases.horizontal),
-        streamgg_engine::CanvasKind::Vertical => mirror.canvases.vertical,
-    };
-    let current = placement(item, canvas).map(|placement| placement.transform);
-    let movable = !item.locked && !draws_nothing(source.kind, &source.settings);
-    let moved = |to: fn(Transform, streamgg_engine::CanvasSize) -> Option<Transform>| {
-        current
-            .zip(size)
-            .filter(|_| movable)
-            .and_then(|(transform, size)| to(transform, size))
-    };
-    let (centered, fitted) = (moved(center_on_canvas), moved(fit_to_canvas));
-    let (scene_id, item_id, source_id, locked, last) = (
-        scene.id,
-        item.id,
-        source.id,
-        item.locked,
-        scene.items.len() - 1,
-    );
-    let entry = move |after: Transform| Entry {
-        scene: scene_id,
-        item: item_id,
-        canvas,
-        before: current.unwrap_or(after),
-        after,
-    };
+    let (source_id, locked) = (source.id, item.locked);
 
     let on = |f: Action| {
         let ui = ui.clone();
         move |_: &gpui::ClickEvent, _: &mut Window, cx: &mut App| f(&ui, cx)
     };
+    // All of it shows in a window tall enough; only a longer one scrolls.
     let mut menu = menu
+        .max_h(window.viewport_size().height - px(16.))
         .label(source.name.to_uppercase())
         .item(
             PopupMenuItem::new(t(
@@ -191,7 +177,7 @@ pub fn source_menu(
         .separator()
         .item(
             PopupMenuItem::new(t(cx, "studio.menu.editProperties")).on_click(on(Box::new(
-                move |ui, cx| open_properties(ui, scene_id, item_id, false, cx),
+                move |ui, cx| open_properties(ui, scene_id, item_id, false, Some(canvas), cx),
             ))),
         );
     if source.kind == SourceKind::Browser {
@@ -203,25 +189,19 @@ pub fn source_menu(
             ))),
         );
     }
+    if !draws_nothing(source.kind, &source.settings) {
+        menu = menu.separator();
+        for entry in picture_items(ui, canvas, &mirror, scene, index, window, cx) {
+            menu = menu.item(entry);
+        }
+        menu = menu.item(
+            PopupMenuItem::new(t(cx, "studio.menu.filters")).on_click(on(Box::new(
+                move |ui, cx| open_properties(ui, scene_id, item_id, true, Some(canvas), cx),
+            ))),
+        );
+    }
     menu = menu
-        .item(
-            PopupMenuItem::new(t(cx, "studio.menu.centerOnCanvas"))
-                .disabled(centered.is_none())
-                .on_click(on(Box::new(move |ui, cx| {
-                    if let Some(after) = centered {
-                        place(ui, entry(after), cx);
-                    }
-                }))),
-        )
-        .item(
-            PopupMenuItem::new(t(cx, "studio.menu.fitToCanvas"))
-                .disabled(fitted.is_none())
-                .on_click(on(Box::new(move |ui, cx| {
-                    if let Some(after) = fitted {
-                        place(ui, entry(after), cx);
-                    }
-                }))),
-        )
+        .separator()
         .item(
             PopupMenuItem::new(t(cx, "studio.menu.rename")).on_click(on(Box::new(
                 move |ui, cx| start_rename(ui, scene_id, item_id, cx),
@@ -231,25 +211,6 @@ pub fn source_menu(
             PopupMenuItem::new(t(cx, "studio.menu.duplicate")).on_click(on(Box::new(
                 move |ui, cx| duplicate(ui, scene_id, item_id, cx),
             ))),
-        )
-        .separator()
-        .item(
-            PopupMenuItem::new(t(cx, "studio.menu.moveUp"))
-                .disabled(index == 0)
-                .on_click(on(Box::new(move |ui, cx| {
-                    act(ui, cx, |engine| {
-                        engine.move_item(scene_id, item_id, index.saturating_sub(1) as u32)
-                    });
-                }))),
-        )
-        .item(
-            PopupMenuItem::new(t(cx, "studio.menu.moveDown"))
-                .disabled(index == last)
-                .on_click(on(Box::new(move |ui, cx| {
-                    act(ui, cx, |engine| {
-                        engine.move_item(scene_id, item_id, (index + 1) as u32)
-                    });
-                }))),
         );
     // Folders only organise the list: one row per folder the item is not in, then the way out.
     let others: Vec<_> = scene
@@ -308,6 +269,198 @@ pub fn source_menu(
                 ask_remove(ui, scene_id, item_id, cx)
             }))),
     )
+}
+
+/// The entries of the source menu that place, cut and frame a picture, each one undo step. A
+/// locked item has them disabled.
+fn picture_items(
+    ui: &Entity<StudioUi>,
+    canvas: CanvasKind,
+    mirror: &SceneMirror,
+    scene: &Scene,
+    index: usize,
+    window: &mut Window,
+    cx: &mut Context<PopupMenu>,
+) -> Vec<PopupMenuItem> {
+    let item = &scene.items[index];
+    let (scene_id, item_id, locked) = (scene.id, item.id, item.locked);
+    let last = scene.items.len() - 1;
+    let source_id = item.source;
+    let source_size = engine(cx, |engine| Ok(engine.source_size(source_id)));
+    let source_size = source_size.ok().flatten();
+    let canvas_size = match canvas {
+        CanvasKind::Horizontal => Some(mirror.canvases.horizontal),
+        CanvasKind::Vertical => mirror.canvases.vertical,
+    };
+    let placed = placement(item, canvas).filter(|_| !locked);
+    let now = placed.map(|placement| placement.transform).zip(canvas_size);
+    let sized = now.and_then(|(transform, canvas)| {
+        Some((
+            transform,
+            canvas,
+            item_size(&transform, item.crop, source_size)?,
+        ))
+    });
+
+    let entry = |label: SharedString, op: Option<Change>| {
+        let ui = ui.clone();
+        PopupMenuItem::new(label)
+            .disabled(op.is_none())
+            .on_click(move |_, _, cx| {
+                if let Some(op) = &op {
+                    edit(&ui, scene_id, item_id, cx, |engine| op(engine));
+                }
+            })
+    };
+    let place = |key: &str, after: Option<Transform>, cx: &App| {
+        let op = after.map(|after| -> Change {
+            Box::new(move |engine| engine.set_item_transform(scene_id, item_id, canvas, after))
+        });
+        entry(t(cx, key), op)
+    };
+    let full = |fit| now.map(|(transform, canvas)| full_screen(transform, canvas, fit));
+    let middle = |across, down| {
+        sized.map(|(transform, canvas, size)| center(transform, size, canvas, across, down))
+    };
+    let turned = |degrees| sized.map(|(transform, _, size)| turn(transform, size, degrees));
+    let tilt = now.map_or(0., |(transform, _)| transform.rotation);
+    let mirrored = now.map_or((false, false), |(transform, _)| flips(&transform));
+    let flipped = |vertical| now.map(|(transform, _)| flip(transform, vertical));
+    let layer = |key: &str, to: usize, cx: &App| {
+        let op = (!locked && to != index).then(|| -> Change {
+            Box::new(move |engine| engine.move_item(scene_id, item_id, to as u32))
+        });
+        entry(t(cx, key), op)
+    };
+    let shape = item.shape;
+    let shaped = |form: Form, cx: &App| {
+        let to = form.applied_to(shape);
+        let op = (!locked).then(|| -> Change {
+            Box::new(move |engine| engine.set_item_shape(scene_id, item_id, to))
+        });
+        entry(form.label(cx), op)
+            .icon(Icon::empty().path(format!("icons/{}.svg", form.icon())))
+            .checked(Form::of(&shape) == form)
+    };
+    let submenu = |key: &str,
+                   entries: Vec<PopupMenuItem>,
+                   window: &mut Window,
+                   cx: &mut Context<PopupMenu>| {
+        let menu = PopupMenu::build(window, cx, |menu, _, _| {
+            entries
+                .into_iter()
+                .fold(menu, |menu, entry| menu.item(entry))
+        });
+        PopupMenuItem::submenu(t(cx, key), menu).disabled(locked)
+    };
+
+    let full = vec![
+        place("studio.menu.fit", full(Fit::Contain), cx),
+        place("studio.menu.fill", full(Fit::Cover), cx),
+        place("studio.menu.stretch", full(Fit::Stretch), cx),
+    ];
+    let middle = vec![
+        place("studio.menu.both", middle(true, true), cx),
+        place("studio.menu.horizontally", middle(true, false), cx),
+        place("studio.menu.vertically", middle(false, true), cx),
+    ];
+    let turned = vec![
+        place("studio.menu.right90", turned(90.), cx),
+        place("studio.menu.left90", turned(-90.), cx),
+        place("studio.menu.turn180", turned(180.), cx),
+        place(
+            "studio.menu.resetRotation",
+            turned(-tilt).filter(|_| tilt != 0.),
+            cx,
+        ),
+    ];
+    let flipped = vec![
+        place("studio.menu.horizontal", flipped(false), cx).checked(mirrored.0),
+        place("studio.menu.vertical", flipped(true), cx).checked(mirrored.1),
+    ];
+    let layers = vec![
+        layer("studio.menu.toFront", 0, cx),
+        layer("studio.menu.forward", index.saturating_sub(1), cx),
+        layer("studio.menu.backward", (index + 1).min(last), cx),
+        layer("studio.menu.toBack", last, cx),
+    ];
+    let shapes = Form::ALL.map(|form| shaped(form, cx)).into();
+
+    let mut items = vec![
+        submenu("studio.menu.fullScreen", full, window, cx),
+        submenu("studio.menu.center", middle, window, cx),
+    ];
+    // The Live page has no canvas to crop on.
+    if Router::route_in(window, cx) != Route::Studio(Page::Live) {
+        items.push(crop_item(
+            ui,
+            canvas,
+            scene_id,
+            item_id,
+            locked,
+            source_size.is_some(),
+            cx,
+        ));
+    }
+    if item.crop != Crop::default() {
+        let op = (!locked).then(|| -> Change {
+            Box::new(move |engine| engine.set_item_crop(scene_id, item_id, Crop::default()))
+        });
+        items.push(entry(t(cx, "studio.menu.resetCrop"), op));
+    }
+    items.extend([
+        submenu("studio.menu.rotate", turned, window, cx),
+        submenu("studio.menu.flip", flipped, window, cx),
+        submenu("studio.menu.layer", layers, window, cx),
+        submenu("studio.menu.shape", shapes, window, cx),
+    ]);
+    items
+}
+
+/// What a menu entry changes of its item.
+type Change = Box<dyn Fn(&mut Engine) -> Result<(), Error>>;
+
+/// Crop, with the keys that do it without the menu. While the size of the source's picture is
+/// not known it is disabled and says so.
+fn crop_item(
+    ui: &Entity<StudioUi>,
+    canvas: CanvasKind,
+    scene: SceneId,
+    item: ItemId,
+    locked: bool,
+    known: bool,
+    cx: &App,
+) -> PopupMenuItem {
+    if !known {
+        return PopupMenuItem::new(t(cx, "studio.crop.unknown")).disabled(true);
+    }
+    let (label, keys) = (t(cx, "studio.menu.crop"), crop_keys(cx));
+    let ui = ui.clone();
+    PopupMenuItem::element({
+        let label = label.clone();
+        move |_, cx| {
+            let soft = Palette::global(cx).text_2;
+            h_flex()
+                .flex_1()
+                .justify_between()
+                .gap(px(16.))
+                .child(label.clone())
+                .child(div().text_color(soft).child(keys.clone()))
+        }
+    })
+    .accessibility_label(label)
+    .disabled(locked)
+    .on_click(move |_, _, cx| crop::start(&ui, scene, item, canvas, cx))
+}
+
+/// The keys that crop from a selection handle: "Option + drag".
+pub fn crop_keys(cx: &App) -> SharedString {
+    let key = if cfg!(target_os = "macos") {
+        "Option"
+    } else {
+        "Alt"
+    };
+    t_args(cx, "studio.menu.cropKeys", &[("key", &key)])
 }
 
 /// How many other scenes show the item's source.

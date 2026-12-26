@@ -13,6 +13,10 @@
 //! starts it fresh. Building a chain allocates; processing a block neither allocates nor locks,
 //! but for noise suppression once in its life (see [`Denoise`]).
 //!
+//! Everything here works on frames of `N` channels: 2, or those of a surround mix. A gate, a
+//! compressor and a limiter go by the loudest channel and turn all of them the same, so the picture
+//! does not move. A plugin is stereo and gets the front pair ([`FrontInsert`]).
+//!
 //! Three filters delay the sound of their channel, which the outputs do not make up for (nor for the
 //! 30 to 60 ms the capture path holds, see `super`): the limiter by [`LIMITER_LOOKAHEAD`] frames
 //! (2 ms), noise suppression by `DENOISE_LATENCY` frames (20 ms) and a plugin by one block (21 ms)
@@ -25,7 +29,7 @@ use nnnoiseless::DenoiseState;
 use serde_json::Value;
 
 use super::super::plugin::{Insert, Plugin};
-use super::RATE;
+use super::{BLOCK_FRAMES, BLOCK_SAMPLES, RATE};
 use crate::{FilterId, FilterKind, Settings};
 
 /// How long the limiter looks ahead, in frames: 2 ms.
@@ -186,29 +190,36 @@ fn step(ms: f32) -> f32 {
     1.0 / frames(ms).max(1.0)
 }
 
+/// The level of the loudest channel of a frame.
+fn loudest<const N: usize>(frame: &[f32; N]) -> f32 {
+    let others = frame[1..].iter();
+    others.fold(frame[0].abs(), |loudest, sample| loudest.max(sample.abs()))
+}
+
 /// A gain that glides to a new value across one block instead of jumping, which would click.
 /// The filters' gains and the mixer's fader.
-/// Left and right glide on their own: the mixer's fader carries the channel's balance.
+/// Every channel glides on its own: the mixer's fader carries the balance.
 #[derive(Debug)]
-pub(crate) struct Ramp(pub(super) [f32; 2]);
+pub(crate) struct Ramp<const N: usize>(pub(super) [f32; N]);
 
-impl Ramp {
+impl<const N: usize> Ramp<N> {
     /// A gain that is `gain` already.
     pub(crate) fn new(gain: f32) -> Self {
-        Self([gain; 2])
+        Self([gain; N])
     }
 
     pub(crate) fn apply(&mut self, block: &mut [f32], target: f32) {
-        self.apply_sides(block, [target; 2]);
+        self.apply_sides(block, [target; N]);
     }
 
-    /// Glides the left side to `target[0]` and the right side to `target[1]`.
-    pub(crate) fn apply_sides(&mut self, block: &mut [f32], target: [f32; 2]) {
-        let frames = block.as_chunks_mut::<2>().0;
+    /// Glides each channel to its own target: the left side to `target[0]`, the right side to
+    /// `target[1]`.
+    pub(crate) fn apply_sides(&mut self, block: &mut [f32], target: [f32; N]) {
+        let frames = block.as_chunks_mut::<N>().0;
         let count = frames.len().max(1) as f32;
-        let step = [0, 1].map(|side| (target[side] - self.0[side]) / count);
+        let step: [f32; N] = std::array::from_fn(|side| (target[side] - self.0[side]) / count);
         for frame in frames {
-            for side in 0..2 {
+            for side in 0..N {
                 self.0[side] += step[side];
                 frame[side] *= self.0[side];
             }
@@ -220,18 +231,18 @@ impl Ramp {
 /// Holds a channel's sound back by a number of frames: its sync offset. A ring of exactly that
 /// many frames, where every sample that goes in takes the place of the one that comes out.
 #[derive(Debug, Default)]
-pub(crate) struct Delay {
-    /// Interleaved stereo, oldest first from `at` on.
+pub(crate) struct Delay<const N: usize> {
+    /// Interleaved, oldest first from `at` on.
     ring: Vec<f32>,
     at: usize,
 }
 
-impl Delay {
+impl<const N: usize> Delay<N> {
     /// Changes the delay to `frames`, keeping the sound that is held: a longer delay plays a
     /// moment of silence first, a shorter one skips the oldest part. Allocates, so it is called
     /// when the spec changes, never per block.
     pub(crate) fn set(&mut self, frames: usize) {
-        let samples = frames * 2;
+        let samples = frames * N;
         let held = self.ring.len();
         if samples == held {
             return;
@@ -247,7 +258,7 @@ impl Delay {
         self.ring.shrink_to_fit();
     }
 
-    /// Delays an interleaved stereo block.
+    /// Delays an interleaved block.
     pub(crate) fn process(&mut self, block: &mut [f32]) {
         if self.ring.is_empty() {
             return;
@@ -263,9 +274,9 @@ impl Delay {
 }
 
 #[derive(Debug)]
-struct Gain {
+struct Gain<const N: usize> {
     target: f32,
-    ramp: Ramp,
+    ramp: Ramp<N>,
 }
 
 /// Opens when the level reaches `open` and closes `hold` after it fell below `close`, its gain
@@ -285,11 +296,11 @@ struct Gate {
     gain: f32,
 }
 
-/// A feed-forward compressor, stereo-linked, with an RMS detector: the louder channel's mean
+/// A feed-forward compressor, its channels linked, with an RMS detector: the louder channel's mean
 /// square over [`COMPRESSOR_RMS_MS`] sets a gain reduction (in dB) from the static curve, which
 /// moves with the attack and release time constants.
 #[derive(Debug)]
-struct Compressor {
+struct Compressor<const N: usize> {
     threshold: f32,
     /// `1 - 1 / ratio`: how much of the level above the threshold is taken away.
     slope: f32,
@@ -300,19 +311,19 @@ struct Compressor {
     square: f32,
     /// dB, 0 or more.
     reduction: f32,
-    ramp: Ramp,
+    ramp: Ramp<N>,
 }
 
-/// A look-ahead peak limiter, stereo-linked. The gain needed to keep each frame at the threshold
+/// A look-ahead peak limiter, its channels linked. The gain needed to keep each frame at the threshold
 /// goes through a sliding minimum over the look-ahead, a release smoother that only ever lowers
 /// it, and a moving average over the look-ahead; the sound is delayed by the look-ahead. Every
 /// gain the average takes in is at or below the one its delayed frame needs, so no frame goes
 /// over (the final clamp only catches rounding).
-struct Limiter {
+struct Limiter<const N: usize> {
     threshold: f32,
     release: f32,
     /// The last [`LIMITER_LOOKAHEAD`] input frames.
-    delay: Box<[[f32; 2]; LIMITER_LOOKAHEAD]>,
+    delay: Box<[[f32; N]; LIMITER_LOOKAHEAD]>,
     /// Ascending needed gains with their frame numbers, a ring: the sliding minimum.
     minima: Box<[(u64, f32); LIMITER_LOOKAHEAD + 1]>,
     minima_start: usize,
@@ -327,19 +338,19 @@ struct Limiter {
 /// Normalised biquad coefficients `[b0, b1, b2, a1, a2]`.
 type Coefficients = [f64; 5];
 
-/// Three biquads per side in series, transposed direct form II, in `f64`: the low shelf's poles
+/// Three biquads per channel in series, transposed direct form II, in `f64`: the low shelf's poles
 /// sit close to 1 at 48 kHz.
 #[derive(Debug)]
-struct Eq {
+struct Eq<const N: usize> {
     /// The settings in dB that the coefficients are for, and the ones to move to.
     current: [f32; 3],
     target: [f32; 3],
     coefficients: [Coefficients; 3],
-    /// `[s1, s2]` per band and side.
-    state: [[[f64; 2]; 2]; 3],
+    /// `[s1, s2]` per band and channel.
+    state: [[[f64; 2]; N]; 3],
 }
 
-/// RNNoise per side, fed in its own frames: samples go in at `position` and the ones RNNoise gave
+/// RNNoise per channel, fed in its own frames: samples go in at `position` and the ones RNNoise gave
 /// for the previous frame come out there.
 ///
 /// A source with one channel (a microphone) has the same sound on both sides, and RNNoise is by
@@ -347,36 +358,83 @@ struct Eq {
 /// one is run, and its result is the right side's too. The first frame whose sides differ makes
 /// the right side's state a copy of the left's, which is exactly the state it would have had,
 /// and from then on both run. That copy is the one allocation a block ever makes, once per
-/// filter.
+/// filter. A channel past the front pair is not run while all of it was silence, which is the case
+/// for every source that is not surround sound.
 ///
 /// A weaker suppression mixes the input back in, delayed by RNNoise's latency so that it lines
 /// up with what RNNoise gives: `earlier` holds the input frame before `input`'s, `earliest` the
 /// one before that, which is the frame whose result comes out now.
-struct Denoise {
-    sides: [Box<DenoiseState<'static>>; 2],
-    input: [[f32; DENOISE_FRAME]; 2],
-    earlier: [[f32; DENOISE_FRAME]; 2],
-    earliest: [[f32; DENOISE_FRAME]; 2],
-    output: [[f32; DENOISE_FRAME]; 2],
+struct Denoise<const N: usize> {
+    sides: [Box<DenoiseState<'static>>; N],
+    input: [[f32; DENOISE_FRAME]; N],
+    earlier: [[f32; DENOISE_FRAME]; N],
+    earliest: [[f32; DENOISE_FRAME]; N],
+    output: [[f32; DENOISE_FRAME]; N],
     /// The share of the input mixed back in, and the one it glides to across the next block.
     dry: f32,
     target: f32,
     position: usize,
     /// Every frame so far had identical sides: the right side's state is not kept.
     mono: bool,
+    /// The channels past the front pair that were silent so far: their states are not used yet.
+    silent: [bool; N],
 }
 
-enum Filter {
-    Gain(Gain),
+/// A plugin in a channel. The plugin takes stereo, so of surround sound it hears and changes the
+/// front pair; the other channels go around it, held back by the block it takes.
+///
+/// shortcut: a plugin that takes 5.1 still gets the front pair. Give the host's protocol a channel
+/// count when somebody uses one.
+struct FrontInsert<const N: usize> {
+    insert: Insert,
+    around: Delay<N>,
+}
+
+impl<const N: usize> FrontInsert<N> {
+    fn new(insert: Insert) -> Self {
+        let mut around = Delay::default();
+        // The insert holds the front pair back itself; in stereo nothing goes around it.
+        around.set(if N == 2 { 0 } else { BLOCK_FRAMES });
+        Self { insert, around }
+    }
+
+    fn process(&mut self, block: &mut [f32]) {
+        if N == 2 {
+            return self.insert.process(block);
+        }
+        let mut front = [0.0; BLOCK_SAMPLES];
+        for (pair, frame) in front
+            .as_chunks_mut::<2>()
+            .0
+            .iter_mut()
+            .zip(block.as_chunks::<N>().0)
+        {
+            pair.copy_from_slice(&frame[..2]);
+        }
+        self.insert.process(&mut front);
+        self.around.process(block);
+        for (pair, frame) in front
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .zip(block.as_chunks_mut::<N>().0)
+        {
+            frame[..2].copy_from_slice(pair);
+        }
+    }
+}
+
+enum Filter<const N: usize> {
+    Gain(Gain<N>),
     Gate(Gate),
-    Compressor(Compressor),
-    Limiter(Limiter),
-    Eq(Box<Eq>),
-    Denoise(Box<Denoise>),
-    Plugin(Insert),
+    Compressor(Compressor<N>),
+    Limiter(Limiter<N>),
+    Eq(Box<Eq<N>>),
+    Denoise(Box<Denoise<N>>),
+    Plugin(FrontInsert<N>),
 }
 
-impl Filter {
+impl<const N: usize> Filter<N> {
     fn new(params: &Params) -> Self {
         let mut filter = match params {
             Params::Gain { db } => Self::Gain(Gain {
@@ -415,21 +473,22 @@ impl Filter {
                     current,
                     target: current,
                     coefficients: eq_coefficients(current),
-                    state: [[[0.0; 2]; 2]; 3],
+                    state: [[[0.0; 2]; N]; 3],
                 }))
             }
             Params::NoiseSuppression { dry } => Self::Denoise(Box::new(Denoise {
-                sides: [DenoiseState::new(), DenoiseState::new()],
-                input: [[0.0; DENOISE_FRAME]; 2],
-                earlier: [[0.0; DENOISE_FRAME]; 2],
-                earliest: [[0.0; DENOISE_FRAME]; 2],
-                output: [[0.0; DENOISE_FRAME]; 2],
+                sides: std::array::from_fn(|_| DenoiseState::new()),
+                input: [[0.0; DENOISE_FRAME]; N],
+                earlier: [[0.0; DENOISE_FRAME]; N],
+                earliest: [[0.0; DENOISE_FRAME]; N],
+                output: [[0.0; DENOISE_FRAME]; N],
                 dry: *dry,
                 target: *dry,
                 position: 0,
                 mono: true,
+                silent: [true; N],
             })),
-            Params::Plugin(plugin) => Self::Plugin(Insert::new(plugin)),
+            Params::Plugin(plugin) => Self::Plugin(FrontInsert::new(Insert::new(plugin))),
         };
         filter.set(params);
         filter
@@ -477,17 +536,19 @@ impl Filter {
             }
             (Self::Eq(eq), Params::Eq { low, mid, high }) => eq.target = [low, mid, high],
             (Self::Denoise(denoise), Params::NoiseSuppression { dry }) => denoise.target = dry,
-            (Self::Plugin(insert), Params::Plugin(plugin)) => return insert.is_of(&plugin),
+            (Self::Plugin(insert), Params::Plugin(plugin)) => {
+                return insert.insert.is_of(&plugin);
+            }
             _ => return false,
         }
         true
     }
 
-    /// Filters an interleaved stereo block in place.
+    /// Filters an interleaved block in place.
     fn process(&mut self, block: &mut [f32]) {
         match self {
             Self::Gain(gain) => gain.ramp.apply(block, gain.target),
-            Self::Gate(gate) => gate.process(block),
+            Self::Gate(gate) => gate.process::<N>(block),
             Self::Compressor(compressor) => compressor.process(block),
             Self::Limiter(limiter) => limiter.process(block),
             Self::Eq(eq) => eq.process(block),
@@ -498,9 +559,9 @@ impl Filter {
 }
 
 impl Gate {
-    fn process(&mut self, block: &mut [f32]) {
-        for frame in block.as_chunks_mut::<2>().0 {
-            let peak = frame[0].abs().max(frame[1].abs());
+    fn process<const N: usize>(&mut self, block: &mut [f32]) {
+        for frame in block.as_chunks_mut::<N>().0 {
+            let peak = loudest(frame);
             self.level = peak.max(self.level * self.decay);
             if self.level >= self.open {
                 self.is_open = true;
@@ -519,16 +580,16 @@ impl Gate {
             } else {
                 (self.gain - self.release).max(0.0)
             };
-            frame[0] *= self.gain;
-            frame[1] *= self.gain;
+            frame.iter_mut().for_each(|sample| *sample *= self.gain);
         }
     }
 }
 
-impl Compressor {
+impl<const N: usize> Compressor<N> {
     fn process(&mut self, block: &mut [f32]) {
-        for frame in block.as_chunks_mut::<2>().0 {
-            let square = (frame[0] * frame[0]).max(frame[1] * frame[1]);
+        for frame in block.as_chunks_mut::<N>().0 {
+            let peak = loudest(frame);
+            let square = peak * peak;
             self.square = square + (self.square - square) * self.rms;
             let level = 10.0 * (self.square + 1e-20).log10();
             let target = ((level - self.threshold) * self.slope).max(0.0);
@@ -539,19 +600,18 @@ impl Compressor {
             };
             self.reduction = target + (self.reduction - target) * pole;
             let gain = linear(-self.reduction);
-            frame[0] *= gain;
-            frame[1] *= gain;
+            frame.iter_mut().for_each(|sample| *sample *= gain);
         }
         self.ramp.apply(block, self.output);
     }
 }
 
-impl Limiter {
+impl<const N: usize> Limiter<N> {
     fn new(threshold: f32, release: f32) -> Self {
         Self {
             threshold: linear(threshold),
             release: pole(release),
-            delay: Box::new([[0.0; 2]; LIMITER_LOOKAHEAD]),
+            delay: Box::new([[0.0; N]; LIMITER_LOOKAHEAD]),
             minima: Box::new([(0, 1.0); LIMITER_LOOKAHEAD + 1]),
             minima_start: 0,
             minima_len: 0,
@@ -564,8 +624,8 @@ impl Limiter {
 
     fn process(&mut self, block: &mut [f32]) {
         const SPAN: usize = LIMITER_LOOKAHEAD + 1;
-        for frame in block.as_chunks_mut::<2>().0 {
-            let peak = frame[0].abs().max(frame[1].abs());
+        for frame in block.as_chunks_mut::<N>().0 {
+            let peak = loudest(frame);
             let needed = if peak > self.threshold {
                 self.threshold / peak
             } else {
@@ -657,13 +717,13 @@ fn biquad(band: Band, hz: f64, q: f64, db: f32) -> Coefficients {
     [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0]
 }
 
-impl Eq {
+impl<const N: usize> Eq<N> {
     fn process(&mut self, block: &mut [f32]) {
         if self.current == self.target {
             return self.run(block);
         }
         let from = self.current;
-        let len = block.len().div_ceil(2 * EQ_STEPS) * 2;
+        let len = block.len().div_ceil(N * EQ_STEPS) * N;
         for (index, part) in block.chunks_mut(len).enumerate() {
             let done = (index + 1) as f32 / EQ_STEPS as f32;
             self.current =
@@ -676,7 +736,7 @@ impl Eq {
     }
 
     fn run(&mut self, block: &mut [f32]) {
-        for frame in block.as_chunks_mut::<2>().0 {
+        for frame in block.as_chunks_mut::<N>().0 {
             for (side, sample) in frame.iter_mut().enumerate() {
                 let mut x = f64::from(*sample);
                 for (band, [b0, b1, b2, a1, a2]) in self.coefficients.iter().enumerate() {
@@ -700,11 +760,11 @@ impl Eq {
     }
 }
 
-impl Denoise {
+impl<const N: usize> Denoise<N> {
     fn process(&mut self, block: &mut [f32]) {
         // RNNoise works on 16-bit sample values.
         const SCALE: f32 = 32_768.0;
-        let frames = block.as_chunks_mut::<2>().0;
+        let frames = block.as_chunks_mut::<N>().0;
         let (from, step) = (
             self.dry,
             (self.target - self.dry) / frames.len().max(1) as f32,
@@ -722,8 +782,12 @@ impl Denoise {
                 self.position = 0;
                 self.earliest = self.earlier;
                 self.earlier = self.input;
-                let [left, right] = &mut self.sides;
-                let [left_out, right_out] = &mut self.output;
+                let [left, right, others @ ..] = &mut self.sides[..] else {
+                    return;
+                };
+                let [left_out, right_out, others_out @ ..] = &mut self.output[..] else {
+                    return;
+                };
                 if self.mono && self.input[0] != self.input[1] {
                     self.mono = false;
                     **right = (**left).clone();
@@ -734,6 +798,13 @@ impl Denoise {
                 } else {
                     right.process_frame(right_out, &self.input[1]);
                 }
+                for (index, (side, out)) in others.iter_mut().zip(others_out).enumerate() {
+                    let (input, silent) = (&self.input[index + 2], &mut self.silent[index + 2]);
+                    *silent = *silent && input.iter().all(|sample| *sample == 0.0);
+                    if !*silent {
+                        side.process_frame(out, input);
+                    }
+                }
             }
         }
         self.dry = self.target;
@@ -743,9 +814,9 @@ impl Denoise {
 /// Keeps a summed mix inside full scale: a track's mix or the monitor's. The [`Limiter`] at 0 dBFS,
 /// so a sum that stays inside passes untouched (2 ms later) and one that goes over is turned down
 /// for a moment instead of being clipped, which is heard as distortion.
-pub(crate) struct MixLimiter(Limiter);
+pub(crate) struct MixLimiter<const N: usize>(Limiter<N>);
 
-impl MixLimiter {
+impl<const N: usize> MixLimiter<N> {
     /// How fast the gain comes back after a peak, in ms.
     const RELEASE_MS: f32 = 100.0;
 
@@ -763,16 +834,16 @@ impl MixLimiter {
 }
 
 /// The filters of one channel, in the order they run.
-pub(crate) struct Chain {
+pub(crate) struct Chain<const N: usize> {
     pub source: crate::SourceId,
-    filters: Vec<(FilterId, Filter)>,
+    filters: Vec<(FilterId, Filter<N>)>,
     /// The channel's fader, which the mixer applies after the filters, and its sync offset,
     /// before them: kept here because they live as long as the filters do.
-    pub fader: Ramp,
-    pub delay: Delay,
+    pub fader: Ramp<N>,
+    pub delay: Delay<N>,
 }
 
-impl Chain {
+impl<const N: usize> Chain<N> {
     pub(crate) fn new(source: crate::SourceId, specs: &[FilterSpec]) -> Self {
         let mut chain = Self {
             source,
@@ -800,7 +871,7 @@ impl Chain {
             .collect();
     }
 
-    /// Runs every filter on an interleaved stereo block, in order.
+    /// Runs every filter on an interleaved block, in order.
     pub(crate) fn process(&mut self, block: &mut [f32]) {
         if self.filters.is_empty() {
             return;
@@ -821,10 +892,14 @@ mod tests {
 
     use serde_json::json;
 
-    use super::super::BLOCK_SAMPLES;
     use super::super::mixer::db;
     use super::*;
     use crate::SourceId;
+
+    // Stereo, what nearly every mix is; the surround tests name their channels.
+    type Chain = super::Chain<2>;
+    type Delay = super::Delay<2>;
+    type Filter = super::Filter<2>;
 
     fn params(kind: FilterKind, settings: Value) -> Params {
         Params::parse(kind, settings.as_object().unwrap()).unwrap()
@@ -1062,7 +1137,7 @@ mod tests {
         };
         let mut gains = Vec::new();
         for _ in 0..RATE / 2 {
-            state.process(&mut [0.0, 0.0]);
+            state.process::<2>(&mut [0.0, 0.0]);
             gains.push(state.gain);
         }
         let closing = gains.iter().position(|gain| *gain < 1.0).unwrap() as f32;
@@ -1245,6 +1320,49 @@ mod tests {
             &mut signal,
         );
         rms(&signal[signal.len() - 4 * RATE as usize..]) - before
+    }
+
+    #[test]
+    fn a_surround_channel_is_filtered_as_one_and_silent_channels_cost_no_suppression() {
+        // A peak on one back channel turns all six down together: the limiter keeps the picture.
+        let mut limiter = super::MixLimiter::<6>::new();
+        let mut signal = [0.5, 0.5, 0.25, 0.0, 2.0, 0.5].repeat(4 * BLOCK_FRAMES);
+        limiter.process(&mut signal);
+        let last = signal.last_chunk::<6>().unwrap();
+        for (sample, wanted) in last.iter().zip([0.25, 0.25, 0.125, 0.0, 1.0, 0.25]) {
+            assert!((sample - wanted).abs() < 1e-3, "{last:?}");
+        }
+
+        // Noise suppression runs for the front pair and for the channels that have had a sound.
+        let params = params(FilterKind::NoiseSuppression, json!({}));
+        let mut filter = super::Filter::<6>::new(&params);
+        let quiet = noise(-30.0, 0.5);
+        let mut signal: Vec<f32> = quiet
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .flat_map(|[left, right]| [*left, *right, 0.0, 0.0, *left, 0.0])
+            .collect();
+        filter.process(&mut signal);
+        let super::Filter::Denoise(denoise) = &filter else {
+            panic!("noise suppression");
+        };
+        assert_eq!(denoise.silent[2..], [true, true, false, true]);
+        for frame in signal.as_chunks::<6>().0 {
+            assert_eq!([frame[2], frame[3], frame[5]], [0.0; 3]);
+            // The same sound through the same filter, wherever it is.
+            assert_eq!(frame[0], frame[4]);
+        }
+
+        // Every channel has its own state in the equaliser: a silent one stays silent.
+        let params = self::params(FilterKind::Eq, json!({ "low": 6.0, "high": -6.0 }));
+        let mut filter = super::Filter::<6>::new(&params);
+        let mut signal = [0.5, 0.0, 0.5, 0.0, 0.0, 0.5].repeat(BLOCK_FRAMES);
+        filter.process(&mut signal);
+        for frame in signal.as_chunks::<6>().0 {
+            assert_eq!([frame[1], frame[3], frame[4]], [0.0; 3]);
+            assert_eq!((frame[0], frame[0]), (frame[2], frame[5]));
+        }
     }
 
     #[test]

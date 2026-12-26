@@ -295,6 +295,7 @@ pub fn build_layout(
                         fit: Fit::Contain,
                     },
                     flip_horizontal: false,
+                    flip_vertical: false,
                 },
             )?;
         }

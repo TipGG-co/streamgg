@@ -40,6 +40,7 @@ use super::super::MediaError;
 use super::super::compose::SourceSpec;
 use super::capture::{Newest, Shown};
 use super::gpu::{Frame, Gpu};
+use crate::collection::shows_cursor;
 use crate::{CaptureDevice, SourceKind};
 
 /// The source types of the scene collection format that ScreenCaptureKit captures.
@@ -787,8 +788,7 @@ impl Screen {
     /// not record the screen, or what `spec` names is not there, [`Screen::ended`] says so.
     pub(super) fn start(gpu: &Gpu, spec: &SourceSpec, fps: u32) -> Result<Self, MediaError> {
         let target = Target::of(spec)?;
-        let cursor = spec.settings.get("show_cursor").and_then(Value::as_bool);
-        let cursor = cursor.unwrap_or(true);
+        let cursor = shows_cursor(&spec.obs_id, &spec.settings);
         let shared = Arc::new(Shared::default());
         watch_displays();
         launch(&shared, &target, fps, cursor);

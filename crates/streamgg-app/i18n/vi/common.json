@@ -28,8 +28,6 @@
     "tipggOffline": "TipGG ngoại tuyến",
     "tipggLiveTips": "TipGG · {count} tip",
     "goLive": "Lên live",
-    "verticalLayout": "Sửa bố cục dọc",
-    "exitVerticalLayout": "Thoát bố cục dọc",
     "returnToStudio": "Quay lại studio",
     "tipggNotConnected": "Chưa kết nối TipGG",
     "live": "LIVE",
@@ -108,6 +106,7 @@
   },
   "outputs": {
     "streamFailed": "{name} đã dừng: {reason}. {hint}",
+    "streamReconnecting": "{name} bị mất kết nối. Đang kết nối lại…",
     "recordingFailed": "Đã dừng ghi hình: {reason}. Hãy kiểm tra Cài đặt › Đầu ra.",
     "replayBufferFailed": "Bộ đệm clip đã dừng: {reason}. Hãy kiểm tra Cài đặt › Đầu ra.",
     "encoderFallback": "{wanted} không dùng được — đã chuyển sang {used}. Đổi trong Cài đặt › Đầu ra.",
@@ -273,8 +272,6 @@
   },
   "menu": {
     "about": "Giới thiệu về StreamGG",
-    "aboutVersion": "Phiên bản {version}",
-    "ok": "OK",
     "settings": "Cài đặt…",
     "services": "Dịch vụ",
     "hide": "Ẩn StreamGG",

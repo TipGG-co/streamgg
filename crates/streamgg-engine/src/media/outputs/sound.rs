@@ -24,7 +24,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 use super::super::MediaError;
-use super::super::audio::{BLOCK_FRAMES, BLOCK_SAMPLES, RATE};
+use super::super::audio::{BLOCK_FRAMES, RATE};
 
 /// A block of the mix and the time it starts.
 pub(crate) type Block = (Box<[f32]>, Instant);
@@ -101,8 +101,9 @@ pub(crate) struct Blocks {
 
 /// The way of the blocks from the mixer to the encoder's thread: the tap to attach to the mixer,
 /// which never waits and allocates only while too few buffers go round, and what [`run`] reads.
-/// Dropping the tap ends `run`.
-pub(crate) fn channel() -> (impl FnMut(&[f32], Instant) + Send + 'static, Blocks) {
+/// Dropping the tap ends `run`. The blocks that arrive have `channels` channels, those of the
+/// encoder: a mono mix comes from the mixer in stereo, both sides the same.
+pub(crate) fn channel(channels: usize) -> (impl FnMut(&[f32], Instant) + Send + 'static, Blocks) {
     let (blocks, incoming) = mpsc::sync_channel::<Block>(PENDING);
     // Room for every buffer that comes back: the pending ones and one in each hand.
     let (spare, spares) = mpsc::sync_channel::<Box<[f32]>>(PENDING + 2);
@@ -110,10 +111,23 @@ pub(crate) fn channel() -> (impl FnMut(&[f32], Instant) + Send + 'static, Blocks
     let mut dropped = 0u64;
     let tap = move |block: &[f32], at: Instant| {
         let spare = kept.take().or_else(|| spares.try_recv().ok());
+        let length = if channels == 1 {
+            block.len() / 2
+        } else {
+            block.len()
+        };
         let mut buffer = spare
-            .filter(|buffer| buffer.len() == block.len())
-            .unwrap_or_else(|| block.into());
-        buffer.copy_from_slice(block);
+            .filter(|buffer| buffer.len() == length)
+            .unwrap_or_else(|| block[..length].into());
+        if channels == 1 {
+            let pairs = block.as_chunks::<2>().0;
+            buffer
+                .iter_mut()
+                .zip(pairs)
+                .for_each(|(sample, pair)| *sample = pair[0]);
+        } else {
+            buffer.copy_from_slice(block);
+        }
         if let Err(TrySendError::Full((buffer, _))) = blocks.try_send((buffer, at)) {
             kept = Some(buffer);
             dropped += 1;
@@ -136,7 +150,7 @@ pub(crate) fn run<E: Encode>(
     let Blocks { incoming, spare } = blocks;
     let mut placer = Placer::default();
     let mut early = VecDeque::new();
-    let silence = vec![0.0; BLOCK_SAMPLES];
+    let mut silence = Vec::new();
     let mut encode = |encoder: &mut E, (samples, at): Block, start: Instant| {
         let offset = match at.checked_duration_since(start) {
             Some(after) => after.as_nanos() as i64,
@@ -145,6 +159,9 @@ pub(crate) fn run<E: Encode>(
         let Some((missing, frame)) = placer.place(offset) else {
             return Ok(());
         };
+        if missing > 0 {
+            silence.resize(samples.len(), 0.0);
+        }
         for gap in (1..=missing).rev() {
             let at = frame - gap * BLOCK_FRAMES as i64;
             encoder.encode(&silence, nanos(at))?;
@@ -184,6 +201,20 @@ mod tests {
         // A few nanoseconds off the grid are no gap.
         assert_eq!(placer.place(BLOCK / 2 + BLOCK + 3), Some((0, 1536)));
         assert_eq!(placer.place(BLOCK / 2 + 2 * BLOCK - 5), Some((0, 2560)));
+    }
+
+    #[test]
+    fn a_mono_encoder_gets_one_side_of_the_mix_and_any_other_gets_all_of_it() {
+        let now = Instant::now();
+        let received = |channels: usize, block: &[f32]| {
+            let (mut tap, blocks) = channel(channels);
+            tap(block, now);
+            blocks.incoming.recv().unwrap().0
+        };
+        assert_eq!(*received(1, &[0.1, 0.1, 0.2, 0.2]), [0.1, 0.2]);
+        assert_eq!(*received(2, &[0.1, 0.2, 0.3, 0.4]), [0.1, 0.2, 0.3, 0.4]);
+        let surround = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6];
+        assert_eq!(*received(6, &surround), surround);
     }
 
     #[test]

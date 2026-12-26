@@ -8,7 +8,7 @@ use gpui::{
 use gpui_component::button::ButtonVariants;
 use gpui_component::{Disableable, h_flex, v_flex};
 use serde_json::{Value, json};
-use streamgg_engine::{CaptureDevice, SourceKind};
+use streamgg_engine::{CaptureDevice, ChannelLayout, SourceKind};
 
 use super::form::Form;
 use super::page::Page;
@@ -17,10 +17,45 @@ use super::ui::{
     Commit, Row, band, button, column, columns, field, group, icon_small_button, input, note,
 };
 use crate::app::{Route, navigate};
-use crate::i18n::t;
+use crate::i18n::{t, t_args};
 use crate::screens::mixer;
 use crate::services::engine::EngineService;
 use crate::theme::Palette;
+
+fn layout_name(layout: ChannelLayout, cx: &App) -> SharedString {
+    match layout {
+        ChannelLayout::Mono => t(cx, "settings.audio.format.channels.mono"),
+        ChannelLayout::Stereo => t(cx, "settings.audio.format.channels.stereo"),
+        ChannelLayout::TwoPointOne => "2.1".into(),
+        ChannelLayout::Four => "4.0".into(),
+        ChannelLayout::FourPointOne => "4.1".into(),
+        ChannelLayout::FivePointOne => "5.1".into(),
+        ChannelLayout::SevenPointOne => "7.1".into(),
+    }
+}
+
+/// What to know about a layout: that platforms want stereo, what it goes out as when the system's
+/// encoder does not have it, and the bitrate Windows' encoder takes for it.
+pub(super) fn channels_help(chosen: ChannelLayout, cx: &App) -> String {
+    let encoded = chosen.encoded();
+    let mut help = t(cx, "settings.audio.format.channels.help").to_string();
+    if encoded != chosen {
+        help.push(' ');
+        help.push_str(&t_args(
+            cx,
+            "settings.audio.format.channels.encoded",
+            &[
+                ("chosen", &layout_name(chosen, cx)),
+                ("encoded", &layout_name(encoded, cx)),
+            ],
+        ));
+    }
+    if cfg!(windows) && encoded.channels() > 2 {
+        help.push(' ');
+        help.push_str(&t(cx, "settings.audio.format.channels.windowsBitrate"));
+    }
+    help
+}
 
 pub struct Audio {
     form: Entity<Form>,
@@ -203,10 +238,10 @@ impl Render for Audio {
                     (json!(48000), "48 kHz".into()),
                     (json!(44100), "44.1 kHz".into()),
                 ];
-                let channels = vec![
-                    (json!("stereo"), a(cx, "format.channels.stereo")),
-                    (json!("mono"), a(cx, "format.channels.mono")),
-                ];
+                let channels = ChannelLayout::ALL.map(|it| (json!(it), layout_name(it, cx)));
+                let chosen = form.read(cx).get("channels", cx);
+                let chosen = chosen.and_then(|value| serde_json::from_value(value).ok());
+                let channels_help = channels_help(chosen.unwrap_or_default(), cx);
                 columns()
                     .child(
                         column()
@@ -340,8 +375,8 @@ impl Render for Audio {
                                         &form,
                                         "channels",
                                         a(cx, "format.channels.label"),
-                                        None,
-                                        channels,
+                                        help(channels_help),
+                                        channels.to_vec(),
                                         &plain,
                                         false,
                                         false,

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
-use streamgg_engine::GlobalAudio;
+use streamgg_engine::{CanvasKind, ChannelLayout, GlobalAudio};
 
 use crate::services::AppHandle;
 use crate::services::db::Store;
@@ -527,14 +527,6 @@ pub fn remove_global_audio(slot: GlobalAudio, cx: &gpui::App) -> Result<(), Serv
     Ok(())
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum AudioChannels {
-    #[default]
-    Stereo,
-    Mono,
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AudioSettings {
@@ -547,7 +539,8 @@ pub struct AudioSettings {
     pub push_to_talk: bool,
     /// 48000 or 44100.
     pub sample_rate_hz: u32,
-    pub channels: AudioChannels,
+    /// Taken when the media backend starts.
+    pub channels: ChannelLayout,
     /// 0 to 100.
     pub tip_alert_volume: u8,
     /// 0 to 100.
@@ -590,7 +583,7 @@ impl Default for AudioSettings {
             noise_suppression: true,
             push_to_talk: false,
             sample_rate_hz: 48000,
-            channels: AudioChannels::Stereo,
+            channels: ChannelLayout::Stereo,
             tip_alert_volume: 80,
             mediashare_volume: 60,
             soundboard_volume: 70,
@@ -973,8 +966,49 @@ pub struct StreamDestination {
     pub service: StreamService,
     pub server_url: String,
     pub has_key: bool,
+    /// Off: the stream leaves it out, and its settings stay.
+    pub enabled: bool,
+    /// The canvases it takes; at least one.
+    pub horizontal: bool,
+    pub vertical: bool,
+    /// A second key, for the vertical canvas: two streams on one key collide.
+    pub has_vertical_key: bool,
     /// The ingest server choice of a YouTube destination; `None` for every other service.
     pub ingest: Option<DestinationIngest>,
+}
+
+/// Which of a destination's two keys an output streams with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StreamKey {
+    Main,
+    Vertical,
+}
+
+impl StreamDestination {
+    /// What this destination is sent when the stream starts: each chosen canvas and its key, `None` when that key is
+    /// still missing. The vertical canvas has its own key, and may use the main one only when nothing else does.
+    pub fn outputs(&self) -> Vec<(CanvasKind, Option<StreamKey>)> {
+        let main = self.has_key.then_some(StreamKey::Main);
+        let vertical = if self.has_vertical_key {
+            Some(StreamKey::Vertical)
+        } else if self.horizontal {
+            None
+        } else {
+            main
+        };
+        [
+            (self.horizontal, (CanvasKind::Horizontal, main)),
+            (self.vertical, (CanvasKind::Vertical, vertical)),
+        ]
+        .into_iter()
+        .filter_map(|(chosen, output)| (self.enabled && chosen).then_some(output))
+        .collect()
+    }
+
+    /// Both canvases are chosen and the vertical one has no key of its own, so it is not sent.
+    pub fn needs_vertical_key(&self) -> bool {
+        self.horizontal && self.vertical && !self.has_vertical_key
+    }
 }
 
 /// YouTube's ingest servers, named like OBS's list. The RTMPS primary is the default.
@@ -1124,10 +1158,14 @@ fn destination_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<StreamDesti
         server_url: row.get(2)?,
         has_key: row.get(3)?,
         ingest: ingest_from_row(row)?,
+        enabled: row.get(6)?,
+        horizontal: row.get(7)?,
+        vertical: row.get(8)?,
+        has_vertical_key: row.get(9)?,
     })
 }
 
-const DESTINATION_COLUMNS: &str = "id, service, server_url, has_key, ingest_servers, ingest_choice";
+const DESTINATION_COLUMNS: &str = "id, service, server_url, has_key, ingest_servers, ingest_choice, enabled, horizontal, vertical, has_vertical_key";
 
 /// Every YouTube destination has a choice: of the API's addresses when linked, else of the well-known ones. The
 /// choice is whichever the saved server is, so the server the output uses and the one shown never disagree.
@@ -1150,6 +1188,15 @@ impl Store {
     /// Keychain entry for a destination's stream key. The outputs read the key through this name.
     pub fn stream_key_name(&self, id: u32) -> String {
         format!("stream-key.{}.{id}", self.key_scope)
+    }
+
+    /// Keychain entry for the key a destination's output streams with.
+    pub fn output_key_name(&self, id: u32, key: StreamKey) -> String {
+        let main = self.stream_key_name(id);
+        match key {
+            StreamKey::Main => main,
+            StreamKey::Vertical => format!("{main}.vertical"),
+        }
     }
 
     /// Moves the keys saved before migration 7 from `stream-key.<id>` to this database's names, once.
@@ -1352,18 +1399,22 @@ impl Store {
         self.destination(id)
     }
 
-    /// Deletes the stream key, then the destination. A key that is already gone counts as deleted. When the keychain
+    /// Deletes the stream keys, then the destination. A key that is already gone counts as deleted. When the keychain
     /// refuses (on macOS it does for an entry a different build of the app made), the destination stays unless
     /// `keep_key` says the user chose to remove it anyway and leave the key behind.
     pub fn remove_destination(&self, id: u32, keep_key: bool) -> Result<(), ServiceError> {
         self.destination(id)?;
-        // Key first: a destination row without a key is harmless, a stray key is not.
-        if let Err(error) = keychain::delete_secret(&self.stream_key_name(id)) {
-            if !keep_key {
-                return Err(error.into());
+        // Keys first: a destination row without a key is harmless, a stray key is not.
+        for key in [StreamKey::Main, StreamKey::Vertical] {
+            if let Err(error) = self.clear_key(id, key) {
+                if !keep_key {
+                    return Err(error);
+                }
+                // Inert: the outputs read a key only for a destination that has one, and a new key under the id replaces it.
+                log::warn!(
+                    "destination {id} removed; a stream key stayed in the keychain: {error}"
+                );
             }
-            // Inert: the outputs read a key only for a destination that has one, and a new key under the id replaces it.
-            log::warn!("destination {id} removed; its stream key stayed in the keychain: {error}");
         }
         self.conn()?
             .execute("DELETE FROM stream_destinations WHERE id = ?1", [id])?;
@@ -1371,7 +1422,21 @@ impl Store {
     }
 
     pub fn set_stream_key(&self, id: u32, key: &str) -> Result<StreamDestination, ServiceError> {
-        self.destination(id)?;
+        self.set_key(id, StreamKey::Main, key)
+    }
+
+    /// The key the vertical canvas streams with when the destination takes both canvases.
+    pub fn set_vertical_key(&self, id: u32, key: &str) -> Result<StreamDestination, ServiceError> {
+        self.set_key(id, StreamKey::Vertical, key)
+    }
+
+    fn set_key(
+        &self,
+        id: u32,
+        which: StreamKey,
+        key: &str,
+    ) -> Result<StreamDestination, ServiceError> {
+        let current = self.destination(id)?;
         // The message never echoes the key.
         ensure(
             !key.is_empty()
@@ -1379,14 +1444,50 @@ impl Store {
                 && !key.chars().any(|c| c.is_whitespace() || c.is_control()),
             "stream key is empty, too long or contains spaces",
         )?;
-        keychain::set_secret(&self.stream_key_name(id), key)?;
-        self.set_has_key(id, true)
+        let (other, has_other) = match which {
+            StreamKey::Main => (StreamKey::Vertical, current.has_vertical_key),
+            StreamKey::Vertical => (StreamKey::Main, current.has_key),
+        };
+        ensure(
+            !has_other
+                || keychain::get_secret(&self.output_key_name(id, other))?.as_deref() != Some(key),
+            "the horizontal and the vertical stream need different stream keys",
+        )?;
+        keychain::set_secret(&self.output_key_name(id, which), key)?;
+        self.set_has_key(id, which, true)
     }
 
     pub fn clear_stream_key(&self, id: u32) -> Result<StreamDestination, ServiceError> {
+        self.clear_key(id, StreamKey::Main)
+    }
+
+    pub fn clear_vertical_key(&self, id: u32) -> Result<StreamDestination, ServiceError> {
+        self.clear_key(id, StreamKey::Vertical)
+    }
+
+    fn clear_key(&self, id: u32, which: StreamKey) -> Result<StreamDestination, ServiceError> {
         self.destination(id)?;
-        keychain::delete_secret(&self.stream_key_name(id))?;
-        self.set_has_key(id, false)
+        keychain::delete_secret(&self.output_key_name(id, which))?;
+        self.set_has_key(id, which, false)
+    }
+
+    /// Turns a destination on or off and chooses the canvases it takes.
+    pub fn set_destination_output(
+        &self,
+        id: u32,
+        enabled: bool,
+        horizontal: bool,
+        vertical: bool,
+    ) -> Result<StreamDestination, ServiceError> {
+        ensure(
+            horizontal || vertical,
+            "a destination needs the horizontal canvas, the vertical canvas or both",
+        )?;
+        self.conn()?.execute(
+            "UPDATE stream_destinations SET enabled = ?1, horizontal = ?2, vertical = ?3 WHERE id = ?4",
+            params![enabled, horizontal, vertical, id],
+        )?;
+        self.destination(id)
     }
 
     /// Stores the ingest servers YouTube offers and points the destination at the chosen one, or at the first
@@ -1449,9 +1550,18 @@ impl Store {
         self.destination(id)
     }
 
-    fn set_has_key(&self, id: u32, has_key: bool) -> Result<StreamDestination, ServiceError> {
+    fn set_has_key(
+        &self,
+        id: u32,
+        which: StreamKey,
+        has_key: bool,
+    ) -> Result<StreamDestination, ServiceError> {
+        let column = match which {
+            StreamKey::Main => "has_key",
+            StreamKey::Vertical => "has_vertical_key",
+        };
         self.conn()?.execute(
-            "UPDATE stream_destinations SET has_key = ?1 WHERE id = ?2",
+            &format!("UPDATE stream_destinations SET {column} = ?1 WHERE id = ?2"),
             params![has_key, id],
         )?;
         self.destination(id)
@@ -1618,6 +1728,38 @@ pub fn set_stream_key(
 pub fn clear_stream_key(app: &AppHandle, id: u32) -> Result<StreamDestination, ServiceError> {
     let store = app.state::<Store>();
     let saved = store.clear_stream_key(id)?;
+    announce_destinations(app, &store)?;
+    Ok(saved)
+}
+
+pub fn set_vertical_key(
+    app: &AppHandle,
+    id: u32,
+    key: &str,
+) -> Result<StreamDestination, ServiceError> {
+    let store = app.state::<Store>();
+    let saved = store.set_vertical_key(id, key)?;
+    announce_destinations(app, &store)?;
+    Ok(saved)
+}
+
+pub fn clear_vertical_key(app: &AppHandle, id: u32) -> Result<StreamDestination, ServiceError> {
+    let store = app.state::<Store>();
+    let saved = store.clear_vertical_key(id)?;
+    announce_destinations(app, &store)?;
+    Ok(saved)
+}
+
+/// Turns a destination on or off and chooses the canvases it takes.
+pub fn set_destination_output(
+    app: &AppHandle,
+    id: u32,
+    enabled: bool,
+    horizontal: bool,
+    vertical: bool,
+) -> Result<StreamDestination, ServiceError> {
+    let store = app.state::<Store>();
+    let saved = store.set_destination_output(id, enabled, horizontal, vertical)?;
     announce_destinations(app, &store)?;
     Ok(saved)
 }
@@ -1947,6 +2089,65 @@ mod tests {
     }
 
     #[test]
+    fn the_vertical_key_is_a_second_secret_that_goes_with_its_destination() {
+        let store = store();
+        let id = store
+            .save_destination(DestinationInput {
+                id: None,
+                service: StreamService::Youtube,
+                server_url: String::new(),
+            })
+            .unwrap()
+            .id;
+        store.set_stream_key(id, "live_main_key").unwrap();
+        let both = store.set_destination_output(id, true, true, true).unwrap();
+        assert!(both.needs_vertical_key());
+        assert_eq!(
+            both.outputs(),
+            [
+                (CanvasKind::Horizontal, Some(StreamKey::Main)),
+                (CanvasKind::Vertical, None)
+            ]
+        );
+        // Alone, the vertical canvas may use the only key there is.
+        let vertical = store.set_destination_output(id, true, false, true).unwrap();
+        assert_eq!(
+            vertical.outputs(),
+            [(CanvasKind::Vertical, Some(StreamKey::Main))]
+        );
+        assert!(
+            store
+                .set_destination_output(id, true, false, false)
+                .is_err()
+        );
+
+        // One key can never serve both, whichever is saved second.
+        let refused = store.set_vertical_key(id, "live_main_key").unwrap_err();
+        assert!(!refused.to_string().contains("live_main_key"));
+        store.set_vertical_key(id, "live_vertical_key").unwrap();
+        assert!(store.set_stream_key(id, "live_vertical_key").is_err());
+
+        let both = store.set_destination_output(id, true, true, true).unwrap();
+        assert_eq!(
+            both.outputs()[1],
+            (CanvasKind::Vertical, Some(StreamKey::Vertical))
+        );
+        assert!(
+            !serde_json::to_string(&both)
+                .unwrap()
+                .contains("live_vertical_key")
+        );
+        let off = store.set_destination_output(id, false, true, true).unwrap();
+        assert!(off.outputs().is_empty());
+
+        store.remove_destination(id, false).unwrap();
+        for key in [StreamKey::Main, StreamKey::Vertical] {
+            let name = store.output_key_name(id, key);
+            assert_eq!(keychain::get_secret(&name).unwrap(), None);
+        }
+    }
+
+    #[test]
     fn a_destination_goes_without_its_key_and_stays_when_the_keychain_refuses() {
         let store = store();
         let input = || DestinationInput {
@@ -1975,6 +2176,18 @@ mod tests {
             "not removed silently"
         );
 
+        // One key went and the other did not: only the one that is left still counts.
+        store
+            .set_vertical_key(refused.id, "live_vertical_key")
+            .unwrap();
+        keychain::fail_next(&store.output_key_name(refused.id, StreamKey::Vertical));
+        assert!(store.remove_destination(refused.id, false).is_err());
+        let left = store.destinations().unwrap().remove(0);
+        assert_eq!((left.has_key, left.has_vertical_key), (false, true));
+
+        store
+            .set_stream_key(refused.id, "live_refused_key")
+            .unwrap();
         keychain::fail_next(&name);
         store.remove_destination(refused.id, true).unwrap();
         assert!(store.destinations().unwrap().is_empty());

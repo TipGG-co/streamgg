@@ -14,16 +14,17 @@ use gpui::{
     canvas, div, px, size,
 };
 use gpui_component::menu::ContextMenuExt as _;
-use streamgg_engine::{CanvasKind, CanvasSize, ItemId, PreviewKind, SceneId, Sizing, Transform};
+use streamgg_engine::{CanvasKind, CanvasSize, ItemId, PreviewKind, SceneId, Transform};
 
+use super::crop::CropDrag;
 use super::dock::plain;
+use super::engine;
 use super::history::Entry;
-use super::resize::{Handle, Rect, resize};
+use super::resize::{Handle, Rect, outline, resize, square, within};
 use super::snap::{Lines, snap};
 use super::source_file::draws_nothing;
 use super::source_tools::{ask_remove, source_menu};
 use super::ui::{StudioUi, item_at, placement, selected, working_scene};
-use super::{Page, engine};
 use crate::components::{MonoTag, error_text};
 use crate::i18n::{t, t_args};
 use crate::preview::native_preview;
@@ -36,6 +37,31 @@ pub fn fit(area: gpui::Size<Pixels>, canvas: CanvasSize) -> gpui::Size<Pixels> {
     let ratio = canvas.width.max(1) as f32 / canvas.height.max(1) as f32;
     let width = area.width.min(area.height * ratio).max(px(0.));
     size(width, width / ratio)
+}
+
+/// Fills its parent and centres what `content` makes of the size it got, in the same frame: a
+/// preview is as large as its canvas fits there, which only the layout knows, and one drawn at
+/// the size of the frame before shows as a jump when the page changes.
+pub fn sized<E: IntoElement>(
+    content: impl FnOnce(gpui::Size<Pixels>, &mut Window, &mut App) -> E + 'static,
+) -> impl IntoElement {
+    canvas(
+        move |bounds, window, cx| {
+            let content = content(bounds.size, window, cx);
+            let mut content = div()
+                .relative()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(content)
+                .into_any_element();
+            content.prepaint_as_root(bounds.origin, bounds.size.into(), window, cx);
+            content
+        },
+        |_, mut content, window, cx| content.paint(window, cx),
+    )
+    .size_full()
 }
 
 /// Measures the box it fills (its parent must be `relative`) into `area`, and draws the view
@@ -211,40 +237,28 @@ struct Drag {
 /// How near, in window pixels, a moved box snaps to a guide.
 const SNAP_REACH: f64 = 6.;
 
-/// `before` with its box moved to `rect`; `None` for an item that is not sized by a box.
-fn boxed(before: Transform, rect: Rect) -> Option<Transform> {
-    let Sizing::Box { fit, .. } = before.sizing else {
-        return None;
-    };
-    Some(Transform {
-        x: rect.x,
-        y: rect.y,
-        sizing: Sizing::Box {
-            width: rect.width,
-            height: rect.height,
-            fit,
-        },
-        ..before
-    })
-}
-
-const STEP: f64 = 1.;
-const BIG_STEP: f64 = 10.;
+pub(super) const STEP: f64 = 1.;
+pub(super) const BIG_STEP: f64 = 10.;
 
 /// A canvas of the working scene with the selected item's box on it: a press selects the item
 /// under the pointer and drags it, the box's handles resize it, the arrow keys nudge it (Shift for
-/// 10 px), Escape drops a drag, right-click or Shift+F10 opens the source menu.
+/// 10 px), Escape drops a drag, right-click or Shift+F10 opens the source menu. Cropping on it is
+/// in `crop`.
 pub struct EditableCanvas {
-    kind: CanvasKind,
-    ui: Entity<StudioUi>,
-    page: Page,
+    pub(super) kind: CanvasKind,
+    pub(super) ui: Entity<StudioUi>,
     label_key: &'static str,
     emphasis: Option<Emphasis>,
-    area: Rc<Cell<gpui::Size<Pixels>>>,
     /// Where the canvas was last drawn, in window pixels.
-    stage: Rc<Cell<Bounds<Pixels>>>,
-    focus: FocusHandle,
+    pub(super) stage: Rc<Cell<Bounds<Pixels>>>,
+    pub(super) focus: FocusHandle,
+    /// The Studio's own focus, for when the canvas has nothing to hold it.
+    home: FocusHandle,
     drag: Option<Drag>,
+    pub(super) crop_drag: Option<CropDrag>,
+    /// The handles of crop mode, and whether it was on in the last frame.
+    pub(super) crop_focus: [FocusHandle; 8],
+    pub(super) crop_open: bool,
     /// When the arrow keys last nudged the selected box.
     nudged: Option<std::time::Instant>,
 }
@@ -253,7 +267,12 @@ pub struct EditableCanvas {
 const NUDGE_MERGE: std::time::Duration = std::time::Duration::from_millis(500);
 
 impl EditableCanvas {
-    pub fn new(kind: CanvasKind, ui: Entity<StudioUi>, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        kind: CanvasKind,
+        ui: Entity<StudioUi>,
+        home: FocusHandle,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let state = EngineState::global(cx);
         let (scenes, outputs) = (state.scenes.clone(), state.outputs.clone());
         cx.observe(&scenes, |_, _, cx| cx.notify()).detach();
@@ -262,26 +281,27 @@ impl EditableCanvas {
         Self {
             kind,
             ui,
-            page: Page::Main,
             label_key: "studio.main.preview",
             emphasis: None,
-            area: Rc::default(),
             stage: Rc::default(),
             // Tab reaches the selected box, whose keys move it.
             focus: cx.focus_handle().tab_stop(true),
+            home,
             drag: None,
+            crop_drag: None,
+            crop_focus: Handle::ALL.map(|_| cx.focus_handle().tab_stop(true)),
+            crop_open: false,
             nudged: None,
         }
     }
 
     /// Sets what the page around it asks for, before it is drawn.
-    pub fn configure(&mut self, page: Page, label_key: &'static str, emphasis: Option<Emphasis>) {
-        self.page = page;
+    pub fn configure(&mut self, label_key: &'static str, emphasis: Option<Emphasis>) {
         self.label_key = label_key;
         self.emphasis = emphasis;
     }
 
-    fn canvas_size(&self, cx: &App) -> CanvasSize {
+    pub(super) fn canvas_size(&self, cx: &App) -> CanvasSize {
         let canvases = EngineState::global(cx).scenes.read(cx).canvases;
         match self.kind {
             CanvasKind::Horizontal => canvases.horizontal,
@@ -293,7 +313,7 @@ impl EditableCanvas {
     }
 
     /// The canvas point under a window point.
-    fn canvas_point(&self, at: Point<Pixels>, cx: &App) -> Option<(f64, f64)> {
+    pub(super) fn canvas_point(&self, at: Point<Pixels>, cx: &App) -> Option<(f64, f64)> {
         let stage = self.stage.get();
         if stage.size.width <= px(0.) || stage.size.height <= px(0.) {
             return None;
@@ -302,6 +322,27 @@ impl EditableCanvas {
         let x = f64::from((at.x - stage.origin.x) / stage.size.width) * f64::from(canvas.width);
         let y = f64::from((at.y - stage.origin.y) / stage.size.height) * f64::from(canvas.height);
         Some((x, y))
+    }
+
+    /// Selects the item under the pointer for its menu; the selected one's box has its own.
+    fn pick(
+        &mut self,
+        at: Point<Pixels>,
+        cx: &mut Context<Self>,
+    ) -> Option<(Entity<StudioUi>, CanvasKind, SceneId, ItemId)> {
+        if self.ui.read(cx).cropping.is_some() {
+            return None;
+        }
+        let mirror = EngineState::global(cx).scenes.read(cx);
+        let scene = working_scene(mirror)?;
+        let (x, y) = self.canvas_point(at, cx)?;
+        let item = item_at(mirror, scene, self.kind, x, y)?;
+        let scene = scene.id;
+        self.ui.update(cx, |ui, cx| {
+            ui.select(Some((scene, item)));
+            cx.notify();
+        });
+        Some((self.ui.clone(), self.kind, scene, item))
     }
 
     /// A primary press on the canvas: selects the front-most item under the pointer, or nothing,
@@ -341,36 +382,21 @@ impl EditableCanvas {
         else {
             return;
         };
-        let Sizing::Box { width, height, .. } = transform.sizing else {
+        let Some(base) = outline(&transform) else {
             return;
         };
         let shown = f64::from(self.stage.get().size.width);
         if item.locked || shown <= 0. {
             return;
         }
-        let base = Rect {
-            x: transform.x,
-            y: transform.y,
-            width,
-            height,
-        };
-        // The other boxes shown here, unturned, that draw something.
+        // The other boxes shown here, not tilted, that draw something.
         let others = scene.items.iter().filter(|other| other.id != item.id);
         let others = others.filter_map(|other| {
             let placement = placement(other, self.kind).filter(|p| p.visible)?;
-            let transform = placement.transform;
-            let Sizing::Box { width, height, .. } = transform.sizing else {
-                return None;
-            };
             let source = mirror.sources.iter().find(|s| s.id == other.source)?;
-            (transform.rotation == 0. && !draws_nothing(source.kind, &source.settings)).then_some(
-                Rect {
-                    x: transform.x,
-                    y: transform.y,
-                    width,
-                    height,
-                },
-            )
+            outline(&placement.transform).filter(|_| {
+                square(&placement.transform) && !draws_nothing(source.kind, &source.settings)
+            })
         });
         let canvas = self.canvas_size(cx);
         let lines = Lines::new(
@@ -394,6 +420,9 @@ impl EditableCanvas {
     }
 
     fn drag_to(&mut self, event: &MouseMoveEvent, cx: &mut Context<Self>) {
+        if self.crop_drag.is_some() {
+            return self.crop_to(event, cx);
+        }
         // No button is down any more: the release happened where this canvas did not hear it.
         if event.pressed_button != Some(MouseButton::Left) {
             self.release(cx);
@@ -421,7 +450,7 @@ impl EditableCanvas {
         }
         let (scene, item, before, draft) = (drag.scene, drag.item, drag.before, drag.draft);
         // Errors show on release, where `commit` sends the last step again.
-        if let Some(step) = boxed(before, draft) {
+        if let Some(step) = within(before, draft) {
             let canvas = self.kind;
             let _ = engine(cx, |engine| {
                 engine.set_item_transform(scene, item, canvas, step)
@@ -432,6 +461,9 @@ impl EditableCanvas {
 
     /// Ends a drag: commits the draft once when it moved anything.
     fn release(&mut self, cx: &mut Context<Self>) {
+        if self.crop_drag.is_some() {
+            return self.release_crop(cx);
+        }
         let Some(drag) = self.drag.take() else { return };
         cx.notify();
         if drag.draft != drag.base {
@@ -450,7 +482,7 @@ impl EditableCanvas {
         merge: bool,
         cx: &mut Context<Self>,
     ) {
-        let Some(after) = boxed(before, next) else {
+        let Some(after) = within(before, next) else {
             return;
         };
         let canvas = self.kind;
@@ -480,6 +512,10 @@ impl EditableCanvas {
 
     fn key(&mut self, event: &KeyDownEvent, cx: &mut Context<Self>) {
         let keystroke = &event.keystroke;
+        if keystroke.key == "escape" && self.drop_crop(cx) {
+            cx.stop_propagation();
+            return;
+        }
         if keystroke.key == "escape"
             && let Some(drag) = self.drag.take()
         {
@@ -526,7 +562,7 @@ impl EditableCanvas {
         else {
             return;
         };
-        let Sizing::Box { width, height, .. } = transform.sizing else {
+        let Some(base) = outline(&transform) else {
             return;
         };
         if item.locked {
@@ -534,10 +570,9 @@ impl EditableCanvas {
         }
         let (scene, item) = (scene.id, item.id);
         let next = Rect {
-            x: transform.x + dx,
-            y: transform.y + dy,
-            width,
-            height,
+            x: base.x + dx,
+            y: base.y + dy,
+            ..base
         };
         let merge = self.nudged.is_some_and(|at| at.elapsed() < NUDGE_MERGE);
         self.nudged = Some(std::time::Instant::now());
@@ -558,15 +593,7 @@ impl EditableCanvas {
         if draws_nothing(source.kind, &source.settings) {
             return None;
         }
-        let Sizing::Box { width, height, .. } = transform.sizing else {
-            return None;
-        };
-        let base = Rect {
-            x: transform.x,
-            y: transform.y,
-            width,
-            height,
-        };
+        let base = outline(&transform)?;
         let shown = self
             .drag
             .as_ref()
@@ -583,13 +610,12 @@ impl EditableCanvas {
         };
         let label = t_args(cx, "studio.preview.selection", &[("name", &source.name)]);
         let help = t(cx, help);
-        let (scene_id, item_id, ui, page) = (scene.id, item.id, self.ui.clone(), self.page);
-        // The box is drawn unrotated, so handles would resize the wrong way; the properties popup
-        // sizes a turned item.
-        let rotated = transform.rotation != 0.;
+        let (scene_id, item_id, ui, kind) = (scene.id, item.id, self.ui.clone(), self.kind);
+        // The box goes around a tilted item, so its handles would resize something else.
+        let rotated = !square(&transform);
         let handles = (!rotated && !locked)
             .then(|| Handle::ALL.map(|handle| self.handle(handle, p.accent, cx)));
-        // What the box cannot do, in words on it: locked, or turned (its box is drawn unturned).
+        // What the box cannot do, in words on it: locked, or tilted.
         let tag = if locked {
             Some(t(cx, "studio.preview.lockedTag"))
         } else if rotated {
@@ -650,7 +676,7 @@ impl EditableCanvas {
                 .children(tag)
                 .children(handles.into_iter().flatten())
                 .context_menu(move |menu, window, cx| {
-                    source_menu(menu, &ui, page, scene_id, item_id, window, cx)
+                    source_menu(menu, &ui, kind, scene_id, item_id, window, cx)
                 })
                 .into_any_element(),
         )
@@ -703,7 +729,11 @@ impl EditableCanvas {
                 MouseButton::Left,
                 cx.listener(move |this, event: &MouseDownEvent, window, cx| {
                     cx.stop_propagation();
-                    this.begin(event.position, Some(handle), window, cx);
+                    if event.modifiers.alt {
+                        this.begin_crop(event.position, handle, window, cx);
+                    } else {
+                        this.begin(event.position, Some(handle), window, cx);
+                    }
                 }),
             )
             .into_any_element()
@@ -711,16 +741,41 @@ impl EditableCanvas {
 }
 
 impl Render for EditableCanvas {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let this = cx.entity();
+        sized(move |area, window, cx| {
+            this.update(cx, |canvas, cx| {
+                canvas.draw(area, window, cx).into_any_element()
+            })
+        })
+    }
+}
+
+impl EditableCanvas {
+    /// The canvas as large as it fits in `area`, with what is on it.
+    fn draw(
+        &mut self,
+        area: gpui::Size<Pixels>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
         let canvas = self.canvas_size(cx);
-        let shown = fit(self.area.get(), canvas);
+        let shown = fit(area, canvas);
         // The canvas inside the surface's border.
         let border = if self.emphasis.is_some() { 4. } else { 2. };
         let stage = size(
             (shown.width - px(border)).max(px(0.)),
             (shown.height - px(border)).max(px(0.)),
         );
-        let selection = self.selection_box(stage, cx);
+        // In crop mode the frame of what is kept takes the place of the selection box.
+        let cropping = self.crop_overlay(stage, window, cx);
+        let ended = cropping.is_none() && std::mem::take(&mut self.crop_open);
+        let selection = cropping.or_else(|| self.selection_box(stage, cx));
+        // The handle that had the keyboard is gone.
+        if ended && self.crop_focus.iter().any(|it| it.is_focused(window)) {
+            let next = selection.as_ref().map_or(&self.home, |_| &self.focus);
+            window.focus(next, cx);
+        }
         let guides = self.guides(stage, cx);
         let preview = match self.kind {
             CanvasKind::Horizontal => PreviewKind::Horizontal,
@@ -731,7 +786,8 @@ impl Render for EditableCanvas {
             CanvasKind::Vertical => "canvas-vertical",
         };
         let stage_cell = self.stage.clone();
-        let dragging = self.drag.is_some().then(|| {
+        let menu_at = cx.entity().downgrade();
+        let dragging = (self.drag.is_some() || self.crop_drag.is_some()).then(|| {
             // While dragging, every move and the release count, wherever the pointer is.
             let this = cx.entity().downgrade();
             canvas_listener(move |window| {
@@ -750,12 +806,6 @@ impl Render for EditableCanvas {
             })
         });
         div()
-            .relative()
-            .size_full()
-            .flex()
-            .items_center()
-            .justify_center()
-            .child(measure(&self.area))
             .child(
                 PreviewSurface::new(id, canvas, preview, shown, t(cx, self.label_key))
                     .emphasis(self.emphasis)
@@ -779,7 +829,16 @@ impl Render for EditableCanvas {
                                 }),
                             )
                             .children(guides)
-                            .children(selection),
+                            .children(selection)
+                            .context_menu(move |menu, window, cx| {
+                                let at = window.mouse_position();
+                                match menu_at.update(cx, |this, cx| this.pick(at, cx)) {
+                                    Ok(Some((ui, kind, scene, item))) => {
+                                        source_menu(menu, &ui, kind, scene, item, window, cx)
+                                    }
+                                    _ => menu,
+                                }
+                            }),
                     ),
             )
             .children(dragging)

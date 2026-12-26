@@ -468,6 +468,8 @@ mod tests {
         use crate::services::handle::{AppHandle, copies, settle};
         use crate::services::tipgg_alerts::{self, AlertFailure, TipggAlerts};
 
+        // The action answers from the services' thread, which gpui's test scheduler refuses otherwise.
+        cx.executor().allow_parking();
         let dir = start(cx, "tips-controls");
         let app = cx.read(|cx| AppHandle::global(cx).clone());
         app.manage(TipggAlerts::default());

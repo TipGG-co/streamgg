@@ -1,8 +1,10 @@
 //! The audio engine of the native backend: capture, mixer, meters, monitoring and the taps the
 //! outputs listen on. Shared by both platforms.
 //!
-//! Everything is 48 kHz, stereo, `f32`, interleaved, and the mixer works in blocks of 1024
-//! frames, which is one AAC frame.
+//! Everything is 48 kHz, `f32`, interleaved, and the mixer works in blocks of 1024 frames, which is
+//! one AAC frame. A frame is stereo, or has the channels of the surround layout the outputs encode
+//! ([`ChannelLayout::encoded`]); the code for that is compiled once per channel count, so stereo
+//! runs what it would without the others.
 //!
 //! ```text
 //! device callback ─ convert, resample ─► ring ─┐                                  ┌─► taps (outputs)
@@ -13,6 +15,7 @@
 //! ```
 //!
 //! - `spec`: which channels sound for a state model, a pure function like `compose::frame_spec`.
+//! - `layout`: the speakers of a layout, and how sound for other speakers is put on them.
 //! - `ring`: the lock-free queue between a device callback and the mixer, and the resampler.
 //! - `filters`: the audio filters, run per channel before the fader. A VST3 plugin is one of them, and
 //!   runs in a process of its own (`media/plugin.rs`).
@@ -39,10 +42,11 @@ use std::time::Instant;
 
 use super::MediaError;
 use super::compose::SourceSpec;
-use crate::{ChannelLevels, STREAM_MIX, SourceId, encode_meter_frame};
+use crate::{ChannelLayout, ChannelLevels, STREAM_MIX, SourceId, encode_meter_frame};
 
 mod device;
 mod filters;
+pub(crate) mod layout;
 mod mixer;
 mod ring;
 mod spec;
@@ -63,7 +67,7 @@ use mixer::{Command, Mixer, Shared};
 pub(crate) const RATE: u32 = 48_000;
 /// Frames in a block of the mix: one AAC frame.
 pub(crate) const BLOCK_FRAMES: usize = 1024;
-/// Samples in a block: left and right for every frame.
+/// Samples in a stereo block: left and right for every frame.
 pub(crate) const BLOCK_SAMPLES: usize = BLOCK_FRAMES * 2;
 /// The audio tracks a channel can be mixed into (`crate::ALL_TRACKS`). Track 1 is the stream mix.
 pub(crate) const TRACKS: usize = 6;
@@ -71,8 +75,9 @@ pub(crate) const TRACKS: usize = 6;
 /// What an audio source's settings name the system's default device by.
 pub(crate) const DEFAULT_DEVICE: &str = "default";
 
-/// Receives every block of a track's mix: [`BLOCK_SAMPLES`] interleaved samples and the time
-/// the block starts. Consecutive blocks are exactly 1024 frames (64/3 ms) apart; a larger step
+/// Receives every block of a track's mix: [`BLOCK_FRAMES`] interleaved frames and the time the block
+/// starts. They have the channels of [`ChannelLayout::encoded`], but a mono mix comes in stereo, both
+/// sides the same. Consecutive blocks are exactly 1024 frames (64/3 ms) apart; a larger step
 /// means that blocks are missing (the machine slept).
 ///
 /// It is called on the audio thread and must not block: no IO, no lock another thread holds for
@@ -91,10 +96,15 @@ pub(crate) trait Devices: Send + Sync {
     /// Starts capturing `source` into `sink`.
     fn capture(&self, source: &SourceSpec, sink: Sink) -> Result<Box<dyn Send>, MediaError>;
 
-    /// Opens the output device `device` names by id, or the system's default output for `None`.
+    /// Opens the output device `device` names by id, or the system's default output for `None`, for a
+    /// mix in the layout `mix`.
     /// What is written to the sink is heard there. A named device that is not there is an
     /// error, never the default output instead.
-    fn monitor(&self, device: Option<&str>) -> Result<(Box<dyn Send>, Sink), MediaError>;
+    fn monitor(
+        &self,
+        device: Option<&str>,
+        mix: ChannelLayout,
+    ) -> Result<(Box<dyn Send>, Sink), MediaError>;
 
     /// Names what [`Devices::capture`] would open for `source` right now, when that can change
     /// while the source stays the same: the system's default device. The mixer asks every two
@@ -113,6 +123,7 @@ struct Thread {
 /// The engine's handle to the audio engine.
 pub(crate) struct Audio {
     devices: Arc<dyn Devices>,
+    layout: ChannelLayout,
     spec: Arc<AudioSpec>,
     metering: bool,
     /// Attached taps.
@@ -127,14 +138,19 @@ pub(crate) struct Audio {
 
 impl Audio {
     /// The audio engine for `spec` on the machine's devices. Nothing runs until it is needed.
-    pub(crate) fn new(spec: AudioSpec) -> Self {
-        Self::with_devices(spec, Arc::new(device::System))
+    pub(crate) fn new(spec: AudioSpec, layout: ChannelLayout) -> Self {
+        Self::with_devices(spec, layout, Arc::new(device::System))
     }
 
     /// The audio engine for `spec` on `devices`: made-up ones in the tests.
-    pub(crate) fn with_devices(spec: AudioSpec, devices: Arc<dyn Devices>) -> Self {
+    pub(crate) fn with_devices(
+        spec: AudioSpec,
+        layout: ChannelLayout,
+        devices: Arc<dyn Devices>,
+    ) -> Self {
         let mut audio = Self {
             devices,
+            layout,
             spec: Arc::default(),
             metering: false,
             taps: 0,
@@ -145,6 +161,11 @@ impl Audio {
         };
         audio.set_spec(spec);
         audio
+    }
+
+    /// The layout that was chosen for the mix.
+    pub(crate) fn layout(&self) -> ChannelLayout {
+        self.layout
     }
 
     /// Whether the audio thread exists.
@@ -165,17 +186,27 @@ impl Audio {
     fn sync(&mut self) {
         let needed = self.metering || self.taps > 0 || self.spec.monitors();
         if needed && self.thread.is_none() {
-            let (commands, inbox) = mpsc::channel();
-            let devices = Arc::clone(&self.devices);
-            let mixer = Mixer::new(devices, Arc::clone(&self.shared), Arc::clone(&self.spec));
-            let thread = std::thread::Builder::new().name("audio".into());
-            match thread.spawn(move || mixer::run(mixer, &inbox)) {
-                Ok(handle) => self.thread = Some(Thread { commands, handle }),
-                Err(error) => log::warn!("no audio thread, so no sound: {error}"),
+            match layout::count(layout::speakers(self.layout.encoded())) {
+                4 => self.start::<4>(),
+                6 => self.start::<6>(),
+                8 => self.start::<8>(),
+                _ => self.start::<2>(),
             }
         } else if !needed && let Some(thread) = self.thread.take() {
             let _ = thread.commands.send(Command::Shutdown);
             let _ = thread.handle.join();
+        }
+    }
+
+    /// Starts the audio thread, which mixes in `N` channels.
+    fn start<const N: usize>(&mut self) {
+        let (commands, inbox) = mpsc::channel();
+        let (devices, shared) = (Arc::clone(&self.devices), Arc::clone(&self.shared));
+        let mixer = Mixer::<N>::new(devices, shared, Arc::clone(&self.spec), self.layout);
+        let thread = std::thread::Builder::new().name("audio".into());
+        match thread.spawn(move || mixer::run(mixer, &inbox)) {
+            Ok(handle) => self.thread = Some(Thread { commands, handle }),
+            Err(error) => log::warn!("no audio thread, so no sound: {error}"),
         }
     }
 
@@ -369,7 +400,11 @@ mod tests {
             })))
         }
 
-        fn monitor(&self, device: Option<&str>) -> Result<(Box<dyn Send>, Sink), MediaError> {
+        fn monitor(
+            &self,
+            device: Option<&str>,
+            _: ChannelLayout,
+        ) -> Result<(Box<dyn Send>, Sink), MediaError> {
             self.monitor_devices
                 .lock()
                 .unwrap()
@@ -477,10 +512,11 @@ mod tests {
             monitor_device: None,
         };
         let shared = Arc::<Shared>::default();
-        let mut mixer = Mixer::new(
+        let mut mixer = Mixer::<2>::new(
             Arc::clone(&devices) as Arc<dyn Devices>,
             Arc::clone(&shared),
             Arc::new(spec),
+            ChannelLayout::Stereo,
         );
         // The mixer's clock is made up here: a block every 21 ms.
         let start = Instant::now();
@@ -514,12 +550,13 @@ mod tests {
             monitor_device: monitor_device.map(str::to_owned),
         };
         let shared = Arc::<Shared>::default();
-        let mut mixer = Mixer::new(
+        let mut mixer = Mixer::<2>::new(
             Arc::clone(&devices) as Arc<dyn Devices>,
             Arc::clone(&shared),
             Arc::new(spec(1.0, Some("headphones"))),
+            ChannelLayout::Stereo,
         );
-        let sync = |mixer: &mut Mixer| {
+        let sync = |mixer: &mut Mixer<2>| {
             mixer.sync_devices(Instant::now());
             mixer.settle(Instant::now() + Duration::from_secs(3));
         };
@@ -551,10 +588,11 @@ mod tests {
             monitor_device: None,
         };
         let shared = Arc::<Shared>::default();
-        let mut mixer = Mixer::new(
+        let mut mixer = Mixer::<2>::new(
             Arc::clone(&devices) as Arc<dyn Devices>,
             Arc::clone(&shared),
             Arc::new(spec),
+            ChannelLayout::Stereo,
         );
         // 100 blocks while the first device is still being looked for: none of them waits, and
         // it is asked for once, not once per block.
@@ -594,7 +632,8 @@ mod tests {
             channels: vec![limited],
             monitor_device: None,
         };
-        let mut audio = Audio::with_devices(spec, devices as Arc<dyn Devices>);
+        let mut audio =
+            Audio::with_devices(spec, ChannelLayout::Stereo, devices as Arc<dyn Devices>);
         // 0.5 limited to -12 dB, then the fader's +6 dB: -6 dBFS (12) on the left, the right
         // side 6 dB below it. A fader before the limiter would leave -12 dBFS (24).
         let levels = [12, 24, 12, 24];
@@ -611,7 +650,8 @@ mod tests {
             ],
             monitor_device: None,
         };
-        let mut audio = Audio::with_devices(spec, devices as Arc<dyn Devices>);
+        let mut audio =
+            Audio::with_devices(spec, ChannelLayout::Stereo, devices as Arc<dyn Devices>);
         // 1.5 and -0.75 summed, turned down by a third: full scale on the left and -6 dBFS (12) on
         // the right. A clip would have left the right side alone at -2.5 dBFS (5).
         let channel = [5, 17, 5, 17];
@@ -632,7 +672,8 @@ mod tests {
             channels: vec![game, alert],
             monitor_device: None,
         };
-        let mut audio = Audio::with_devices(spec, devices as Arc<dyn Devices>);
+        let mut audio =
+            Audio::with_devices(spec, ChannelLayout::Stereo, devices as Arc<dyn Devices>);
         // The game 12 dB down (24 half decibels), the alert as it is; the mix is their sum,
         // 0.625 and -0.3125.
         let mix = [8, 20, 8, 20];
@@ -653,7 +694,11 @@ mod tests {
             channels: vec![mic.clone(), quiet.clone()],
             monitor_device: None,
         };
-        let mut audio = Audio::with_devices(spec(&mic), devices as Arc<dyn Devices>);
+        let mut audio = Audio::with_devices(
+            spec(&mic),
+            ChannelLayout::Stereo,
+            devices as Arc<dyn Devices>,
+        );
         let heard = |audio: &mut Audio, wanted: &[SourceId]| {
             for _ in 0..60 {
                 audio.meter_frame();
@@ -673,6 +718,48 @@ mod tests {
     }
 
     #[test]
+    fn every_layout_hands_on_blocks_with_its_channels() {
+        let last = Arc::new(Mutex::new(Vec::new()));
+        let mixed = |layout: ChannelLayout, mono: bool| {
+            let devices = Arc::new(Synthetic::default());
+            // 0.5 on the left and -0.25 on the right, monitored too.
+            let mut source = channel(1, Some(0.5), 1.0, true, true);
+            source.mono = mono;
+            let spec = AudioSpec {
+                channels: vec![source],
+                monitor_device: None,
+            };
+            let mut audio =
+                Audio::with_devices(spec, layout, Arc::clone(&devices) as Arc<dyn Devices>);
+            let heard = Arc::clone(&last);
+            let tap = move |block: &[f32], _: Instant| *heard.lock().unwrap() = block.to_vec();
+            let id = audio.attach(0, Box::new(tap));
+            sleep(Duration::from_millis(400));
+            audio.detach(id);
+            let block = std::mem::take(&mut *last.lock().unwrap());
+            let channels = block.len() / BLOCK_FRAMES;
+            // The made-up output is stereo: it got the whole mix.
+            let monitored = f32::from_bits(devices.monitored.load(Ordering::Relaxed));
+            (block[block.len() - channels..].to_vec(), monitored)
+        };
+        for layout in ChannelLayout::ALL {
+            let (frame, monitored) = mixed(layout, false);
+            // A mono mix is the average on both sides, which the encoder takes one of.
+            let front = match layout {
+                ChannelLayout::Mono => [0.125, 0.125],
+                _ => [0.5, -0.25],
+            };
+            let channels = layout.encoded().channels().max(2);
+            assert_eq!(frame[..2], front, "{layout:?}");
+            assert_eq!(frame[2..], vec![0.0; channels - 2], "{layout:?}");
+            assert_eq!(monitored, front[0], "{layout:?}");
+        }
+        // A source that is set to mono is its average in front.
+        let (frame, _) = mixed(ChannelLayout::FivePointOne, true);
+        assert_eq!(frame, [0.125, 0.125, 0.0, 0.0, 0.0, 0.0]);
+    }
+
+    #[test]
     fn the_audio_thread_runs_only_while_something_needs_it() {
         let devices = Arc::new(Synthetic::default());
         let spec = AudioSpec {
@@ -686,7 +773,11 @@ mod tests {
             ],
             monitor_device: None,
         };
-        let mut audio = Audio::with_devices(spec, Arc::clone(&devices) as Arc<dyn Devices>);
+        let mut audio = Audio::with_devices(
+            spec,
+            ChannelLayout::Stereo,
+            Arc::clone(&devices) as Arc<dyn Devices>,
+        );
 
         // Nothing runs and no device was opened until someone wants the sound.
         assert!(idle(&audio, &devices));
@@ -772,8 +863,11 @@ mod tests {
             channels: vec![channel(7, Some(0.5), 1.0, in_mix, monitor)],
             monitor_device: None,
         };
-        let mut audio =
-            Audio::with_devices(spec(true, false), Arc::clone(&devices) as Arc<dyn Devices>);
+        let mut audio = Audio::with_devices(
+            spec(true, false),
+            ChannelLayout::Stereo,
+            Arc::clone(&devices) as Arc<dyn Devices>,
+        );
         assert!(idle(&audio, &devices));
 
         // Monitor only: the thread runs without meters or taps, the output plays the channel,
@@ -824,7 +918,11 @@ mod tests {
         let heard: Vec<_> = spec.channels.iter().map(|c| c.monitor).collect();
         assert_eq!(heard, [true, false, true, false]);
 
-        let mut audio = Audio::with_devices(spec, Arc::clone(&devices) as Arc<dyn Devices>);
+        let mut audio = Audio::with_devices(
+            spec,
+            ChannelLayout::Stereo,
+            Arc::clone(&devices) as Arc<dyn Devices>,
+        );
         assert!(audio.running());
         // The mix is 0.5 + 0.125 on the left. The monitor-only channel or a second copy of the
         // monitored one would make it louder.

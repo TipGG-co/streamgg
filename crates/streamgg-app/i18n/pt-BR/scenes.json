@@ -140,9 +140,8 @@
     "scene": "Cena de destino",
     "noScene": "Sem cena (sempre ativa)",
     "groups": {
-      "capture": "Captura",
+      "general": "Geral",
       "audio": "Áudio",
-      "content": "Mídia",
       "existing": "Fontes que você já tem"
     },
     "kinds": {
@@ -162,19 +161,20 @@
       "color": "Cor"
     },
     "kindHelp": {
-      "display": "Captura uma tela inteira.",
-      "window": "Captura a janela de um app.",
-      "game": "Captura um jogo em execução.",
-      "camera": "Uma webcam ou outra câmera.",
-      "captureCard": "Uma placa de captura HDMI ou tela de celular.",
-      "audioInput": "Um microfone ou entrada de linha.",
-      "audioOutput": "O que o seu computador toca.",
-      "appAudio": "O som de um app.",
-      "media": "Um arquivo de vídeo ou áudio.",
-      "image": "Um arquivo de imagem.",
-      "text": "Texto exibido no canvas.",
-      "browser": "Uma página da web.",
-      "color": "Uma cor sólida."
+      "display": "Mostra uma tela inteira. Use quando você alterna entre apps e quer que o público acompanhe.",
+      "window": "Mostra só a janela de um app. Use para um navegador, uma apresentação ou a ferramenta em que trabalha.",
+      "game": "Captura um jogo em execução. Use para gameplay, mantendo o resto da área de trabalho privado.",
+      "camera": "Mostra sua webcam ou outra câmera. Use para colocar seu rosto na live.",
+      "captureCard": "Mostra o que uma placa de captura HDMI envia, ou a tela de um celular. Use para console, outro PC ou celular.",
+      "audioInput": "Capta um microfone ou entrada de linha. Use para a sua voz.",
+      "audioOutput": "Capta tudo o que o computador toca. Use para o público ouvir o jogo, a música e os alertas.",
+      "appAudio": "Capta o som de um app. Use para ajustar o jogo ou o chat de voz separado do resto.",
+      "media": "Reproduz um arquivo de vídeo ou áudio. Use para uma abertura, uma pausa ou um clipe.",
+      "music": "Reproduz um arquivo de áudio em repetição. Use como música de fundo.",
+      "image": "Mostra um arquivo de imagem. Use para um logo, uma moldura ou uma tela de já vai começar.",
+      "text": "Escreve suas palavras no canvas. Use para um título, uma agenda ou seu perfil nas redes.",
+      "browser": "Mostra uma página da web. Use para um widget ou overlay que vem com um link.",
+      "color": "Preenche uma área com uma cor. Use como fundo ou painel liso atrás de outras fontes."
     },
     "pickTitle": "Escolha uma fonte",
     "pickBody": "Escolha algo da lista para configurar e adicionar.",
@@ -218,6 +218,21 @@
         "liveChat": "Live Chat",
         "qrCode": "QR Code",
         "soundboard": "Soundboard"
+      },
+      "unknownKind": "Esta versão do StreamGG não conhece este widget. Atualize o app para adicioná-lo.",
+      "help": {
+        "tipAlert": "Aparece na tela quando chega uma gorjeta. Use para agradecer os apoiadores ao vivo.",
+        "recentTips": "Lista as gorjetas mais recentes. Use para o público ver quem apoiou você há pouco.",
+        "goal": "Mostra quanto falta para a meta de gorjetas. Use quando estiver juntando para algo.",
+        "leaderboard": "Classifica seus maiores apoiadores. Use para valorizar quem mais dá gorjetas.",
+        "mediashare": "Mostra alertas de gorjeta e toca o vídeo que o apoiador compartilha. Use para o público escolher o que ver.",
+        "poll": "Mostra uma enquete em que o público vota com gorjetas. Use para o chat decidir.",
+        "marathon": "Mostra uma contagem regressiva que as gorjetas prolongam. Use em lives longas mantidas pelo público.",
+        "spinWheel": "Gira uma roleta com as suas opções. Use para recompensas ou desafios por gorjeta.",
+        "runningText": "Passa uma linha de texto pela tela. Use para gorjetas e avisos sem cobrir muito espaço.",
+        "liveChat": "Mostra as mensagens do chat na tela. Use para o público e as gravações verem a conversa.",
+        "qrCode": "Mostra um código que abre sua página no TipGG. Use para o público dar gorjeta pelo celular.",
+        "soundboard": "Toca o som que um apoiador compra na sua página do TipGG. Use para o público participar pelo som."
       }
     },
     "toScene": "a {scene}",
@@ -229,7 +244,10 @@
       "media": "Arquivos de vídeo e áudio",
       "music": "Arquivos de áudio",
       "failed": "Não foi possível abrir o seletor de arquivos. Tente de novo."
-    }
+    },
+    "add": "Adicionar",
+    "needsWindows11": "Requer o Windows 11. A saída de áudio ainda captura tudo o que o computador toca.",
+    "inSceneHelp": "Esta cena já mostra essa fonte."
   },
   "sourceProperties": {
     "title": "Propriedades da fonte",
@@ -239,36 +257,12 @@
     "name": "Nome da fonte",
     "save": "Salvar nome",
     "properties": {
-      "title": "Propriedades",
       "unknown": "Um tipo de fonte que o StreamGG não sabe editar. Ela é mantida como foi importada:",
       "noSettings": "Os ajustes desta fonte ainda não podem ser editados: o motor não informa quais ajustes cada tipo tem.",
       "tipggAddress": "O endereço de overlay de um widget do TipGG nunca é armazenado, por isso não aparece aqui.",
       "url": "Endereço web",
       "apply": "Aplicar",
       "reroute": "Controlar o som desta página no mixer"
-    },
-    "position": {
-      "title": "Posição no canvas",
-      "canvas": "Canvas",
-      "horizontal": "Horizontal (16:9)",
-      "vertical": "Vertical (9:16)",
-      "width": "Largura",
-      "height": "Altura",
-      "scaleX": "Escala X",
-      "scaleY": "Escala Y",
-      "rotation": "Rotação",
-      "fit": "Encaixe na caixa",
-      "fits": {
-        "stretch": "Esticar",
-        "contain": "Encaixar dentro",
-        "cover": "Preencher e recortar",
-        "width": "Igualar largura",
-        "height": "Igualar altura",
-        "maxOnly": "Só reduzir"
-      },
-      "fitToCanvas": "Ajustar ao canvas",
-      "center": "Centralizar",
-      "scaleNote": "O tamanho desta fonte é uma escala do tamanho original. Largura, altura, Ajustar ao canvas e Centralizar precisam do tamanho da fonte, que só o motor de mídia sabe."
     },
     "filters": {
       "title": "Filtros",
@@ -303,14 +297,13 @@
       "chromaKey": "Chroma key",
       "mask": "Máscara",
       "sharpen": "Nitidez",
-      "lut": "LUT de cor",
+      "lut": "Tabela de cores (LUT)",
       "vst2": "Plugin VST2",
       "vst3": "Plugin VST3",
       "audioUnit": "Plugin Audio Unit",
       "videoDelay": "Atraso de vídeo"
     },
-    "emptyAudio": "Nenhum filtro de áudio ainda. Adicione um abaixo.",
-    "emptyVideo": "Nenhum filtro ainda. Adicione um abaixo.",
+    "emptyVideo": "Nenhum filtro ainda.",
     "bypassed": "ignorado",
     "enabled": "Filtro ativo: {name}",
     "moveUp": "Mover {name} para antes",
@@ -367,8 +360,7 @@
       "image": "Imagem"
     },
     "gateOrder": "O gate precisa fechar abaixo do nível em que abre. Diminua o nível de fechamento ou aumente o de abertura.",
-    "addLabel": "Filtro para adicionar",
-    "add": "Adicionar filtro",
+    "add": "Adicionar",
     "confirmRemove": {
       "title": "Remover “{name}”?",
       "body": "O filtro e os ajustes dele são excluídos.",
@@ -401,7 +393,9 @@
     },
     "noImage": "Nenhuma imagem escolhida: o filtro ainda não faz nada.",
     "chooseImage": "Escolher imagem",
-    "imageRefused": "Esse arquivo não é uma imagem que o StreamGG consiga ler. Escolha um arquivo PNG, JPG, GIF, BMP ou WebP."
+    "imageRefused": "Esse arquivo não é uma imagem que o StreamGG consiga ler. Escolha um arquivo PNG, JPG, GIF, BMP ou WebP.",
+    "advanced": "Filtros avançados de {name}",
+    "videoNote": "Os filtros mudam esta fonte em todas as cenas que a mostram, na ordem da lista."
   },
   "gate": {
     "loading": "Carregando o estúdio",

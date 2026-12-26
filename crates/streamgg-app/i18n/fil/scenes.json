@@ -140,9 +140,8 @@
     "scene": "Target na scene",
     "noScene": "Walang scene (laging naka-on)",
     "groups": {
-      "capture": "Capture",
+      "general": "Pangkalahatan",
       "audio": "Audio",
-      "content": "Media",
       "existing": "Mga source na mayroon ka na"
     },
     "kinds": {
@@ -162,19 +161,20 @@
       "color": "Kulay"
     },
     "kindHelp": {
-      "display": "I-capture ang buong screen.",
-      "window": "I-capture ang isang app window.",
-      "game": "I-capture ang tumatakbong game.",
-      "camera": "Webcam o ibang camera.",
-      "captureCard": "HDMI capture card o phone screen.",
-      "audioInput": "Microphone o line in.",
-      "audioOutput": "Ang tumutunog sa computer mo.",
-      "appAudio": "Ang sound ng isang app.",
-      "media": "Video o audio file.",
-      "image": "Isang image file.",
-      "text": "Text na nasa canvas.",
-      "browser": "Isang web page.",
-      "color": "Isang solid na kulay."
+      "display": "Ipinapakita ang buong screen. Gamitin kapag palipat-lipat ka ng app at gusto mong masundan ng viewers.",
+      "window": "Ipinapakita ang isang app window lang. Gamitin para sa browser, slideshow o tool na ginagamit mo.",
+      "game": "Kinukuha ang tumatakbong game. Gamitin sa gameplay para manatiling pribado ang iba mong desktop.",
+      "camera": "Ipinapakita ang webcam o ibang camera. Gamitin para makita ang mukha mo sa stream.",
+      "captureCard": "Ipinapakita ang padala ng HDMI capture card, o screen ng phone. Gamitin sa console, ikalawang PC o phone.",
+      "audioInput": "Kinukuha ang microphone o line in. Gamitin para sa boses mo.",
+      "audioOutput": "Kinukuha ang lahat ng tumutunog sa computer mo. Gamitin para marinig ang game, music at alerts.",
+      "appAudio": "Kinukuha ang sound ng isang app. Gamitin para hiwalay na i-mix ang game o voice chat.",
+      "media": "Pinapatugtog ang video o audio file. Gamitin para sa intro, break screen o clip.",
+      "music": "Paulit-ulit na pinapatugtog ang audio file. Gamitin bilang background music.",
+      "image": "Ipinapakita ang image file. Gamitin para sa logo, frame o starting soon screen.",
+      "text": "Isinusulat ang sarili mong salita sa canvas. Gamitin para sa title, schedule o social handle.",
+      "browser": "Ipinapakita ang isang web page. Gamitin para sa widget o overlay na may link.",
+      "color": "Pinupuno ng isang kulay ang isang bahagi. Gamitin bilang background o panel sa likod ng ibang source."
     },
     "pickTitle": "Pumili ng source",
     "pickBody": "Pumili sa listahan para i-set up at idagdag ito.",
@@ -218,6 +218,21 @@
         "liveChat": "Live Chat",
         "qrCode": "QR Code",
         "soundboard": "Soundboard"
+      },
+      "unknownKind": "Hindi kilala ng bersyong ito ng StreamGG ang widget na ito. I-update ang app para maidagdag ito.",
+      "help": {
+        "tipAlert": "Lumalabas sa screen kapag may dumating na tip. Gamitin para pasalamatan ang supporters nang live.",
+        "recentTips": "Inililista ang pinakabagong tips. Gamitin para makita kung sino ang sumuporta kamakailan.",
+        "goal": "Ipinapakita kung gaano ka na kalapit sa tip goal. Gamitin kapag may pinag-iipunan ka.",
+        "leaderboard": "Niraranggo ang top supporters mo. Gamitin para kilalanin ang pinakamalaking mag-tip.",
+        "mediashare": "Ipinapakita ang tip alerts at pinapatugtog ang video na ibinahagi ng supporter. Gamitin para sila ang pumili.",
+        "poll": "Nagpapakita ng poll na binoboto gamit ang tips. Gamitin para ang chat ang magpasya.",
+        "marathon": "Nagpapakita ng countdown na humahaba sa bawat tip. Gamitin sa mahabang stream na pinatatagal ng viewers.",
+        "spinWheel": "Pinapaikot ang gulong ng sarili mong options. Gamitin para sa tip rewards o dares.",
+        "runningText": "Nagpapadaan ng isang linya ng text sa screen. Gamitin para sa tips at announcements na maliit ang sakop.",
+        "liveChat": "Ipinapakita ang chat messages sa screen. Gamitin para makita ang usapan sa stream at recording.",
+        "qrCode": "Nagpapakita ng code na nagbubukas sa TipGG page mo. Gamitin para makapag-tip sila gamit ang phone.",
+        "soundboard": "Pinapatugtog ang sound na binili ng supporter sa TipGG page mo. Gamitin para makisali ang viewers."
       }
     },
     "toScene": "sa {scene}",
@@ -229,7 +244,10 @@
       "media": "Mga video at audio file",
       "music": "Mga audio file",
       "failed": "Hindi mabuksan ang file picker. Subukan ulit."
-    }
+    },
+    "add": "Idagdag",
+    "needsWindows11": "Kailangan ng Windows 11. Nakukuha pa rin ng audio output ang lahat ng tumutunog sa computer mo.",
+    "inSceneHelp": "Nasa scene na ito."
   },
   "sourceProperties": {
     "title": "Source properties",
@@ -239,36 +257,12 @@
     "name": "Pangalan ng source",
     "save": "I-save ang pangalan",
     "properties": {
-      "title": "Properties",
       "unknown": "Uri ng source na walang editor sa StreamGG. Pinanatili ito gaya ng na-import:",
       "noSettings": "Hindi pa mae-edit ang settings ng source na ito: hindi inilalabas ng engine kung anong settings ang mayroon ang bawat uri.",
       "tipggAddress": "Hindi kailanman sine-save ang overlay address ng TipGG widget, kaya hindi ito ipinapakita rito.",
       "url": "Web address",
       "apply": "I-apply",
       "reroute": "Kontrolin ang sound ng page na ito sa mixer"
-    },
-    "position": {
-      "title": "Posisyon sa canvas",
-      "canvas": "Canvas",
-      "horizontal": "Horizontal (16:9)",
-      "vertical": "Vertical (9:16)",
-      "width": "Width",
-      "height": "Height",
-      "scaleX": "Scale X",
-      "scaleY": "Scale Y",
-      "rotation": "Rotation",
-      "fit": "I-fit sa box",
-      "fits": {
-        "stretch": "I-stretch",
-        "contain": "Ipagkasya sa loob",
-        "cover": "Punuin at i-crop",
-        "width": "Itugma ang width",
-        "height": "Itugma ang height",
-        "maxOnly": "Paliitin lang"
-      },
-      "fitToCanvas": "I-fit sa canvas",
-      "center": "Igitna",
-      "scaleNote": "Nakabatay ang laki ng source na ito sa scale ng sarili nitong laki. Kailangan ng Width, Height, I-fit sa canvas, at Igitna ang laki ng source, na media engine lang ang nakakaalam."
     },
     "filters": {
       "title": "Filters",
@@ -303,14 +297,13 @@
       "chromaKey": "Chroma key",
       "mask": "Mask",
       "sharpen": "Sharpen",
-      "lut": "Color LUT",
+      "lut": "Lookup table (LUT)",
       "vst2": "VST2 plugin",
       "vst3": "VST3 plugin",
       "audioUnit": "Audio Unit plugin",
       "videoDelay": "Video delay"
     },
-    "emptyAudio": "Wala pang audio filter. Magdagdag sa ibaba.",
-    "emptyVideo": "Wala pang filter. Magdagdag sa ibaba.",
+    "emptyVideo": "Wala pang filter.",
     "bypassed": "naka-bypass",
     "enabled": "Naka-on ang filter: {name}",
     "moveUp": "Iuna ang {name}",
@@ -367,8 +360,7 @@
       "image": "Image"
     },
     "gateOrder": "Dapat magsara ang gate sa level na mas mababa sa level kung saan ito bumubukas. Babaan ang close level o taasan ang open level.",
-    "addLabel": "Filter na idadagdag",
-    "add": "Magdagdag ng filter",
+    "add": "Magdagdag",
     "confirmRemove": {
       "title": "Alisin ang “{name}”?",
       "body": "Ide-delete ang filter at ang settings nito.",
@@ -401,7 +393,9 @@
     },
     "noImage": "Walang napiling image: wala pang ginagawa ang filter.",
     "chooseImage": "Pumili ng image",
-    "imageRefused": "Hindi image na nababasa ng StreamGG ang file na iyon. Pumili ng PNG, JPG, GIF, BMP, o WebP file."
+    "imageRefused": "Hindi image na nababasa ng StreamGG ang file na iyon. Pumili ng PNG, JPG, GIF, BMP, o WebP file.",
+    "advanced": "Advanced filters para sa {name}",
+    "videoNote": "Binabago ng mga filter ang source na ito sa bawat scene na nagpapakita nito, ayon sa pagkakasunod sa listahan."
   },
   "gate": {
     "loading": "Nilo-load ang studio",

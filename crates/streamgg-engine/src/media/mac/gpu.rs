@@ -47,11 +47,12 @@ struct Varying {
     float2 local;
 };
 
-// The tint, then `Outline`: width, height, corner radius (negative: an ellipse), border width;
-// and the border's colour.
+// The tint, then `Outline`: width, height, border width and how far the edge fades out; the
+// corners' radii (negative: an ellipse); and the border's colour.
 struct Look {
     float4 tint;
     float4 shape;
+    float4 radii;
     float4 border;
 };
 
@@ -66,16 +67,17 @@ vertex Varying quad_vertex(uint index [[vertex_id]],
 
 // How far the point `p` is outside the outline, in pixels; negative inside. An ellipse's is
 // its implicit function over the length of its gradient, close enough near the edge.
-static float outside(float2 p, float4 shape) {
-    float2 half_size = shape.xy * 0.5;
+static float outside(float2 p, float2 size, float4 radii) {
+    float2 half_size = size * 0.5;
     float2 q = p - half_size;
-    if (shape.z < 0.0) {
+    if (radii.x < 0.0) {
         float2 n = q / half_size;
         float l = length(n);
         float2 slope = n / max(l, 1e-4) / half_size;
         return (l - 1.0) / max(length(slope), 1e-6);
     }
-    float r = min(shape.z, min(half_size.x, half_size.y));
+    float2 side = q.y < 0.0 ? radii.xy : radii.wz;
+    float r = min(q.x < 0.0 ? side.x : side.y, min(half_size.x, half_size.y));
     float2 d = abs(q) - half_size + r;
     return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
 }
@@ -88,9 +90,12 @@ fragment float4 quad_fragment(Varying in [[stage_in]],
     if (all(look.shape == 0.0)) {
         return c;
     }
-    float d = outside(in.local, look.shape);
-    if (look.shape.w > 0.0) {
-        c = mix(c, look.border, saturate(d + look.shape.w + 0.5));
+    float d = outside(in.local, look.shape.xy, look.radii);
+    if (look.shape.z > 0.0) {
+        c = mix(c, look.border, saturate(d + look.shape.z + 0.5));
+    }
+    if (look.shape.w > 1.0) {
+        return c * smoothstep(0.0, look.shape.w, -d);
     }
     return c * saturate(0.5 - d);
 }
@@ -383,7 +388,7 @@ impl Gpu {
                 };
                 let outline = quad.outline();
                 let (width, height) = (outline.shape[0], outline.shape[1]);
-                let look = [tint, outline.shape, outline.border];
+                let look = [tint, outline.shape, outline.radii, outline.border];
                 let local = [[0.0, 0.0], [width, 0.0], [width, height], [0.0, height]];
                 let pipeline = (&*self.pipeline, &*self.sampler);
                 let corners = quad.corners.map(clip);
@@ -559,8 +564,8 @@ impl Upright {
 }
 
 /// The shader's `Look` of a plain picture: only the tint.
-fn plain(tint: [f32; 4]) -> [[f32; 4]; 3] {
-    [tint, [0.0; 4], [0.0; 4]]
+fn plain(tint: [f32; 4]) -> [[f32; 4]; 4] {
+    [tint, [0.0; 4], [0.0; 4], [0.0; 4]]
 }
 
 /// Draws `texture` with the compositor's pipeline and sampler into the quad with these clip-space
@@ -575,7 +580,7 @@ fn draw(
     texture: &Texture,
     (corners, local): ([[f32; 2]; 4], [[f32; 2]; 4]),
     uv: [f32; 4],
-    look: [[f32; 4]; 3],
+    look: [[f32; 4]; 4],
 ) {
     let [left, top, right, bottom] = uv;
     let uvs = [[left, top], [right, top], [right, bottom], [left, bottom]];
@@ -897,9 +902,9 @@ pub(in crate::media) mod tests {
         // Rounded by 12 pixels, with a blue border 4 pixels wide (`0xAABBGGRR`).
         let at = draw(crate::Shape {
             corner_radius: 12.0,
-            circle: false,
             border_width: 4.0,
             border_color: 0xFFFF_0000,
+            ..crate::Shape::default()
         });
         close(at(0, 0), black);
         close(at(39, 39), black);
@@ -917,6 +922,25 @@ pub(in crate::media) mod tests {
         close(at(20, 20), red);
         close(at(20, 1), red);
         close(at(1, 20), red);
+
+        // Each corner its own: only the top right and the bottom left are round.
+        let at = draw(crate::Shape {
+            corners: Some([0.0, 12.0, 0.0, 12.0]),
+            ..crate::Shape::default()
+        });
+        close(at(0, 0), red);
+        close(at(39, 0), black);
+        close(at(39, 39), red);
+        close(at(0, 39), black);
+
+        // Half feathered: gone at the edge, whole from halfway to the middle on.
+        let at = draw(crate::Shape {
+            feather: 50.0,
+            ..crate::Shape::default()
+        });
+        let level = |x| at(x, 20)[2];
+        assert!(level(0) < 10 && level(0) < level(4) && level(4) < level(8));
+        close(at(11, 20), red);
 
         // Plain is the whole square.
         let at = draw(crate::Shape::default());

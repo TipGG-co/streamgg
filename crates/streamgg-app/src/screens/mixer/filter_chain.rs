@@ -1,5 +1,5 @@
 //! The filter chain of one source and the list that adds filters to it. The Mixer's Audio filters
-//! page and, for the video part of a source's chain, the Studio's source properties popup both
+//! page and, for the video part of a source's chain, the Studio's Advanced filters dialog both
 //! mount [`FilterChain`].
 //!
 //! The engine keeps audio and video filters in one list; `audio` picks the part shown. Nothing is
@@ -16,17 +16,18 @@ use gpui::{
 use gpui_component::Disableable as _;
 use gpui_component::button::Button;
 use gpui_component::input::{Input, InputEvent, InputState};
-use gpui_component::select::{Select, SelectState};
+use gpui_component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_component::slider::{Slider, SliderEvent, SliderState, SliderValue};
 use gpui_component::switch::Switch;
-use gpui_component::{h_flex, v_flex};
+use gpui_component::tooltip::Tooltip;
+use gpui_component::{Icon, h_flex, v_flex};
 use serde_json::Value;
 use streamgg_engine::{
     Filter, FilterId, FilterKind, NewFilter, Settings, Source, SourceId, SourceKind,
 };
 
 use super::plugins::PluginList;
-use super::ui::{Choice, attempt, choice_state, icon_button};
+use super::ui::{attempt, icon_button};
 use crate::components::confirm::{self, Confirm};
 use crate::components::{ErrorLine, MonoTag, icon, is_press, keyboard_stop, unique_name};
 use crate::i18n::{t, t_args};
@@ -43,13 +44,14 @@ pub const ADDABLE_AUDIO: [FilterKind; 6] = [
     FilterKind::NoiseGate,
     FilterKind::Eq,
 ];
-const ADDABLE_VIDEO: [FilterKind; 6] = [
-    FilterKind::Lut,
-    FilterKind::ChromaKey,
+/// Without Crop, which is done on the canvas, and without Video delay, which is in the source's
+/// properties. The ones a collection has keep working.
+const ADDABLE_VIDEO: [FilterKind; 5] = [
     FilterKind::ColorCorrection,
-    FilterKind::Crop,
-    FilterKind::Mask,
+    FilterKind::ChromaKey,
+    FilterKind::Lut,
     FilterKind::Sharpen,
+    FilterKind::Mask,
 ];
 
 /// The filters that read an image file, in their `image_path` setting.
@@ -251,16 +253,13 @@ pub fn number(value: f64) -> String {
     text.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
-/// The kinds the user may add to `source`'s audio or video chain.
-pub fn addable(source: &Source, audio: bool) -> Vec<FilterKind> {
+/// The kinds the user may add to an audio or a video chain.
+pub fn addable(audio: bool) -> &'static [FilterKind] {
     if audio {
-        return ADDABLE_AUDIO.to_vec();
+        &ADDABLE_AUDIO
+    } else {
+        &ADDABLE_VIDEO
     }
-    let mut kinds = ADDABLE_VIDEO.to_vec();
-    if VIDEO_DELAY_SOURCES.contains(&source.kind) {
-        kinds.push(FilterKind::VideoDelay);
-    }
-    kinds
 }
 
 fn source_of(id: SourceId, cx: &gpui::App) -> Option<Source> {
@@ -318,8 +317,9 @@ struct ParamState {
 
 // ---- The chain -----------------------------------------------------------------------------------------
 
-/// The filter chain of one source: order, bypass, remove, the settings the engine knows, and (unless
-/// `flat`) adding built-in filters.
+/// The filter chain of one source: order, bypass, remove and the settings the engine knows. Unless
+/// `flat` it is a list to select in, with the selected filter's settings under it, and adds
+/// built-in filters.
 pub struct FilterChain {
     pub(super) source: SourceId,
     audio: bool,
@@ -328,7 +328,10 @@ pub struct FilterChain {
     flat: bool,
     /// A filter just added from the panel: its row is marked.
     added: Option<FilterId>,
-    kinds: Entity<SelectState<Vec<Choice>>>,
+    /// The filter whose settings show, unless `flat`; the first one when it is gone.
+    selected: Option<FilterId>,
+    /// The dialog around the chain is closing: a field that loses the focus then sends nothing.
+    closed: bool,
     params: HashMap<(FilterId, &'static str), ParamState>,
     pub(super) error: Option<SharedString>,
     _mirror: Subscription,
@@ -339,28 +342,17 @@ impl FilterChain {
         source: SourceId,
         audio: bool,
         flat: bool,
-        window: &mut Window,
+        _window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         let scenes = EngineState::global(cx).scenes.clone();
-        let choices = source_of(source, cx)
-            .map(|source| -> Vec<Choice> {
-                addable(&source, audio)
-                    .into_iter()
-                    .map(|kind| Choice {
-                        id: kind_key(kind).into(),
-                        label: kind_label(cx, kind),
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        let first = addable_first(&choices);
         Self {
             source,
             audio,
             flat,
             added: None,
-            kinds: choice_state(choices, first.as_deref(), window, cx),
+            selected: None,
+            closed: false,
             params: HashMap::new(),
             error: None,
             _mirror: cx.observe(&scenes, |_, _, cx| cx.notify()),
@@ -411,22 +403,49 @@ impl FilterChain {
         self.added
     }
 
-    fn selected_kind(&self, cx: &gpui::App) -> Option<FilterKind> {
-        let id = self.kinds.read(cx).selected_value()?.clone();
-        ADDABLE_AUDIO
-            .iter()
-            .chain(&ADDABLE_VIDEO)
-            .chain(&[FilterKind::VideoDelay])
-            .copied()
-            .find(|kind| kind_key(*kind) == id)
+    /// Adds a filter of `kind` at the end of the chain and shows its settings.
+    fn add(&mut self, kind: FilterKind, cx: &mut Context<Self>) {
+        let name = kind_label(cx, kind);
+        match add_filter(self.source, kind, &name, Settings::new(), cx) {
+            Ok(filter) => (self.selected, self.error) = (Some(filter), None),
+            Err(error) => self.error = Some(error),
+        }
+        cx.notify();
     }
 
-    fn add(&mut self, cx: &mut Context<Self>) {
-        if let Some(kind) = self.selected_kind(cx) {
-            let name = kind_label(cx, kind);
-            self.error = add_filter(self.source, kind, &name, Settings::new(), cx).err();
-            cx.notify();
+    /// Sends the values typed but not yet sent, for the dialog's Apply. Whether nothing was
+    /// refused: if not, the reason shows.
+    pub fn apply(&mut self, cx: &mut Context<Self>) -> bool {
+        self.error = None;
+        let typed: Vec<_> = self
+            .params
+            .iter()
+            .filter_map(|((filter, key), state)| {
+                let text = state.input.read(cx).value().trim().replace(',', ".");
+                let value = text.parse::<f64>().ok()?;
+                // As the field shows it: a stored value may have more digits.
+                (text != number(state.seen)).then_some((*filter, *key, value))
+            })
+            .collect();
+        for (filter, key, value) in typed {
+            let kind = source_of(self.source, cx)
+                .and_then(|source| source.filters.into_iter().find(|each| each.id == filter))
+                .map(|filter| filter.kind);
+            let param = kind.and_then(|kind| params(kind).into_iter().find(|each| each.key == key));
+            if let Some(param) = param {
+                self.commit(filter, param, value, cx);
+                if self.error.is_some() {
+                    return false;
+                }
+            }
         }
+        self.closed = true;
+        true
+    }
+
+    /// Sends nothing from now on: the dialog puts the chain back.
+    pub fn discard(&mut self) {
+        self.closed = true;
     }
 
     fn move_filter(&mut self, filter: FilterId, offset: isize, cx: &mut Context<Self>) {
@@ -504,6 +523,9 @@ impl FilterChain {
         value: f64,
         cx: &mut Context<Self>,
     ) {
+        if self.closed {
+            return;
+        }
         let Some(source) = source_of(self.source, cx) else {
             return;
         };
@@ -659,8 +681,373 @@ impl FilterChain {
     }
 }
 
-fn addable_first(choices: &[Choice]) -> Option<String> {
-    choices.first().map(|choice| choice.id.clone())
+impl FilterChain {
+    /// A filter's name, with its kind and that it is bypassed where the name does not say it.
+    fn filter_name(filter: &Filter, cx: &gpui::App) -> gpui::Div {
+        let p = Palette::global(cx);
+        let name: SharedString = filter.name.clone().into();
+        let kind: SharedString = if filter.kind == FilterKind::Unknown {
+            filter.obs_id.clone().into()
+        } else {
+            kind_label(cx, filter.kind)
+        };
+        v_flex()
+            .flex_1()
+            .min_w_0()
+            // Names can come from an imported collection: text only.
+            .child(
+                div()
+                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                    .child(name.clone()),
+            )
+            .when(kind != name || !filter.enabled, |this| {
+                this.child(
+                    h_flex()
+                        .gap(px(8.))
+                        .text_size(px(12.))
+                        .text_color(p.text_2)
+                        .when(kind != name, |this| {
+                            this.child(MonoTag::new(kind.clone(), None))
+                        })
+                        .when(!filter.enabled, |this| {
+                            this.child(t(cx, "scenes.filters.bypassed"))
+                        }),
+                )
+            })
+    }
+
+    /// The row of the filter at `index` of `count`: its number, `name`, and the buttons that turn
+    /// it on or off, move and remove it.
+    fn filter_row(
+        filter: &Filter,
+        (index, count): (usize, usize),
+        name_area: impl IntoElement,
+        cx: &Context<Self>,
+    ) -> gpui::Div {
+        let p = Palette::global(cx);
+        let id = filter.id;
+        let name: SharedString = filter.name.clone().into();
+        h_flex()
+            .gap(px(8.))
+            .items_center()
+            .child(
+                div()
+                    .w(px(20.))
+                    .text_size(px(12.))
+                    .text_color(p.text_2)
+                    .child((index + 1).to_string()),
+            )
+            .child(name_area)
+            .child(
+                div()
+                    .debug_selector(move || format!("enabled-{}", id.0))
+                    .child(
+                        Switch::new(gpui::ElementId::Name(format!("enabled-{}", id.0).into()))
+                            .checked(filter.enabled)
+                            .accessibility_label(t_args(
+                                cx,
+                                "scenes.filters.enabled",
+                                &[("name", &name)],
+                            ))
+                            .on_click(cx.listener(move |chain, enabled: &bool, _, cx| {
+                                chain.set_enabled(id, *enabled, cx);
+                            })),
+                    ),
+            )
+            .child(
+                icon_button(
+                    gpui::ElementId::Name(format!("filter-up-{}", id.0).into()),
+                    "chevron-up",
+                    t_args(cx, "scenes.filters.moveUp", &[("name", &name)]),
+                )
+                .disabled(index == 0)
+                .debug_selector(move || format!("filter-up-{}", id.0))
+                .on_click(cx.listener(move |chain, _, _, cx| {
+                    chain.move_filter(id, -1, cx);
+                })),
+            )
+            .child(
+                icon_button(
+                    gpui::ElementId::Name(format!("filter-down-{}", id.0).into()),
+                    "chevron-down",
+                    t_args(cx, "scenes.filters.moveDown", &[("name", &name)]),
+                )
+                .disabled(index + 1 == count)
+                .debug_selector(move || format!("filter-down-{}", id.0))
+                .on_click(cx.listener(move |chain, _, _, cx| {
+                    chain.move_filter(id, 1, cx);
+                })),
+            )
+            .child(
+                icon_button(
+                    gpui::ElementId::Name(format!("filter-remove-{}", id.0).into()),
+                    "trash",
+                    t_args(cx, "scenes.filters.remove", &[("name", &name)]),
+                )
+                .debug_selector(move || format!("filter-remove-{}", id.0))
+                .on_click(cx.listener({
+                    let name_for_remove = name.clone();
+                    move |chain, _, window, cx| chain.ask_remove(id, &name_for_remove, window, cx)
+                })),
+            )
+    }
+
+    /// Adds what `filter` has to set to `this`: its plugin, its image and its values.
+    fn settings(
+        &mut self,
+        this: gpui::Div,
+        filter: &Filter,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
+        let p = *Palette::global(cx);
+        let id = filter.id;
+        let flat = self.flat;
+        let inset = px(if flat { 28. } else { 0. });
+        let settings: Vec<_> = params(filter.kind)
+            .iter()
+            .map(|param| {
+                let value = stored(filter, param);
+                let (slider, input) = self.param_state(id, *param, value, window, cx);
+                let key = param.key;
+                let label = t(cx, &format!("scenes.filters.params.{}", param.label));
+                let name = div()
+                    .text_size(px(13.))
+                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                    .child(label.clone());
+                // The dialog's column has no room for the name beside the slider.
+                let (above, beside) = match flat {
+                    true => (None, Some(name.w(px(120.)).flex_none())),
+                    false => (Some(name), None),
+                };
+                let control = h_flex()
+                    .gap(px(16.))
+                    .items_center()
+                    .children(beside)
+                    .child(
+                        div().flex_1().min_w(px(96.)).child(
+                            Slider::new(&slider)
+                                .horizontal()
+                                .accessibility_label(label.clone()),
+                        ),
+                    )
+                    .child(
+                        h_flex()
+                            .w(px(140.))
+                            .flex_none()
+                            .gap(px(6.))
+                            .items_center()
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .debug_selector(move || format!("filter-{}-{key}", id.0))
+                                    .child(
+                                        Input::new(&input)
+                                            .aria_label(label)
+                                            .min_h(px(CONTROL_HEIGHT)),
+                                    ),
+                            )
+                            .child(
+                                div()
+                                    .w(px(24.))
+                                    .text_size(px(12.))
+                                    .text_color(p.text_2)
+                                    .child(param.unit),
+                            ),
+                    );
+                v_flex().children(above).child(control).into_any_element()
+            })
+            .collect();
+
+        this.when(is_plugin(filter.kind), |this| {
+            this.child(self.plugin_row(filter, cx))
+        })
+        .when(reads_image(filter.kind), |this| {
+            let path = filter
+                .settings
+                .get("image_path")
+                .and_then(Value::as_str)
+                .filter(|path| !path.is_empty())
+                .map(str::to_string);
+            let shown = path.unwrap_or_else(|| t(cx, "scenes.filters.noImage").into());
+            this.child(
+                h_flex()
+                    .pl(inset)
+                    .gap(px(16.))
+                    .items_center()
+                    .child(
+                        div()
+                            .w(px(120.))
+                            .flex_none()
+                            .text_size(px(13.))
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .child(t(cx, "scenes.filters.params.image")),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .text_size(px(12.))
+                            .text_color(p.text_2)
+                            .child(shown),
+                    )
+                    .child(
+                        Button::new(gpui::ElementId::Name(
+                            format!("filter-image-{}", id.0).into(),
+                        ))
+                        .label(t(cx, "scenes.filters.chooseImage"))
+                        .h(px(CONTROL_HEIGHT))
+                        .debug_selector(move || format!("filter-image-{}", id.0))
+                        .on_click(cx.listener(move |chain, _, _, cx| chain.choose_image(id, cx))),
+                    ),
+            )
+        })
+        .when(filter.kind == FilterKind::NoiseSuppression, |this| {
+            this.child(
+                div()
+                    .pl(inset)
+                    .text_size(px(12.))
+                    .text_color(p.text_2)
+                    .child(t(cx, "scenes.filters.params.suppressHint")),
+            )
+        })
+        .when(!settings.is_empty(), |this| {
+            this.child(v_flex().gap(px(8.)).pl(inset).children(settings))
+        })
+    }
+
+    /// "Add filter", which opens the list of what can be added.
+    fn add_button(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
+        let kinds = addable(self.audio);
+        let this = cx.entity().downgrade();
+        div().text_color(Palette::global(cx).text).child(
+            Button::new("add-filter")
+                .label(t(cx, "scenes.filters.add"))
+                .icon(Icon::empty().path("icons/plus.svg"))
+                .h(px(CONTROL_HEIGHT))
+                .debug_selector(|| "add-filter".into())
+                .dropdown_menu_with_anchor(gpui::Anchor::TopRight, move |menu, _, cx| {
+                    kinds.iter().fold(menu, |menu, kind| {
+                        let (this, kind) = (this.clone(), *kind);
+                        menu.item(PopupMenuItem::new(kind_label(cx, kind)).on_click(
+                            move |_, _, cx| {
+                                this.update(cx, |chain, cx| chain.add(kind, cx)).ok();
+                            },
+                        ))
+                    })
+                }),
+        )
+    }
+
+    /// The dialog's form: "Add filter", the list, and the settings of the filter selected in it.
+    fn list(&mut self, chain: &[Filter], window: &mut Window, cx: &mut Context<Self>) -> gpui::Div {
+        let p = *Palette::global(cx);
+        let chosen = chain.iter().find(|each| Some(each.id) == self.selected);
+        let chosen = chosen.or(chain.first());
+        let mut rows = Vec::new();
+        for (index, filter) in chain.iter().enumerate() {
+            let id = filter.id;
+            let on = chosen.is_some_and(|chosen| chosen.id == id);
+            let name = div()
+                .id(gpui::ElementId::Name(
+                    format!("filter-select-{}", id.0).into(),
+                ))
+                .debug_selector(move || format!("filter-select-{}", id.0))
+                .role(gpui::Role::ListBoxOption)
+                .aria_label(SharedString::from(filter.name.clone()))
+                .aria_selected(on)
+                .flex()
+                .items_center()
+                .flex_1()
+                .min_w_0()
+                .min_h(px(CONTROL_HEIGHT))
+                .cursor_pointer()
+                .on_key_down(cx.listener(move |chain, event, _, cx| {
+                    if is_press(event) {
+                        chain.selected = Some(id);
+                        cx.notify();
+                    }
+                }))
+                .on_click(cx.listener(move |chain, _, _, cx| {
+                    chain.selected = Some(id);
+                    cx.notify();
+                }))
+                .child(Self::filter_name(filter, cx));
+            let focus = SharedString::from(format!("filter-focus-{}", id.0));
+            let name = keyboard_stop(name, focus, p.accent, window, cx);
+            rows.push(
+                Self::filter_row(filter, (index, chain.len()), name, cx)
+                    .debug_selector(move || format!("filter-{}", id.0))
+                    .px(px(8.))
+                    .py(px(4.))
+                    .border_l_4()
+                    .border_color(if on {
+                        p.accent
+                    } else {
+                        gpui::transparent_black()
+                    })
+                    .when(on, |this| this.bg(p.surface_raised)),
+            );
+        }
+        let settings = chosen.map(|filter| {
+            let heading = div()
+                .text_size(px(12.))
+                .font_weight(gpui::FontWeight::SEMIBOLD)
+                .text_color(p.text_2)
+                .truncate()
+                .child(filter.name.to_uppercase());
+            let panel = v_flex()
+                .debug_selector(|| "filter-settings".into())
+                .gap(px(12.))
+                .p(px(16.))
+                .border_t_1()
+                .border_color(p.border)
+                .child(heading);
+            self.settings(panel, filter, window, cx)
+        });
+        let about = t(cx, "scenes.filters.videoNote");
+        let header = h_flex()
+            .flex_none()
+            .gap(px(8.))
+            .text_color(p.text_2)
+            .child(t(cx, "studio.menu.filters"))
+            .child(
+                div()
+                    .id("filters-about")
+                    .role(gpui::Role::Image)
+                    .aria_label(about.clone())
+                    .child(icon("info", 16.))
+                    .tooltip(move |window, cx| Tooltip::new(about.clone()).build(window, cx)),
+            )
+            .child(div().flex_1())
+            .child(self.add_button(cx));
+        let list = if rows.is_empty() {
+            let none = t(cx, "scenes.filters.emptyVideo");
+            let none = div().p(px(16.)).text_color(p.text_2).child(none);
+            none.into_any_element()
+        } else {
+            v_flex()
+                .id("filter-list")
+                .role(gpui::Role::ListBox)
+                .aria_label(t(cx, "scenes.sourceProperties.filters.title"))
+                .flex_none()
+                .children(rows)
+                .into_any_element()
+        };
+        v_flex().size_full().gap(px(12.)).child(header).child(
+            v_flex()
+                .id("filter-panel")
+                .flex_1()
+                .min_h_0()
+                .overflow_y_scroll()
+                .border_1()
+                .border_color(p.border)
+                .bg(p.surface)
+                .child(list)
+                .children(settings),
+        )
+    }
 }
 
 impl Render for FilterChain {
@@ -679,301 +1066,43 @@ impl Render for FilterChain {
             })
             .cloned()
             .collect();
+        let error = self.error.clone().map(ErrorLine);
+        if !self.flat {
+            let list = self.list(&chain, window, cx);
+            return list.children(error).into_any_element();
+        }
         let count = chain.len();
-        let flat = self.flat;
-
         let rows: Vec<_> = chain
-            .into_iter()
+            .iter()
             .enumerate()
             .map(|(index, filter)| {
                 let id = filter.id;
-                let name: SharedString = filter.name.clone().into();
-                let kind: SharedString = if filter.kind == FilterKind::Unknown {
-                    filter.obs_id.clone().into()
-                } else {
-                    kind_label(cx, filter.kind)
-                };
                 let marked = self.added == Some(id);
-                let settings: Vec<_> = params(filter.kind)
-                    .iter()
-                    .map(|param| {
-                        let value = stored(&filter, param);
-                        let (slider, input) = self.param_state(id, *param, value, window, cx);
-                        let label = t(cx, &format!("scenes.filters.params.{}", param.label));
-                        h_flex()
-                            .gap(px(16.))
-                            .items_center()
-                            .child(
-                                div()
-                                    .w(px(120.))
-                                    .flex_none()
-                                    .text_size(px(13.))
-                                    .font_weight(gpui::FontWeight::SEMIBOLD)
-                                    .child(label.clone()),
-                            )
-                            .child(
-                                div().flex_1().min_w(px(96.)).child(
-                                    Slider::new(&slider)
-                                        .horizontal()
-                                        .accessibility_label(label.clone()),
-                                ),
-                            )
-                            .child(
-                                h_flex()
-                                    .w(px(140.))
-                                    .flex_none()
-                                    .gap(px(6.))
-                                    .items_center()
-                                    .child(
-                                        div().flex_1().child(
-                                            Input::new(&input)
-                                                .aria_label(label)
-                                                .min_h(px(CONTROL_HEIGHT)),
-                                        ),
-                                    )
-                                    .child(
-                                        div()
-                                            .w(px(24.))
-                                            .text_size(px(12.))
-                                            .text_color(p.text_2)
-                                            .child(param.unit),
-                                    ),
-                            )
-                            .into_any_element()
-                    })
-                    .collect();
-                v_flex()
-                    .id(gpui::ElementId::Name(format!("filter-{}", id.0).into()))
+                let name = Self::filter_name(filter, cx);
+                let row = v_flex()
                     .debug_selector(move || format!("filter-{}", id.0))
                     .gap(px(12.))
-                    .when(flat, |this| {
-                        this.px(px(16.))
-                            .py(px(16.))
-                            .border_b_1()
-                            .border_color(p.border)
-                    })
-                    .when(!flat, |this| {
-                        this.p(px(12.))
-                            .border_1()
-                            .border_color(p.border)
-                            .bg(p.surface)
-                    })
+                    .px(px(16.))
+                    .py(px(16.))
+                    .border_b_1()
+                    .border_color(p.border)
                     .when(marked, |this| this.border_l_4().border_color(p.accent))
-                    .child(
-                        h_flex()
-                            .gap(px(8.))
-                            .items_center()
-                            .child(
-                                div()
-                                    .w(px(20.))
-                                    .text_size(px(12.))
-                                    .text_color(p.text_2)
-                                    .child((index + 1).to_string()),
-                            )
-                            .child(
-                                v_flex()
-                                    .flex_1()
-                                    .min_w_0()
-                                    // Names can come from an imported collection: text only.
-                                    .child(
-                                        div()
-                                            .font_weight(gpui::FontWeight::SEMIBOLD)
-                                            .child(name.clone()),
-                                    )
-                                    .when(kind != name || !filter.enabled, |this| {
-                                        this.child(
-                                            h_flex()
-                                                .gap(px(8.))
-                                                .text_size(px(12.))
-                                                .text_color(p.text_2)
-                                                .when(kind != name, |this| {
-                                                    this.child(MonoTag::new(kind.clone(), None))
-                                                })
-                                                .when(!filter.enabled, |this| {
-                                                    this.child(t(cx, "scenes.filters.bypassed"))
-                                                }),
-                                        )
-                                    }),
-                            )
-                            .child(
-                                div()
-                                    .debug_selector(move || format!("enabled-{}", id.0))
-                                    .child(
-                                        Switch::new(gpui::ElementId::Name(
-                                            format!("enabled-{}", id.0).into(),
-                                        ))
-                                        .checked(filter.enabled)
-                                        .accessibility_label(t_args(
-                                            cx,
-                                            "scenes.filters.enabled",
-                                            &[("name", &name)],
-                                        ))
-                                        .on_click(
-                                            cx.listener(move |chain, enabled: &bool, _, cx| {
-                                                chain.set_enabled(id, *enabled, cx);
-                                            }),
-                                        ),
-                                    ),
-                            )
-                            .child(
-                                icon_button(
-                                    gpui::ElementId::Name(format!("filter-up-{}", id.0).into()),
-                                    "chevron-up",
-                                    t_args(cx, "scenes.filters.moveUp", &[("name", &name)]),
-                                )
-                                .disabled(index == 0)
-                                .debug_selector(move || format!("filter-up-{}", id.0))
-                                .on_click(cx.listener(
-                                    move |chain, _, _, cx| {
-                                        chain.move_filter(id, -1, cx);
-                                    },
-                                )),
-                            )
-                            .child(
-                                icon_button(
-                                    gpui::ElementId::Name(format!("filter-down-{}", id.0).into()),
-                                    "chevron-down",
-                                    t_args(cx, "scenes.filters.moveDown", &[("name", &name)]),
-                                )
-                                .disabled(index + 1 == count)
-                                .debug_selector(move || format!("filter-down-{}", id.0))
-                                .on_click(cx.listener(
-                                    move |chain, _, _, cx| {
-                                        chain.move_filter(id, 1, cx);
-                                    },
-                                )),
-                            )
-                            .child(
-                                icon_button(
-                                    gpui::ElementId::Name(format!("filter-remove-{}", id.0).into()),
-                                    "trash",
-                                    t_args(cx, "scenes.filters.remove", &[("name", &name)]),
-                                )
-                                .debug_selector(move || format!("filter-remove-{}", id.0))
-                                .on_click(cx.listener({
-                                    let name_for_remove = name.clone();
-                                    move |chain, _, window, cx| {
-                                        chain.ask_remove(id, &name_for_remove, window, cx)
-                                    }
-                                })),
-                            ),
-                    )
-                    .when(is_plugin(filter.kind), |this| {
-                        this.child(self.plugin_row(&filter, cx))
-                    })
-                    .when(reads_image(filter.kind), |this| {
-                        let path = filter
-                            .settings
-                            .get("image_path")
-                            .and_then(Value::as_str)
-                            .filter(|path| !path.is_empty())
-                            .map(str::to_string);
-                        let shown = path.unwrap_or_else(|| t(cx, "scenes.filters.noImage").into());
-                        this.child(
-                            h_flex()
-                                .pl(px(28.))
-                                .gap(px(16.))
-                                .items_center()
-                                .child(
-                                    div()
-                                        .w(px(120.))
-                                        .flex_none()
-                                        .text_size(px(13.))
-                                        .font_weight(gpui::FontWeight::SEMIBOLD)
-                                        .child(t(cx, "scenes.filters.params.image")),
-                                )
-                                .child(
-                                    div()
-                                        .flex_1()
-                                        .min_w_0()
-                                        .truncate()
-                                        .text_size(px(12.))
-                                        .text_color(p.text_2)
-                                        .child(shown),
-                                )
-                                .child(
-                                    Button::new(gpui::ElementId::Name(
-                                        format!("filter-image-{}", id.0).into(),
-                                    ))
-                                    .label(t(cx, "scenes.filters.chooseImage"))
-                                    .h(px(CONTROL_HEIGHT))
-                                    .debug_selector(move || format!("filter-image-{}", id.0))
-                                    .on_click(cx.listener(
-                                        move |chain, _, _, cx| chain.choose_image(id, cx),
-                                    )),
-                                ),
-                        )
-                    })
-                    .when(filter.kind == FilterKind::NoiseSuppression, |this| {
-                        this.child(
-                            div()
-                                .pl(px(28.))
-                                .text_size(px(12.))
-                                .text_color(p.text_2)
-                                .child(t(cx, "scenes.filters.params.suppressHint")),
-                        )
-                    })
-                    .when(!settings.is_empty(), |this| {
-                        this.child(v_flex().gap(px(8.)).pl(px(28.)).children(settings))
-                    })
-                    .into_any_element()
+                    .child(Self::filter_row(filter, (index, count), name, cx));
+                self.settings(row, filter, window, cx)
+                    .id(gpui::ElementId::Name(format!("filter-{}", id.0).into()))
             })
             .collect();
-
-        let empty_key = if flat {
-            "scenes.filters.emptyAudioFlat"
-        } else if audio {
-            "scenes.filters.emptyAudio"
-        } else {
-            "scenes.filters.emptyVideo"
-        };
         v_flex()
             .gap(px(12.))
             .child(if rows.is_empty() {
                 div()
-                    .when(flat, |this| this.py(px(16.)))
+                    .py(px(16.))
                     .text_color(p.text_2)
-                    .child(t(cx, empty_key))
-                    .into_any_element()
+                    .child(t(cx, "scenes.filters.emptyAudioFlat"))
             } else {
-                v_flex()
-                    .gap(px(if flat { 0. } else { 8. }))
-                    .children(rows)
-                    .into_any_element()
+                v_flex().children(rows)
             })
-            .when(!flat, |this| {
-                this.child(
-                    h_flex()
-                        .gap(px(8.))
-                        .items_end()
-                        .child(
-                            v_flex()
-                                .w(px(256.))
-                                .max_w_full()
-                                .gap(px(4.))
-                                .child(
-                                    div()
-                                        .font_weight(gpui::FontWeight::SEMIBOLD)
-                                        .child(t(cx, "scenes.filters.addLabel")),
-                                )
-                                .child(
-                                    div().debug_selector(|| "filter-kind-select".into()).child(
-                                        Select::new(&self.kinds)
-                                            .h(px(CONTROL_HEIGHT))
-                                            .accessibility_label(t(cx, "scenes.filters.addLabel")),
-                                    ),
-                                ),
-                        )
-                        .child(
-                            Button::new("add-filter")
-                                .label(t(cx, "scenes.filters.add"))
-                                .h(px(CONTROL_HEIGHT))
-                                .debug_selector(|| "add-filter".into())
-                                .on_click(cx.listener(|chain, _, _, cx| chain.add(cx))),
-                        ),
-                )
-            })
-            .children(self.error.clone().map(ErrorLine))
+            .children(error)
             .into_any_element()
     }
 }

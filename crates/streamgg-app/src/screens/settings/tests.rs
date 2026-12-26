@@ -487,6 +487,19 @@ fn translated_copy_fits_every_section_at_the_minimum_window(cx: &mut TestAppCont
                     .map(|name| format!("{locale:?} Tipgg: {name}")),
             );
         }
+        {
+            let (_, cx) = cx.add_window_view(|_, _| about::About);
+            cx.simulate_resize(gpui::size(gpui::px(352.), gpui::px(400.)));
+            cx.run_until_parked();
+            for name in [
+                "website", "releases", "source", "report", "licence", "terms",
+            ] {
+                let name = leak(format!("about-{name}"));
+                if cx.debug_bounds(name).unwrap().right() > gpui::px(352.) {
+                    bad.push(format!("{locale:?} About: {name}"));
+                }
+            }
+        }
     }
     assert!(bad.is_empty(), "past the edge: {bad:#?}");
 }
@@ -556,6 +569,48 @@ fn saves_a_changed_toggle_and_says_the_sample_rate_needs_a_restart(cx: &mut Test
     assert_eq!(audio["sampleRateHz"], json!(48000));
     assert_eq!(
         cx.update(|_, cx| h.form.read(cx).effect_of("sampleRateHz")),
+        Some(settings::SettingEffect::RestartRequired)
+    );
+}
+
+#[gpui::test]
+fn saves_every_channel_layout_and_says_what_it_goes_out_as(cx: &mut TestAppContext) {
+    use streamgg_engine::ChannelLayout;
+    let app = start(cx, "audio-channels");
+    let (h, cx) = show(cx, &app, SettingsSection::Audio, audio::Audio::new);
+    // Tall enough for the row, which is the last of its column, and its list.
+    cx.simulate_resize(gpui::size(gpui::px(1280.), gpui::px(2400.)));
+    cx.run_until_parked();
+    // `stereo` and `mono` are what earlier versions stored.
+    let stored = ["mono", "stereo", "2.1", "4.0", "4.1", "5.1", "7.1"];
+    for (index, (layout, stored)) in ChannelLayout::ALL.into_iter().zip(stored).enumerate() {
+        if layout == ChannelLayout::SevenPointOne {
+            // Below the edge of the list, which scrolls.
+            click(cx, "dropdown-channels");
+            cx.simulate_keystrokes("end enter");
+            cx.run_until_parked();
+        } else {
+            choose(cx, "channels", index);
+        }
+        assert_eq!(saved(&h, SettingsSection::Audio)["channels"], json!(stored));
+        cx.update(|_, cx| {
+            // What the media backend starts with.
+            let media = crate::services::settings::media_settings(cx);
+            assert_eq!(media.audio.channels, layout);
+            let help = audio::channels_help(layout, cx);
+            assert!(
+                help.starts_with("Many streaming platforms expect stereo"),
+                "{help}"
+            );
+            assert_eq!(
+                help.contains("encoder"),
+                layout.encoded() != layout,
+                "{help}"
+            );
+        });
+    }
+    assert_eq!(
+        cx.update(|_, cx| h.form.read(cx).effect_of("channels")),
         Some(settings::SettingEffect::RestartRequired)
     );
 }
@@ -1140,6 +1195,40 @@ fn gives_a_youtube_destination_the_server_choice_and_disables_what_youtube_did_n
 }
 
 #[gpui::test]
+fn the_vertical_key_is_asked_for_where_it_is_used_and_must_differ(cx: &mut TestAppContext) {
+    let app = start(cx, "stream-vertical-key");
+    let (h, cx) = show_stream(cx, &app);
+    let id = cx.update(|_, _| {
+        let input = DestinationInput {
+            id: None,
+            service: StreamService::Youtube,
+            server_url: String::new(),
+        };
+        let id = settings::save_destination(&app, input).unwrap().id;
+        settings::set_stream_key(&app, id, "live_main_key").unwrap();
+        id
+    });
+    cx.run_until_parked();
+    let field = leak(format!("input-vertical-key-{id}"));
+    click(cx, leak(format!("edit-{id}")));
+    assert!(!drawn(cx, field), "horizontal only needs one key");
+
+    cx.update(|_, _| settings::set_destination_output(&app, id, true, true, true).unwrap());
+    cx.run_until_parked();
+    click(cx, field);
+    cx.simulate_input("live_main_key");
+    click(cx, leak(format!("save-vertical-key-{id}")));
+    assert!(!destinations(&h)[0].has_vertical_key, "the same key");
+    click(cx, field);
+    cx.simulate_input("_2");
+    click(cx, leak(format!("save-vertical-key-{id}")));
+    assert!(destinations(&h)[0].has_vertical_key);
+    click(cx, leak(format!("clear-vertical-key-{id}")));
+    let left = &destinations(&h)[0];
+    assert!(left.has_key && !left.has_vertical_key);
+}
+
+#[gpui::test]
 fn removes_a_destination_whose_key_is_gone_or_that_the_keychain_will_not_delete(
     cx: &mut TestAppContext,
 ) {
@@ -1680,6 +1769,23 @@ fn marks_the_tipgg_item_with_a_dot_once_the_account_is_connected(cx: &mut TestAp
     });
     cx.run_until_parked();
     assert!(drawn(cx, "settings-nav-tipgg-dot"));
+}
+
+#[gpui::test]
+fn about_names_the_version_and_opens_its_pages_in_the_browser(cx: &mut TestAppContext) {
+    let _app = start(cx, "about");
+    let (_, cx) = cx.add_window_view(|_, _| about::About);
+    assert!(drawn(cx, "about-version"));
+    for (button, url) in [
+        ("about-website", "https://streamgg.co"),
+        (
+            "about-licence",
+            "https://github.com/TipGG-co/streamgg/blob/main/LICENSE.md",
+        ),
+    ] {
+        click(cx, button);
+        assert_eq!(cx.opened_url().as_deref(), Some(url));
+    }
 }
 
 #[gpui::test]

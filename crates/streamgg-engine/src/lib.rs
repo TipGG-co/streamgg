@@ -11,6 +11,7 @@
 //!   with [`Error::MediaBackendUnavailable`].
 //! - The audio meter frame is specified in [`meters`].
 
+mod camera;
 pub mod clip;
 mod collection;
 mod engine;
@@ -26,11 +27,16 @@ mod tests;
 
 use std::path::PathBuf;
 
+pub use camera::{
+    CameraChoice, CameraMode, FrameRate, KEEP_ACTIVE, camera_choice, camera_mode_settings,
+    recommended_rate, recommended_size,
+};
 pub use engine::{Engine, find_importable};
 pub use media::{
-    Container, EncoderPreset, MEDIA_BACKEND_AVAILABLE, MediaConfig, OutputConfig, OutputStats,
-    RecordingQuality, RecordingSplit, ScaleFilter, StreamTarget, VideoCodec, find_plugins,
-    inspect_plugin, output_size, run_plugin_host_if_asked,
+    ChannelLayout, Container, EncoderPreset, MEDIA_BACKEND_AVAILABLE, MediaConfig, OutputConfig,
+    OutputStats, RecordingQuality, RecordingSplit, ScaleFilter, StreamTarget, VideoCodec,
+    camera_modes, find_plugins, inspect_plugin, kind_supported, output_size,
+    run_plugin_host_if_asked,
 };
 #[cfg(media)]
 pub use media::{MediaError, NativeView, PreviewStats, RenderStats, free_space, process_cpu_time};

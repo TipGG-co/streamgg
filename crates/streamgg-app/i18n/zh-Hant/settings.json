@@ -160,6 +160,9 @@
         "customRtmp": "自訂 RTMP"
       },
       "keySaved": "串流金鑰已儲存",
+      "noVerticalKey": "沒有直向串流金鑰",
+      "verticalKey": "直向串流金鑰",
+      "verticalKeyHelp": "用於直向畫布，必須與主要串流金鑰不同。",
       "noKey": "沒有串流金鑰",
       "noServer": "沒有伺服器位址",
       "server": "{name} 伺服器",
@@ -357,7 +360,10 @@
       "channels": {
         "label": "聲道",
         "stereo": "立體聲",
-        "mono": "單聲道"
+        "mono": "單聲道",
+        "help": "許多直播平台要求使用立體聲。環繞音效需要更高的音訊位元率：320 kbit/s 或以上。",
+        "encoded": "{chosen} 會以 {encoded} 錄製和直播，這是音訊編碼器支援的最接近格式。",
+        "windowsBitrate": "在 Windows 上，無論音訊位元率如何設定，環繞音效至少使用 576 kbit/s。"
       }
     },
     "tipgg": {
@@ -676,6 +682,16 @@
   },
   "tipgg": {
     "title": "TipGG 與帳號"
+  },
+  "about": {
+    "what": "由 TipGG 開發的免費開源直播工作室，適用於 Windows 和 macOS。",
+    "website": "網站",
+    "releases": "新功能",
+    "source": "原始碼",
+    "report": "回報問題",
+    "licence": "授權條款",
+    "terms": "條款與隱私權",
+    "freeSoftware": "StreamGG 是依 GNU General Public License 第 3 版發布的自由軟體。你可以依照該授權條款分享和修改它。本軟體不提供任何擔保。"
   },
   "unavailable": "這個版本無法使用"
 }

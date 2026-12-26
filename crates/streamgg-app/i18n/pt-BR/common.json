@@ -28,8 +28,6 @@
     "tipggOffline": "TipGG offline",
     "tipggLiveTips": "TipGG · {count, plural, =1 {# gorjeta} other {# gorjetas}}",
     "goLive": "Iniciar live",
-    "verticalLayout": "Editar layout vertical",
-    "exitVerticalLayout": "Sair do layout vertical",
     "returnToStudio": "Voltar ao estúdio",
     "tipggNotConnected": "TipGG não conectado",
     "live": "AO VIVO",
@@ -108,6 +106,7 @@
   },
   "outputs": {
     "streamFailed": "{name} parou: {reason}. {hint}",
+    "streamReconnecting": "{name} perdeu a conexão. Reconectando…",
     "recordingFailed": "A gravação parou: {reason}. Confira em Ajustes › Saída.",
     "replayBufferFailed": "O buffer de clipes parou: {reason}. Confira em Ajustes › Saída.",
     "encoderFallback": "{wanted} indisponível. Agora em uso: {used}. Mude em Ajustes › Saída.",
@@ -273,8 +272,6 @@
   },
   "menu": {
     "about": "Sobre o StreamGG",
-    "aboutVersion": "Versão {version}",
-    "ok": "OK",
     "settings": "Ajustes…",
     "services": "Serviços",
     "hide": "Ocultar StreamGG",

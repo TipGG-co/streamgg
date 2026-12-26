@@ -28,8 +28,6 @@
     "tipggOffline": "TipGG offline",
     "tipggLiveTips": "TipGG · {count} tip",
     "goLive": "Mulai Live",
-    "verticalLayout": "Edit tata letak vertikal",
-    "exitVerticalLayout": "Keluar dari tata letak vertikal",
     "returnToStudio": "Kembali ke studio",
     "tipggNotConnected": "TipGG belum terhubung",
     "live": "LIVE",
@@ -108,6 +106,7 @@
   },
   "outputs": {
     "streamFailed": "{name} berhenti: {reason}. {hint}",
+    "streamReconnecting": "Koneksi {name} terputus. Menyambung ulang…",
     "recordingFailed": "Rekaman berhenti: {reason}. Periksa Pengaturan › Output.",
     "replayBufferFailed": "Buffer klip berhenti: {reason}. Periksa Pengaturan › Output.",
     "encoderFallback": "{wanted} tidak tersedia — beralih ke {used}. Ubah di Pengaturan › Output.",
@@ -273,8 +272,6 @@
   },
   "menu": {
     "about": "Tentang StreamGG",
-    "aboutVersion": "Versi {version}",
-    "ok": "OK",
     "settings": "Pengaturan…",
     "services": "Layanan",
     "hide": "Sembunyikan StreamGG",

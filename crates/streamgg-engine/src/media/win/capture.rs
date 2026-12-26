@@ -20,6 +20,7 @@ use super::media::{self, Media};
 use super::screen::{self, Screen};
 use super::text::FileText;
 use super::{image, text};
+use crate::collection::shows_cursor;
 use crate::media::MediaError;
 use crate::media::compose::SourceSpec;
 use crate::{CaptureDevice, SourceId, SourceKind};
@@ -74,7 +75,7 @@ enum State {
     /// The thread that starts the source has not answered yet.
     Starting(Receiver<Result<Live, MediaError>>),
     Live(Live),
-    /// The settings name nothing to show (no file, no text, no device): there is no picture,
+    /// The settings name nothing to show (no file, no text): there is no picture,
     /// and nothing to try again until they change.
     Blank,
     /// It did not start, or what it showed is gone.
@@ -122,7 +123,7 @@ impl Capture {
         {
             screen::DISPLAY | screen::WINDOW | screen::GAME => {
                 let target = screen::target(&spec.obs_id, settings)?;
-                let cursor = screen::cursor(settings);
+                let cursor = shows_cursor(&spec.obs_id, settings);
                 let client_area = screen::client_area(&spec.obs_id, settings);
                 Box::new(move || {
                     let screen = Screen::start(device, &target, cursor, client_area, fps)?;
@@ -151,13 +152,13 @@ impl Capture {
                 }),
                 None => return Ok(Self::blank(spec.id)),
             },
-            camera::CAMERA => match camera::Wanted::read(settings, fps) {
-                Some(wanted) => Box::new(move || {
+            camera::CAMERA => {
+                let wanted = camera::Wanted::read(settings, fps);
+                Box::new(move || {
                     let camera = Camera::start(device, context, &wanted)?;
                     Ok(Live::Camera(Box::new(camera)))
-                }),
-                None => return Ok(Self::blank(spec.id)),
-            },
+                })
+            }
             media::MEDIA => {
                 return Ok(match Media::start(device, context, spec)? {
                     Some(media) => Self {

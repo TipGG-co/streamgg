@@ -1,4 +1,6 @@
-//! Resizing the selection box from one of its handles.
+//! The selection box: where it is for an item, and resizing it from one of its handles.
+
+use streamgg_engine::{Sizing, Transform};
 
 /// A selection handle: a corner or an edge midpoint, by compass direction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,6 +51,61 @@ pub struct Rect {
     pub y: f64,
     pub width: f64,
     pub height: f64,
+}
+
+/// Whether an item stands upright or on its side, so that its box is a rectangle on the canvas.
+pub fn square(transform: &Transform) -> bool {
+    transform.rotation % 90. == 0.
+}
+
+/// The rectangle around an item's turned box; `None` for an item without a box.
+pub fn outline(transform: &Transform) -> Option<Rect> {
+    let Sizing::Box { width, height, .. } = transform.sizing else {
+        return None;
+    };
+    let (sin, cos) = transform.rotation.to_radians().sin_cos();
+    // The engine turns the box clockwise around its top-left corner.
+    let xs = [0., width * cos, -height * sin, width * cos - height * sin];
+    let ys = [0., width * sin, height * cos, width * sin + height * cos];
+    let span = |ends: [f64; 4]| {
+        let (from, to) = ends.iter().fold((0_f64, 0_f64), |(from, to), end| {
+            (from.min(*end), to.max(*end))
+        });
+        (from, to - from)
+    };
+    let ((x, width), (y, height)) = (span(xs), span(ys));
+    Some(Rect {
+        x: transform.x + x,
+        y: transform.y + y,
+        width,
+        height,
+    })
+}
+
+/// `transform` with its [`outline`] at `rect`. Only an item that is [`square`] takes another size.
+pub fn within(transform: Transform, rect: Rect) -> Option<Transform> {
+    let (from, Sizing::Box { width, height, fit }) = (outline(&transform)?, transform.sizing)
+    else {
+        return None;
+    };
+    let resized = (from.width, from.height) != (rect.width, rect.height);
+    let (width, height) = match resized && square(&transform) {
+        false => (width, height),
+        true if transform.rotation % 180. == 0. => (rect.width, rect.height),
+        true => (rect.height, rect.width),
+    };
+    let sized = Transform {
+        x: 0.,
+        y: 0.,
+        sizing: Sizing::Box { width, height, fit },
+        ..transform
+    };
+    let corner = outline(&sized)?;
+    Some(Transform {
+        x: rect.x - corner.x,
+        y: rect.y - corner.y,
+        ..sized
+    })
 }
 
 /// The box after dragging `handle` by (`dx`, `dy`) preview pixels, `scale` canvas pixels per
@@ -109,7 +166,9 @@ pub fn resize(rect: Rect, handle: Handle, dx: f64, dy: f64, scale: f64, free_asp
 
 #[cfg(test)]
 mod tests {
-    use super::{Handle, Rect, resize};
+    use streamgg_engine::{Fit, Sizing, Transform};
+
+    use super::{Handle, Rect, outline, resize, within};
 
     const BOX: Rect = Rect {
         x: 100.,
@@ -146,6 +205,50 @@ mod tests {
                 "{handle:?}"
             );
         }
+    }
+
+    #[test]
+    fn the_outline_of_a_turned_item_moves_and_resizes_it() {
+        let turned = |rotation| Transform {
+            x: 500.,
+            y: 100.,
+            rotation,
+            sizing: Sizing::Box {
+                width: 400.,
+                height: 200.,
+                fit: Fit::Contain,
+            },
+            flip_horizontal: false,
+            flip_vertical: false,
+        };
+        let near = |a: Rect, b: Rect| {
+            let off = [a.x - b.x, a.y - b.y, a.width - b.width, a.height - b.height];
+            assert!(off.iter().all(|off| off.abs() < 1e-6), "{a:?} is not {b:?}");
+        };
+        for (rotation, expected) in [
+            (0., rect(500., 100., 400., 200.)),
+            (90., rect(300., 100., 200., 400.)),
+            (180., rect(100., -100., 400., 200.)),
+            (270., rect(500., -300., 200., 400.)),
+        ] {
+            let start = turned(rotation);
+            near(outline(&start).unwrap(), expected);
+            let to = rect(10., 20., 300., 150.);
+            near(outline(&within(start, to).unwrap()).unwrap(), to);
+        }
+        // A tilted box moves with its outline and keeps its size.
+        let start = turned(30.);
+        let from = outline(&start).unwrap();
+        let moved = within(
+            start,
+            Rect {
+                x: from.x + 7.,
+                ..from
+            },
+        )
+        .unwrap();
+        assert!((moved.x - 507.).abs() < 1e-6 && (moved.y - 100.).abs() < 1e-6);
+        assert_eq!(moved.sizing, start.sizing);
     }
 
     #[test]

@@ -53,6 +53,7 @@ use std::time::{Duration, Instant};
 use serde_json::Value;
 use streamgg_ffmpeg::{AudioFrame, Player, PlayerOptions, VideoFrame};
 
+use super::audio::layout::{MOST, PAIR};
 use super::audio::{RATE, Sink};
 use super::compose::SourceSpec;
 use super::{MediaError, platform};
@@ -441,9 +442,16 @@ impl Sound {
             return Ok(Self { stop, thread: None });
         }
         let stopped = Arc::clone(&stop);
+        // The file's channels are put on the speakers of the mix as they are decoded, from here on:
+        // what was decoded for the picture before is stereo.
+        let speakers = sink.speakers();
+        playback.player.set_channel_mask(speakers.into());
         let thread = std::thread::Builder::new()
             .name("media-audio".into())
-            .spawn(move || write(&playback, sink, &stopped))
+            .spawn(move || match speakers {
+                PAIR => write::<2>(&playback, sink, &stopped),
+                _ => write::<MOST>(&playback, sink, &stopped),
+            })
             .map_err(|error| MediaError::Platform(format!("the media sound thread: {error}")))?;
         Ok(Self {
             stop,
@@ -495,14 +503,14 @@ impl Pending {
         }
     }
 
-    /// The stereo sample nearest to media time `at` in what was taken: silence where there is no
-    /// sound.
+    /// The frame nearest to media time `at` in what was taken, silence where there is no sound: `N`
+    /// channels, those the sound does not have silent.
     ///
     /// shortcut: the nearest sample by its time. Where a frame is stamped a fraction of a sample
     /// before the end of the one before, a sample is skipped now and then (never silenced), and
     /// at another speed samples repeat or are left out. Resample from a running position when
     /// that is heard.
-    fn sample(&mut self, at: i64) -> [f32; 2] {
+    fn sample<const N: usize>(&mut self, at: i64) -> [f32; N] {
         // Half a sample on, once: rounding down from here is the nearest sample, for a frame's
         // end as for the index in it.
         let at = at + SAMPLE / 2;
@@ -514,30 +522,34 @@ impl Pending {
             self.frames.pop_front();
         }
         let Some(frame) = self.frames.front() else {
-            return [0.0; 2];
+            return [0.0; N];
         };
         // A frame's time is rounded, so it may start a fraction of a sample after the one before
         // ended: there its first sample is the nearest, not silence.
         if at + SAMPLE <= frame.pts_nanos {
-            return [0.0; 2];
+            return [0.0; N];
         }
         let offset = (at - frame.pts_nanos).max(0) as i128 * i128::from(RATE);
-        let index = (offset / i128::from(SECOND)) as usize * 2;
-        match frame.samples.get(index..index + 2) {
-            Some(&[left, right]) => [left, right],
-            _ => [0.0; 2],
+        let index = (offset / i128::from(SECOND)) as usize * frame.channels;
+        match frame.samples.get(index..index + frame.channels) {
+            Some(frame) => {
+                std::array::from_fn(|channel| frame.get(channel).copied().unwrap_or(0.0))
+            }
+            None => [0.0; N],
         }
     }
 }
 
 /// The sound thread: every [`TICK`] writes the frames up to [`LEAD`] ahead of now, each the
-/// sample of the media time its wall time has, until `stop`.
-fn write(playback: &Playback, mut sink: Sink, stop: &AtomicBool) {
+/// sample of the media time its wall time has, until `stop`. A frame has `N` channels: 2, or in a
+/// surround mix the most there are.
+fn write<const N: usize>(playback: &Playback, mut sink: Sink, stop: &AtomicBool) {
     const CHUNK: usize = 480;
     let started = Instant::now();
     let mut written: u64 = 0;
     let mut pending = Pending::default();
-    let mut chunk = [[0.0f32; 2]; CHUNK];
+    let mut chunk = [[0.0f32; N]; CHUNK];
+    let speakers = sink.speakers();
     let step = playback.settings.speed * SECOND as f64 / f64::from(RATE);
     // Whether the file is known to have sound.
     let mut sounds = false;
@@ -583,10 +595,10 @@ fn write(playback: &Playback, mut sink: Sink, stop: &AtomicBool) {
             for (index, frame) in chunk[..count].iter_mut().enumerate() {
                 *frame = match media {
                     Some(media) => pending.sample(media + (index as f64 * step) as i64),
-                    None => [0.0; 2],
+                    None => [0.0; N],
                 };
             }
-            sink.frames(chunk[..count].iter().copied(), RATE);
+            sink.frames_for(speakers, chunk[..count].iter().copied(), RATE);
             written += count as u64;
         }
     }
@@ -675,6 +687,7 @@ mod tests {
             .collect();
         pending.frames.push_back(AudioFrame {
             pts_nanos: SECOND,
+            channels: 2,
             samples,
         });
         // A player whose file does not open gives nothing more, and what is there stays.
@@ -700,6 +713,22 @@ mod tests {
         // Past its end the frame is let go.
         assert_eq!(pending.sample(SECOND + SECOND / 50), [0.0; 2]);
         assert!(pending.frames.is_empty());
+
+        // Surround, after a frame that was decoded in stereo for the picture.
+        for (pts_nanos, channels, samples) in [
+            (SECOND, 2, vec![0.1, 0.2]),
+            (SECOND + SAMPLE, 6, vec![0.1, 0.2, 0.3, 0.4, 0.5, 0.6]),
+        ] {
+            pending.frames.push_back(AudioFrame {
+                pts_nanos,
+                channels,
+                samples,
+            });
+        }
+        let front = [0.1, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+        assert_eq!(pending.sample(SECOND), front);
+        let all = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.0, 0.0];
+        assert_eq!(pending.sample(SECOND + SAMPLE), all);
     }
 
     /// The amplitude and frequency of the sine the continuity test plays, and the largest step
@@ -718,6 +747,7 @@ mod tests {
         let first = |frame: i64| frame * 1024 * 48_000 / rate;
         let frames = (0..rate / 2 / 1024).map(|frame| AudioFrame {
             pts_nanos: SECOND + first(frame) * SECOND / 48_000 + stamp(frame),
+            channels: 2,
             samples: (first(frame)..first(frame + 1))
                 .flat_map(|n| [sine(n), -sine(n)])
                 .collect(),

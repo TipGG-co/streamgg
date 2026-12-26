@@ -153,7 +153,7 @@ impl Preview {
     }
 
     /// A preview on a layer of its own that no view shows yet.
-    fn on_layer(gpu: &Gpu, size: (u32, u32)) -> Self {
+    pub(crate) fn on_layer(gpu: &Gpu, size: (u32, u32)) -> Self {
         let layer = CAMetalLayer::new();
         layer.setDevice(Some(&gpu.device));
         layer.setPixelFormat(MTLPixelFormat::BGRA8Unorm);
@@ -199,6 +199,11 @@ impl Preview {
             surface,
             pass,
         }
+    }
+
+    /// The size of the view in device pixels, as last told.
+    pub(crate) fn size(&self) -> (u32, u32) {
+        self.surface.handover().size
     }
 
     /// The view is `size` device pixels now. The queue gives the layer the size before it

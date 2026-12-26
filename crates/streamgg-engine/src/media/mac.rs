@@ -30,6 +30,7 @@ mod text;
 
 pub(crate) use audio::{AacEncoder, AudioCapture, audio_captures, audio_devices};
 pub(crate) use browser::{keep_pages, set_browser_data_dir};
+pub(crate) use camera::camera_modes;
 pub(crate) use capture::{Capture, capture_devices, captures};
 pub(crate) use encoder::{VideoEncoder, video_encoders};
 pub(crate) use filters::load_image;

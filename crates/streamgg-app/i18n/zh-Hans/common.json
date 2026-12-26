@@ -28,8 +28,6 @@
     "tipggOffline": "TipGG 离线",
     "tipggLiveTips": "TipGG · {count, plural, other {# 笔打赏}}",
     "goLive": "开始直播",
-    "verticalLayout": "编辑竖屏布局",
-    "exitVerticalLayout": "退出竖屏布局",
     "returnToStudio": "返回工作室",
     "tipggNotConnected": "TipGG 未连接",
     "live": "直播中",
@@ -108,6 +106,7 @@
   },
   "outputs": {
     "streamFailed": "{name} 已停止：{reason}。{hint}",
+    "streamReconnecting": "{name} 连接已断开，正在重新连接…",
     "recordingFailed": "录制已停止：{reason}。请检查“设置 › 输出”。",
     "replayBufferFailed": "回放缓存已停止：{reason}。请检查“设置 › 输出”。",
     "encoderFallback": "{wanted} 不可用，已切换到 {used}。可在“设置 › 输出”中更改。",
@@ -273,8 +272,6 @@
   },
   "menu": {
     "about": "关于 StreamGG",
-    "aboutVersion": "版本 {version}",
-    "ok": "好",
     "settings": "设置…",
     "services": "服务",
     "hide": "隐藏 StreamGG",
