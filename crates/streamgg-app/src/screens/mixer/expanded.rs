@@ -15,11 +15,12 @@ use std::collections::HashMap;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
     AppContext as _, Context, ElementId, Entity, InteractiveElement as _, IntoElement,
-    KeyDownEvent, Keystroke, MouseButton, ParentElement, Render, SharedString,
+    KeyDownEvent, Keystroke, MouseButton, ParentElement, Render, ScrollHandle, SharedString,
     StatefulInteractiveElement as _, Styled, Subscription, Window, div, px,
 };
 use gpui_component::button::{Button, ButtonVariants as _};
 use gpui_component::input::{Input, InputState};
+use gpui_component::scroll::{Scrollbar, ScrollbarMode};
 use gpui_component::slider::{Slider, SliderEvent, SliderState, SliderValue};
 use gpui_component::tooltip::Tooltip;
 use gpui_component::{Selectable as _, h_flex, v_flex};
@@ -96,6 +97,7 @@ pub struct Expanded {
     detail: Option<(SourceId, Entity<Detail>)>,
     /// The strips of the last render, in their order: where Alt and an arrow key move one.
     shown: Vec<SourceId>,
+    strips_scroll: ScrollHandle,
     error: Option<SharedString>,
     _subscriptions: Vec<Subscription>,
 }
@@ -118,6 +120,7 @@ impl Expanded {
             entry: None,
             detail: None,
             shown: Vec::new(),
+            strips_scroll: ScrollHandle::new(),
             error: None,
             _subscriptions: subscriptions,
         }
@@ -287,6 +290,7 @@ impl Expanded {
         let db = gain_to_db(audio.volume);
         let fader = self.fader(id, db, window, cx);
         let monitored = audio.monitoring != Monitoring::Off;
+        let off_stream = audio.monitoring == Monitoring::MonitorOnly && !audio.muted;
         let filters = channel.filters.len();
         let readout = self.meters.read(cx).readout(id);
         let clipped = self.meters.read(cx).clipped(id);
@@ -424,12 +428,23 @@ impl Expanded {
                         .text_size(px(12.))
                         .text_color(sub_text)
                         .overflow_hidden()
-                        .when(channel.tipgg_widget.is_some(), |this| {
+                        // In place of the kind: a strip has no room for both.
+                        .when(off_stream, |this| {
+                            this.child(
+                                div()
+                                    .debug_selector(move || format!("off-stream-{}", id.0))
+                                    .child(MonoTag::new(
+                                        t(cx, "mixer.compact.offStream"),
+                                        Some(p.pending),
+                                    )),
+                            )
+                        })
+                        .when(channel.tipgg_widget.is_some() && !off_stream, |this| {
                             this.child(MonoTag::new("TipGG", None))
                         })
                         .when_some(
                             source_kind_label(cx, channel.kind)
-                                .filter(|_| channel.tipgg_widget.is_none()),
+                                .filter(|_| channel.tipgg_widget.is_none() && !off_stream),
                             |this, kind| this.child(kind),
                         )
                         .when(unavailable, |this| {
@@ -503,6 +518,8 @@ impl Expanded {
                                     let steps = if event.modifiers.shift { 0.1 } else { 1. };
                                     if delta != px(0.) {
                                         let by = if delta > px(0.) { steps } else { -steps };
+                                        // Or the strips scroll away under the pointer as well.
+                                        cx.stop_propagation();
                                         expanded.step_volume(id, by, cx);
                                     }
                                 },
@@ -567,7 +584,9 @@ impl Expanded {
                                     let next = if monitored {
                                         Monitoring::Off
                                     } else {
-                                        Monitoring::MonitorOnly
+                                        // Never headphones only: listening must not take a
+                                        // channel off the stream. The detail panel offers that.
+                                        Monitoring::MonitorAndOutput
                                     };
                                     expanded.set_monitoring(id, next, cx);
                                 }));
@@ -850,29 +869,29 @@ impl Render for Expanded {
                 } else {
                     button.outline()
                 }
-            })
-            .when(mix_monitored, |this| {
-                this.child(
-                    div()
-                        .debug_selector(|| "stream-mix-monitor-note".into())
-                        .px(px(8.))
-                        .text_size(px(12.))
-                        .text_center()
-                        .text_color(p.text_2)
-                        .child(t(cx, "mixer.expanded.streamMixMonitorNote")),
-                )
-            })
-            .when(mix_monitored && loopback, |this| {
-                this.child(
-                    div()
-                        .debug_selector(|| "stream-mix-echo-warning".into())
-                        .px(px(8.))
-                        .text_size(px(12.))
-                        .text_center()
-                        .text_color(p.pending)
-                        .child(t(cx, "mixer.expanded.streamMixEchoWarning")),
-                )
             });
+        // Under the strips, as wide as the panel: in the stream mix's narrow column these would
+        // run on for many lines.
+        let listening = mix_monitored.then(|| {
+            v_flex()
+                .debug_selector(|| "stream-mix-monitor-note".into())
+                .gap(px(4.))
+                .px(px(16.))
+                .py(px(8.))
+                .border_t_1()
+                .border_color(p.border)
+                .text_size(px(12.))
+                .text_color(p.text_2)
+                .child(t(cx, "mixer.expanded.streamMixMonitorNote"))
+                .when(loopback, |this| {
+                    this.child(
+                        div()
+                            .debug_selector(|| "stream-mix-echo-warning".into())
+                            .text_color(p.pending)
+                            .child(t(cx, "mixer.expanded.streamMixEchoWarning")),
+                    )
+                })
+        });
 
         div()
             .id("mixer-expanded")
@@ -949,21 +968,43 @@ impl Render for Expanded {
                             // The meters paint over the strips: they come last in this container.
                             .child(
                                 div()
-                                    .id("strips")
-                                    .debug_selector(|| "strips".into())
-                                    .overflow_x_scroll()
+                                    .relative()
                                     .child(
                                         div()
-                                            .relative()
+                                            .id("strips")
+                                            .debug_selector(|| "strips".into())
+                                            .flex()
+                                            .overflow_x_scroll()
+                                            .track_scroll(&self.strips_scroll)
+                                            // Room for the scrollbar under the strips' buttons.
+                                            .pb(px(16.))
                                             .child(
-                                                h_flex()
-                                                    .items_start()
-                                                    .children(strips)
-                                                    .child(stream_mix),
-                                            )
-                                            .child(self.meters.clone()),
+                                                // As wide as the strips, not as the area: that
+                                                // is what there is to scroll.
+                                                div()
+                                                    .flex_none()
+                                                    .relative()
+                                                    .child(
+                                                        h_flex()
+                                                            .items_start()
+                                                            .children(strips)
+                                                            .child(stream_mix),
+                                                    )
+                                                    .child(self.meters.clone()),
+                                            ),
+                                    )
+                                    // Always shown while strips do not fit: nothing else says
+                                    // that there are more to the right.
+                                    .child(
+                                        div().absolute().inset_0().child(
+                                            Scrollbar::horizontal(&self.strips_scroll)
+                                                .id("strips-scrollbar")
+                                                .mode(ScrollbarMode::Always)
+                                                .viewport_from_layout(),
+                                        ),
                                     ),
                             )
+                            .children(listening)
                             .when(self.show_hidden && !hidden.is_empty(), |this| {
                                 this.child(hidden_list(
                                     &hidden,

@@ -76,6 +76,8 @@
   },
   "mixer": {
     "showAll": "Hiện tất cả {count} kênh",
+    "asColumns": "Hiện các kênh theo chiều dọc",
+    "asRows": "Hiện các kênh theo chiều ngang",
     "mute": "Tắt tiếng {name}",
     "mutedHeard": "Đang tắt tiếng, nghe thấy bạn"
   },

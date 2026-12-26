@@ -9,7 +9,8 @@
     "emptyBody": "Tambah mikrofon atau audio desktop untuk melihatnya di sini.",
     "emptyAction": "Tambah sumber audio",
     "muted": "SENYAP",
-    "monitored": "Dipantau dalam fon kepala"
+    "monitored": "Dipantau dalam fon kepala",
+    "offStream": "LUAR STREAM"
   },
   "expanded": {
     "title": "Mixer",
@@ -45,6 +46,11 @@
       "renameSave": "Simpan nama",
       "renameCancel": "Batal",
       "hide": "Sembunyikan daripada mixer",
+      "remove": "Buang",
+      "confirmRemove": {
+        "title": "Buang “{name}”?",
+        "body": "Sumber dan penapisnya dipadam daripada koleksi ini, dan peranti dimatikan dalam Tetapan › Audio. Hidupkannya di sana untuk menambahnya semula."
+      },
       "syncOffset": "Ofset segerak (ms)",
       "syncOffsetHint": "Dari -950 hingga 20000. Melebihi 0 menahan saluran ini; di bawah 0 memainkannya lebih awal dengan menahan semua saluran lain.",
       "balance": "Imbangan L / R",

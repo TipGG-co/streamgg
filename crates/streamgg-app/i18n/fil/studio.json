@@ -76,6 +76,8 @@
   },
   "mixer": {
     "showAll": "Ipakita ang lahat ng {count, plural, other {# channel}}",
+    "asColumns": "Ipakita ang mga channel nang patayo",
+    "asRows": "Ipakita ang mga channel nang pahalang",
     "mute": "I-mute ang {name}",
     "mutedHeard": "Naka-mute, naririnig ka"
   },

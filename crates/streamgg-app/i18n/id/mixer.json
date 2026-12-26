@@ -9,7 +9,8 @@
     "emptyBody": "Tambahkan mikrofon atau audio desktop agar tampil di sini.",
     "emptyAction": "Tambah sumber audio",
     "muted": "BISU",
-    "monitored": "Didengar di headphone"
+    "monitored": "Didengar di headphone",
+    "offStream": "LUAR SIARAN"
   },
   "expanded": {
     "title": "Mixer",
@@ -45,6 +46,11 @@
       "renameSave": "Simpan nama",
       "renameCancel": "Batal",
       "hide": "Sembunyikan dari mixer",
+      "remove": "Hapus",
+      "confirmRemove": {
+        "title": "Hapus “{name}”?",
+        "body": "Sumber dan filternya dihapus dari koleksi ini, dan perangkatnya dimatikan di Pengaturan › Audio. Nyalakan di sana untuk menambahkannya lagi."
+      },
       "syncOffset": "Offset sinkron (ms)",
       "syncOffsetHint": "Dari -950 sampai 20000. Di atas 0 menahan saluran ini; di bawah 0 memutarnya lebih awal dengan menahan semua saluran lain.",
       "balance": "Balans L / R",

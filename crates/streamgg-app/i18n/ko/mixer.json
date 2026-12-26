@@ -9,7 +9,8 @@
     "emptyBody": "마이크나 데스크톱 오디오를 추가하면 여기에 표시돼요.",
     "emptyAction": "오디오 소스 추가",
     "muted": "음소거됨",
-    "monitored": "헤드폰으로 모니터링 중"
+    "monitored": "헤드폰으로 모니터링 중",
+    "offStream": "방송 제외"
   },
   "expanded": {
     "title": "믹서",
@@ -45,6 +46,11 @@
       "renameSave": "이름 저장",
       "renameCancel": "취소",
       "hide": "믹서에서 숨기기",
+      "remove": "제거",
+      "confirmRemove": {
+        "title": "“{name}” 소스를 제거할까요?",
+        "body": "이 모음에서 소스와 필터가 삭제되고, 설정 › 오디오에서 장치가 꺼져요. 다시 추가하려면 그곳에서 켜세요."
+      },
       "syncOffset": "싱크 오프셋 (ms)",
       "syncOffsetHint": "-950에서 20000까지예요. 0보다 크면 이 채널이 늦게 나오고, 0보다 작으면 다른 모든 채널을 늦춰서 이 채널이 먼저 나와요.",
       "balance": "밸런스 L / R",

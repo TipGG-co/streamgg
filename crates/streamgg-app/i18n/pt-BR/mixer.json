@@ -9,7 +9,8 @@
     "emptyBody": "Adicione um microfone ou o áudio do computador para ver aqui.",
     "emptyAction": "Adicionar fonte de áudio",
     "muted": "MUDO",
-    "monitored": "Monitorado no fone"
+    "monitored": "Monitorado no fone",
+    "offStream": "FORA DA LIVE"
   },
   "expanded": {
     "title": "Mixer",
@@ -45,6 +46,11 @@
       "renameSave": "Salvar nome",
       "renameCancel": "Cancelar",
       "hide": "Ocultar do mixer",
+      "remove": "Remover",
+      "confirmRemove": {
+        "title": "Remover “{name}”?",
+        "body": "A fonte e os filtros são excluídos desta coleção, e o dispositivo fica desativado em Ajustes › Áudio. Ative-o lá para adicionar de novo."
+      },
       "syncOffset": "Ajuste de sincronia (ms)",
       "syncOffsetHint": "De -950 a 20000. Acima de 0 atrasa este canal; abaixo de 0 o adianta, atrasando todos os outros canais.",
       "balance": "Balanço E / D",

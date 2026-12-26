@@ -9,7 +9,8 @@
     "emptyBody": "添加麦克风或桌面音频后会显示在这里。",
     "emptyAction": "添加音频来源",
     "muted": "已静音",
-    "monitored": "正在用耳机监听"
+    "monitored": "正在用耳机监听",
+    "offStream": "不进直播"
   },
   "expanded": {
     "title": "混音器",
@@ -45,6 +46,11 @@
       "renameSave": "保存名称",
       "renameCancel": "取消",
       "hide": "从混音器中隐藏",
+      "remove": "移除",
+      "confirmRemove": {
+        "title": "要移除“{name}”吗？",
+        "body": "来源及其滤镜会从此合集中删除，设备也会在“设置 › 音频”中关闭。要重新添加，请在那里打开。"
+      },
       "syncOffset": "同步偏移（ms）",
       "syncOffsetHint": "范围为 -950 到 20000。大于 0 会延后此通道；小于 0 会延后其他所有通道，让此通道提前播放。",
       "balance": "左右平衡",

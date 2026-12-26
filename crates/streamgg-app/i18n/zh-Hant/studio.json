@@ -76,6 +76,8 @@
   },
   "mixer": {
     "showAll": "顯示全部 {count, plural, other {# 個通道}}",
+    "asColumns": "直向顯示通道",
+    "asRows": "橫向顯示通道",
     "mute": "將「{name}」靜音",
     "mutedHeard": "已靜音，但收到你的聲音"
   },

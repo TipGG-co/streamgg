@@ -53,6 +53,9 @@ const FILES: &[(&str, &[u8])] = icons![
     "camera",
     "keyboard",
     "panel",
+    // The Mixer dock's two layouts.
+    "columns",
+    "rows",
     // The Mixer and Scenes screens.
     "chevron-up",
     "copy",
