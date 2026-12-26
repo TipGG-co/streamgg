@@ -498,6 +498,18 @@ pub fn sync_global_audio(saved: Option<(AudioSettings, AudioSettings)>, cx: &gpu
     }
 }
 
+/// Gives the collection its desktop audio at the end of first run, unless Settings › Audio has it
+/// off. The setting is on from the start, so no save ever adds the source ([`apply_global_audio`]),
+/// and a new user's game would be silent.
+pub fn add_desktop_audio(cx: &gpui::App) -> Result<(), ServiceError> {
+    let audio = stored_settings(AppHandle::try_global(cx)).audio;
+    if let Some(device) = audio.desktop_device.capture() {
+        crate::services::engine::EngineService::global(cx)
+            .with(|engine| engine.set_global_audio(GlobalAudio::Desktop, Some(device)))?;
+    }
+    Ok(())
+}
+
 /// Turns the device `slot` off in Settings › Audio and removes its source from the collection.
 /// The source goes even when the setting is Off already: an imported OBS mic has one.
 pub fn remove_global_audio(slot: GlobalAudio, cx: &gpui::App) -> Result<(), ServiceError> {

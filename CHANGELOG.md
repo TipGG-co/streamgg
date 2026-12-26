@@ -17,6 +17,7 @@ available for download, and those versions have to be updated by hand.
 - Mixer: a scrollbar under the channels shows when there are more than fit, and the mouse wheel over a fader changes
   only the volume.
 - Mixer: the notes shown while you listen to the stream mix sit in a line under the channels, not in its narrow column.
+- First run adds Desktop Audio, so a new setup is not silent.
 - Saving another audio setting no longer brings back Desktop Audio, nor deletes a microphone imported from OBS.
 
 ## [0.4.1]

@@ -121,7 +121,7 @@ pub fn frame(
 
 /// Marks first run done so the shell stops opening it on launch. `None` when it is saved (or was
 /// already), otherwise the words for why not. Skipping setup does this, and so does the starting layout
-/// once the layout is built.
+/// once the layout is built. The first time, the collection gets its desktop audio.
 pub fn finish(cx: &mut App) -> Option<String> {
     let mirror = SettingsMirror::global(cx);
     let general = mirror
@@ -137,7 +137,12 @@ pub fn finish(cx: &mut App) -> Option<String> {
         first_run_completed: true,
         ..general
     });
-    settings::update(&app, value)
-        .err()
-        .map(|error| error_text(cx, &error))
+    if let Err(error) = settings::update(&app, value) {
+        return Some(error_text(cx, &error));
+    }
+    // Not worth keeping the user in first run: Settings › Audio can add it as well.
+    if let Err(error) = settings::add_desktop_audio(cx) {
+        log::warn!("first run did not add the desktop audio: {error}");
+    }
+    None
 }
