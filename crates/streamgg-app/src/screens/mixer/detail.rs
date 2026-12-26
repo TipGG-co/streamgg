@@ -1,4 +1,4 @@
-//! The selected channel of the full mixer: rename and hide, then monitoring, sync offset, balance,
+//! The selected channel of the full mixer: rename, hide and remove (a global device), then monitoring, sync offset, balance,
 //! mono, recording tracks and filters (volume and mute live on its strip).
 
 use gpui::{
@@ -11,11 +11,14 @@ use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::slider::{Slider, SliderEvent, SliderState, SliderValue};
 use gpui_component::switch::Switch;
 use gpui_component::{h_flex, v_flex};
-use streamgg_engine::{Monitoring, SYNC_OFFSET_MS, Source, SourceId};
+use streamgg_engine::{GlobalAudio, Monitoring, SYNC_OFFSET_MS, Source, SourceId};
 
 use super::ui::{attempt, panel, segmented, source_kind_label};
 use crate::components::ErrorLine;
+use crate::components::confirm::{self, Confirm};
+use crate::components::error_text::error_text;
 use crate::i18n::{t, t_args};
+use crate::services::settings;
 use crate::state::EngineState;
 use crate::theme::{CONTROL_HEIGHT, Palette};
 
@@ -151,6 +154,35 @@ impl Detail {
             self.error = attempt(cx, |engine| engine.set_sync_offset(source, ms)).err();
         }
         cx.notify();
+    }
+
+    /// A global device is in no scene, so this is where it can be removed.
+    fn ask_remove(
+        &mut self,
+        slot: GlobalAudio,
+        name: &SharedString,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let spec = Confirm {
+            title: t_args(
+                cx,
+                "mixer.expanded.detail.confirmRemove.title",
+                &[("name", name)],
+            ),
+            body: t(cx, "mixer.expanded.detail.confirmRemove.body"),
+            confirm: t(cx, "mixer.expanded.detail.remove"),
+            cancel: t(cx, "mixer.expanded.detail.renameCancel"),
+            destructive: true,
+        };
+        let detail = cx.entity();
+        confirm::open(window, cx, spec, move |_, cx| {
+            let result = settings::remove_global_audio(slot, cx);
+            detail.update(cx, |detail, cx| {
+                detail.error = result.err().map(|error| error_text(cx, &error).into());
+                cx.notify();
+            });
+        });
     }
 
     fn start_rename(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -327,7 +359,16 @@ impl Render for Detail {
                                         .err();
                                         cx.notify();
                                     })),
-                            ),
+                            )
+                            .children(channel.global_audio.map(|slot| {
+                                Button::new("remove")
+                                    .label(t(cx, "mixer.expanded.detail.remove"))
+                                    .h(px(CONTROL_HEIGHT))
+                                    .debug_selector(|| "remove".into())
+                                    .on_click(cx.listener(move |detail, _, window, cx| {
+                                        detail.ask_remove(slot, &name, window, cx)
+                                    }))
+                            })),
                     ),
             )
             .child(

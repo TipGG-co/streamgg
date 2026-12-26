@@ -78,6 +78,8 @@
   },
   "mixer": {
     "showAll": "{count, plural, =1 {Mostrar # canal} other {Mostrar los # canales}}",
+    "asColumns": "Mostrar los canales en columnas",
+    "asRows": "Mostrar los canales en filas",
     "mute": "Silenciar {name}",
     "mutedHeard": "En silencio, te oye"
   },

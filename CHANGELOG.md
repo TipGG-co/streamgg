@@ -17,6 +17,17 @@ available for download, and those versions have to be updated by hand.
 - Tips: replay the last alert, skip the one on screen, pause or resume all alerts, and skip the Mediashare video, from
   the Tips tab while you are live, from Tip control, and with hotkeys or a control deck. The hotkeys (Alt+R, Alt+S,
   Alt+P and Alt+Backspace unless you changed them) work while you are live and signed in to TipGG.
+- Mixer: the headphones button of a channel no longer takes it off the stream; you and your viewers both hear it.
+  A channel set to Headphones only now says OFF STREAM in the mixer.
+- Mixer: Desktop Audio, Mic/Aux and Mic/Aux 2 can be removed in the channel's panel, which also turns the device off
+  in Settings › Audio.
+- Studio: the Mixer dock shows its channels as rows or as columns, like OBS' vertical mixer. The button is in the
+  dock's heading, and the choice is kept.
+- Mixer: a scrollbar under the channels shows when there are more than fit, and the mouse wheel over a fader changes
+  only the volume.
+- Mixer: the notes shown while you listen to the stream mix sit in a line under the channels, not in its narrow column.
+- First run and new scene collections add Desktop Audio, unless it is off in Settings, so the game is heard.
+- Saving another audio setting no longer brings back Desktop Audio, nor deletes a microphone imported from OBS.
 
 ## [0.4.1]
 

@@ -9,7 +9,8 @@
     "emptyBody": "新增麥克風或桌面音訊，就會顯示在這裡。",
     "emptyAction": "新增音訊來源",
     "muted": "已靜音",
-    "monitored": "耳機監聽中"
+    "monitored": "耳機監聽中",
+    "offStream": "不進直播"
   },
   "expanded": {
     "title": "混音器",
@@ -45,6 +46,11 @@
       "renameSave": "儲存名稱",
       "renameCancel": "取消",
       "hide": "在混音器中隱藏",
+      "remove": "移除",
+      "confirmRemove": {
+        "title": "要移除「{name}」嗎？",
+        "body": "來源及其濾鏡會從這個合集中刪除，裝置也會在「設定 › 音訊」中關閉。要重新加入，請在那裡開啟。"
+      },
       "syncOffset": "同步偏移（ms）",
       "syncOffsetHint": "範圍 -950 到 20000。大於 0 會延後這個通道；小於 0 會延後其他所有通道，讓它提早播放。",
       "balance": "左右平衡",

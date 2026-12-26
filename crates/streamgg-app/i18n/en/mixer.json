@@ -9,7 +9,8 @@
     "emptyBody": "Add a microphone or desktop audio to see it here.",
     "emptyAction": "Add an audio source",
     "muted": "MUTED",
-    "monitored": "Monitored in headphones"
+    "monitored": "Monitored in headphones",
+    "offStream": "OFF STREAM"
   },
   "expanded": {
     "title": "Mixer",
@@ -45,6 +46,11 @@
       "renameSave": "Save name",
       "renameCancel": "Cancel",
       "hide": "Hide from mixer",
+      "remove": "Remove",
+      "confirmRemove": {
+        "title": "Remove “{name}”?",
+        "body": "The source and its filters are deleted from this collection, and the device is set to Off in Settings › Audio. Turn it on there to add it again."
+      },
       "syncOffset": "Sync offset (ms)",
       "syncOffsetHint": "From -950 to 20000. Above 0 holds this channel back; below 0 plays it early by holding every other channel back.",
       "balance": "Balance L / R",

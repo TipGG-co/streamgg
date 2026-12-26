@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use rusqlite::{OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use streamgg_engine::GlobalAudio;
 
 use crate::services::AppHandle;
 use crate::services::db::Store;
@@ -174,6 +175,8 @@ pub struct GeneralSettings {
     pub keep_running_in_tray: bool,
     pub snap_sources: bool,
     pub show_safe_area_guides: bool,
+    /// The Studio's Mixer dock shows its channels as columns, side by side, instead of rows.
+    pub mixer_columns: bool,
     pub confirm_go_live: bool,
     pub confirm_end_stream: bool,
     pub record_every_stream: bool,
@@ -204,6 +207,7 @@ impl Default for GeneralSettings {
             keep_running_in_tray: false,
             snap_sources: true,
             show_safe_area_guides: true,
+            mixer_columns: false,
             confirm_go_live: true,
             confirm_end_stream: true,
             record_every_stream: true,
@@ -440,30 +444,31 @@ impl AudioDevice {
 }
 
 /// Puts Settings › Audio's desktop audio, microphone and second input into the engine's
-/// collection as its global audio sources (`Engine::set_global_audio`). Only a save (`saved`)
-/// adds or removes one: at start-up and on a collection switch the slots the collection already
-/// has take the stored device and the rest stay as they are, so an imported OBS mic and its
-/// filters survive the default Off, and no device (nor macOS's microphone prompt) is opened
-/// that the user did not turn on.
+/// collection as its global audio sources (`Engine::set_global_audio`). Only a save that changes
+/// a slot's device (`before` is what it replaced) adds or removes one. Otherwise (another audio
+/// setting was saved, start-up, a collection switch) the slots the collection already has take
+/// the stored device and the rest stay as they are, so an imported OBS mic and its filters
+/// survive the default Off, and no device (nor macOS's microphone prompt) is opened that the
+/// user did not turn on.
 pub fn apply_global_audio(
     engine: &mut streamgg_engine::Engine,
     audio: &AudioSettings,
-    saved: bool,
+    before: Option<&AudioSettings>,
 ) -> Result<(), streamgg_engine::Error> {
-    use streamgg_engine::GlobalAudio;
-    let slots = [
-        (GlobalAudio::Desktop, &audio.desktop_device),
-        (GlobalAudio::Microphone, &audio.microphone_device),
-        (GlobalAudio::SecondInput, &audio.second_input_device),
-    ];
-    for (slot, device) in slots {
+    for slot in [
+        GlobalAudio::Desktop,
+        GlobalAudio::Microphone,
+        GlobalAudio::SecondInput,
+    ] {
+        let device = audio.global_device(slot);
+        let changed = before.is_some_and(|before| before.global_device(slot) != device);
         let present = || {
             engine
                 .sources()
                 .iter()
                 .any(|s| s.global_audio == Some(slot))
         };
-        if saved || (device.capture().is_some() && present()) {
+        if changed || (device.capture().is_some() && present()) {
             engine.set_global_audio(slot, device.capture())?;
         }
     }
@@ -471,11 +476,11 @@ pub fn apply_global_audio(
 }
 
 /// [`apply_global_audio`] with the stored settings, while the media backend runs: at its start,
-/// after a collection switch and after Settings › Audio is saved. Without a backend nothing would
+/// after a collection switch and after Settings › Audio is saved (`saved`: the new settings and
+/// the ones they replaced). Without a backend nothing would
 /// sound, and the collection is left as it is.
-pub fn sync_global_audio(audio: Option<AudioSettings>, cx: &gpui::App) {
-    // The settings come with a save; without them this is start-up or a collection switch.
-    let saved = audio.is_some();
+pub fn sync_global_audio(saved: Option<(AudioSettings, AudioSettings)>, cx: &gpui::App) {
+    let (audio, before) = saved.unzip();
     let audio = audio.unwrap_or_else(|| {
         let stored = AppHandle::try_global(cx).and_then(|app| app.try_state::<Store>());
         let stored = stored.and_then(|store| store.settings().ok());
@@ -484,13 +489,42 @@ pub fn sync_global_audio(audio: Option<AudioSettings>, cx: &gpui::App) {
     let engine = crate::services::engine::EngineService::global(cx);
     let applied = engine.with(|engine| {
         if engine.media_running() {
-            apply_global_audio(engine, &audio, saved)?;
+            apply_global_audio(engine, &audio, before.as_ref())?;
         }
         Ok(())
     });
     if let Err(error) = applied {
         log::warn!("the audio devices of Settings were not applied: {error}");
     }
+}
+
+/// Gives a new collection (first run's, or one made in Scenes) its desktop audio, unless
+/// Settings › Audio has it off. The setting is on from the start, so no save ever adds the source
+/// ([`apply_global_audio`]), and the game would be silent.
+pub fn add_desktop_audio(cx: &gpui::App) -> Result<(), ServiceError> {
+    let audio = stored_settings(AppHandle::try_global(cx)).audio;
+    if let Some(device) = audio.desktop_device.capture() {
+        crate::services::engine::EngineService::global(cx)
+            .with(|engine| engine.set_global_audio(GlobalAudio::Desktop, Some(device)))?;
+    }
+    Ok(())
+}
+
+/// Turns the device `slot` off in Settings › Audio and removes its source from the collection.
+/// The source goes even when the setting is Off already: an imported OBS mic has one.
+pub fn remove_global_audio(slot: GlobalAudio, cx: &gpui::App) -> Result<(), ServiceError> {
+    if let Some(app) = AppHandle::try_global(cx)
+        && let Some(store) = app.try_state::<Store>()
+    {
+        let mut audio = store.settings()?.audio;
+        if *audio.global_device(slot) != AudioDevice::Off {
+            *audio.global_device_mut(slot) = AudioDevice::Off;
+            update(app, SectionSettings::Audio(audio))?;
+        }
+    }
+    crate::services::engine::EngineService::global(cx)
+        .with(|engine| engine.set_global_audio(slot, None))?;
+    Ok(())
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -524,6 +558,24 @@ pub struct AudioSettings {
     pub hear_alerts: bool,
     /// Absolute paths, no duplicates. VST3 plugins are loaded from these and nowhere else.
     pub vst_plugin_folders: Vec<String>,
+}
+
+impl AudioSettings {
+    fn global_device(&self, slot: GlobalAudio) -> &AudioDevice {
+        match slot {
+            GlobalAudio::Desktop => &self.desktop_device,
+            GlobalAudio::Microphone => &self.microphone_device,
+            GlobalAudio::SecondInput => &self.second_input_device,
+        }
+    }
+
+    fn global_device_mut(&mut self, slot: GlobalAudio) -> &mut AudioDevice {
+        match slot {
+            GlobalAudio::Desktop => &mut self.desktop_device,
+            GlobalAudio::Microphone => &mut self.microphone_device,
+            GlobalAudio::SecondInput => &mut self.second_input_device,
+        }
+    }
 }
 
 impl Default for AudioSettings {
@@ -1474,20 +1526,24 @@ fn stored_settings(app: Option<&AppHandle>) -> Settings {
 
 /// Validates and saves one section, then announces it.
 pub fn update(app: &AppHandle, value: SectionSettings) -> Result<SectionSettings, ServiceError> {
-    let saved = app.state::<Store>().update_settings(value)?;
-    Ok(announce(app, saved))
+    let store = app.state::<Store>();
+    let before = store.read(value.section())?;
+    let saved = store.update_settings(value)?;
+    Ok(announce(app, saved, before))
 }
 
 /// Puts one section back to its defaults, then announces it.
 pub fn reset(app: &AppHandle, section: SettingsSection) -> Result<SectionSettings, ServiceError> {
-    let saved = app.state::<Store>().reset_settings(section)?;
-    Ok(announce(app, saved))
+    let store = app.state::<Store>();
+    let before = store.read(section)?;
+    let saved = store.reset_settings(section)?;
+    Ok(announce(app, saved, before))
 }
 
-/// Announces a saved section. The OS glue follows `SettingsChanged` for what it owns (hotkey
+/// Announces a saved section, which replaced `before`. The OS glue follows `SettingsChanged` for what it owns (hotkey
 /// registration, hiding windows from capture); the frame rate, the vertical layout and the
 /// audio settings go to the engine here.
-fn announce(app: &AppHandle, saved: SectionSettings) -> SectionSettings {
+fn announce(app: &AppHandle, saved: SectionSettings, before: SectionSettings) -> SectionSettings {
     app.emit(SettingsChanged(saved.clone()));
     if let SectionSettings::Video(video) = &saved {
         #[cfg(media)]
@@ -1504,7 +1560,7 @@ fn announce(app: &AppHandle, saved: SectionSettings) -> SectionSettings {
             });
         });
     }
-    if let SectionSettings::Audio(audio) = &saved {
+    if let (SectionSettings::Audio(audio), SectionSettings::Audio(before)) = (&saved, before) {
         let audio = audio.clone();
         app.run_on_ui(move |cx| {
             let engine = crate::services::engine::EngineService::global(cx);
@@ -1512,7 +1568,7 @@ fn announce(app: &AppHandle, saved: SectionSettings) -> SectionSettings {
                 apply_audio(engine, &audio);
                 Ok(())
             });
-            sync_global_audio(Some(audio), cx);
+            sync_global_audio(Some((audio, before)), cx);
         });
     }
     saved
@@ -1628,7 +1684,7 @@ mod tests {
 
     #[test]
     fn the_audio_devices_become_the_engine_s_global_sources_and_off_removes_one() {
-        use streamgg_engine::{Engine, GlobalAudio};
+        use streamgg_engine::Engine;
         let dir = std::env::temp_dir().join(format!("streamgg-globals-{}", std::process::id()));
         let mut engine = Engine::open(&dir, |_| {}).unwrap();
         let slots = |engine: &Engine| {
@@ -1643,10 +1699,15 @@ mod tests {
             second_input_device: AudioDevice::Device("usb".into()),
             ..AudioSettings::default()
         };
-        // Start-up adds nothing the collection does not have.
-        apply_global_audio(&mut engine, &audio, false).unwrap();
+        let off = AudioSettings {
+            desktop_device: AudioDevice::Off,
+            ..AudioSettings::default()
+        };
+        // Start-up adds nothing the collection does not have, nor does saving another setting.
+        apply_global_audio(&mut engine, &audio, None).unwrap();
+        apply_global_audio(&mut engine, &audio, Some(&audio)).unwrap();
         assert_eq!(slots(&engine), []);
-        apply_global_audio(&mut engine, &audio, true).unwrap();
+        apply_global_audio(&mut engine, &audio, Some(&off)).unwrap();
         assert_eq!(
             slots(&engine),
             [
@@ -1654,20 +1715,22 @@ mod tests {
                 (GlobalAudio::SecondInput, "usb".to_owned())
             ]
         );
-        // Start-up with Off keeps the collection's source (an imported OBS mic stays).
+        // Start-up with Off keeps the collection's source (an imported OBS mic stays), and so
+        // does saving another setting.
+        let before = audio.clone();
         audio.second_input_device = AudioDevice::Off;
-        apply_global_audio(&mut engine, &audio, false).unwrap();
+        apply_global_audio(&mut engine, &audio, None).unwrap();
+        apply_global_audio(&mut engine, &audio, Some(&audio)).unwrap();
         assert_eq!(slots(&engine).len(), 2);
         // Start-up moves an existing one to the stored device.
         audio.desktop_device = AudioDevice::Device("hdmi".into());
-        apply_global_audio(&mut engine, &audio, false).unwrap();
+        apply_global_audio(&mut engine, &audio, None).unwrap();
         assert_eq!(slots(&engine)[0], (GlobalAudio::Desktop, "hdmi".to_owned()));
         audio.desktop_device = AudioDevice::Default;
-        // Saved again: the same sources, none added.
-        audio.second_input_device = AudioDevice::Off;
+        // A save that turns one off and another on; again, it adds none.
         audio.microphone_device = AudioDevice::Default;
-        apply_global_audio(&mut engine, &audio, true).unwrap();
-        apply_global_audio(&mut engine, &audio, true).unwrap();
+        apply_global_audio(&mut engine, &audio, Some(&before)).unwrap();
+        apply_global_audio(&mut engine, &audio, Some(&before)).unwrap();
         assert_eq!(
             slots(&engine),
             [

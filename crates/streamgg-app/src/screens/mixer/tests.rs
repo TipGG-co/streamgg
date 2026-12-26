@@ -4,7 +4,7 @@
 use gpui::{AppContext as _, TestAppContext, VisualTestContext};
 use gpui_component::input::InputEvent;
 use gpui_component::slider::{SliderEvent, SliderValue};
-use streamgg_engine::{FilterKind, Monitoring, NewFilter, Settings, SourceKind};
+use streamgg_engine::{FilterKind, GlobalAudio, Monitoring, NewFilter, Settings, SourceKind};
 
 use super::detail::Detail;
 use super::expanded::Expanded;
@@ -129,10 +129,29 @@ fn mute_and_monitoring_are_engine_commands(cx: &mut TestAppContext) {
 
     assert!(channel(cx, mic).muted);
     assert!(!channel(cx, desktop).muted);
-    // The strip button toggles monitoring on, to the headphones only.
-    assert_eq!(channel(cx, desktop).monitoring, Monitoring::MonitorOnly);
+    // The strip button toggles monitoring on, and the channel stays on the stream.
+    assert_eq!(
+        channel(cx, desktop).monitoring,
+        Monitoring::MonitorAndOutput
+    );
     click(cx, selector("monitor", desktop.0));
     assert_eq!(channel(cx, desktop).monitoring, Monitoring::Off);
+}
+
+#[gpui::test]
+fn a_channel_in_the_headphones_only_says_it_is_off_the_stream(cx: &mut TestAppContext) {
+    let _fixture = setup(cx);
+    let mic = audio_source(cx, SourceKind::AudioInput, "Mic");
+    let tag = selector("off-stream", mic.0);
+    let (_mixer, cx) = mixer(cx);
+    for (mode, said) in [
+        (Monitoring::Off, false),
+        (Monitoring::MonitorOnly, true),
+        (Monitoring::MonitorAndOutput, false),
+    ] {
+        engine_in(cx, |engine| engine.set_monitoring(mic, mode));
+        assert_eq!(drawn(cx, tag), said, "{mode:?}");
+    }
 }
 
 #[gpui::test]
@@ -207,6 +226,53 @@ fn the_detail_panel_follows_the_selected_strip_and_edits_its_channel(cx: &mut Te
     assert!(channel(cx, desktop).hidden_in_mixer);
     assert!(!drawn(cx, selector("strip", desktop.0)));
     assert!(drawn(cx, selector("strip", mic.0)));
+}
+
+#[gpui::test]
+fn a_global_device_is_removed_after_confirming_and_its_setting_goes_off(cx: &mut TestAppContext) {
+    use crate::services::settings::{self, AudioDevice, AudioSettings, SectionSettings};
+    use crate::services::{AppHandle, db::Store};
+    let _fixture = setup(cx);
+    let app = cx.update(|cx| {
+        let app = AppHandle::init(cx);
+        app.manage(Store::open_in_memory(std::env::temp_dir()));
+        app
+    });
+    let audio = AudioSettings {
+        microphone_device: AudioDevice::Default,
+        ..AudioSettings::default()
+    };
+    settings::update(&app, SectionSettings::Audio(audio)).unwrap();
+    let other = audio_source(cx, SourceKind::AudioInput, "Guest");
+    let mic = engine(cx, |engine| {
+        engine.set_global_audio(GlobalAudio::Microphone, Some("default"))?;
+        let global = |source: &&streamgg_engine::Source| source.global_audio.is_some();
+        Ok(engine.sources().iter().find(global).unwrap().id)
+    });
+    let (_root, cx) = cx.add_window_view(|window, cx| {
+        let page = cx.new(Expanded::new);
+        gpui_component::Root::new(page, window, cx)
+    });
+    let sources = |cx: &mut VisualTestContext| {
+        engine_in(cx, |engine| {
+            Ok(engine.sources().iter().map(|s| s.id).collect::<Vec<_>>())
+        })
+    };
+
+    // Only a global device can be removed here: any other source belongs to its scenes.
+    click(cx, selector("strip", other.0));
+    assert!(!drawn(cx, "remove"));
+    click(cx, selector("strip", mic.0));
+    click(cx, "remove");
+    click(cx, "confirm-cancel");
+    assert!(sources(cx).contains(&mic));
+
+    click(cx, "remove");
+    click(cx, "confirm-ok");
+    assert_eq!(sources(cx), [other]);
+    let stored = app.state::<Store>().settings().unwrap().audio;
+    assert_eq!(stored.microphone_device, AudioDevice::Off);
+    assert_eq!(stored.desktop_device, AudioDevice::Default);
 }
 
 #[gpui::test]
@@ -646,6 +712,56 @@ fn the_meters_are_clipped_to_the_horizontal_scroll_area_of_the_strips(cx: &mut T
 }
 
 #[gpui::test]
+fn strips_that_do_not_fit_scroll_by_the_wheel_and_by_the_scrollbar(cx: &mut TestAppContext) {
+    let _fixture = setup(cx);
+    let ids: Vec<_> = (0..14)
+        .map(|n| audio_source(cx, SourceKind::AudioInput, &format!("Mic {n}")))
+        .collect();
+    let (_mixer, cx) = mixer(cx);
+    let left = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        cx.update(|window, cx| window.draw(cx).clear(cx));
+        let strip = cx.debug_bounds(selector("strip", ids[0].0)).expect("strip");
+        f32::from(strip.left())
+    };
+    let wheel = |cx: &mut VisualTestContext, name: &'static str| {
+        let position = cx.debug_bounds(name).expect(name).center();
+        cx.simulate_event(gpui::ScrollEvent {
+            position,
+            delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-50.))),
+            ..Default::default()
+        });
+    };
+    let start = left(cx);
+
+    // On a fader the wheel sets the volume, and the strips stay under the pointer.
+    let volume = channel(cx, ids[0]).volume;
+    wheel(cx, selector("fader", ids[0].0));
+    assert_eq!(left(cx), start);
+    assert!(channel(cx, ids[0]).volume < volume);
+
+    wheel(cx, selector("strip", ids[0].0));
+    let wheeled = left(cx);
+    assert!(wheeled < start, "{wheeled} is left of {start}");
+
+    // The bar lies along the bottom edge; drag its thumb.
+    let area = cx.debug_bounds("strips").expect("strips");
+    let y = area.bottom() - gpui::px(6.);
+    let from = gpui::point(area.left() + gpui::px(60.), y);
+    let to = gpui::point(area.left() + gpui::px(200.), y);
+    let none = gpui::Modifiers::none();
+    cx.simulate_mouse_move(from, None, none);
+    cx.simulate_mouse_down(from, gpui::MouseButton::Left, none);
+    cx.simulate_mouse_move(to, gpui::MouseButton::Left, none);
+    cx.simulate_mouse_up(to, gpui::MouseButton::Left, none);
+    let dragged = left(cx);
+    assert!(
+        dragged < wheeled - 100.,
+        "{dragged} is far left of {wheeled}"
+    );
+}
+
+#[gpui::test]
 fn the_strip_controls_and_the_filter_select_are_44_px(cx: &mut TestAppContext) {
     use crate::theme::CONTROL_HEIGHT;
     let _fixture = setup(cx);
@@ -908,6 +1024,11 @@ fn the_stream_mix_is_listened_to_through_the_engine_in_place_of_channel_monitori
     assert!(monitored(cx));
     // The strip says what happens to the channels' own monitoring, which itself stays as it was.
     assert!(drawn(cx, "stream-mix-monitor-note"));
+    // Across the panel, not down the stream mix's narrow column.
+    let note = cx.debug_bounds("stream-mix-monitor-note").unwrap();
+    let strips = cx.debug_bounds("strips").unwrap();
+    assert_eq!(note.size.width, strips.size.width);
+    assert!(note.top() >= strips.bottom());
     assert_eq!(channel(cx, mic).monitoring, Monitoring::MonitorOnly);
     // Only Windows' desktop audio can hear the monitor come back.
     assert_eq!(drawn(cx, "stream-mix-echo-warning"), cfg!(windows));

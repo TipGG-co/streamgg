@@ -78,6 +78,8 @@
   },
   "mixer": {
     "showAll": "{count, plural, other {#チャンネル}}をすべて表示",
+    "asColumns": "チャンネルを縦に表示",
+    "asRows": "チャンネルを横に表示",
     "mute": "{name}をミュート",
     "mutedHeard": "ミュート中、声を検出"
   },

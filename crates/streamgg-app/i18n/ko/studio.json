@@ -78,6 +78,8 @@
   },
   "mixer": {
     "showAll": "채널 {count, plural, other {#개}} 모두 보기",
+    "asColumns": "채널을 세로로 표시",
+    "asRows": "채널을 가로로 표시",
     "mute": "{name} 음소거",
     "mutedHeard": "음소거됨, 목소리 감지"
   },

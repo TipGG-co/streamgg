@@ -126,6 +126,14 @@ mod tests {
         cx.simulate_click(bounds.center(), Modifiers::none());
     }
 
+    fn sources(cx: &mut VisualTestContext) -> Vec<String> {
+        cx.run_until_parked();
+        cx.read(|cx| {
+            let scenes = crate::state::EngineState::global(cx).scenes.read(cx);
+            scenes.sources.iter().map(|s| s.name.clone()).collect()
+        })
+    }
+
     fn first_run_done(cx: &mut VisualTestContext) -> bool {
         cx.update(|_, cx| {
             AppHandle::global(cx)
@@ -266,6 +274,14 @@ mod tests {
         assert_eq!(route(cx), Route::HOME);
         cx.run_until_parked();
         assert!(first_run_done(cx));
+        assert_eq!(sources(cx), ["Desktop Audio"]);
+        // Once: removed later, it stays away.
+        cx.update(|_, cx| {
+            let desktop = streamgg_engine::GlobalAudio::Desktop;
+            crate::services::settings::remove_global_audio(desktop, cx).unwrap();
+            super::frame::finish(cx);
+        });
+        assert!(sources(cx).is_empty());
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -347,6 +363,26 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    #[gpui::test]
+    fn desktop_audio_that_is_off_in_the_settings_is_not_added(cx: &mut TestAppContext) {
+        use crate::services::settings::{AudioDevice, AudioSettings, SectionSettings};
+        let dir = start(cx, "first-run-desktop-off");
+        cx.update(|cx| {
+            let audio = AudioSettings {
+                desktop_device: AudioDevice::Off,
+                ..AudioSettings::default()
+            };
+            let store = AppHandle::global(cx).state::<Store>();
+            store
+                .update_settings(SectionSettings::Audio(audio))
+                .unwrap();
+        });
+        let (_shell, cx) = window(cx, Route::FirstRun(Page::Welcome));
+        cx.update(|_, cx| super::frame::finish(cx));
+        assert!(sources(cx).is_empty());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     /// A new install walks through setup without an account and opens
     /// the studio with one empty scene.
     #[gpui::test]
@@ -373,6 +409,7 @@ mod tests {
                 .len()
         });
         assert_eq!(scenes, 1, "an empty canvas is one empty scene");
+        assert_eq!(sources(cx), ["Desktop Audio"], "a game is heard");
         assert!(first_run_done(cx));
         assert!(
             cx.debug_bounds("screen-studio").is_some(),
