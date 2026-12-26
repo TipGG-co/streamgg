@@ -121,6 +121,7 @@ fn scale_at(x: f64, y: f64, scale: f64) -> Transform {
         rotation: 0.0,
         sizing: Sizing::Scale { x: scale, y: scale },
         flip_horizontal: false,
+        flip_vertical: false,
     }
 }
 
@@ -135,6 +136,7 @@ fn box_at(x: f64, y: f64, width: f64, height: f64) -> Transform {
             fit: Fit::Contain,
         },
         flip_horizontal: false,
+        flip_vertical: false,
     }
 }
 
@@ -927,6 +929,42 @@ fn a_filter_chain_keeps_its_order() {
     );
     assert_eq!(filters[0].settings["plugin_path"], "/Plugins/VocalEQ.vst3");
     assert_eq!(filters[1].settings["threshold"], -1.0);
+}
+
+#[test]
+fn a_source_goes_back_to_an_earlier_copy_in_one_change() {
+    let (mut engine, changes, _dir) = engine();
+    let scene = engine.program_scene();
+    let window = NewSource {
+        settings: settings(json!({ "capture_audio": true, "window": 7 })),
+        ..new_source(SourceKind::Window, "Browser")
+    };
+    let id = engine.create_source(Some(scene), window).unwrap();
+    engine.set_muted(id, true).unwrap();
+    let key = engine
+        .add_filter(id, new_filter(FilterKind::ChromaKey, "Key"))
+        .unwrap();
+    let before = engine.sources()[0].clone();
+
+    engine.rename_source(id, "Page").unwrap();
+    engine.remove_filter(id, key).unwrap();
+    let off = settings(json!({ "capture_audio": null, "window": 8 }));
+    engine.update_source_settings(id, off).unwrap();
+    assert!(engine.sources()[0].audio.is_none());
+
+    let sets = changes.lock().unwrap().len();
+    engine.restore_source(before.clone()).unwrap();
+    assert_eq!(engine.sources()[0], before, "still muted, the filter back");
+    assert_eq!(changes.lock().unwrap().len(), sets + 1);
+
+    // Its name went to another source meanwhile: nothing changes.
+    engine.rename_source(id, "Page").unwrap();
+    engine
+        .create_source(Some(scene), new_source(SourceKind::Color, "Browser"))
+        .unwrap();
+    let refused = engine.restore_source(before);
+    assert!(matches!(refused, Err(Error::NameTaken(_))), "{refused:?}");
+    assert_eq!(engine.sources()[0].name, "Page");
 }
 
 #[test]
@@ -2163,6 +2201,54 @@ fn a_capture_source_names_what_it_captures_under_one_key() {
     ));
 }
 
+#[test]
+fn a_capture_shows_the_pointer_under_the_key_of_its_type() {
+    let (mut engine, _, _dir) = engine();
+    let scene = engine.program_scene();
+    let mac = cfg!(target_os = "macos");
+    for (kind, windows) in [
+        (SourceKind::Display, "capture_cursor"),
+        (SourceKind::Window, "cursor"),
+        (SourceKind::Game, "capture_cursor"),
+    ] {
+        let expected = Some(if mac { "show_cursor" } else { windows });
+        assert_eq!(engine.capture_cursor_key(kind, None).unwrap(), expected);
+        let source = new_source(kind, &format!("{kind:?}"));
+        let source = engine.create_source(Some(scene), source).unwrap();
+        assert_eq!(
+            engine.capture_cursor_key(kind, Some(source)).unwrap(),
+            expected
+        );
+    }
+    assert_eq!(
+        engine.capture_cursor_key(SourceKind::Camera, None).unwrap(),
+        None
+    );
+    assert!(matches!(
+        engine.capture_cursor_key(SourceKind::Window, Some(SourceId(9999))),
+        Err(Error::NotFound(_))
+    ));
+}
+
+#[cfg(media)]
+#[test]
+fn the_pointer_is_captured_unless_the_type_s_own_key_says_no() {
+    let shows = |obs_id, value: Value| collection::shows_cursor(obs_id, &settings(value));
+    for obs_id in [
+        "screen_capture",
+        "monitor_capture",
+        "window_capture",
+        "game_capture",
+    ] {
+        let key = collection::cursor_key(obs_id).unwrap();
+        assert!(shows(obs_id, json!({})));
+        assert!(shows(obs_id, json!({ key: true })));
+        assert!(!shows(obs_id, json!({ key: false })));
+    }
+    // Another type's key says nothing.
+    assert!(shows("monitor_capture", json!({ "cursor": false })));
+}
+
 // ---------------------------------------------------------------------------------------------
 // Duplicate, mixer visibility, flip, video delay
 // ---------------------------------------------------------------------------------------------
@@ -2437,6 +2523,7 @@ fn a_flipped_box_survives_a_restart_on_both_canvases() {
     let unflipped = box_at(10.0, 20.0, 300.0, 200.0);
     let flipped = Transform {
         flip_horizontal: true,
+        flip_vertical: true,
         ..unflipped
     };
     for canvas in [CanvasKind::Horizontal, CanvasKind::Vertical] {
@@ -2446,14 +2533,14 @@ fn a_flipped_box_survives_a_restart_on_both_canvases() {
     }
     engine.save().unwrap();
 
-    // Saved the way OBS saves a flipped box: a negative x scale.
+    // Saved the way OBS saves a flipped box: a negative scale.
     let file = collection_file(&engine, &dir.0);
     let sources = file["sources"].as_array().unwrap();
     let saved = sources.iter().find(|s| s["id"] == "scene").unwrap();
     let entry = &saved["settings"]["items"][0];
-    assert_eq!(entry["scale"]["x"], -1.0);
+    assert_eq!(entry["scale"], json!({ "x": -1.0, "y": -1.0 }));
     let vertical = &entry["private_settings"]["streamgg_vertical"];
-    assert_eq!(vertical["scale"]["x"], -1.0);
+    assert_eq!(vertical["scale"], json!({ "x": -1.0, "y": -1.0 }));
 
     let (mut engine, _) = open(&dir.0);
     let scene = first_scene(&engine);
@@ -2470,15 +2557,190 @@ fn a_flipped_box_survives_a_restart_on_both_canvases() {
     let stored = item(&engine.snapshot(), "Scene", "Logo").clone();
     assert_eq!(stored.horizontal.transform, unflipped);
 
-    // A scaled item flips with its own negative scale, not with the flag.
-    let scaled = Transform {
-        flip_horizontal: true,
-        ..scale_at(0.0, 0.0, 1.0)
+    // A scaled item flips with its own negative scale, not with the flags.
+    for (flip_horizontal, flip_vertical) in [(true, false), (false, true)] {
+        let scaled = Transform {
+            flip_horizontal,
+            flip_vertical,
+            ..scale_at(0.0, 0.0, 1.0)
+        };
+        assert!(matches!(
+            engine.set_item_transform(scene, stored.id, CanvasKind::Horizontal, scaled),
+            Err(Error::Invalid(_))
+        ));
+    }
+}
+
+/// The only item of the scene `Scene` in the saved file of the loaded collection.
+fn saved_item(engine: &Engine, dir: &Path) -> Value {
+    let file = collection_file(engine, dir);
+    let sources = file["sources"].as_array().unwrap();
+    let scene = sources.iter().find(|s| s["id"] == "scene").unwrap();
+    scene["settings"]["items"][0].clone()
+}
+
+/// A colour source, whose size is known without a backend, of 800 × 600.
+fn colour_item(engine: &mut Engine) -> (SceneId, SourceId, ItemId) {
+    let scene = first_scene(engine);
+    let colour = NewSource {
+        settings: settings(json!({ "width": 800, "height": 600 })),
+        ..new_source(SourceKind::Color, "Colour")
     };
+    let source = engine.create_source(Some(scene), colour).unwrap();
+    (
+        scene,
+        source,
+        item(&engine.snapshot(), "Scene", "Colour").id,
+    )
+}
+
+#[test]
+fn a_crop_is_checked_reported_and_survives_a_restart_in_the_obs_keys() {
+    let (mut engine, changes, dir) = engine();
+    let (scene, source, colour) = colour_item(&mut engine);
+    assert_eq!(engine.source_size(source), Some((800, 600)));
+    assert_eq!(engine.source_size(SourceId(9999)), None);
+
+    let crop = Crop {
+        left: 100,
+        top: 20,
+        right: 300,
+        bottom: 0,
+    };
+    engine.set_item_crop(scene, colour, crop).unwrap();
     assert!(matches!(
-        engine.set_item_transform(scene, stored.id, CanvasKind::Horizontal, scaled),
-        Err(Error::Invalid(_))
+        &last(&changes)[..],
+        [Change::Scene(changed)] if changed.items[0].crop == crop
     ));
+    let revision = engine.snapshot().revision;
+    engine.set_item_crop(scene, colour, crop).unwrap();
+    // The picture would be empty, across or down: refused, and nothing changes.
+    for empty in [
+        Crop { right: 700, ..crop },
+        Crop {
+            bottom: 580,
+            ..crop
+        },
+        Crop {
+            left: u32::MAX,
+            right: u32::MAX,
+            ..crop
+        },
+    ] {
+        let refused = engine.set_item_crop(scene, colour, empty);
+        assert!(matches!(refused, Err(Error::Invalid(_))), "{empty:?}");
+    }
+    assert!(matches!(
+        engine.set_item_crop(scene, ItemId(99), crop),
+        Err(Error::NotFound(_))
+    ));
+    assert_eq!(engine.snapshot().revision, revision);
+
+    let placed = item(&engine.snapshot(), "Scene", "Colour").horizontal;
+    engine.save().unwrap();
+    let entry = saved_item(&engine, &dir.0);
+    let keys = ["crop_left", "crop_top", "crop_right", "crop_bottom"];
+    assert_eq!(
+        keys.map(|key| entry[key].as_u64()),
+        [100, 20, 300, 0].map(Some)
+    );
+    let (mut engine, _) = open(&dir.0);
+    let stored = item(&engine.snapshot(), "Scene", "Colour").clone();
+    assert_eq!((stored.crop, stored.horizontal), (crop, placed));
+
+    let scene = first_scene(&engine);
+    engine
+        .set_item_crop(scene, stored.id, Crop::default())
+        .unwrap();
+    engine.save().unwrap();
+    let entry = saved_item(&engine, &dir.0);
+    assert!(keys.iter().all(|key| entry[key] == 0));
+}
+
+#[cfg(media)]
+#[test]
+fn a_crop_is_shared_by_both_canvases_and_keeps_the_picture_in_place_on_each() {
+    let (mut engine, _changes, _dir) = engine();
+    engine.set_vertical_canvas(true);
+    let (scene, source, colour) = colour_item(&mut engine);
+    let place = |engine: &mut Engine, canvas, transform| {
+        engine
+            .set_item_transform(scene, colour, canvas, transform)
+            .unwrap();
+    };
+    // At twice the size with bars left and right, and at half the size.
+    let wide = box_at(100.0, 0.0, 1800.0, 1200.0);
+    place(&mut engine, CanvasKind::Horizontal, wide);
+    let small = box_at(10.0, 20.0, 400.0, 300.0);
+    place(&mut engine, CanvasKind::Vertical, small);
+    let crop = Crop {
+        left: 200,
+        bottom: 100,
+        ..Crop::default()
+    };
+    engine.set_item_crop(scene, colour, crop).unwrap();
+    let cropped = item(&engine.snapshot(), "Scene", "Colour").clone();
+    assert_eq!(
+        cropped.horizontal.transform,
+        box_at(600.0, 0.0, 1200.0, 1000.0)
+    );
+    assert_eq!(
+        cropped.vertical.unwrap().transform,
+        box_at(110.0, 20.0, 300.0, 250.0)
+    );
+
+    // The pixels of an item's crop are those the source's crop filters leave.
+    let filter = NewFilter {
+        settings: settings(json!({ "left": 300 })),
+        ..new_filter(FilterKind::Crop, "Crop")
+    };
+    engine.add_filter(source, filter).unwrap();
+    assert_eq!(engine.source_size(source), Some((500, 600)));
+    let all = Crop {
+        left: 500,
+        ..Crop::default()
+    };
+    assert!(engine.set_item_crop(scene, colour, all).is_err());
+}
+
+/// A box an earlier version saved, or OBS: flipped down by a negative y scale, on the horizontal
+/// canvas only, with a crop.
+#[test]
+fn an_older_file_keeps_its_crop_and_its_vertical_flip() {
+    let (mut engine, _changes, dir) = engine();
+    engine.set_vertical_canvas(true);
+    colour_item(&mut engine);
+    engine.save().unwrap();
+    let path = dir
+        .0
+        .join(format!("{}.json", engine.snapshot().collections.active));
+    let mut file = collection_file(&engine, &dir.0);
+    drop(engine);
+    let sources = file["sources"].as_array_mut().unwrap();
+    let scene = sources.iter_mut().find(|s| s["id"] == "scene").unwrap();
+    let entry = scene["settings"]["items"][0].as_object_mut().unwrap();
+    entry.insert("scale".into(), json!({ "x": 0.5, "y": -0.25 }));
+    entry.insert("crop_top".into(), json!(12));
+    entry.insert("crop_left".into(), json!(-5));
+    entry.remove("crop_right");
+    fs::write(&path, file.to_string()).unwrap();
+
+    let (engine, _) = open(&dir.0);
+    let stored = item(&engine.snapshot(), "Scene", "Colour").clone();
+    let crop = Crop {
+        top: 12,
+        ..Crop::default()
+    };
+    assert_eq!(stored.crop, crop);
+    let flips = |placement: Placement| {
+        let transform = placement.transform;
+        (transform.flip_horizontal, transform.flip_vertical)
+    };
+    assert_eq!(flips(stored.horizontal), (false, true));
+    assert_eq!(flips(stored.vertical.unwrap()), (false, false));
+    engine.save().unwrap();
+    let entry = saved_item(&engine, &dir.0);
+    assert_eq!(entry["scale"], json!({ "x": 0.5, "y": -0.25 }));
 }
 
 #[test]
@@ -2488,7 +2750,7 @@ fn values_from_before_the_flip_and_the_hidden_flag_read_as_off() {
         "sizing": { "mode": "box", "width": 10.0, "height": 5.0, "fit": "contain" }
     }))
     .unwrap();
-    assert!(!transform.flip_horizontal);
+    assert!(!transform.flip_horizontal && !transform.flip_vertical);
     let channel: AudioChannel =
         serde_json::from_value(json!({ "volume": 1.0, "muted": false, "monitoring": "off" }))
             .unwrap();
@@ -2614,13 +2876,8 @@ fn a_scaled_item_becomes_the_box_it_is_drawn_in_once_its_size_is_known() {
         .iter()
         .position(|s| s.id == scene)
         .unwrap();
-    let raw = &mut engine.doc.scenes[index]
-        .items
-        .iter_mut()
-        .find(|i| i.id == capture)
-        .unwrap()
-        .raw;
-    raw.insert("crop_left".into(), json!(100));
+    let mut items = engine.doc.scenes[index].items.iter_mut();
+    items.find(|i| i.id == capture).unwrap().crop.left = 100;
     let other = id(&engine, "Mirrored");
     engine
         .set_item_transform(scene, other, CanvasKind::Horizontal, mirrored)
@@ -2658,7 +2915,7 @@ fn rebased(
     source_name: &str,
     size: (u32, u32),
     default: Option<(u32, u32)>,
-) -> (Sizing, [i64; 4]) {
+) -> (Sizing, [u32; 4]) {
     let id = source(&engine.snapshot(), source_name).id;
     engine.box_scaled_items(id, size, default);
     let item = engine
@@ -2668,8 +2925,13 @@ fn rebased(
         .flat_map(|scene| &scene.items)
         .find(|item| item.source == id)
         .unwrap();
-    let crop = ["crop_left", "crop_top", "crop_right", "crop_bottom"]
-        .map(|key| item.raw.get(key).and_then(Value::as_i64).unwrap_or(0));
+    let Crop {
+        left,
+        top,
+        right,
+        bottom,
+    } = item.crop;
+    let crop = [left, top, right, bottom];
     (item.horizontal.transform.sizing, crop)
 }
 
@@ -2928,9 +3190,11 @@ fn an_items_shape_is_saved_where_obs_does_not_look_and_survives_a_restart() {
     );
     let shape = Shape {
         corner_radius: 24.0,
+        corners: Some([24.0, 0.0, 8.0, 0.0]),
         circle: true,
         border_width: 6.0,
         border_color: 0xFF00_80FF,
+        feather: 30.0,
     };
     engine.set_item_shape(scene, id, shape).unwrap();
     for wrong in [-1.0, f64::NAN, f64::INFINITY, 1e9] {
@@ -2944,6 +3208,11 @@ fn an_items_shape_is_saved_where_obs_does_not_look_and_survives_a_restart() {
         );
         assert!(matches!(refused, Err(Error::Invalid(_))), "{wrong}");
     }
+    let too_soft = Shape {
+        feather: 101.0,
+        ..shape
+    };
+    assert!(engine.set_item_shape(scene, id, too_soft).is_err());
     engine.save().unwrap();
 
     // In the item's private settings, which OBS keeps and does not read.

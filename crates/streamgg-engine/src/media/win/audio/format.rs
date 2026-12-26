@@ -8,13 +8,15 @@
 
 /// The bit rates Microsoft's AAC encoder has for mono and stereo, in kbit/s: the 12000, 16000,
 /// 20000 and 24000 bytes a second its `MF_MT_AUDIO_AVG_BYTES_PER_SECOND` takes ("AAC Encoder",
-/// Microsoft Learn).
+/// Microsoft Learn). For 5.1 it has six times each.
 pub(super) const KBPS: [u32; 4] = [96, 128, 160, 192];
 
-/// The bit rate the encoder has that is nearest to `wanted`; of two as near, the lower.
-pub(super) fn nearest_kbps(wanted: u32) -> u32 {
-    let nearest = KBPS.into_iter().min_by_key(|rate| rate.abs_diff(wanted));
-    nearest.unwrap_or(KBPS[0])
+/// The bit rate the encoder has for this many channels that is nearest to `wanted`; of two as near,
+/// the lower.
+pub(super) fn nearest_kbps(wanted: u32, channels: usize) -> u32 {
+    let rates = KBPS.map(|rate| if channels == 6 { rate * 6 } else { rate });
+    let nearest = rates.into_iter().min_by_key(|rate| rate.abs_diff(wanted));
+    nearest.unwrap_or(rates[0])
 }
 
 /// What the `MF_MT_USER_DATA` of the encoder's output type starts with: the fields of
@@ -120,7 +122,12 @@ mod tests {
             (320, 192),
             (u32::MAX, 192),
         ] {
-            assert_eq!(nearest_kbps(wanted), used, "{wanted} kbit/s");
+            assert_eq!(nearest_kbps(wanted, 2), used, "{wanted} kbit/s");
+            assert_eq!(nearest_kbps(wanted, 1), used, "{wanted} kbit/s");
+        }
+        // 5.1 starts at 576.
+        for (wanted, used) in [(160, 576), (320, 576), (700, 768), (u32::MAX, 1152)] {
+            assert_eq!(nearest_kbps(wanted, 6), used, "{wanted} kbit/s");
         }
     }
 

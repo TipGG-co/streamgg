@@ -5,11 +5,13 @@
 //!
 //! - a section of saved settings (General, Stream, Output, Audio, Video, Hotkeys, Advanced) has a
 //!   [`form::Form`] over the settings service and draws [`rows`] inside a [`page::Page`];
-//! - Control decks and TipGG & accounts follow their own services.
+//! - Control decks and TipGG & accounts follow their own services;
+//! - About has nothing to save.
 //!
 //! What the OS glue owns (the updater, the log export, suspending global hotkeys) is reached only
 //! through [`system`]. [`apply_saved_language`] belongs in the start-up, after the services.
 
+mod about;
 mod advanced;
 mod audio;
 mod decks;
@@ -42,7 +44,7 @@ use std::collections::HashMap;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
     AnyView, App, AppContext, Context, Entity, InteractiveElement, IntoElement, ParentElement,
-    Render, SharedString, Styled, Subscription, Window, div, px,
+    Render, SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div, px,
 };
 use gpui_component::button::{Button, ButtonVariants};
 use gpui_component::{Selectable, h_flex, v_flex};
@@ -73,10 +75,11 @@ pub enum Page {
     Decks,
     Advanced,
     Tipgg,
+    About,
 }
 
 impl Page {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::General,
         Self::Stream,
         Self::Output,
@@ -86,6 +89,7 @@ impl Page {
         Self::Decks,
         Self::Advanced,
         Self::Tipgg,
+        Self::About,
     ];
 
     /// The route's path, for deep links and the app menu.
@@ -100,6 +104,7 @@ impl Page {
             Self::Decks => "/settings/decks",
             Self::Advanced => "/settings/advanced",
             Self::Tipgg => "/settings/tipgg",
+            Self::About => "/settings/about",
         }
     }
 
@@ -114,7 +119,8 @@ impl Page {
             | Self::Hotkeys
             | Self::Decks
             | Self::Advanced
-            | Self::Tipgg => Chrome::Window(ChildWindow::Settings),
+            | Self::Tipgg
+            | Self::About => Chrome::Window(ChildWindow::Settings),
         }
     }
 }
@@ -132,6 +138,7 @@ impl Page {
             Self::Decks => "settings.decks.title",
             Self::Advanced => "settings.advanced.title",
             Self::Tipgg => "settings.tipgg.title",
+            Self::About => "common.menu.about",
         }
     }
 
@@ -213,6 +220,7 @@ impl SettingsScreen {
                 cx.new(|cx| decks::Decks::new(model, cx)).into()
             }
             Page::Tipgg => cx.new(|cx| tipgg::ConnectTipgg::new(session, cx)).into(),
+            Page::About => cx.new(|_| about::About).into(),
         };
         self.pages.insert(page, view.clone());
         view
@@ -230,16 +238,19 @@ impl Render for SettingsScreen {
         let main = self.page_view(page, cx);
         let connected = self.session.read(cx).signed_in();
         let autosave: Option<SharedString> =
-            (page != Page::Tipgg).then(|| t(cx, "settings.autosave"));
+            (!matches!(page, Page::Tipgg | Page::About)).then(|| t(cx, "settings.autosave"));
         h_flex()
             .id("screen-settings")
             .debug_selector(|| "screen-settings".into())
             .size_full()
             .child(
                 v_flex()
+                    .id("settings-nav")
                     .w(px(208.))
                     .flex_none()
                     .h_full()
+                    // The list is taller than the window at its smallest.
+                    .overflow_y_scroll()
                     .gap(px(4.))
                     .px(px(12.))
                     .py(px(20.))

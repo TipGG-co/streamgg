@@ -714,6 +714,7 @@ pub(crate) fn video_encoders(gpu: &Gpu) -> Vec<Encoder> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::CanvasKind;
 
     #[test]
     fn a_packet_gets_the_timestamp_its_frame_came_with() {
@@ -733,6 +734,7 @@ mod tests {
     fn an_encoder_is_planned_for_even_sizes() {
         use crate::{CanvasSize, EncoderPreset};
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 1921,

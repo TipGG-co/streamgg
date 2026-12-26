@@ -160,6 +160,9 @@
         "customRtmp": "Custom RTMP"
       },
       "keySaved": "Na-save ang stream key",
+      "noVerticalKey": "Walang stream key para sa vertical",
+      "verticalKey": "Stream key para sa vertical",
+      "verticalKeyHelp": "Ginagamit para sa vertical canvas. Dapat iba ito sa pangunahing stream key.",
       "noKey": "Walang stream key",
       "noServer": "Walang server address",
       "server": "{name} server",
@@ -357,7 +360,10 @@
       "channels": {
         "label": "Channels",
         "stereo": "Stereo",
-        "mono": "Mono"
+        "mono": "Mono",
+        "help": "Stereo ang inaasahan ng maraming streaming platform. Kailangan ng surround sound ng mas mataas na audio bitrate: 320 kbit/s o higit pa.",
+        "encoded": "Nire-record at ini-stream ang {chosen} bilang {encoded}, ang pinakamalapit na kaya ng audio encoder.",
+        "windowsBitrate": "Sa Windows, gumagamit ang surround sound ng hindi bababa sa 576 kbit/s, anuman ang nakatakdang audio bitrate."
       }
     },
     "tipgg": {
@@ -676,6 +682,16 @@
   },
   "tipgg": {
     "title": "TipGG at mga account"
+  },
+  "about": {
+    "what": "Libre at open-source na studio sa live streaming para sa Windows at macOS, gawa ng TipGG.",
+    "website": "Website",
+    "releases": "Ano ang bago",
+    "source": "Source code",
+    "report": "Mag-ulat ng problema",
+    "licence": "Lisensya",
+    "terms": "Mga tuntunin at privacy",
+    "freeSoftware": "Ang StreamGG ay malayang software sa ilalim ng GNU General Public License, bersyon 3. Puwede mo itong ibahagi at baguhin ayon sa lisensyang iyon. Wala itong kasamang warranty."
   },
   "unavailable": "Hindi available sa build na ito"
 }

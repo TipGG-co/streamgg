@@ -288,6 +288,11 @@ impl Preview {
         Ok(())
     }
 
+    /// The size of the view in device pixels, as last told.
+    pub(crate) fn size(&self) -> (u32, u32) {
+        self.size
+    }
+
     /// The view is `size` device pixels now.
     pub(crate) fn resize(&mut self, size: (u32, u32)) {
         let size = (size.0.max(1), size.1.max(1));

@@ -22,7 +22,7 @@ use windows::Win32::Graphics::Dxgi::Common::{
 };
 use windows::Win32::Media::MediaFoundation::{
     IMFActivate, IMFAttributes, IMFDXGIBuffer, IMFDXGIDeviceManager, IMFMediaBuffer,
-    IMFMediaSource, IMFSample, IMFSourceReader, MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME,
+    IMFMediaSource, IMFMediaType, IMFSample, IMFSourceReader, MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME,
     MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE, MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID,
     MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_SYMBOLIC_LINK, MF_MT_FRAME_RATE, MF_MT_FRAME_SIZE,
     MF_MT_MAJOR_TYPE, MF_MT_SUBTYPE, MF_SOURCE_READER_D3D_MANAGER,
@@ -31,8 +31,11 @@ use windows::Win32::Media::MediaFoundation::{
     MF_SOURCE_READERF_CURRENTMEDIATYPECHANGED, MF_SOURCE_READERF_ENDOFSTREAM,
     MF_SOURCE_READERF_ERROR, MF_SOURCE_READERF_NATIVEMEDIATYPECHANGED, MFCreateAttributes,
     MFCreateDXGIDeviceManager, MFCreateMediaType, MFCreateSourceReaderFromMediaSource,
-    MFEnumDeviceSources, MFGetSystemTime, MFMediaType_Video, MFVideoFormat_NV12,
-    MFVideoFormat_YUY2,
+    MFEnumDeviceSources, MFGetSystemTime, MFMediaType_Video, MFVideoFormat_ARGB32,
+    MFVideoFormat_H264, MFVideoFormat_HEVC, MFVideoFormat_I420, MFVideoFormat_IYUV,
+    MFVideoFormat_L8, MFVideoFormat_MJPG, MFVideoFormat_NV12, MFVideoFormat_P010,
+    MFVideoFormat_RGB24, MFVideoFormat_RGB32, MFVideoFormat_UYVY, MFVideoFormat_YUY2,
+    MFVideoFormat_YV12, MFVideoFormat_YVYU,
 };
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::core::{GUID, Interface};
@@ -40,6 +43,7 @@ use windows::core::{GUID, Interface};
 use super::MediaFoundation;
 use super::capture::{Frame, decode};
 use super::convert::{Converter, Space};
+use crate::camera::{self, CameraChoice, CameraMode, FrameRate};
 use crate::media::MediaError;
 use crate::media::pacing::{STALL, Stall, WAITING, Waiting};
 use crate::{CaptureDevice, Settings};
@@ -70,9 +74,8 @@ pub(super) struct Wanted {
     /// The device's symbolic link (what [`listed`] gives), or the device path of the scene
     /// collection format, which names the same device under another interface.
     path: String,
-    /// The resolution set by hand, and the time a frame takes in units of 100 ns if that is
-    /// set too.
-    custom: Option<((u32, u32), Option<u64>)>,
+    /// The mode set by hand.
+    choice: Option<CameraChoice>,
     /// The canvas' frame rate: no use in more frames than that.
     fps: u32,
 }
@@ -80,7 +83,7 @@ pub(super) struct Wanted {
 impl Wanted {
     /// Reads a camera source's settings. Settings that name no device ask for the first camera
     /// listed, as macOS opens the system's default one.
-    pub(super) fn read(settings: &Settings, fps: u32) -> Option<Self> {
+    pub(super) fn read(settings: &Settings, fps: u32) -> Self {
         let text = |key: &str| settings.get(key).and_then(Value::as_str).unwrap_or("");
         let id = text("video_device_id");
         // The scene collection format writes `Name:DevicePath`; a symbolic link has no colon.
@@ -88,21 +91,12 @@ impl Wanted {
             Some((name, path)) => (decode(name), decode(path)),
             None => (String::new(), id.to_owned()),
         };
-        let by_hand = settings.get("res_type").and_then(Value::as_i64) == Some(1);
-        let size = text("resolution")
-            .split_once('x')
-            .and_then(|(width, height)| {
-                Some((width.trim().parse().ok()?, height.trim().parse().ok()?))
-            });
-        let interval = settings.get("frame_interval").and_then(Value::as_u64);
-        Some(Self {
+        Self {
             name,
             path,
-            custom: size
-                .filter(|_| by_hand)
-                .map(|size| (size, interval.filter(|interval| *interval > 0))),
+            choice: camera::choice(CAMERA, settings),
             fps,
-        })
+        }
     }
 
     /// How well a device fits: 2 when it is the device of the path, 1 when it only has the
@@ -129,54 +123,103 @@ fn instance(path: &str) -> &str {
     path.rfind("#{").map_or(path, |class| &path[..class])
 }
 
-/// One format a camera delivers.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Mode {
-    size: (u32, u32),
-    /// Frames a second, as a fraction.
-    rate: (u32, u32),
-    /// Not compressed: nothing to decode.
-    raw: bool,
-}
-
-impl Mode {
-    /// Frames in a thousand seconds.
-    fn millihertz(&self) -> u64 {
-        u64::from(self.rate.0) * 1000 / u64::from(self.rate.1.max(1))
-    }
-}
-
-/// The mode to open a camera in: the one set by hand if the camera has it, otherwise the
+/// The mode to open a camera in: the one its settings choose if the camera has it, otherwise the
 /// largest picture within [`LARGEST`] at the highest frame rate the canvas can show.
-fn choose(modes: &[Mode], wanted: &Wanted) -> Option<usize> {
-    let canvas = u64::from(wanted.fps) * 1000;
-    // 59.94 is 60 for this purpose. A rate above the canvas' is the worse the higher it is.
-    let rate = |mode: &Mode| match mode.millihertz() {
-        rate if rate <= canvas + 500 => (1, rate),
-        rate => (0, u64::MAX - rate),
-    };
-    let indexed = || modes.iter().enumerate();
-    if let Some((size, interval)) = wanted.custom {
-        let by_hand = indexed().filter(|(_, mode)| mode.size == size);
-        let best = match interval {
-            // The frame time nearest to the one asked for.
-            Some(interval) => by_hand.min_by_key(|(_, mode)| {
-                let time = 10_000_000_000 / mode.millihertz().max(1);
-                (time.abs_diff(interval), !mode.raw)
-            }),
-            None => by_hand.max_by_key(|(_, mode)| (rate(mode), mode.raw)),
-        };
-        if let Some((index, _)) = best {
-            return Some(index);
-        }
+fn choose(modes: &[CameraMode], wanted: &Wanted) -> Option<usize> {
+    let by_hand = wanted.choice.as_ref();
+    let by_hand = by_hand.and_then(|choice| camera::chosen(modes, choice, wanted.fps));
+    if by_hand.is_some() {
+        return by_hand;
     }
-    let fits = |mode: &Mode| mode.size.0 <= LARGEST.0 && mode.size.1 <= LARGEST.1;
-    let area = |mode: &Mode| u64::from(mode.size.0) * u64::from(mode.size.1);
+    let indexed = || modes.iter().enumerate();
+    let fits = |mode: &CameraMode| mode.size.0 <= LARGEST.0 && mode.size.1 <= LARGEST.1;
+    let area = |mode: &CameraMode| u64::from(mode.size.0) * u64::from(mode.size.1);
     let within = indexed().filter(|(_, mode)| fits(mode));
-    let best = within.max_by_key(|(_, mode)| (area(mode), rate(mode), mode.raw));
+    let best = within.max_by_key(|(_, mode)| {
+        let rate = camera::usefulness(mode.rate, wanted.fps);
+        (area(mode), rate, mode.raw())
+    });
     // A device with nothing that small: its smallest.
     let best = best.or_else(|| indexed().min_by_key(|(_, mode)| area(mode)));
     best.map(|(index, _)| index)
+}
+
+/// The name settings have for the format `subtype`.
+fn format_name(subtype: &GUID) -> Option<&'static str> {
+    let names = [
+        (MFVideoFormat_NV12, "NV12"),
+        (MFVideoFormat_YUY2, "YUY2"),
+        (MFVideoFormat_MJPG, "MJPEG"),
+        (MFVideoFormat_H264, "H264"),
+        (MFVideoFormat_HEVC, "HEVC"),
+        (MFVideoFormat_UYVY, "UYVY"),
+        (MFVideoFormat_YVYU, "YVYU"),
+        (MFVideoFormat_I420, "I420"),
+        (MFVideoFormat_IYUV, "I420"),
+        (MFVideoFormat_YV12, "YV12"),
+        (MFVideoFormat_P010, "P010"),
+        (MFVideoFormat_L8, "Y800"),
+        (MFVideoFormat_RGB24, "RGB24"),
+        (MFVideoFormat_RGB32, "XRGB"),
+        (MFVideoFormat_ARGB32, "ARGB"),
+    ];
+    let mut named = names.into_iter().filter(|(format, _)| format == subtype);
+    named.next().map(|(_, name)| name)
+}
+
+/// What the device behind `reader` delivers.
+///
+/// # Safety
+/// `reader` is a live source reader.
+unsafe fn native_modes(reader: &IMFSourceReader) -> Vec<(CameraMode, IMFMediaType)> {
+    let mut native = Vec::new();
+    // SAFETY: reads the types the reader lists and their attributes. The list ends with an error.
+    unsafe {
+        while let Ok(media) = reader.GetNativeMediaType(STREAM, native.len() as u32) {
+            let size = media.GetUINT64(&MF_MT_FRAME_SIZE).unwrap_or(0);
+            let rate = media.GetUINT64(&MF_MT_FRAME_RATE).unwrap_or(0);
+            let subtype = media.GetGUID(&MF_MT_SUBTYPE).unwrap_or_default();
+            let mode = CameraMode {
+                size: ((size >> 32) as u32, size as u32),
+                rate: FrameRate {
+                    num: (rate >> 32) as u32,
+                    den: rate as u32,
+                },
+                format: format_name(&subtype),
+            };
+            native.push((mode, media));
+            if native.len() >= 1024 {
+                break;
+            }
+        }
+    }
+    native
+}
+
+/// See [`crate::camera_modes`]. Opens the device to ask it, and never starts it.
+pub(crate) fn camera_modes(device: &str) -> Vec<CameraMode> {
+    let mut settings = Settings::new();
+    settings.insert("video_device_id".into(), device.into());
+    let list = || {
+        let _media_foundation = MediaFoundation::start()?;
+        let device = find(&Wanted::read(&settings, 0))?;
+        // SAFETY: Media Foundation is started, and every interface is a live local.
+        unsafe {
+            let source: IMFMediaSource = device
+                .ActivateObject()
+                .map_err(camera("the camera did not open"))?;
+            // Shut down on every way out, after the reader is gone.
+            let _opened = Opened(Some(source.clone()));
+            let reader = MFCreateSourceReaderFromMediaSource(&source, None)
+                .map_err(camera("MFCreateSourceReaderFromMediaSource"))?;
+            Ok(native_modes(&reader))
+        }
+    };
+    let modes = list().unwrap_or_else(|error: MediaError| {
+        log::warn!("the camera's modes are not known: {error}");
+        Vec::new()
+    });
+    camera::offered(modes.into_iter().map(|(mode, _)| mode).collect())
 }
 
 /// The video capture devices of this machine. Media Foundation has to be started.
@@ -207,6 +250,24 @@ fn devices() -> Vec<IMFActivate> {
         CoTaskMemFree(Some(found.cast()));
         devices
     }
+}
+
+/// The device `wanted` names.
+fn find(wanted: &Wanted) -> Result<IMFActivate, MediaError> {
+    let fits = |device: &IMFActivate| {
+        let (link, name) = identity(device);
+        wanted.fit(&link, &name)
+    };
+    // The first of equals: two cameras of one model, asked for by name.
+    let found = devices()
+        .into_iter()
+        .rev()
+        .max_by_key(|device| fits(device))
+        .filter(|device| fits(device).is_some());
+    found.ok_or_else(|| {
+        let message = format!("no camera {:?} ({:?})", wanted.name, wanted.path);
+        MediaError::Capture(message)
+    })
 }
 
 /// A string attribute of a device; empty when it has none.
@@ -581,20 +642,7 @@ impl Camera {
         wanted: &Wanted,
     ) -> Result<Self, MediaError> {
         let media_foundation = MediaFoundation::start()?;
-        let fits = |device: &IMFActivate| {
-            let (link, name) = identity(device);
-            wanted.fit(&link, &name)
-        };
-        // The first of equals: two cameras of one model, asked for by name.
-        let found = devices()
-            .into_iter()
-            .rev()
-            .max_by_key(|device| fits(device))
-            .filter(|device| fits(device).is_some());
-        let activate = found.ok_or_else(|| {
-            let message = format!("no camera {:?} ({:?})", wanted.name, wanted.path);
-            MediaError::Capture(message)
-        })?;
+        let activate = find(wanted)?;
         let missing = |what: &'static str| MediaError::Capture(format!("no {what}"));
         // SAFETY: Media Foundation is started and stays so. Every pointer handed over is a
         // live local or interface, and every out value is checked.
@@ -632,29 +680,14 @@ impl Camera {
             let reader = MFCreateSourceReaderFromMediaSource(&source, &attributes)
                 .map_err(camera("MFCreateSourceReaderFromMediaSource"))?;
 
-            // What the device delivers. The list ends with an error.
-            let mut native = Vec::new();
-            while let Ok(media) = reader.GetNativeMediaType(STREAM, native.len() as u32) {
-                let size = media.GetUINT64(&MF_MT_FRAME_SIZE).unwrap_or(0);
-                let rate = media.GetUINT64(&MF_MT_FRAME_RATE).unwrap_or(0);
-                let subtype = media.GetGUID(&MF_MT_SUBTYPE).unwrap_or_default();
-                let mode = Mode {
-                    size: ((size >> 32) as u32, size as u32),
-                    rate: ((rate >> 32) as u32, rate as u32),
-                    raw: subtype == MFVideoFormat_NV12 || subtype == MFVideoFormat_YUY2,
-                };
-                native.push((mode, media));
-                if native.len() >= 1024 {
-                    break;
-                }
-            }
+            let native = native_modes(&reader);
             let default_size = reader
                 .GetCurrentMediaType(STREAM)
                 .and_then(|media| media.GetUINT64(&MF_MT_FRAME_SIZE))
                 .ok()
                 .map(|size| ((size >> 32) as u32, size as u32))
                 .filter(|(width, height)| *width > 0 && *height > 0);
-            let modes: Vec<Mode> = native.iter().map(|(mode, _)| *mode).collect();
+            let modes: Vec<CameraMode> = native.iter().map(|(mode, _)| *mode).collect();
             let chosen = choose(&modes, wanted).ok_or_else(|| missing("video from the device"))?;
             let (mode, media) = &native[chosen];
             reader
@@ -669,7 +702,7 @@ impl Camera {
                 .map_err(camera("NV12 from the camera"))?;
             let size = frame_size(&reader).map_err(camera("the camera's picture size"))?;
 
-            let fps = (mode.millihertz() / 1000).clamp(1, 240) as u32;
+            let fps = (mode.rate.hundredths() / 100).clamp(1, 240);
             let pictures = Pictures::new(device, context, size, fps)
                 .map_err(camera("the camera's pictures"))?;
             let shared = Arc::new(Shared::default());
@@ -886,7 +919,7 @@ mod tests {
 
     const LINK: &str = r"\\?\usb#vid_046d&pid_085e&mi_00#7&1a2b3c4d&0&0000#{e5323777-f976-4f5b-9b55-b94699c46e44}\global";
 
-    fn read(settings: serde_json::Value) -> Option<Wanted> {
+    fn read(settings: serde_json::Value) -> Wanted {
         Wanted::read(settings.as_object().unwrap(), 60)
     }
 
@@ -912,11 +945,11 @@ mod tests {
     #[test]
     fn a_device_is_named_by_its_link_or_by_name_and_path() {
         // No device named: any camera fits, and the first listed is taken.
-        let any = read(json!({})).unwrap();
-        assert_eq!(read(json!({ "video_device_id": "" })), Some(any.clone()));
+        let any = read(json!({}));
+        assert_eq!(read(json!({ "video_device_id": "" })), any.clone());
         assert_eq!(any.fit(LINK, "Any name"), Some(0));
         // What the list gives: the symbolic link as it is.
-        let ours = read(json!({ "video_device_id": LINK })).unwrap();
+        let ours = read(json!({ "video_device_id": LINK }));
         assert_eq!((ours.name.as_str(), ours.path.as_str()), ("", LINK));
         assert_eq!(ours.fit(&LINK.to_uppercase(), "Any name"), Some(2));
         assert_eq!(
@@ -927,7 +960,7 @@ mod tests {
         // The scene collection format: the name, then the path of the same device under the
         // interface class of another API, with `#` and `:` written out.
         let path = r"\\?\usb#22vid_046d&pid_085e&mi_00#227&1a2b3c4d&0&0000#22{65e8773d-8f56-11d0-a3b9-00a0c9223196}\global";
-        let theirs = read(json!({ "video_device_id": format!("Cam#3A HD:{path}") })).unwrap();
+        let theirs = read(json!({ "video_device_id": format!("Cam#3A HD:{path}") }));
         assert_eq!(theirs.name, "Cam: HD");
         assert!(theirs.path.starts_with(r"\\?\usb#vid_046d"));
         assert_eq!(theirs.fit(LINK, "Renamed"), Some(2));
@@ -938,69 +971,40 @@ mod tests {
     }
 
     #[test]
-    fn a_mode_is_set_by_hand_only_when_the_settings_say_so() {
-        let settings = |res_type: i64| {
-            json!({
-                "video_device_id": LINK,
-                "res_type": res_type,
-                "resolution": "1280x720",
-                "frame_interval": 333_333,
-            })
-        };
-        assert_eq!(read(settings(0)).unwrap().custom, None);
-        let by_hand = Some(((1280, 720), Some(333_333)));
-        assert_eq!(read(settings(1)).unwrap().custom, by_hand);
-    }
-
-    #[test]
-    fn the_largest_picture_the_canvas_can_use_is_chosen() {
-        let mode = |width, height, fps, raw| Mode {
+    fn a_device_opens_in_the_mode_chosen_or_the_largest_the_canvas_can_use() {
+        let mode = |width, height, num, format| CameraMode {
             size: (width, height),
-            rate: (fps, 1),
-            raw,
+            rate: FrameRate { num, den: 1 },
+            format: Some(format),
         };
         let modes = [
-            mode(640, 480, 30, true),
-            mode(1280, 720, 60, false),
-            mode(1920, 1080, 30, false),
-            mode(1920, 1080, 30, true),
-            mode(1920, 1080, 60, false),
-            mode(3840, 2160, 30, false),
+            mode(640, 480, 30, "YUY2"),
+            mode(1280, 720, 60, "MJPEG"),
+            mode(1920, 1080, 30, "MJPEG"),
+            mode(1920, 1080, 30, "NV12"),
+            mode(1920, 1080, 60, "MJPEG"),
+            mode(3840, 2160, 30, "MJPEG"),
         ];
-        let wanted = |fps, custom| Wanted {
-            name: String::new(),
-            path: LINK.into(),
-            custom,
-            fps,
+        let wanted = |fps, resolution: Option<&str>| {
+            let settings = json!({ "res_type": 1, "resolution": resolution });
+            Wanted::read(settings.as_object().unwrap(), fps)
         };
         // Not above 1920x1080, and as fast as the canvas.
         assert_eq!(choose(&modes, &wanted(60, None)), Some(4));
         // A canvas of 30 has no use for 60; of two alike, the one with nothing to decode.
         assert_eq!(choose(&modes, &wanted(30, None)), Some(3));
-        // By hand: that size, at the frame time nearest to the one asked for.
-        let by_hand = Some(((1280, 720), Some(166_667)));
-        assert_eq!(choose(&modes, &wanted(30, by_hand)), Some(1));
-        assert_eq!(
-            choose(&modes, &wanted(60, Some(((3840, 2160), None)))),
-            Some(5)
-        );
+        assert_eq!(choose(&modes, &wanted(60, Some("3840x2160"))), Some(5));
         // A size the camera does not have: as if nothing was set.
-        assert_eq!(
-            choose(&modes, &wanted(60, Some(((800, 600), None)))),
-            Some(4)
-        );
+        assert_eq!(choose(&modes, &wanted(60, Some("800x600"))), Some(4));
         // Only larger modes: the smallest of them.
         assert_eq!(choose(&modes[5..], &wanted(60, None)), Some(0));
         assert_eq!(choose(&[], &wanted(60, None)), None);
         // 59.94 counts as 60.
-        let ntsc = [
-            mode(1280, 720, 30, true),
-            Mode {
-                size: (1280, 720),
-                rate: (60000, 1001),
-                raw: true,
-            },
-        ];
+        let mut ntsc = [mode(1280, 720, 30, "NV12"), mode(1280, 720, 0, "NV12")];
+        ntsc[1].rate = FrameRate {
+            num: 60000,
+            den: 1001,
+        };
         assert_eq!(choose(&ntsc, &wanted(60, None)), Some(1));
     }
 }

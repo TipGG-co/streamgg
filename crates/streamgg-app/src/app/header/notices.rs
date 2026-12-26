@@ -12,7 +12,7 @@ use gpui::{
 };
 use gpui_component::button::{Button, ButtonVariants as _};
 use gpui_component::{h_flex, v_flex};
-use streamgg_engine::{OutputFailure, OutputNotice};
+use streamgg_engine::{CanvasKind, OutputFailure, OutputNotice};
 
 use crate::app::forgotten_mics;
 use crate::components::settings_mirror::SettingsMirror;
@@ -20,7 +20,7 @@ use crate::components::{ErrorLine, error_text, icon};
 use crate::i18n::{t, t_args};
 use crate::services::engine::EngineService;
 use crate::services::handle::{AppHandle, ServiceEvents};
-use crate::services::settings::{StreamService, VideoEncoder};
+use crate::services::settings::{StreamDestination, StreamService, VideoEncoder};
 use crate::services::stats::StudioStats;
 use crate::state::EngineState;
 use crate::theme::{CONTROL_HEIGHT, Palette};
@@ -189,6 +189,7 @@ impl Render for OutputNotices {
                 let text = match notice {
                     OutputNotice::StreamFailed {
                         destination,
+                        canvas,
                         reason: why,
                         ..
                     } => {
@@ -196,18 +197,7 @@ impl Render for OutputNotices {
                             .iter()
                             .find(|d| d.id == *destination)
                             .map(|d| d.service);
-                        let name = service.map_or_else(
-                            || t(cx, "common.outputs.destination"),
-                            |service| {
-                                t(
-                                    cx,
-                                    &format!(
-                                        "settings.stream.destinations.services.{}",
-                                        service_key(service)
-                                    ),
-                                )
-                            },
-                        );
+                        let name = output_name(cx, &destinations, *destination, *canvas);
                         let hinted = network(*why) || *why == OutputFailure::InvalidStream;
                         let mut hint = if hinted {
                             t(
@@ -231,6 +221,17 @@ impl Render for OutputNotices {
                             ],
                         )
                     }
+                    OutputNotice::StreamReconnecting {
+                        destination,
+                        canvas,
+                    } => t_args(
+                        cx,
+                        "common.outputs.streamReconnecting",
+                        &[(
+                            "name",
+                            &output_name(cx, &destinations, *destination, *canvas),
+                        )],
+                    ),
                     OutputNotice::RecordingFailed { reason: why } => t_args(
                         cx,
                         "common.outputs.recordingFailed",
@@ -271,6 +272,34 @@ impl Render for OutputNotices {
     }
 }
 
+/// The destination a notice is about, with the canvas when it may send two: "YouTube · Vertical".
+fn output_name(
+    cx: &gpui::App,
+    destinations: &[StreamDestination],
+    id: u32,
+    canvas: CanvasKind,
+) -> SharedString {
+    let destination = destinations.iter().find(|d| d.id == id);
+    let name = match destination {
+        Some(d) => t(
+            cx,
+            &format!(
+                "settings.stream.destinations.services.{}",
+                service_key(d.service)
+            ),
+        ),
+        None => t(cx, "common.outputs.destination"),
+    };
+    let canvas = match canvas {
+        CanvasKind::Vertical => "goLive.setup.vertical",
+        CanvasKind::Horizontal if destination.is_some_and(|d| d.vertical) => {
+            "goLive.setup.horizontal"
+        }
+        CanvasKind::Horizontal => return name,
+    };
+    format!("{name} · {}", t(cx, canvas)).into()
+}
+
 fn service_key(service: StreamService) -> &'static str {
     match service {
         StreamService::Youtube => "youtube",
@@ -289,5 +318,41 @@ fn encoder_key(encoder: VideoEncoder) -> &'static str {
         VideoEncoder::HardwareHevc => "hardwareHevc",
         VideoEncoder::HardwareAv1 => "hardwareAv1",
         VideoEncoder::X264 => "x264",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use streamgg_engine::CanvasKind;
+
+    use super::output_name;
+    use crate::components::testing::start;
+    use crate::services::db::Store;
+    use crate::services::handle::AppHandle;
+    use crate::services::settings::{DestinationInput, StreamService};
+
+    #[gpui::test]
+    fn a_notice_names_the_canvas_when_the_destination_may_send_two(cx: &mut gpui::TestAppContext) {
+        let dir = start(cx, "notices-canvas");
+        cx.update(|cx| {
+            let store = AppHandle::global(cx).state::<Store>();
+            let input = DestinationInput {
+                id: None,
+                service: StreamService::Youtube,
+                server_url: String::new(),
+            };
+            let one = store.save_destination(input).unwrap();
+            let id = one.id;
+            let name =
+                |destination, canvas| output_name(cx, &[destination], id, canvas).to_string();
+            assert_eq!(name(one, CanvasKind::Horizontal), "YouTube");
+            let both = store.set_destination_output(id, true, true, true).unwrap();
+            assert_eq!(
+                name(both.clone(), CanvasKind::Horizontal),
+                "YouTube · Horizontal"
+            );
+            assert_eq!(name(both, CanvasKind::Vertical), "YouTube · Vertical");
+        });
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

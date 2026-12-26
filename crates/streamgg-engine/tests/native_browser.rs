@@ -247,6 +247,7 @@ fn main() {
             fps: 60,
             recording_dir: recordings.clone(),
             browser_data_dir: dir.0.join("browser"),
+            channels: Default::default(),
         })
         .expect("the native engine starts");
     engine.configure_outputs(OutputConfig::in_folder(recordings.clone()));

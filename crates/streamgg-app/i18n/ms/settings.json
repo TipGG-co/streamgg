@@ -160,6 +160,9 @@
         "customRtmp": "RTMP tersuai"
       },
       "keySaved": "Stream key disimpan",
+      "noVerticalKey": "Tiada stream key menegak",
+      "verticalKey": "Stream key menegak",
+      "verticalKeyHelp": "Digunakan untuk kanvas menegak. Ia mesti berbeza daripada stream key utama.",
       "noKey": "Tiada stream key",
       "noServer": "Tiada alamat pelayan",
       "server": "Pelayan {name}",
@@ -357,7 +360,10 @@
       "channels": {
         "label": "Saluran",
         "stereo": "Stereo",
-        "mono": "Mono"
+        "mono": "Mono",
+        "help": "Banyak platform penstriman menjangkakan stereo. Bunyi keliling memerlukan kadar bit audio yang lebih tinggi: 320 kbit/s atau lebih.",
+        "encoded": "{chosen} dirakam dan distrim sebagai {encoded}, yang paling hampir disokong oleh pengekod audio.",
+        "windowsBitrate": "Pada Windows, bunyi keliling menggunakan sekurang-kurangnya 576 kbit/s, tidak kira kadar bit audio yang ditetapkan."
       }
     },
     "tipgg": {
@@ -676,6 +682,16 @@
   },
   "tipgg": {
     "title": "TipGG & akaun"
+  },
+  "about": {
+    "what": "Studio penstriman langsung percuma dan sumber terbuka untuk Windows dan macOS, dibina oleh TipGG.",
+    "website": "Laman web",
+    "releases": "Apa yang baharu",
+    "source": "Kod sumber",
+    "report": "Laporkan masalah",
+    "licence": "Lesen",
+    "terms": "Terma dan privasi",
+    "freeSoftware": "StreamGG ialah perisian bebas di bawah GNU General Public License versi 3. Anda boleh berkongsi dan mengubahnya di bawah lesen itu. Ia tidak disertakan dengan sebarang jaminan."
   },
   "unavailable": "Tidak tersedia dalam binaan ini"
 }

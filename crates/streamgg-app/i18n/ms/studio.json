@@ -8,10 +8,10 @@
     "error": "Enjin tidak dapat dibaca. Mulakan semula StreamGG.",
     "noBackend": "Tiada pratonton: enjin media tidak berjalan (binaan ini mungkin tidak menyertakannya, atau enjin tidak dapat dimulakan), jadi tiada apa-apa ditangkap. Mulakan semula StreamGG untuk mencuba lagi. Anda masih boleh menyusun scene dan sumber.",
     "selection": "{name}, dipilih pada kanvas",
-    "selectionHelp": "Kekunci anak panah menggerakkannya 1 px, Shift+anak panah 10 px. Ctrl+Z membuat asal dan Ctrl+Shift+Z membuat semula (Cmd pada Mac). Seret pemegang untuk mengubah saiz (Shift membebaskan bentuk di penjuru), atau tetapkan saiznya dalam Edit sifat.",
+    "selectionHelp": "Kekunci anak panah menggerakkannya 1 px, Shift+anak panah 10 px. Ctrl+Z membuat asal dan Ctrl+Shift+Z membuat semula (Cmd pada Mac). Seret pemegang untuk mengubah saiz (Shift membebaskan bentuk di penjuru), atau seret dengan Alt (Option pada Mac) untuk memangkasnya.",
     "selectionLocked": "Dikunci. Buka kuncinya dalam senarai Sumber untuk mengalihkannya.",
     "lockedTag": "Dikunci",
-    "rotatedTag": "Diputar: ubah saiz dalam Edit sifat"
+    "rotatedTag": "Senget: set semula putaran untuk mengubah saiz"
   },
   "bar": {
     "noSelection": "Pilih sumber untuk melihat dan mengubah kedudukannya.",
@@ -61,9 +61,7 @@
     "addAction": "Tambah sumber",
     "renameLabel": "Nama baharu untuk {name}",
     "menuHint": "Klik kanan atau Shift+F10 membuka tindakan lain. F2 menamakan semula, Del membuang.",
-    "addMenu": "Tambah ke {scene}",
-    "addSource": "Sumber…",
-    "addFolder": "Folder",
+    "addFolder": "Tambah folder",
     "newFolder": "Folder",
     "folderToggle": "{name}, folder dengan {count} sumber",
     "folderEmpty": "Folder kosong",
@@ -88,9 +86,6 @@
       "tips": "Tip",
       "chat": "Chat"
     },
-    "ready": "Sedia untuk live",
-    "almostReady": "Hampir sedia",
-    "summary": "{passed} daripada {total} semakan lulus.",
     "canGoLive": "Anda boleh mula live sekarang.",
     "cannotGoLive": "Betulkan destinasi stream sebelum mula live.",
     "alertInScenes": "Tip Alert ada dalam scene anda",
@@ -109,7 +104,6 @@
     "chatBody": "Chat daripada YouTube dan Twitch muncul di sini semasa anda live.",
     "signIn": "Log masuk",
     "signInTipgg": "Log masuk dengan TipGG",
-    "needsAttention": "Perlu perhatian:",
     "fix": "Betulkan",
     "noDestination": "Tiada destinasi untuk stream.",
     "noKey": "Belum ada destinasi yang mempunyai stream key.",
@@ -120,7 +114,25 @@
     "detach": "Buka {panel} dalam tetingkap",
     "dock": "Kembalikan {panel} ke Studio",
     "fold": "Sembunyikan panel sisi",
-    "unfold": "Tunjuk panel sisi"
+    "unfold": "Tunjuk panel sisi",
+    "setup": {
+      "progress": "Persediaan {done}/{total}",
+      "title": "Lengkapkan persediaan untuk siaran langsung",
+      "microphone": "Mikrofon",
+      "screen": "Skrin atau game",
+      "destination": "Destinasi strim",
+      "test": "Uji",
+      "testing": "Sedang menguji. Ia mengambil kira-kira 10 saat…",
+      "untested": "Belum diuji. Ujian ini menghantar data ujian ke ujian kelajuan awam Cloudflare.",
+      "good": "Baik · {mbps, number} Mbps",
+      "slow": "Terlalu perlahan untuk kadar bit anda · {mbps, number} Mbps",
+      "unreachable": "Ujian kelajuan tidak dapat dihubungi.",
+      "noMicrophone": "Belum ada mikrofon.",
+      "noCamera": "Belum ada kamera dalam babak anda.",
+      "noScreen": "Belum ada skrin, tetingkap atau game dalam babak anda.",
+      "muted": "{name} disenyapkan dalam mixer.",
+      "notRunning": "{name} tidak berfungsi pada komputer ini."
+    }
   },
   "screenshot": {
     "take": "Tangkapan skrin",
@@ -210,8 +222,6 @@
     "loading": "Memuatkan kanvas",
     "offTitle": "Kanvas menegak dimatikan",
     "offBody": "Hidupkannya untuk memberi setiap scene susun atur 9:16, yang di-stream dan dirakam bersama kanvas utama. Ia hanya dimuatkan semasa dihidupkan.",
-    "turnOn": "Hidupkan kanvas menegak",
-    "turnOff": "Matikan kanvas menegak",
     "view": "Paparan kanvas",
     "views": {
       "horizontal": "Mendatar",
@@ -226,8 +236,6 @@
   "menu": {
     "label": "Tindakan untuk {name}",
     "editProperties": "Edit sifat",
-    "centerOnCanvas": "Tengahkan pada kanvas",
-    "fitToCanvas": "Muat ke kanvas",
     "editFilters": "Edit penapis",
     "editVertical": "Edit susun atur menegak",
     "rename": "Namakan semula",
@@ -243,7 +251,45 @@
     "showInMixer": "Tunjuk dalam mixer",
     "moveToFolder": "Alih ke folder “{name}”",
     "removeFromFolder": "Keluarkan daripada folder",
-    "refreshPage": "Muat semula halaman"
+    "refreshPage": "Muat semula halaman",
+    "fullScreen": "Skrin penuh",
+    "fit": "Muat (seluruh gambar)",
+    "fill": "Penuhi (memotong lebihan)",
+    "stretch": "Regang",
+    "center": "Tengahkan",
+    "both": "Dua-dua arah",
+    "horizontally": "Mendatar",
+    "vertically": "Menegak",
+    "crop": "Pangkas",
+    "cropKeys": "{key} + seret",
+    "resetCrop": "Set semula pangkasan",
+    "rotate": "Putar",
+    "right90": "90° ke kanan",
+    "left90": "90° ke kiri",
+    "turn180": "180°",
+    "resetRotation": "Set semula putaran",
+    "flip": "Balikkan",
+    "horizontal": "Mendatar",
+    "vertical": "Menegak",
+    "layer": "Lapisan",
+    "toFront": "Bawa ke paling hadapan",
+    "forward": "Bawa ke hadapan",
+    "backward": "Hantar ke belakang",
+    "toBack": "Hantar ke paling belakang",
+    "shape": "Bentuk",
+    "rectangle": "Asal",
+    "rounded": "Segi empat penjuru bulat",
+    "circle": "Bulatan",
+    "filters": "Penapis lanjutan"
+  },
+  "crop": {
+    "unknown": "Pangkas: menunggu gambarnya",
+    "help": "Seret tepi atau guna kekunci anak panah. Enter menggunakan pangkasan, Esc membatalkannya.",
+    "handle": "Pemegang pangkas: {side}",
+    "left": "kiri",
+    "right": "kanan",
+    "top": "atas",
+    "bottom": "bawah"
   },
   "properties": {
     "title": "Sifat {name}",
@@ -252,10 +298,8 @@
     "close": "Tutup",
     "name": "Nama",
     "remove": "Buang sumber",
-    "autosave": "Perubahan berkuat kuasa apabila anda menekan Enter atau meninggalkan medan",
     "none": "Sumber yang dipilih sudah tiada.",
     "device": {
-      "title": "Peranti",
       "camera": "Kamera",
       "loading": "Mencari peranti…",
       "none": "Tiada peranti ditemui.",
@@ -264,7 +308,6 @@
       "captureAudio": "Tangkap audio aplikasi"
     },
     "file": {
-      "title": "Fail",
       "none": "Tiada fail dipilih.",
       "choose": "Pilih fail…",
       "change": "Tukar fail…",
@@ -277,7 +320,6 @@
       }
     },
     "text": {
-      "title": "Teks",
       "label": "Teks yang dipaparkan",
       "placeholder": "Taip teks untuk dipaparkan",
       "font": "Fon",
@@ -294,7 +336,6 @@
       "shadow": "Bayang jatuh"
     },
     "color": {
-      "title": "Warna",
       "label": "Warna isian"
     },
     "tipgg": {
@@ -302,24 +343,50 @@
       "note": "Rupa, bunyi dan peraturannya ditetapkan di TipGG, jadi semuanya sepadan dalam setiap scene.",
       "open": "Buka tetapan TipGG"
     },
-    "flip": {
-      "label": "Balikkan mendatar",
-      "scaleNote": "Balikkan memerlukan lebar dan tinggi, yang bagi sumber ini hanya diketahui enjin media."
-    },
     "shape": {
       "title": "Bentuk",
       "radius": "Jejari penjuru",
       "border": "Lebar sempadan",
-      "circle": "Bulatan",
       "borderColor": "Warna sempadan",
-      "note": "Digunakan pada item ini di kedua-dua kanvas."
+      "note": "Digunakan pada item ini di kedua-dua kanvas.",
+      "corners": "Tetapkan setiap penjuru berasingan",
+      "topLeft": "Kiri atas",
+      "topRight": "Kanan atas",
+      "bottomRight": "Kanan bawah",
+      "bottomLeft": "Kiri bawah",
+      "feather": "Kelembutan tepi"
     },
     "look": {
       "title": "Rupa",
       "opacity": "Kelegapan",
       "delay": "Lengah video",
       "note": "Kelegapan dan lengah video ialah penapis, jadi ia digunakan pada sumber ini dalam setiap scene."
-    }
+    },
+    "general": "Tetapan umum",
+    "reset": "Tetapkan semula",
+    "more": "Lagi tetapan",
+    "performance": "Prestasi",
+    "cursor": "Tangkap kursor",
+    "keepActive": {
+      "label": "Sentiasa aktif",
+      "help": "Mengekalkan sumber ini terbuka di latar belakang merentas scene supaya ia dipaparkan serta-merta. Menggunakan lebih banyak sumber dan peranti kekal digunakan."
+    },
+    "adjust": {
+      "title": "Pelarasan kamera",
+      "rotate": "Putar",
+      "flip": "Balikkan"
+    },
+    "camera": {
+      "resolution": "Resolusi",
+      "fps": "FPS",
+      "format": "Format video",
+      "automatic": "Automatik",
+      "loading": "Bertanya peranti tentang mod yang ada…",
+      "unknown": "Peranti tidak menyatakan mod yang ada. Mungkin ia dicabut atau sedang digunakan oleh aplikasi lain.",
+      "recommended": "{value} (disyorkan)"
+    },
+    "noPicture": "Tiada pratonton: sumber ini tidak dapat berjalan di sini sekarang.",
+    "pictureNote": "Ini sumber itu sendiri dengan bentuknya. Putaran dan balikan dipaparkan pada kanvas."
   },
   "chat": {
     "placeholder": "Tulis ke chat YouTube",
@@ -357,9 +424,9 @@
     }
   },
   "view": {
-    "vertical": "Susun atur menegak",
+    "dualOutput": "Output berganda",
     "studioMode": "Mod studio",
-    "verticalWhileLive": "Susun atur menegak dibuka setelah stream tamat."
+    "dualOutputWhileLive": "Output berganda tidak boleh diubah semasa anda sedang strim."
   },
   "docks": {
     "resize": "Tinggi dok. Seret, atau guna kekunci anak panah atas dan bawah."
@@ -374,6 +441,7 @@
     "rename": "Namakan semula scene atau sumber yang difokuskan",
     "reorder": "Alihkan scene atau sumber yang difokuskan ke atas atau bawah",
     "menu": "Buka menu baris yang difokuskan",
+    "crop": "Pangkas sumber yang dipilih dari pemegang",
     "cancelDrag": "Batalkan pengalihan sumber pada kanvas",
     "keys": {
       "arrows": "Kekunci anak panah",

@@ -32,6 +32,7 @@ fn the_engine_meters_the_mix_and_knows_which_audio_sources_it_hears() {
         fps: 30,
         recording_dir: dir.0.join("recordings"),
         browser_data_dir: dir.0.join("browser"),
+        channels: Default::default(),
     };
     if let Err(error) = engine.start_media(config) {
         println!("native_audio: skipped, the native engine did not start: {error}");

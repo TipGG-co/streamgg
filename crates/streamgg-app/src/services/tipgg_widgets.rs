@@ -213,6 +213,7 @@ pub fn placement(
             fit: Fit::Contain,
         },
         flip_horizontal: false,
+        flip_vertical: false,
     });
     (settings.as_object().cloned().unwrap_or_default(), at)
 }

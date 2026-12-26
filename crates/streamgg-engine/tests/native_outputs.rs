@@ -98,6 +98,7 @@ mod native {
             fps: FPS,
             recording_dir: dir.0.join("recordings"),
             browser_data_dir: dir.0.join("browser"),
+            channels: Default::default(),
         };
         engine
             .start_media(config)
@@ -134,6 +135,7 @@ mod native {
             ..OutputConfig::in_folder(dir.0.join("recordings"))
         };
         assert_eq!(engine.streaming_supported().ok(), Some(()));
+        source_preview(&mut engine);
         let audio = recordings(&mut engine, &config, &dir.0);
         separate_tracks(&mut engine, &config, &dir.0, audio);
         replay_buffer(&mut engine, &config, audio);
@@ -148,6 +150,7 @@ mod native {
                 let server = Server::start(&program, &dir.0.join("received"));
                 stream(&mut engine, &config, Some(&server), audio);
                 delayed_stream(&mut engine, &config, &server);
+                both_canvases(&mut engine, &config, &server);
                 if hevc {
                     hevc_stream(&mut engine, &config, &server, audio);
                 }
@@ -379,6 +382,51 @@ mod native {
         assert!(notices(engine).is_empty(), "{:?}", notices(engine));
         // The recording folder of `config` gets the recording; it is not looked at again.
         let _ = fs::remove_dir_all(&config.recording_dir);
+    }
+
+    /// A preview of a source no scene on screen shows, while nothing else is drawn: it runs from
+    /// the attach to the detach.
+    fn source_preview(engine: &mut Engine) {
+        let Some(view) = NativeView::offscreen((320, 320)) else {
+            println!("native_outputs: no view to draw a source's preview into");
+            return;
+        };
+        let elsewhere = engine.create_scene("Elsewhere").expect("a scene");
+        let source = NewSource {
+            kind: SourceKind::Color,
+            name: "Alone".into(),
+            settings: json!({ "width": 640, "height": 360 })
+                .as_object()
+                .cloned()
+                .unwrap(),
+            tipgg_widget: None,
+        };
+        let source = engine.create_source(Some(elsewhere), source).unwrap();
+        let tone = engine.sources().iter().find(|source| source.name == "Tone");
+        let tone = PreviewKind::Source(tone.expect("the tone").id);
+        assert!(
+            matches!(
+                engine.attach_preview(tone, view, (320, 320)),
+                Err(Error::Invalid(_))
+            ),
+            "a sound has no picture"
+        );
+
+        let kind = PreviewKind::Source(source);
+        let drawn = |engine: &Engine| engine.render_stats().expect("the backend runs").frames;
+        engine
+            .attach_preview(kind, view, (320, 320))
+            .expect("the preview attaches");
+        let shown = |engine: &Engine| engine.preview_stats(kind).is_some_and(|it| it.frames > 5);
+        assert!(pump_until(engine, 5 * SECOND, shown), "it is drawn");
+        engine.resize_preview(kind, (200, 100));
+        assert_eq!(engine.preview_stats(kind).unwrap().size, (200, 100));
+        engine.detach_preview(kind);
+        assert!(engine.preview_stats(kind).is_none());
+        let after = drawn(engine);
+        pump_for(engine, SECOND / 4);
+        assert!(drawn(engine) <= after + 1, "nothing is drawn any more");
+        engine.delete_scene(elsewhere).expect("the scene goes");
     }
 
     /// How long no graphics device can be made after one went. The engine's tries come 0.25,
@@ -673,6 +721,57 @@ mod native {
         assert_eq!(engine.encoders_in_use(), 0);
     }
 
+    /// One destination that takes both canvases: the server gets two streams under two keys, one
+    /// wide and one tall, and the vertical canvas costs an encoder only while it is streamed.
+    fn both_canvases(engine: &mut Engine, config: &OutputConfig, server: &Server) {
+        engine.configure_outputs(config.clone());
+        engine.set_vertical_canvas(true);
+        assert_eq!(
+            engine.encoders_in_use(),
+            0,
+            "the canvas alone encodes nothing"
+        );
+        let output = |key: &str, canvas| StreamTarget {
+            key: key.into(),
+            canvas,
+            ..target(6, SERVER)
+        };
+        let targets = vec![
+            output("wide", CanvasKind::Horizontal),
+            output("tall", CanvasKind::Vertical),
+        ];
+        engine.start_stream(targets).expect("the stream starts");
+        let active = is(|outputs| outputs.stream, OutputState::Active);
+        assert!(pump_until(engine, 15 * SECOND, active), "it is taken");
+        pump_for(engine, 4 * SECOND);
+        engine.set_vertical_canvas(false);
+        assert!(
+            engine.snapshot().canvases.vertical.is_some(),
+            "it stays on while it is streamed"
+        );
+        engine.stop_stream().expect("the stop is requested");
+        let idle = is(|outputs| outputs.stream, OutputState::Idle);
+        assert!(pump_until(engine, 15 * SECOND, idle), "the stream stops");
+        assert!(notices(engine).is_empty(), "{:?}", notices(engine));
+        assert_eq!(engine.encoders_in_use(), 0);
+        engine.set_vertical_canvas(false);
+
+        for (key, tall) in [("wide", false), ("tall", true)] {
+            let folder = server.received.join("live").join(key);
+            let written = |_: &Engine| fs::read_dir(&folder).is_ok_and(|files| files.count() == 1);
+            assert!(pump_until(engine, 5 * SECOND, written), "{key} arrived");
+            pump_for(engine, SECOND / 2);
+            let received = only_file(&folder);
+            let url = received.to_str().expect("a UTF-8 path");
+            let file = Demuxer::open(url, false, Arc::default()).expect("FFmpeg opens the file");
+            let (width, height) = file.info().video.expect("a video track");
+            let (video, _) = tracks(&received);
+            println!("native_outputs: received {key}: {width}x{height}, {video:.3?} s");
+            assert_eq!(height > width, tall, "{key}: {width}x{height}");
+            assert!(video.is_some_and(|video| video > 2.0), "{key}: {video:?}");
+        }
+    }
+
     /// An HEVC stream to MediaMTX, which takes it as enhanced RTMP, read back from the
     /// server's recording.
     fn hevc_stream(engine: &mut Engine, config: &OutputConfig, server: &Server, audio: bool) {
@@ -878,6 +977,7 @@ mod native {
                 notices(engine)[..],
                 [OutputNotice::StreamFailed {
                     destination: 2,
+                    canvas: CanvasKind::Horizontal,
                     reason: got,
                     code: Some(_),
                 }] if got == reason
@@ -939,6 +1039,11 @@ mod native {
                 pump_until(engine, 15 * SECOND, reconnecting),
                 "the drop is noticed"
             );
+            let trying = OutputNotice::StreamReconnecting {
+                destination: 1,
+                canvas: CanvasKind::Horizontal,
+            };
+            assert!(notices(engine).contains(&trying), "{:?}", notices(engine));
             let dropped = Instant::now();
             pump_for(engine, SECOND);
             server.restart();

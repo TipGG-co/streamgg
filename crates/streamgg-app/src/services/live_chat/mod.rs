@@ -532,12 +532,15 @@ fn is_widget_id(id: &str) -> bool {
     })
 }
 
-/// The platforms Settings › Stream sends to: the readers only read chat where the stream goes.
+/// The platforms the stream goes to: the readers only read chat where the stream goes.
 fn platforms_to_read(app: &AppHandle) -> Vec<Platform> {
     let services: Vec<StreamService> = app
         .state::<Store>()
         .destinations()
-        .map(|list| list.into_iter().map(|d| d.service).collect())
+        .map(|list| {
+            let on = list.into_iter().filter(|d| d.enabled);
+            on.map(|d| d.service).collect()
+        })
         .unwrap_or_default();
     [
         (StreamService::Youtube, Platform::Youtube),

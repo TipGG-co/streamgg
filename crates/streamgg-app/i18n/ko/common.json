@@ -28,8 +28,6 @@
     "tipggOffline": "TipGG 오프라인",
     "tipggLiveTips": "TipGG · 후원 {count, plural, other {#건}}",
     "goLive": "방송 시작",
-    "verticalLayout": "세로 레이아웃 편집",
-    "exitVerticalLayout": "세로 레이아웃 나가기",
     "returnToStudio": "스튜디오로 돌아가기",
     "tipggNotConnected": "TipGG 연결 안 됨",
     "live": "LIVE",
@@ -108,6 +106,7 @@
   },
   "outputs": {
     "streamFailed": "{name} 중단됨: {reason}. {hint}",
+    "streamReconnecting": "{name} 연결이 끊겼어요. 다시 연결하는 중…",
     "recordingFailed": "녹화 중단됨: {reason}. 설정 › 출력을 확인하세요.",
     "replayBufferFailed": "클립 버퍼 중단됨: {reason}. 설정 › 출력을 확인하세요.",
     "encoderFallback": "사용할 수 없는 인코더: {wanted}. 대신 사용 중: {used}. 설정 › 출력에서 바꿀 수 있어요.",
@@ -273,8 +272,6 @@
   },
   "menu": {
     "about": "StreamGG에 관하여",
-    "aboutVersion": "버전 {version}",
-    "ok": "확인",
     "settings": "설정…",
     "services": "서비스",
     "hide": "StreamGG 가리기",

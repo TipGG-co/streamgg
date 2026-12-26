@@ -160,6 +160,9 @@
         "customRtmp": "사용자 지정 RTMP"
       },
       "keySaved": "스트림 키 저장됨",
+      "noVerticalKey": "세로 화면 스트림 키 없음",
+      "verticalKey": "세로 화면 스트림 키",
+      "verticalKeyHelp": "세로 캔버스에 사용해요. 기본 스트림 키와 달라야 해요.",
       "noKey": "스트림 키 없음",
       "noServer": "서버 주소 없음",
       "server": "{name} 서버",
@@ -357,7 +360,10 @@
       "channels": {
         "label": "채널",
         "stereo": "스테레오",
-        "mono": "모노"
+        "mono": "모노",
+        "help": "많은 방송 플랫폼이 스테레오를 기준으로 해요. 서라운드 사운드에는 더 높은 오디오 비트레이트(320 kbit/s 이상)가 필요해요.",
+        "encoded": "{chosen}은(는) 오디오 인코더가 지원하는 가장 가까운 형식인 {encoded}(으)로 녹화되고 방송돼요.",
+        "windowsBitrate": "Windows에서는 오디오 비트레이트 설정과 관계없이 서라운드 사운드에 최소 576 kbit/s를 사용해요."
       }
     },
     "tipgg": {
@@ -676,6 +682,16 @@
   },
   "tipgg": {
     "title": "TipGG 및 계정"
+  },
+  "about": {
+    "what": "TipGG가 만든 Windows 및 macOS용 무료 오픈 소스 라이브 스트리밍 스튜디오입니다.",
+    "website": "웹사이트",
+    "releases": "새로운 기능",
+    "source": "소스 코드",
+    "report": "문제 신고",
+    "licence": "라이선스",
+    "terms": "약관 및 개인정보 보호",
+    "freeSoftware": "StreamGG는 GNU General Public License 버전 3을 따르는 자유 소프트웨어입니다. 이 라이선스에 따라 공유하고 수정할 수 있습니다. 어떠한 보증도 제공되지 않습니다."
   },
   "unavailable": "이 빌드에서 사용할 수 없음"
 }

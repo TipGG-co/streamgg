@@ -153,13 +153,6 @@ pub(super) fn target(obs_id: &str, settings: &Settings) -> Result<Target, MediaE
     }
 }
 
-/// Whether the pointer is drawn into the picture. The key is `capture_cursor` for a display and
-/// `cursor` for a window.
-pub(super) fn cursor(settings: &Settings) -> bool {
-    let flag = |key: &str| settings.get(key).and_then(Value::as_bool);
-    flag("cursor").or(flag("capture_cursor")).unwrap_or(true)
-}
-
 /// Whether a window is shown without its title bar and borders, as OBS's `client_area` does,
 /// which is on unless the settings say no. A game is always: its picture is what it draws.
 pub(super) fn client_area(obs_id: &str, settings: &Settings) -> bool {
@@ -1281,14 +1274,6 @@ mod tests {
         // The handle went to another window since.
         assert!(!still_meant(&picked, "Dialog", "mail.exe"));
         assert!(!still_meant(&picked, "Mail", "other.exe"));
-    }
-
-    #[test]
-    fn the_pointer_is_captured_unless_the_settings_say_no() {
-        let read = |settings: serde_json::Value| cursor(settings.as_object().unwrap());
-        assert!(read(json!({})));
-        assert!(!read(json!({ "cursor": false })));
-        assert!(!read(json!({ "capture_cursor": false })));
     }
 
     #[test]

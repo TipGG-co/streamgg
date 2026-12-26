@@ -7,7 +7,14 @@
 //! **Pay only for what is used** (CLAUDE.md, Hard rules): while no preview is visible and no output runs
 //! the thread sleeps on its command queue and holds no capture and no canvas, except the cameras and
 //! capture cards of previews that are only out of sight (see [`State::idle`]). A source is
-//! captured only while a picture that is being drawn shows it.
+//! captured only while a picture that is being drawn shows it. The one exception is a camera or
+//! capture card set to stay active ([`FrameSpec::keep_active`]): it runs as long as the model has
+//! it, and while nothing is drawn the thread wakes every [`RETRY`] to look after it
+//! ([`State::tend`]).
+//!
+//! **A preview of one source** ([`PreviewKind::Source`]) is a canvas of its own with that source
+//! on it, of the size of the view. It counts as a picture that shows the source, so it starts one
+//! that nothing else shows and shares the capture of one that is running.
 //!
 //! **Fades.** When the programme's scene changes and the transition fades, the old scene keeps
 //! being drawn, into a canvas of its own, until the fade is over, and is laid over the new one
@@ -30,6 +37,13 @@
 //! see `filters::scale`) into a texture of its size, shared by every encoder of that size and
 //! filter and let go with the last of them. An encoder at the canvas' size takes the canvas
 //! itself: no pass, no texture.
+//!
+//! **A vertical stream.** An encoder of the vertical canvas takes that canvas as it is, with the
+//! scene on air (not studio mode's scene being edited), at its own frame rate. The canvas is drawn
+//! while such an encoder runs or its preview is visible, and the programme is not drawn for it
+//! unless its layout shows the programme.
+//! shortcut: a scene change cuts on the vertical canvas while the programme fades, and a stinger
+//! changes its scene without the video over it; draw both there when vertical viewers miss them.
 //!
 //! **What outlives its scene.** A source is let go with the last picture that draws it, and a
 //! capture (a display, a window, a camera, a media file) always is: pay only for what is used.
@@ -82,7 +96,8 @@ use super::{
     Encoded, Fill, MediaError, NativeView, Quad, ScaleFilter, Taken, VideoSettings, media_source,
     probe,
 };
-use crate::{CanvasSize, PreviewKind, SourceId, SourceKind};
+use crate::collection::color_size;
+use crate::{CanvasKind, CanvasSize, PreviewKind, SourceId, SourceKind};
 
 /// How long a capture that did not start (its window is not open yet, the OS has not allowed it)
 /// waits before the next try.
@@ -104,9 +119,8 @@ const KEPT: Duration = Duration::from_secs(10);
 /// of the largest size a still has on macOS (4096 × 4096).
 const KEPT_BYTES: u64 = 256 << 20;
 
-/// What a colour source shows when its settings do not say: the format's own defaults.
+/// What a colour source shows when its settings do not say: the format's own default.
 const DEFAULT_COLOR: u64 = 0xFFD1_D1D1;
-const DEFAULT_COLOR_SIZE: u64 = 400;
 
 /// What the render thread has done, for the benchmark and the tests.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -139,8 +153,9 @@ struct Counters {
     skipped: AtomicU64,
     held: AtomicU64,
     resets: AtomicU64,
-    /// Frames presented per preview, in the order of [`slot`].
-    presented: [AtomicU64; 3],
+    /// Frames presented per preview, in the order of [`slot`]; the previews of single sources
+    /// count together.
+    presented: [AtomicU64; 4],
 }
 
 fn slot(kind: PreviewKind) -> usize {
@@ -148,6 +163,7 @@ fn slot(kind: PreviewKind) -> usize {
         PreviewKind::Program => 0,
         PreviewKind::Horizontal => 1,
         PreviewKind::Vertical => 2,
+        PreviewKind::Source(_) => 3,
     }
 }
 
@@ -486,6 +502,8 @@ struct LiveSource {
     drawn: Instant,
     /// Whether that frame's programme showed it.
     on_air: bool,
+    /// Whether it was in [`FrameSpec::keep_active`] when it was last looked at.
+    keep_active: bool,
     /// The picture and default sizes last sent in [`Event::SourceSize`].
     reported: Option<SourceSizes>,
 }
@@ -622,6 +640,16 @@ impl LiveSource {
         matches!(self.spec.kind, SourceKind::Image | SourceKind::Text)
             && self.bytes() > 0
             && now.saturating_duration_since(self.drawn) < KEPT
+    }
+
+    /// Whether the source is kept while nothing is drawn, now that the model is `spec`: when it
+    /// is to stay active, and with `hidden` (see [`State::idle`]) when it is a camera or capture
+    /// card. One that was active and is not to be any more stays only if a scene shows it as it
+    /// is: turned off, removed or in another collection, its device closes at once.
+    fn idles(&self, spec: &FrameSpec, hidden: bool) -> bool {
+        let camera = matches!(self.spec.kind, SourceKind::Camera | SourceKind::CaptureCard);
+        spec.keep_active.contains(&self.spec.id)
+            || (hidden && camera && (!self.keep_active || spec.sources.contains(&self.spec)))
     }
 
     /// What the source's texture holds.
@@ -850,12 +878,18 @@ struct State {
     images: Images,
     previews: HashMap<PreviewKind, Preview>,
     paused: bool,
-    /// The programme, studio mode's preview scene and the vertical canvas, while each is drawn.
-    canvases: [Option<(CanvasSize, Canvas)>; 3],
+    /// The programme, studio mode's preview scene, the vertical canvas, and that canvas with the
+    /// scene being edited while a vertical stream takes the one on air; while each is drawn.
+    canvases: [Option<(CanvasSize, Canvas)>; 4],
+    /// What the previews of single sources show, each of the size of its view.
+    alone: HashMap<SourceId, Option<(CanvasSize, Canvas)>>,
+    /// What the preview of a canvas shows while one of its items is cropped
+    /// ([`FrameSpec::uncropped`]). No output reads it.
+    uncropped: Option<(CanvasSize, Canvas)>,
     /// While the vertical canvas has a blurred copy of the horizontal one behind it: the two
     /// textures that blur it, an eighth of its size.
     backdrop: [Option<Canvas>; 2],
-    /// The video encoders of the outputs. They all take the programme.
+    /// The video encoders of the outputs, each with the canvas it takes in its settings.
     encoders: Vec<Encoding>,
     /// The programme at the sizes of the encoders that do not encode at the canvas' size.
     scaled: Vec<Scaled>,
@@ -877,16 +911,12 @@ struct State {
 
 /// A colour source's fill and size. The colour is stored as `0xAABBGGRR`.
 fn color(spec: &SourceSpec) -> Live {
-    let number = |key: &str, default: u64| {
-        let value = spec.settings.get(key).and_then(Value::as_u64);
-        value.unwrap_or(default)
-    };
-    let packed = number("color", DEFAULT_COLOR);
+    let packed = spec.settings.get("color").and_then(Value::as_u64);
+    let packed = packed.unwrap_or(DEFAULT_COLOR);
     let channel = |shift: u32| ((packed >> shift) & 0xFF) as f32 / 255.0;
-    let side = |key: &str| number(key, DEFAULT_COLOR_SIZE).clamp(1, 16384) as u32;
     Live::Color {
         rgba: [channel(0), channel(8), channel(16), channel(24)],
-        size: (side("width"), side("height")),
+        size: color_size(&spec.settings),
     }
 }
 
@@ -908,7 +938,9 @@ impl State {
             images: Images::default(),
             previews: HashMap::new(),
             paused: false,
-            canvases: [None, None, None],
+            canvases: [None, None, None, None],
+            alone: HashMap::new(),
+            uncropped: None,
             backdrop: [None, None],
             encoders: Vec::new(),
             scaled: Vec::new(),
@@ -930,21 +962,35 @@ impl State {
 
     /// Lets go of everything that only a frame needs. With `hidden` (the previews are only out
     /// of sight: the window minimised or covered) cameras and capture cards keep running, as in
-    /// OBS: one takes seconds to start again and its light would go off and on.
+    /// OBS: one takes seconds to start again and its light would go off and on. What is to stay
+    /// active keeps running in any case.
     fn idle(&mut self, hidden: bool) {
-        self.sources.retain(|_, source| {
-            hidden
-                && matches!(
-                    source.spec.kind,
-                    SourceKind::Camera | SourceKind::CaptureCard
-                )
-        });
+        self.sources
+            .retain(|_, source| source.idles(&self.spec, hidden));
         self.images.0.clear();
-        self.canvases = [None, None, None];
+        self.canvases = [None, None, None, None];
+        self.alone.clear();
+        self.uncropped = None;
         self.backdrop = [None, None];
         self.scaled.clear();
         self.fading = None;
         self.stinging = None;
+    }
+
+    /// While nothing is drawn: closes what is not to stay open any more, and starts, restarts
+    /// or retries what is to stay active.
+    fn tend(&mut self, now: Instant, hidden: bool) {
+        let spec = Arc::clone(&self.spec);
+        self.sources.retain(|_, source| source.idles(&spec, hidden));
+        if spec.keep_active.is_empty()
+            || ((self.down.is_some() || self.gpu.lost()) && !self.recover(now))
+        {
+            return;
+        }
+        let active = |source: &&SourceSpec| spec.keep_active.contains(&source.id);
+        for source in spec.sources.iter().filter(active) {
+            self.sync_source(source, now, now, false);
+        }
     }
 
     /// The programme goes to a new scene with `fade`, from the scene on air or, with `hold`,
@@ -1000,6 +1046,13 @@ impl State {
                     }
                 }
                 self.spec = spec;
+                if !self.active() {
+                    // A camera kept while the previews are out of sight (`idle`) goes when
+                    // nothing shows it any more.
+                    let shown = &self.spec.sources;
+                    self.sources
+                        .retain(|id, _| shown.iter().any(|source| source.id == *id));
+                }
             }
             Command::Attach {
                 kind,
@@ -1024,6 +1077,10 @@ impl State {
             }
             Command::Detach(kind, done) => {
                 let _ = done.send(self.previews.remove(&kind));
+                // The last preview went while it was out of sight, with its camera kept.
+                if self.previews.is_empty() && !self.active() {
+                    self.idle(false);
+                }
             }
             Command::Pause(paused) => self.paused = paused,
             Command::Encode {
@@ -1127,8 +1184,13 @@ impl State {
     /// texture out, and its encoders fail.
     fn scale(&mut self, canvas_size: CanvasSize) {
         let wanted = |encoding: &Encoding| {
-            let VideoSettings { size, scale, .. } = encoding.settings;
-            (size != canvas_size).then_some((size, scale))
+            let VideoSettings {
+                canvas,
+                size,
+                scale,
+                ..
+            } = encoding.settings;
+            (canvas == CanvasKind::Horizontal && size != canvas_size).then_some((size, scale))
         };
         let encoders = &self.encoders;
         self.scaled.retain(|scaled| {
@@ -1171,6 +1233,7 @@ impl State {
         if self.down.is_none() {
             log::error!("the graphics device is gone: starting over on a new one");
             // What a frame needs it makes again; the encoders are made again below.
+            self.sources.clear();
             self.idle(false);
             for encoding in &mut self.encoders {
                 encoding.encoder = None;
@@ -1229,11 +1292,11 @@ impl State {
         true
     }
 
-    /// Lets go of the kept sources (the ones not in `needed`) that hold more than
+    /// Lets go of the kept sources (the ones not in `running`) that hold more than
     /// [`KEPT_BYTES`] together, the ones drawn longest ago first.
-    fn trim(&mut self, needed: &HashSet<SourceId>) {
+    fn trim(&mut self, running: &HashSet<SourceId>) {
         let kept = self.sources.iter();
-        let kept = kept.filter(|(id, _)| !needed.contains(id));
+        let kept = kept.filter(|(id, _)| !running.contains(id));
         let mut kept: Vec<_> = kept
             .map(|(id, source)| (source.drawn, *id, source.bytes()))
             .collect();
@@ -1268,9 +1331,11 @@ impl State {
             chain: None,
             drawn: due,
             on_air,
+            keep_active: false,
             reported: None,
         });
         source.drawn = due;
+        source.keep_active = self.spec.keep_active.contains(&spec.id);
         let retry = matches!(source.live, Live::Waiting(at) if now >= at);
         if retry || source.spec != *spec {
             // The old capture ends before the new one starts: both may want the same device.
@@ -1341,10 +1406,16 @@ impl State {
         let shown = |kind: PreviewKind| !self.paused && self.previews.contains_key(&kind);
         // A vertical canvas laid out from the horizontal one needs that drawn: the programme,
         // or studio mode's scene being edited.
-        let derived =
-            shown(PreviewKind::Vertical) && spec.vertical.as_ref().is_some_and(from_horizontal);
-        let program = !self.encoders.is_empty()
+        let takes = |canvas| self.encoders.iter().any(|it| it.settings.canvas == canvas);
+        let vertical_on_air = takes(CanvasKind::Vertical);
+        let vertical = vertical_on_air || shown(PreviewKind::Vertical);
+        // A vertical stream takes the scene on air; the preview keeps the one being edited.
+        let edited_apart =
+            vertical_on_air && spec.vertical_program.is_some() && shown(PreviewKind::Vertical);
+        let derived = vertical && spec.vertical.as_ref().is_some_and(from_horizontal);
+        let program = takes(CanvasKind::Horizontal)
             || shown(PreviewKind::Program)
+            || (derived && vertical_on_air)
             || ((shown(PreviewKind::Horizontal) || derived) && spec.edit.is_none());
         if program {
             self.sting(due);
@@ -1356,14 +1427,38 @@ impl State {
         let edit = spec.edit.as_ref();
         // Before its point a stinger still shows the scene it leaves.
         let leaving = self.stinging.as_ref().and_then(|it| it.outgoing.clone());
-        let on_air_now = leaving.as_ref().map_or(&spec.program, |old| &old.program);
+        let on_air_spec = leaving.as_ref().unwrap_or(&spec);
+        let vertical_picture = if vertical_on_air {
+            let program = on_air_spec.vertical_program.as_ref();
+            program.or(on_air_spec.vertical.as_ref())
+        } else {
+            spec.vertical.as_ref()
+        };
         let pictures = [
-            program.then_some(on_air_now),
-            edit.filter(|_| shown(PreviewKind::Horizontal) || derived),
-            spec.vertical
-                .as_ref()
-                .filter(|_| shown(PreviewKind::Vertical)),
+            program.then_some(&on_air_spec.program),
+            edit.filter(|_| {
+                shown(PreviewKind::Horizontal) || (derived && (!vertical_on_air || edited_apart))
+            }),
+            vertical_picture.filter(|_| vertical),
+            spec.vertical.as_ref().filter(|_| edited_apart),
         ];
+        let uncropped = spec.uncropped.as_ref().map(|(canvas, picture)| {
+            let kind = match canvas {
+                CanvasKind::Horizontal => PreviewKind::Horizontal,
+                CanvasKind::Vertical => PreviewKind::Vertical,
+            };
+            (kind, picture)
+        });
+        let uncropped = uncropped.filter(|(kind, _)| shown(*kind));
+        let alone = self.previews.iter().filter_map(|(kind, preview)| {
+            let PreviewKind::Source(id) = *kind else {
+                return None;
+            };
+            let (width, height) = preview.size();
+            let (width, height) = (width.max(1), height.max(1));
+            Some((id, compose::alone(id, CanvasSize { width, height })))
+        });
+        let alone: Vec<(SourceId, Picture)> = alone.filter(|_| !self.paused).collect();
         // A fade ends after its last blended frame, or when nobody sees the programme.
         let tick = self.tick;
         let over = |fading: &Fading| fading.fade.weight(tick).is_none();
@@ -1381,19 +1476,26 @@ impl State {
         let on_air = pictures[0]
             .into_iter()
             .chain(was_on_air)
+            .chain(pictures[2].filter(|_| vertical_on_air))
             .flat_map(sources_of);
         let on_air: HashSet<SourceId> = on_air.collect();
-        let previewed = pictures[1..].iter().flatten().copied().flat_map(sources_of);
+        let previewed = pictures[1..].iter().flatten().copied();
+        let previewed = previewed.chain(uncropped.map(|(_, picture)| picture));
+        let previewed = previewed.flat_map(sources_of);
         let stinger = self.stinging.as_ref().map(|_| STINGER);
+        // A source that was removed lets go at once, whether or not its preview is still there.
+        let known = |id: &SourceId| spec.sources.iter().any(|source| source.id == *id);
         let needed: HashSet<SourceId> = on_air
             .iter()
             .copied()
             .chain(previewed)
+            .chain(alone.iter().map(|(id, _)| *id).filter(known))
             .chain(stinger)
             .collect();
+        let running: HashSet<SourceId> = needed.iter().chain(&spec.keep_active).copied().collect();
         self.sources
-            .retain(|id, source| needed.contains(id) || source.kept(due));
-        self.trim(&needed);
+            .retain(|id, source| running.contains(id) || source.kept(due));
+        self.trim(&running);
         let now = Instant::now();
         let current = spec.sources.iter();
         // What only the scene being faded from shows, as that scene had it.
@@ -1401,7 +1503,7 @@ impl State {
         let leaving = leaving.filter(|old| !spec.sources.iter().any(|new| new.id == old.id));
         for source in current
             .chain(leaving)
-            .filter(|source| needed.contains(&source.id))
+            .filter(|source| running.contains(&source.id))
         {
             self.sync_source(source, now, due, on_air.contains(&source.id));
         }
@@ -1434,7 +1536,9 @@ impl State {
             // The horizontal canvas drawn before this one, for the vertical canvas.
             let (drawn, slot) = self.canvases.split_at_mut(index);
             let horizontal = drawn
-                .get(usize::from(edit.is_some()))
+                .get(usize::from(
+                    edit.is_some() && (index == 3 || !vertical_on_air),
+                ))
                 .and_then(Option::as_ref);
             let Some(canvas) = fit(&self.gpu, &mut slot[0], picture.size) else {
                 continue;
@@ -1481,17 +1585,48 @@ impl State {
             }
             self.gpu.compose(canvas, &quads);
         }
-        if !pictures[2].is_some_and(|picture| picture.blurred) {
+        if !pictures[2..]
+            .iter()
+            .flatten()
+            .any(|picture| picture.blurred)
+        {
             self.backdrop = [None, None];
+        }
+        self.alone
+            .retain(|id, _| alone.iter().any(|(shown, _)| shown == id));
+        for (id, picture) in &alone {
+            let slot = self.alone.entry(*id).or_default();
+            if let Some(canvas) = fit(&self.gpu, slot, picture.size) {
+                let mut quads = quads(&self.sources, picture, None);
+                if let Some((_, shape)) = spec.shaped.filter(|(source, _)| source == id) {
+                    for quad in &mut quads {
+                        let [[left, _], [right, _], ..] = quad.corners;
+                        quad.shape = shape.scaled(f64::from(right - left));
+                    }
+                }
+                self.gpu.compose(canvas, &quads);
+            }
+        }
+        match uncropped {
+            None => self.uncropped = None,
+            Some((_, picture)) => {
+                if let Some(canvas) = fit(&self.gpu, &mut self.uncropped, picture.size) {
+                    self.gpu
+                        .compose(canvas, &quads(&self.sources, picture, None));
+                }
+            }
         }
 
         if !self.paused {
             for (kind, preview) in &mut self.previews {
-                let index = match kind {
-                    PreviewKind::Horizontal if edit.is_none() => 0,
-                    kind => slot(*kind),
+                let drawn = match kind {
+                    kind if uncropped.is_some_and(|(shown, _)| shown == *kind) => &self.uncropped,
+                    PreviewKind::Horizontal if edit.is_none() => &self.canvases[0],
+                    PreviewKind::Vertical if edited_apart => &self.canvases[3],
+                    PreviewKind::Source(id) => self.alone.get(id).unwrap_or(&None),
+                    kind => &self.canvases[slot(*kind)],
                 };
-                if let Some((_, canvas)) = &self.canvases[index] {
+                if let Some((_, canvas)) = drawn {
                     preview.present(&self.gpu, canvas, due);
                     self.counters.presented[slot(*kind)].fetch_add(1, Ordering::Relaxed);
                 }
@@ -1502,13 +1637,13 @@ impl State {
             self.scaled.clear();
             return;
         }
-        let Some((canvas_size, _)) = &self.canvases[0] else {
+        match self.canvases[0].as_ref().map(|(size, _)| *size) {
+            Some(size) => self.scale(size),
+            None => self.scaled.clear(),
+        }
+        if self.canvases[0].is_none() && self.canvases[2].is_none() {
             return;
-        };
-        self.scale(*canvas_size);
-        let Some((canvas_size, canvas)) = &self.canvases[0] else {
-            return;
-        };
+        }
         let origin = *self.origin.get_or_insert(self.tick);
         if origin == self.tick
             && let Some(clock) = &self.clock
@@ -1522,7 +1657,24 @@ impl State {
             let Some(encoder) = &mut encoding.encoder else {
                 continue;
             };
-            let (size, filter) = (encoding.settings.size, encoding.settings.scale);
+            let VideoSettings {
+                canvas,
+                size,
+                scale: filter,
+                fps,
+                ..
+            } = encoding.settings;
+            // One of a lower frame rate than the canvases takes the frames that are due for it.
+            if frame * i64::from(fps) % i64::from(spec.fps.max(1)) >= i64::from(fps) {
+                continue;
+            }
+            let index = match canvas {
+                CanvasKind::Horizontal => 0,
+                CanvasKind::Vertical => 2,
+            };
+            let Some((canvas_size, canvas)) = &self.canvases[index] else {
+                continue;
+            };
             let picture = if size == *canvas_size {
                 Some(canvas)
             } else {
@@ -1562,7 +1714,7 @@ impl State {
 fn run(mut state: State, commands: &Receiver<Command>) -> Vec<Preview> {
     platform::render_thread_started();
     let mut next = Instant::now();
-    let (mut was_active, mut was_live) = (false, false);
+    let (mut was_active, mut was_live, mut hidden) = (false, false, false);
     loop {
         let live = !state.encoders.is_empty();
         if live != was_live {
@@ -1576,18 +1728,29 @@ fn run(mut state: State, commands: &Receiver<Command>) -> Vec<Preview> {
             if active {
                 next = Instant::now();
             } else {
-                state.idle(state.paused && !state.previews.is_empty());
+                hidden = state.paused && !state.previews.is_empty();
+                state.idle(hidden);
             }
         }
-        // Idle: wait for a command, however long. Active: until the next frame time.
+        if !active {
+            state.tend(Instant::now(), hidden);
+        }
+        // Idle: wait for a command, however long, unless a source is to stay active. Active:
+        // until the next frame time.
         let command = if active {
             match commands.recv_timeout(next.saturating_duration_since(Instant::now())) {
                 Ok(command) => Some(command),
                 Err(RecvTimeoutError::Timeout) => None,
                 Err(RecvTimeoutError::Disconnected) => Some(Command::Shutdown),
             }
-        } else {
+        } else if state.spec.keep_active.is_empty() {
             Some(commands.recv().unwrap_or(Command::Shutdown))
+        } else {
+            match commands.recv_timeout(RETRY) {
+                Ok(command) => Some(command),
+                Err(RecvTimeoutError::Timeout) => continue,
+                Err(RecvTimeoutError::Disconnected) => Some(Command::Shutdown),
+            }
         };
         if let Some(command) = command {
             let (name, started) = (probe::on().then(|| command.name()), Instant::now());
@@ -1633,6 +1796,7 @@ fn run(mut state: State, commands: &Receiver<Command>) -> Vec<Preview> {
     }
     platform::outputs_running(false);
     platform::render_thread_active(false);
+    state.sources.clear();
     state.idle(false);
     state.previews.into_values().collect()
 }
@@ -1774,6 +1938,7 @@ mod tests {
         let gpu = Arc::new(Gpu::new().expect("a Metal device"));
         let (packets, encoded) = mpsc::channel();
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: crate::VideoCodec::H264,
             size,
             fps,
@@ -1840,6 +2005,53 @@ mod tests {
         assert!(
             counters.encoded.load(Ordering::Relaxed) + counters.skipped.load(Ordering::Relaxed) > 0
         );
+    }
+
+    #[test]
+    fn a_vertical_stream_takes_the_scene_on_air_at_its_own_frame_rate_and_draws_nothing_else() {
+        let (mut engine, _folder) = engine("vertical-stream");
+        engine.set_vertical_canvas(true);
+        engine.set_canvas_size(CanvasKind::Vertical, SIZE).unwrap();
+        let on_air = engine.program_scene();
+        colour_scene(&mut engine, on_air, 0xFF00_00FF);
+        let edited = engine.create_scene("Edited").unwrap();
+        colour_scene(&mut engine, edited, 0xFFFF_0000);
+        engine.set_studio_mode(true);
+        engine.set_current_scene(edited).unwrap();
+        let (mut state, _encoded, counters) = recording(&engine, 30);
+        let settings = &mut state.encoders[0].settings;
+        (settings.canvas, settings.fps) = (CanvasKind::Vertical, 15);
+        for _ in 0..6 {
+            state.frame(Instant::now());
+            state.tick += 1;
+        }
+        let (_, canvas) = state.canvases[2].as_ref().expect("the vertical canvas");
+        let middle = (SIZE.height / 2 * SIZE.width + SIZE.width / 2) as usize;
+        near(pixels(&state.gpu, canvas)[middle], [0, 0, 255, 255]);
+        assert!(state.canvases[0].is_none(), "nobody takes the programme");
+        assert!(state.canvases[1].is_none(), "nor the scene being edited");
+        let count = |counter: &AtomicU64| counter.load(Ordering::Relaxed);
+        let taken = count(&counters.encoded) + count(&counters.skipped) + count(&counters.held);
+        assert_eq!(taken, 3, "every second frame");
+        assert!(state.canvases[3].is_none(), "no preview shows it");
+
+        // The preview shows the scene being edited, and the stream still gets the one on air. A
+        // layout made from the horizontal canvas is made from the same scene.
+        attach(&mut state, PreviewKind::Vertical, (32, 18));
+        for layout in [
+            crate::VerticalLayout::Scenes,
+            crate::VerticalLayout::Blurred,
+        ] {
+            let spec = compose::frame_spec(&engine.doc, 30, &layout, &|_| true);
+            state.handle(Command::Spec(Arc::new(spec)));
+            state.frame(Instant::now());
+            state.tick += 1;
+            for (index, colour) in [(2, [0, 0, 255, 255]), (3, [255, 0, 0, 255])] {
+                let (_, canvas) = state.canvases[index].as_ref().expect("it is drawn");
+                near(pixels(&state.gpu, canvas)[middle], colour);
+            }
+        }
+        assert!(state.handle(Command::Shutdown));
     }
 
     #[test]
@@ -2380,6 +2592,92 @@ mod tests {
         assert!(state.handle(Command::Shutdown));
     }
 
+    /// A camera set to stay active is open whatever is shown, also while nothing is drawn, and
+    /// closes when that is turned off and when it is removed. No camera is opened here: the device does not exist, so the capture is one that keeps being retried.
+    #[test]
+    fn a_camera_that_stays_active_is_open_until_it_is_turned_off_or_removed() {
+        let (mut engine, _folder) = engine("keep-active");
+        let shown = engine.program_scene();
+        let camera_scene = engine.create_scene("With camera").unwrap();
+        colour_scene(&mut engine, shown, 0xFFFF_0000);
+        let camera = |engine: &mut Engine, keep_active: bool| {
+            let settings = json!({
+                "device": "no such device",
+                "video_device_id": "no such device",
+                "keep_active": keep_active,
+            });
+            let source = NewSource {
+                kind: SourceKind::Camera,
+                name: format!("Camera, active: {keep_active}"),
+                settings: settings.as_object().cloned().unwrap(),
+                tipgg_widget: None,
+            };
+            engine.create_source(Some(camera_scene), source).unwrap()
+        };
+        let set = |engine: &mut Engine, state: &mut State, id: SourceId, on: bool| {
+            let patch = json!({ "keep_active": on }).as_object().cloned().unwrap();
+            engine.update_source_settings(id, patch).unwrap();
+            follow(engine, state);
+        };
+        fn follow(engine: &Engine, state: &mut State) {
+            let spec = compose::frame_spec(&engine.doc, 30, &engine.vertical_layout, &|_| true);
+            state.handle(Command::Spec(Arc::new(spec)));
+        }
+        let plain = camera(&mut engine, false);
+        let (mut state, _encoded, _) = recording(&engine, 30);
+        let now = Instant::now();
+
+        // Drawing, in a scene that does not show it.
+        draw(&mut state);
+        assert!(!state.sources.contains_key(&plain), "off is as before");
+        set(&mut engine, &mut state, plain, true);
+        draw(&mut state);
+        assert!(state.sources.contains_key(&plain));
+        set(&mut engine, &mut state, plain, false);
+        draw(&mut state);
+        assert!(!state.sources.contains_key(&plain));
+
+        // Nothing is drawn, whether the previews are gone or only out of sight.
+        for hidden in [false, true] {
+            state.idle(hidden);
+            state.tend(now, hidden);
+            assert!(state.sources.is_empty(), "nothing to keep");
+            set(&mut engine, &mut state, plain, true);
+            state.tend(now, hidden);
+            assert!(state.sources.contains_key(&plain), "started while idle");
+            state.idle(hidden);
+            assert!(state.sources.contains_key(&plain), "kept by going idle");
+            set(&mut engine, &mut state, plain, false);
+            state.tend(now, hidden);
+            assert!(state.sources.is_empty(), "turned off");
+        }
+
+        // Removed, as also by another collection, which does not have it.
+        let kept = camera(&mut engine, true);
+        follow(&engine, &mut state);
+        state.tend(now, true);
+        assert!(state.sources.contains_key(&kept));
+        engine.remove_source(kept).unwrap();
+        follow(&engine, &mut state);
+        state.tend(now, true);
+        assert!(state.sources.is_empty());
+
+        // A camera on screen when the window is hidden stays, as before; turning the setting on
+        // and off again does not close it, nor start it again while it is drawn.
+        engine.set_current_scene(camera_scene).unwrap();
+        follow(&engine, &mut state);
+        draw(&mut state);
+        let capture = |state: &State| state.sources[&plain].spec.clone();
+        let before = capture(&state);
+        set(&mut engine, &mut state, plain, true);
+        state.idle(true);
+        state.tend(now, true);
+        set(&mut engine, &mut state, plain, false);
+        state.tend(now, true);
+        assert_eq!(capture(&state), before);
+        assert!(state.handle(Command::Shutdown));
+    }
+
     /// An image larger than its texture is filtered at the size of the texture.
     #[test]
     fn the_filters_of_a_large_image_are_drawn_at_the_size_of_its_texture() {
@@ -2423,9 +2721,9 @@ mod tests {
         colour_scene(&mut engine, scene, 0xFF00_00FF);
         let shape = crate::Shape {
             corner_radius: 40.0,
-            circle: false,
             border_width: 8.0,
             border_color: 0xFF00_FF00,
+            ..crate::Shape::default()
         };
         engine
             .set_item_shape(scene, first_item(&engine, scene), shape)
@@ -2438,6 +2736,308 @@ mod tests {
         near(draw(&mut state), red);
         near(draw_at(&mut state, (2, 90)), green);
         near(draw_at(&mut state, (160, 177)), green);
+        assert!(state.handle(Command::Shutdown));
+    }
+
+    #[test]
+    fn a_vertical_flip_and_a_crop_are_drawn_on_the_programme() {
+        let (mut engine, folder) = engine("flip-crop");
+        std::fs::create_dir_all(&folder.0).unwrap();
+        let file = folder.0.join("quarters.png");
+        std::fs::write(&file, PNG).unwrap();
+        let scene = engine.program_scene();
+        image_source(&mut engine, scene, &file);
+        let item = first_item(&engine, scene);
+        let (mut state, _encoded, _) = recording(&engine, 30);
+        let update = |engine: &Engine, state: &mut State| {
+            let spec = compose::frame_spec(&engine.doc, 30, &engine.vertical_layout, &|_| true);
+            state.handle(Command::Spec(Arc::new(spec)));
+        };
+        settle(&mut state);
+        // Two by two pixels, 180 × 180 in the middle: x 70 to 250. Far from the inner edges,
+        // where they blend.
+        let (left, right, top, bottom) = (75, 245, 5, 175);
+        let (red, green, blue) = ([0, 0, 255, 255], [0, 255, 0, 255], [255, 0, 0, 255]);
+        near(draw_at(&mut state, (left, top)), red);
+        near(draw_at(&mut state, (right, top)), green);
+        near(draw_at(&mut state, (left, bottom)), blue);
+
+        let mut transform = engine.snapshot().scenes[0].items[0].horizontal.transform;
+        transform.flip_vertical = true;
+        engine
+            .set_item_transform(scene, item, CanvasKind::Horizontal, transform)
+            .unwrap();
+        update(&engine, &mut state);
+        near(draw_at(&mut state, (left, top)), blue);
+        near(draw_at(&mut state, (left, bottom)), red);
+        near(draw_at(&mut state, (right, bottom)), green);
+
+        // The source's bottom row is cut: the top half on the canvas now, and the row that is
+        // left stays in the bottom half. The app hears the size from the render thread.
+        let source = engine.doc.sources[0].id;
+        engine.source_sizes.insert(source, (2, 2));
+        let crop = crate::Crop {
+            bottom: 1,
+            ..Default::default()
+        };
+        engine.set_item_crop(scene, item, crop).unwrap();
+        update(&engine, &mut state);
+        let black = [0, 0, 0, 255];
+        near(draw_at(&mut state, (left, top)), black);
+        near(draw_at(&mut state, (left, 85)), black);
+        near(draw_at(&mut state, (left, bottom)), red);
+        near(draw_at(&mut state, (right, bottom)), green);
+        assert!(state.handle(Command::Shutdown));
+    }
+
+    /// A preview of `kind` in `state`, `size` pixels, on a layer no view shows.
+    fn attach(state: &mut State, kind: PreviewKind, size: (u32, u32)) {
+        let gpu = Arc::clone(&state.gpu);
+        let (replaced, _old) = mpsc::channel();
+        state.handle(Command::Attach {
+            kind,
+            preview: Preview::on_layer(&gpu, size),
+            made_on: gpu,
+            replaced,
+        });
+    }
+
+    fn detach(state: &mut State, kind: PreviewKind) {
+        let (done, preview) = mpsc::channel();
+        state.handle(Command::Detach(kind, done));
+        assert!(preview.recv().unwrap().is_some(), "it was attached");
+    }
+
+    #[test]
+    fn cropping_shows_all_of_the_source_on_the_preview_and_never_on_an_output() {
+        let (mut engine, folder) = engine("uncropped");
+        std::fs::create_dir_all(&folder.0).unwrap();
+        let file = folder.0.join("quarters.png");
+        std::fs::write(&file, PNG).unwrap();
+        engine.set_vertical_canvas(true);
+        let tall = CanvasSize {
+            width: 90,
+            height: 160,
+        };
+        engine.set_canvas_size(CanvasKind::Vertical, tall).unwrap();
+        let scene = engine.program_scene();
+        let source = image_source(&mut engine, scene, &file);
+        let item = first_item(&engine, scene);
+        engine.source_sizes.insert(source, (2, 2));
+        // The bottom row is cut; corners do not hide any of it while it is cropped.
+        let crop = crate::Crop {
+            bottom: 1,
+            ..Default::default()
+        };
+        engine.set_item_crop(scene, item, crop).unwrap();
+        let circle = crate::Shape {
+            circle: true,
+            ..Default::default()
+        };
+        engine.set_item_shape(scene, item, circle).unwrap();
+
+        let (mut state, _encoded, _) = recording(&engine, 30);
+        attach(&mut state, PreviewKind::Horizontal, (32, 18));
+        attach(&mut state, PreviewKind::Vertical, (18, 32));
+        let update = |engine: &Engine, state: &mut State| {
+            state.handle(Command::Spec(Arc::new(super::super::spec(engine, 30))));
+            settle(state);
+        };
+        let at = |state: &State, canvas: &Option<(CanvasSize, Canvas)>, x: u32, y: u32| {
+            let (size, canvas) = canvas.as_ref().expect("it is drawn");
+            pixels(&state.gpu, canvas)[(y * size.width + x) as usize]
+        };
+        let (black, red, blue) = ([0, 0, 0, 255], [0, 0, 255, 255], [255, 0, 0, 255]);
+        update(&engine, &mut state);
+        assert!(state.uncropped.is_none(), "drawn only while cropping");
+        let programme = pixels(&state.gpu, &state.canvases[0].as_ref().unwrap().1);
+        let vertical = pixels(&state.gpu, &state.canvases[2].as_ref().unwrap().1);
+
+        // 180 × 180 in the middle: x 70 to 250.
+        engine.show_uncropped(Some((scene, item, CanvasKind::Horizontal)));
+        update(&engine, &mut state);
+        near(at(&state, &state.uncropped, 72, 2), red);
+        near(at(&state, &state.uncropped, 72, 177), blue);
+        near(at(&state, &state.canvases[0], 72, 177), black);
+        // The outputs, the screenshots and the other canvas get what they got before.
+        let same = |state: &State| {
+            assert!(programme == pixels(&state.gpu, &state.canvases[0].as_ref().unwrap().1));
+            assert!(vertical == pixels(&state.gpu, &state.canvases[2].as_ref().unwrap().1));
+        };
+        same(&state);
+
+        // On the vertical canvas, where the source's bottom row is there.
+        let place = engine.source_place(scene, item, CanvasKind::Vertical);
+        let place = place.expect("its size is known");
+        let below = place.origin.1 + 1.9 * place.down.1;
+        engine.show_uncropped(Some((scene, item, CanvasKind::Vertical)));
+        update(&engine, &mut state);
+        assert_eq!(state.uncropped.as_ref().unwrap().0, tall);
+        let left = place.origin.0 + 0.1 * place.across.0;
+        near(
+            at(&state, &state.uncropped, left as u32, below as u32),
+            blue,
+        );
+        same(&state);
+
+        // A scene that is not the one being edited shows nothing of it, nor does the end of it.
+        let other = engine.create_scene("Other").unwrap();
+        engine.show_uncropped(Some((other, item, CanvasKind::Horizontal)));
+        update(&engine, &mut state);
+        assert!(state.uncropped.is_none());
+        engine.show_uncropped(None);
+        update(&engine, &mut state);
+        assert!(state.uncropped.is_none());
+        same(&state);
+        assert!(state.handle(Command::Shutdown));
+    }
+
+    #[test]
+    fn a_preview_of_one_source_runs_it_filtered_while_attached_and_lets_it_go() {
+        let (mut engine, _folder) = engine("alone");
+        let on_air = engine.program_scene();
+        let other = engine.create_scene("Other").unwrap();
+        let red = colour_scene(&mut engine, on_air, 0xFF00_00FF);
+        let blue = colour_scene(&mut engine, other, 0xFFFF_0000);
+        // Its left half is cut: 160 × 180 is left.
+        let half = NewFilter {
+            kind: FilterKind::Crop,
+            name: "Half".into(),
+            settings: json!({ "left": 160 }).as_object().cloned().unwrap(),
+        };
+        engine.add_filter(blue, half).unwrap();
+        // As `media::spec` makes it, with and without the previewed source.
+        let spec = |engine: &Engine, alone: Option<SourceId>| {
+            let doc = &engine.doc;
+            let mut spec = compose::frame_spec(doc, 30, &engine.vertical_layout, &|_| true);
+            let alone = doc.sources.iter().filter(|source| Some(source.id) == alone);
+            alone.for_each(|source| spec.add(source));
+            Arc::new(spec)
+        };
+
+        let gpu = Arc::new(Gpu::new().expect("a Metal device"));
+        let device = Arc::new(Mutex::new(Arc::clone(&gpu)));
+        let (events, told) = mpsc::channel();
+        let counters = Arc::new(Counters::default());
+        let first = compose::frame_spec(&engine.doc, 30, &engine.vertical_layout, &|_| true);
+        let mut state = State::new(device, first, events, Arc::clone(&counters));
+        assert!(!state.active());
+
+        let kind = PreviewKind::Source(blue);
+        attach(&mut state, kind, (90, 90));
+        state.handle(Command::Spec(spec(&engine, Some(blue))));
+        assert!(state.active());
+        state.frame(Instant::now());
+        // Only that source runs, and no scene is drawn for it.
+        assert_eq!(state.sources.keys().collect::<Vec<_>>(), [&blue]);
+        assert!(state.canvases.iter().all(Option::is_none));
+        assert!(
+            told.try_iter()
+                .any(|event| event == Event::SourceSize(blue, (320, 180), None))
+        );
+        let pixel = |state: &State, (x, y): (u32, u32)| {
+            let (size, canvas) = state.alone[&blue].as_ref().expect("it is drawn");
+            pixels(&state.gpu, canvas)[(y * size.width + x) as usize]
+        };
+        let (black, shown) = ([0, 0, 0, 255], [255, 0, 0, 255]);
+        // 80 × 90 in the middle of the view.
+        near(pixel(&state, (45, 2)), shown);
+        near(pixel(&state, (7, 45)), shown);
+        near(pixel(&state, (2, 45)), black);
+        near(pixel(&state, (87, 45)), black);
+        assert_eq!(counters.presented[3].load(Ordering::Relaxed), 1);
+
+        // With the shape of the item the user sets: a radius of half its width at one corner.
+        let mut shaped = compose::FrameSpec::clone(&spec(&engine, Some(blue)));
+        let round = crate::Shape {
+            corners: Some([0.5, 0.0, 0.0, 0.0]),
+            ..crate::Shape::default()
+        };
+        shaped.shaped = Some((blue, round));
+        state.handle(Command::Spec(Arc::new(shaped)));
+        state.frame(Instant::now());
+        near(pixel(&state, (7, 2)), black);
+        near(pixel(&state, (82, 2)), shown);
+        state.handle(Command::Spec(spec(&engine, Some(blue))));
+
+        // The view's new size is the picture's.
+        state.handle(Command::Resize(kind, (200, 90)));
+        state.frame(Instant::now());
+        near(pixel(&state, (100, 45)), shown);
+        near(pixel(&state, (50, 45)), black);
+
+        // Beside a preview of the programme both run, and with it alone the source is let go.
+        attach(&mut state, PreviewKind::Program, (32, 18));
+        state.frame(Instant::now());
+        assert_eq!(state.sources.len(), 2);
+        detach(&mut state, kind);
+        state.handle(Command::Spec(spec(&engine, None)));
+        state.frame(Instant::now());
+        assert_eq!(state.sources.keys().collect::<Vec<_>>(), [&red]);
+        assert!(state.alone.is_empty());
+
+        // One that is removed meanwhile lets go at once and leaves black.
+        attach(&mut state, kind, (90, 90));
+        state.handle(Command::Spec(spec(&engine, Some(blue))));
+        state.frame(Instant::now());
+        assert!(state.sources.contains_key(&blue));
+        engine.remove_source(blue).unwrap();
+        state.handle(Command::Spec(spec(&engine, Some(blue))));
+        state.frame(Instant::now());
+        assert!(!state.sources.contains_key(&blue));
+        near(pixel(&state, (45, 45)), black);
+        detach(&mut state, kind);
+
+        // The last preview goes: nothing is drawn and nothing is held.
+        detach(&mut state, PreviewKind::Program);
+        assert!(!state.active() && state.sources.is_empty());
+        assert!(state.handle(Command::Shutdown));
+    }
+
+    /// Cameras keep running while the previews are only out of sight, but not one whose own
+    /// preview was closed meanwhile. The camera here is made up: nothing opens a real one.
+    #[test]
+    fn a_camera_previewed_by_itself_is_let_go_while_the_window_is_out_of_sight() {
+        let (mut engine, _folder) = engine("hidden-camera");
+        let on_air = engine.program_scene();
+        colour_scene(&mut engine, on_air, 0xFF00_00FF);
+        let gpu = Arc::new(Gpu::new().expect("a Metal device"));
+        let device = Arc::new(Mutex::new(gpu));
+        let spec = compose::frame_spec(&engine.doc, 30, &engine.vertical_layout, &|_| true);
+        let (events, _told) = mpsc::channel();
+        let mut state = State::new(device, spec.clone(), events, Arc::default());
+        let id = SourceId(77);
+        let camera = |state: &mut State| {
+            let camera = LiveSource {
+                spec: SourceSpec {
+                    id,
+                    kind: SourceKind::Camera,
+                    obs_id: "camera".into(),
+                    settings: Settings::new(),
+                },
+                live: Live::Waiting(Instant::now()),
+                chain: None,
+                drawn: Instant::now(),
+                on_air: false,
+                keep_active: false,
+                reported: None,
+            };
+            state.sources.insert(id, camera);
+        };
+        attach(&mut state, PreviewKind::Program, (32, 18));
+        attach(&mut state, PreviewKind::Source(id), (32, 18));
+        state.handle(Command::Pause(true));
+        camera(&mut state);
+        state.idle(true);
+        assert!(state.sources.contains_key(&id), "kept while out of sight");
+        detach(&mut state, PreviewKind::Source(id));
+        state.handle(Command::Spec(Arc::new(spec)));
+        assert!(state.sources.is_empty());
+
+        // The last preview goes while it is out of sight.
+        camera(&mut state);
+        detach(&mut state, PreviewKind::Program);
+        assert!(state.sources.is_empty());
         assert!(state.handle(Command::Shutdown));
     }
 

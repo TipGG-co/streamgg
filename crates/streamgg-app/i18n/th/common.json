@@ -28,8 +28,6 @@
     "tipggOffline": "TipGG ออฟไลน์",
     "tipggLiveTips": "TipGG · {count} ทิป",
     "goLive": "เริ่มไลฟ์",
-    "verticalLayout": "แก้ไขเลย์เอาต์แนวตั้ง",
-    "exitVerticalLayout": "ออกจากเลย์เอาต์แนวตั้ง",
     "returnToStudio": "กลับไปที่สตูดิโอ",
     "tipggNotConnected": "ยังไม่ได้เชื่อมต่อ TipGG",
     "live": "LIVE",
@@ -108,6 +106,7 @@
   },
   "outputs": {
     "streamFailed": "{name} หยุดแล้ว: {reason} {hint}",
+    "streamReconnecting": "{name} ขาดการเชื่อมต่อ กำลังเชื่อมต่อใหม่…",
     "recordingFailed": "การอัดหยุดแล้ว: {reason} ตรวจสอบที่การตั้งค่า › เอาต์พุต",
     "replayBufferFailed": "บัฟเฟอร์คลิปหยุดแล้ว: {reason} ตรวจสอบที่การตั้งค่า › เอาต์พุต",
     "encoderFallback": "{wanted} ใช้ไม่ได้ — เปลี่ยนไปใช้ {used} แล้ว เปลี่ยนได้ที่การตั้งค่า › เอาต์พุต",
@@ -273,8 +272,6 @@
   },
   "menu": {
     "about": "เกี่ยวกับ StreamGG",
-    "aboutVersion": "เวอร์ชัน {version}",
-    "ok": "ตกลง",
     "settings": "การตั้งค่า…",
     "services": "บริการ",
     "hide": "ซ่อน StreamGG",

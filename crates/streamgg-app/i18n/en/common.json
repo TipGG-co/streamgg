@@ -28,8 +28,6 @@
     "tipggOffline": "TipGG offline",
     "tipggLiveTips": "TipGG · {count, plural, one {# tip} other {# tips}}",
     "goLive": "Go Live",
-    "verticalLayout": "Edit vertical layout",
-    "exitVerticalLayout": "Exit vertical layout",
     "returnToStudio": "Return to studio",
     "tipggNotConnected": "TipGG not connected",
     "live": "LIVE",
@@ -108,6 +106,7 @@
   },
   "outputs": {
     "streamFailed": "{name} stopped: {reason}. {hint}",
+    "streamReconnecting": "{name} lost its connection. Reconnecting…",
     "recordingFailed": "Recording stopped: {reason}. Check Settings › Output.",
     "replayBufferFailed": "Clip buffer stopped: {reason}. Check Settings › Output.",
     "encoderFallback": "{wanted} unavailable — switched to {used}. Change in Settings › Output.",
@@ -273,8 +272,6 @@
   },
   "menu": {
     "about": "About StreamGG",
-    "aboutVersion": "Version {version}",
-    "ok": "OK",
     "settings": "Settings…",
     "services": "Services",
     "hide": "Hide StreamGG",

@@ -1,22 +1,25 @@
-//! "Add a source to <scene>", a popup over the Studio. Picking
-//! a kind creates the source with its defaults in the working scene, centres it when its size is
-//! known, selects it, and opens the properties popup for kinds that need a device, window, file
-//! or address. Sources the collection already has are added as another item. Signed in to TipGG,
-//! the account's widgets that have no source yet are offered too, at their own size.
+//! "Add a source to <scene>", a popup over the Studio: a grid of tiles and a panel about the
+//! selected one. Adding a kind creates the source with its defaults in the working scene, centres
+//! it when its size is known, selects it, and opens the properties popup for kinds that need a
+//! device, window, file or address. Sources the collection already has are added as another item.
+//! Signed in to TipGG, the account's widgets that have no source yet are offered too, at their
+//! own size.
 
 use std::collections::HashSet;
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, App, Context, Entity, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent,
-    ParentElement, PathPromptOptions, Render, SharedString, StatefulInteractiveElement as _,
-    Styled, Subscription, Window, anchored, deferred, div, px,
+    AnyElement, App, ClickEvent, Context, Entity, FocusHandle, InteractiveElement, IntoElement,
+    KeyDownEvent, MouseButton, ParentElement, PathPromptOptions, Pixels, Render, ScrollHandle,
+    SharedString, StatefulInteractiveElement as _, Styled, Subscription, Window, anchored,
+    deferred, div, px, relative,
 };
 use gpui_component::button::{Button, ButtonVariants as _};
 use gpui_component::{Disableable as _, h_flex, v_flex};
 use serde_json::Value;
 use streamgg_engine::{
-    CanvasKind, Engine, Error, NewSource, SceneId, Settings, SourceId, SourceKind, TipggWidget,
+    CanvasKind, Engine, Error, NewSource, SceneId, Settings, Source, SourceId, SourceKind,
+    TipggWidget, kind_supported,
 };
 
 use super::dock::icon_button;
@@ -25,14 +28,14 @@ use super::source_file::FileKind;
 use super::ui::{StudioUi, working_scene};
 use crate::app::{Route, navigate};
 use crate::components::tipgg::{SessionState, TipggSession, run_async};
-use crate::components::{ErrorLine, error_text, unique_name};
+use crate::components::{ErrorLine, error_text, icon, unique_name};
 use crate::i18n::{t, t_args};
 use crate::screens::scenes::transform::center_on_canvas;
 use crate::screens::settings;
 use crate::services::AppHandle;
 use crate::services::tipgg_api::{self, StreamggWidget};
 use crate::services::tipgg_widgets::{WIDGET_ID_SETTING, placement};
-use crate::state::EngineState;
+use crate::state::{EngineState, SceneMirror};
 use crate::theme::{CONTROL_HEIGHT, Palette};
 
 /// What the picker offers: a source kind, or Music (a media source limited to audio files).
@@ -42,24 +45,129 @@ enum Offered {
     Music,
 }
 
-const CAPTURE: [SourceKind; 8] = [
-    SourceKind::Game,
-    SourceKind::Window,
-    SourceKind::Display,
-    SourceKind::Camera,
-    SourceKind::CaptureCard,
-    SourceKind::AudioInput,
-    SourceKind::AudioOutput,
-    SourceKind::AppAudio,
+/// Where a source typically sits on the canvas, as the detail panel draws it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Spot {
+    Full,
+    Window,
+    Corner,
+    Top,
+    Side,
+    Bottom,
+    Center,
+    /// Heard, not seen.
+    Sound,
+}
+
+impl Spot {
+    /// The shape's left, top, width and height, as fractions of the canvas.
+    fn area(self) -> Option<(f32, f32, f32, f32)> {
+        Some(match self {
+            Self::Full => (0.02, 0.03, 0.96, 0.94),
+            Self::Window => (0.14, 0.12, 0.72, 0.76),
+            Self::Corner => (0.04, 0.60, 0.30, 0.35),
+            Self::Top => (0.30, 0.07, 0.40, 0.28),
+            Self::Side => (0.68, 0.10, 0.28, 0.80),
+            Self::Bottom => (0.04, 0.78, 0.92, 0.17),
+            Self::Center => (0.28, 0.26, 0.44, 0.48),
+            Self::Sound => return None,
+        })
+    }
+}
+
+/// A tile of the General section: what it adds, its copy (`scenes.addSource.kinds.<key>` and
+/// `kindHelp.<key>`), its icon and where it sits on the canvas.
+struct General {
+    offered: Offered,
+    key: &'static str,
+    icon: &'static str,
+    spot: Spot,
+}
+
+const fn general(offered: Offered, key: &'static str, icon: &'static str, spot: Spot) -> General {
+    General {
+        offered,
+        key,
+        icon,
+        spot,
+    }
+}
+
+const fn kind(kind: SourceKind, key: &'static str, icon: &'static str, spot: Spot) -> General {
+    general(Offered::Kind(kind), key, icon, spot)
+}
+
+/// The General section, in order. A kind joins the picker with a line here.
+const GENERAL: &[General] = &[
+    kind(SourceKind::Game, "game", "game", Spot::Full),
+    kind(SourceKind::Window, "window", "window", Spot::Window),
+    kind(SourceKind::Display, "display", "monitor", Spot::Full),
+    kind(SourceKind::Camera, "camera", "camera", Spot::Corner),
+    kind(
+        SourceKind::CaptureCard,
+        "captureCard",
+        "capture-card",
+        Spot::Full,
+    ),
+    kind(SourceKind::AudioInput, "audioInput", "mic", Spot::Sound),
+    kind(
+        SourceKind::AudioOutput,
+        "audioOutput",
+        "headphones",
+        Spot::Sound,
+    ),
+    kind(SourceKind::AppAudio, "appAudio", "app-audio", Spot::Sound),
+    kind(SourceKind::Image, "image", "image", Spot::Center),
+    kind(SourceKind::Media, "media", "play", Spot::Window),
+    general(Offered::Music, "music", "music", Spot::Sound),
+    kind(SourceKind::Text, "text", "text", Spot::Bottom),
+    kind(SourceKind::Browser, "browser", "globe", Spot::Window),
+    kind(SourceKind::Color, "color", "color", Spot::Full),
 ];
-const CONTENT: [Offered; 6] = [
-    Offered::Kind(SourceKind::Image),
-    Offered::Kind(SourceKind::Media),
-    Offered::Music,
-    Offered::Kind(SourceKind::Text),
-    Offered::Kind(SourceKind::Browser),
-    Offered::Kind(SourceKind::Color),
-];
+
+/// The icon and usual place of a TipGG widget.
+fn widget_art(widget: TipggWidget) -> (&'static str, Spot) {
+    match widget {
+        TipggWidget::TipAlert => ("bell", Spot::Top),
+        TipggWidget::Goal => ("flag", Spot::Bottom),
+        TipggWidget::RecentTips => ("list", Spot::Side),
+        TipggWidget::LiveChat => ("chat", Spot::Side),
+        TipggWidget::Mediashare => ("mediashare", Spot::Center),
+        TipggWidget::Poll => ("chart", Spot::Side),
+        TipggWidget::Marathon => ("timer", Spot::Top),
+        TipggWidget::SpinWheel => ("wheel", Spot::Center),
+        TipggWidget::RunningText => ("ticker", Spot::Bottom),
+        TipggWidget::Soundboard => ("pads", Spot::Sound),
+        TipggWidget::Leaderboard => ("trophy", Spot::Side),
+        TipggWidget::QrCode => ("qr", Spot::Corner),
+    }
+}
+
+/// What a tile adds.
+#[derive(Debug, Clone, PartialEq)]
+enum Choice {
+    General(Offered),
+    /// Another item of a source the collection has.
+    Reuse(SourceId),
+    /// A widget of the TipGG account, by its id there.
+    Widget(String),
+}
+
+/// A tile of the grid and what the detail panel says about it.
+struct Tile {
+    choice: Choice,
+    selector: String,
+    name: SharedString,
+    icon: &'static str,
+    spot: Spot,
+    help: Option<SharedString>,
+    tag: Option<SharedString>,
+    /// Why it cannot be added now.
+    blocked: Option<SharedString>,
+}
+
+/// Room for a name on two lines.
+const TILE_HEIGHT: f32 = 56.;
 
 /// Kinds that need a device, a window, an address or their text: the properties popup opens
 /// right after.
@@ -74,28 +182,6 @@ const NEEDS_SETUP: [SourceKind; 9] = [
     SourceKind::Browser,
     SourceKind::Text,
 ];
-
-/// The catalogue key of a kind, `scenes.addSource.kinds.<key>`.
-fn kind_key(offered: Offered) -> &'static str {
-    match offered {
-        Offered::Music => "music",
-        Offered::Kind(kind) => match kind {
-            SourceKind::Display => "display",
-            SourceKind::Window => "window",
-            SourceKind::Game => "game",
-            SourceKind::Camera => "camera",
-            SourceKind::CaptureCard => "captureCard",
-            SourceKind::Image => "image",
-            SourceKind::Media => "media",
-            SourceKind::Text => "text",
-            SourceKind::AudioInput => "audioInput",
-            SourceKind::AudioOutput => "audioOutput",
-            SourceKind::AppAudio => "appAudio",
-            SourceKind::Browser => "browser",
-            SourceKind::Color | SourceKind::Unknown => "color",
-        },
-    }
-}
 
 fn file_kind(offered: Offered) -> Option<FileKind> {
     match offered {
@@ -152,6 +238,11 @@ fn widget_key(widget: TipggWidget) -> String {
 pub struct AddSource {
     ui: Entity<StudioUi>,
     focus: FocusHandle,
+    /// The picked tile; see [`Self::selected_at`].
+    selected: Option<Choice>,
+    scroll: ScrollHandle,
+    /// The arrows moved the selection: scroll it into sight on the next draw.
+    reveal: bool,
     pick_failed: bool,
     error: Option<SharedString>,
     widgets: Widgets,
@@ -163,7 +254,7 @@ pub struct AddSource {
 
 impl AddSource {
     pub fn new(ui: Entity<StudioUi>, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let focus = cx.focus_handle();
+        let focus = cx.focus_handle().tab_stop(true);
         let handle = focus.clone();
         window.defer(cx, move |window, cx| window.focus(&handle, cx));
         let activation = cx.observe_window_activation(window, |this, window, cx| {
@@ -171,9 +262,13 @@ impl AddSource {
                 this.load_widgets(cx);
             }
         });
+        let kind = ui.update(cx, |ui, _| ui.adding_kind.take());
         let mut this = Self {
             ui,
             focus,
+            selected: kind.map(|kind| Choice::General(Offered::Kind(kind))),
+            scroll: ScrollHandle::new(),
+            reveal: kind.is_some(),
             pick_failed: false,
             error: None,
             widgets: Widgets::Idle,
@@ -322,8 +417,11 @@ impl AddSource {
             .map(|s| s.name.as_str())
             .chain(mirror.sources.iter().map(|s| s.name.as_str()))
             .collect();
+        let Some(tile) = GENERAL.iter().find(|tile| tile.offered == offered) else {
+            return;
+        };
         let name = unique_name(
-            &t(cx, &format!("scenes.addSource.kinds.{}", kind_key(offered))),
+            &t(cx, &format!("scenes.addSource.kinds.{}", tile.key)),
             taken,
         );
         let kind = match offered {
@@ -347,7 +445,7 @@ impl AddSource {
         }
     }
 
-    /// A tile pressed: a file source starts from its file (the system's open panel first, nothing
+    /// A file source starts from its file (the system's open panel first, nothing
     /// is created when it is cancelled); every other kind is created with its defaults.
     fn pick(&mut self, offered: Offered, cx: &mut Context<Self>) {
         let Some(file) = file_kind(offered) else {
@@ -410,87 +508,12 @@ impl AddSource {
         }
     }
 
-    fn tile(
-        &self,
-        id: SharedString,
-        label: SharedString,
-        tag: Option<SharedString>,
-        tipgg: bool,
-        disabled: bool,
-        cx: &App,
-    ) -> Button {
-        let p = Palette::global(cx);
-        let selector = id.to_string();
-        Button::new(gpui::ElementId::Name(id))
-            .outline()
-            .debug_selector(move || selector.clone())
-            .w(px(190.))
-            .h(px(48.))
-            .disabled(disabled)
-            .child(
-                h_flex()
-                    .w_full()
-                    .justify_between()
-                    .gap(px(8.))
-                    // Names can come from imports or TipGG: text only.
-                    .child(
-                        div()
-                            .min_w_0()
-                            .truncate()
-                            .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .child(label),
-                    )
-                    .children(tag.map(|tag| {
-                        div()
-                            .font_family(crate::theme::MONO)
-                            .text_size(px(12.))
-                            .text_color(if tipgg && !disabled {
-                                p.accent
-                            } else {
-                                p.text_3
-                            })
-                            .child(tag)
-                    })),
-            )
-    }
-
-    fn group(
-        title: SharedString,
-        note: Option<SharedString>,
-        tipgg: bool,
-        tiles: Vec<AnyElement>,
-        cx: &App,
-    ) -> impl IntoElement + use<> {
-        let p = Palette::global(cx);
-        v_flex()
-            .gap(px(12.))
-            .mt(px(16.))
-            .child(
-                h_flex()
-                    .gap(px(12.))
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .text_color(if tipgg { p.accent } else { p.text_2 })
-                            .child(title.to_uppercase()),
-                    )
-                    .children(
-                        note.map(|note| div().text_size(px(13.)).text_color(p.text_2).child(note)),
-                    ),
-            )
-            .when(!tiles.is_empty(), |this| {
-                this.child(h_flex().flex_wrap().gap(px(8.)).children(tiles))
-            })
-    }
-}
-
-impl Render for AddSource {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let p = *Palette::global(cx);
-        let mirror = EngineState::global(cx).scenes.read(cx).clone();
-        let Some(scene) = working_scene(&mirror) else {
-            return div().into_any_element();
+    /// The tiles of the three sections: the sources the scene does not show yet, General, and the
+    /// TipGG widgets.
+    fn sections(&self, cx: &App) -> [Vec<Tile>; 3] {
+        let mirror = EngineState::global(cx).scenes.read(cx);
+        let Some(scene) = working_scene(mirror) else {
+            return Default::default();
         };
         let in_scene: HashSet<SourceId> = scene.items.iter().map(|item| item.source).collect();
         let kinds_in_scene: HashSet<SourceKind> = mirror
@@ -501,96 +524,281 @@ impl Render for AddSource {
             .collect();
         let in_scene_tag = t(cx, "scenes.addSource.inScene");
 
-        let tipgg_sources: Vec<_> = mirror
+        let general = GENERAL
+            .iter()
+            .map(|tile| {
+                let key = tile.key;
+                let (there, supported) = match tile.offered {
+                    Offered::Music => (false, true),
+                    Offered::Kind(kind) => (kinds_in_scene.contains(&kind), kind_supported(kind)),
+                };
+                Tile {
+                    choice: Choice::General(tile.offered),
+                    selector: format!("kind-{key}"),
+                    name: t(cx, &format!("scenes.addSource.kinds.{key}")),
+                    icon: tile.icon,
+                    spot: tile.spot,
+                    help: Some(t(cx, &format!("scenes.addSource.kindHelp.{key}"))),
+                    tag: there.then(|| in_scene_tag.clone()),
+                    // Only application audio depends on the system's version.
+                    blocked: (!supported).then(|| t(cx, "scenes.addSource.needsWindows11")),
+                }
+            })
+            .collect();
+
+        // A source the collection already has, as the tile that adds another item of it.
+        let existing = |source: &Source| {
+            let there = in_scene.contains(&source.id);
+            let (icon, spot) = match source.tipgg_widget {
+                Some(kind) => widget_art(kind),
+                None => GENERAL
+                    .iter()
+                    .find(|tile| tile.offered == Offered::Kind(source.kind))
+                    .map_or(("overlays", Spot::Center), |tile| (tile.icon, tile.spot)),
+            };
+            Tile {
+                choice: Choice::Reuse(source.id),
+                selector: format!("reuse-{}", source.id.0),
+                // Names can come from imports or TipGG: text only.
+                name: source.name.clone().into(),
+                icon,
+                spot,
+                help: Some(t(cx, "scenes.addSource.existingHelp")),
+                tag: there.then(|| in_scene_tag.clone()),
+                blocked: there.then(|| t(cx, "scenes.addSource.inSceneHelp")),
+            }
+        };
+        let mut widgets: Vec<Tile> = mirror
             .sources
             .iter()
             .filter(|source| source.tipgg_widget.is_some())
+            .map(existing)
             .collect();
-        // Account widgets with no source yet. A source names its widget by id; one without
-        // (imported) matches by kind.
-        let missing: Vec<StreamggWidget> = match &self.widgets {
-            Widgets::Loaded(widgets) => widgets
-                .iter()
-                .filter(|widget| {
-                    let local = TipggWidget::from_tipgg_kind(&widget.kind);
-                    !tipgg_sources.iter().any(|source| {
-                        match source
-                            .settings
-                            .get(WIDGET_ID_SETTING)
-                            .and_then(Value::as_str)
-                        {
-                            Some(id) => id == widget.id,
-                            None => source.tipgg_widget == local,
-                        }
-                    })
-                })
-                .cloned()
-                .collect(),
-            _ => Vec::new(),
-        };
-        let needs_link = missing.iter().any(|widget| widget.overlay_token.is_none());
-        let mut widgets: Vec<AnyElement> = tipgg_sources
-            .iter()
-            .map(|source| {
-                let (id, there) = (source.id, in_scene.contains(&source.id));
-                let tag = if there {
-                    in_scene_tag.clone()
-                } else {
-                    "TipGG".into()
-                };
-                self.tile(
-                    format!("reuse-{}", id.0).into(),
-                    source.name.clone().into(),
-                    Some(tag),
-                    true,
-                    there,
-                    cx,
-                )
-                .on_click(cx.listener(move |this, _, _, cx| this.reuse(id, cx)))
-                .into_any_element()
-            })
-            .collect();
-        for widget in &missing {
+        widgets.extend(self.missing(mirror).map(|widget| {
             let kind = TipggWidget::from_tipgg_kind(&widget.kind);
-            let label: SharedString = match kind {
-                Some(kind) => t(
-                    cx,
-                    &format!("scenes.addSource.tipgg.kinds.{}", widget_key(kind)),
-                ),
-                // A kind this build does not know: TipGG's own word, as text.
-                None => widget.kind.clone().into(),
-            };
-            let linked = widget.overlay_token.is_some();
-            let pressed = widget.clone();
-            widgets.push(
-                self.tile(
-                    format!("widget-{}", widget.id).into(),
-                    label,
-                    Some("TipGG".into()),
-                    true,
-                    kind.is_none() || !linked,
-                    cx,
-                )
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    if let Some(kind) = kind {
-                        this.create_widget(&pressed, kind, cx);
+            let (icon, spot) = kind.map_or(("tip", Spot::Center), widget_art);
+            let key = kind.map(widget_key);
+            Tile {
+                choice: Choice::Widget(widget.id.clone()),
+                selector: format!("widget-{}", widget.id),
+                name: match &key {
+                    Some(key) => t(cx, &format!("scenes.addSource.tipgg.kinds.{key}")),
+                    // A kind this build does not know: TipGG's own word, as text.
+                    None => widget.kind.clone().into(),
+                },
+                icon,
+                spot,
+                help: key.map(|key| t(cx, &format!("scenes.addSource.tipgg.help.{key}"))),
+                tag: None,
+                blocked: if kind.is_none() {
+                    Some(t(cx, "scenes.addSource.tipgg.unknownKind"))
+                } else {
+                    widget
+                        .overlay_token
+                        .is_none()
+                        .then(|| t(cx, "scenes.addSource.tipgg.needsLink"))
+                },
+            }
+        }));
+        let others = mirror
+            .sources
+            .iter()
+            .filter(|source| source.tipgg_widget.is_none() && !in_scene.contains(&source.id))
+            .map(existing)
+            .collect();
+        [others, general, widgets]
+    }
+
+    /// The account widgets with no source yet. A source names its widget by id; one without
+    /// (imported) matches by kind.
+    fn missing<'a>(&'a self, mirror: &'a SceneMirror) -> impl Iterator<Item = &'a StreamggWidget> {
+        let widgets = match &self.widgets {
+            Widgets::Loaded(widgets) => widgets.as_slice(),
+            _ => &[],
+        };
+        widgets.iter().filter(|widget| {
+            let local = TipggWidget::from_tipgg_kind(&widget.kind);
+            !mirror
+                .sources
+                .iter()
+                .filter(|source| source.tipgg_widget.is_some())
+                .any(|source| {
+                    match source
+                        .settings
+                        .get(WIDGET_ID_SETTING)
+                        .and_then(Value::as_str)
+                    {
+                        Some(id) => id == widget.id,
+                        None => source.tipgg_widget == local,
                     }
-                }))
-                .into_any_element(),
-            );
+                })
+        })
+    }
+
+    /// Where the selected tile is among `tiles`: the first one until another is picked, and when
+    /// the picked one is gone.
+    fn selected_at<'a>(&self, mut tiles: impl Iterator<Item = &'a Tile>) -> usize {
+        tiles
+            .position(|tile| Some(&tile.choice) == self.selected.as_ref())
+            .unwrap_or(0)
+    }
+
+    /// Adds what the selected tile stands for. Nothing for a tile that cannot be used now.
+    fn add(&mut self, cx: &mut Context<Self>) {
+        let mut tiles: Vec<Tile> = self.sections(cx).into_iter().flatten().collect();
+        if tiles.is_empty() {
+            return;
         }
-        let open_studio = |id: &'static str, label: SharedString| {
-            Button::new(id).label(label).on_click(|_, _, cx| {
-                if let (Some(url), Some(app)) = (
-                    crate::services::tipgg_config::studio_url(),
-                    AppHandle::try_global(cx),
-                ) {
-                    app.open_url(url.as_str());
+        let tile = tiles.swap_remove(self.selected_at(tiles.iter()));
+        if tile.blocked.is_some() {
+            return;
+        }
+        match tile.choice {
+            Choice::General(offered) => self.pick(offered, cx),
+            Choice::Reuse(source) => self.reuse(source, cx),
+            Choice::Widget(id) => {
+                let mirror = EngineState::global(cx).scenes.read(cx);
+                let widget = self.missing(mirror).find(|widget| widget.id == id).cloned();
+                if let Some(widget) = widget
+                    && let Some(kind) = TipggWidget::from_tipgg_kind(&widget.kind)
+                {
+                    self.create_widget(&widget, kind, cx);
                 }
+            }
+        }
+    }
+
+    /// Escape closes the popup. The arrows move through the grid, and Enter adds the selected
+    /// tile while the grid has the keyboard (a focused button is pressed by Enter itself).
+    fn key_down(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let key = event.keystroke.key.as_str();
+        match key {
+            "escape" => self.close(cx),
+            _ if event.keystroke.modifiers.modified() => return,
+            "enter" if self.focus.is_focused(window) => self.add(cx),
+            "up" | "down" | "left" | "right" => {
+                let sections = self.sections(cx);
+                let tiles = || sections.iter().flatten();
+                let lengths = sections.each_ref().map(Vec::len);
+                let at = step(lengths, self.selected_at(tiles()), key);
+                let Some(tile) = tiles().nth(at) else {
+                    return;
+                };
+                self.selected = Some(tile.choice.clone());
+                self.reveal = true;
+                window.focus(&self.focus, cx);
+                cx.notify();
+            }
+            _ => return,
+        }
+        cx.stop_propagation();
+    }
+
+    fn tile(&self, tile: &Tile, selected: bool, cx: &mut Context<Self>) -> AnyElement {
+        let p = *Palette::global(cx);
+        let selector = tile.selector.clone();
+        let blocked = tile.blocked.is_some();
+        let choice = tile.choice.clone();
+        let label: SharedString = match &tile.blocked {
+            Some(reason) => format!("{}, {reason}", tile.name).into(),
+            None => tile.name.clone(),
+        };
+        // Not `disabled`: a tile that cannot be used is still selected, to read why.
+        Button::new(gpui::ElementId::Name(tile.selector.clone().into()))
+            .outline()
+            .tab_stop(false)
+            .aria_selected(selected)
+            .accessibility_label(label)
+            .debug_selector(move || selector.clone())
+            .w_full()
+            .min_w_0()
+            .h(px(TILE_HEIGHT))
+            .px(px(12.))
+            // The thicker border says "selected" without colour.
+            .when(selected, |this| this.border_2().border_color(p.accent))
+            .child(
+                h_flex()
+                    .w_full()
+                    .gap(px(10.))
+                    .when(blocked, |this| this.text_color(p.text_3))
+                    .child(icon(tile.icon, 20.))
+                    .child(
+                        v_flex()
+                            .flex_1()
+                            .min_w_0()
+                            .items_start()
+                            .child(
+                                div()
+                                    .w_full()
+                                    .whitespace_normal()
+                                    .line_clamp(if tile.tag.is_some() { 1 } else { 2 })
+                                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                                    .child(tile.name.clone()),
+                            )
+                            .children(tile.tag.clone().map(|tag| {
+                                div()
+                                    .font_family(crate::theme::MONO)
+                                    .text_size(px(11.))
+                                    .text_color(p.text_3)
+                                    .child(tag)
+                            })),
+                    ),
+            )
+            .when(blocked, |this| {
+                this.child(
+                    div()
+                        .absolute()
+                        .top(px(3.))
+                        .right(px(3.))
+                        .text_color(p.text_3)
+                        .child(icon("lock", 12.)),
+                )
             })
+            // On the press, not the release: the tile answers at once.
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener({
+                    let choice = choice.clone();
+                    move |this, _, _, cx| {
+                        this.selected = Some(choice.clone());
+                        cx.notify();
+                    }
+                }),
+            )
+            .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
+                // The press focused the button; the keys belong to the grid.
+                window.focus(&this.focus, cx);
+                this.selected = Some(choice.clone());
+                if event.click_count() == 2 {
+                    this.add(cx);
+                }
+                cx.notify();
+            }))
+            .into_any_element()
+    }
+
+    /// What TipGG has to say under the widget tiles: signed out, loading, failed, empty, or a
+    /// widget without its link.
+    fn tipgg_state(&self, widgets: &[Tile], cx: &mut Context<Self>) -> Option<AnyElement> {
+        let p = *Palette::global(cx);
+        let needs_link = self
+            .missing(EngineState::global(cx).scenes.read(cx))
+            .any(|widget| widget.overlay_token.is_none());
+        let open_studio = |id: &'static str, label: SharedString| {
+            Button::new(id)
+                .label(label)
+                .h(px(CONTROL_HEIGHT))
+                .on_click(|_, _, cx| {
+                    if let (Some(url), Some(app)) = (
+                        crate::services::tipgg_config::studio_url(),
+                        AppHandle::try_global(cx),
+                    ) {
+                        app.open_url(url.as_str());
+                    }
+                })
         };
         let empty = matches!(self.widgets, Widgets::Loaded(_)) && widgets.is_empty();
-        let tipgg_state: Option<AnyElement> = match self.widgets {
+        match self.widgets {
             Widgets::Idle => Some(
                 v_flex()
                     .mt(px(12.))
@@ -641,6 +849,7 @@ impl Render for AddSource {
                     .child(
                         Button::new("widgets-retry")
                             .label(t(cx, "scenes.addSource.tipgg.retry"))
+                            .h(px(CONTROL_HEIGHT))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.load_widgets(cx);
                                 cx.notify();
@@ -685,62 +894,93 @@ impl Render for AddSource {
                     ))
                     .into_any_element()
             }),
+        }
+    }
+}
+
+impl Render for AddSource {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = *Palette::global(cx);
+        let mirror = EngineState::global(cx).scenes.read(cx);
+        let Some(scene_name) = working_scene(mirror).map(|scene| scene.name.clone()) else {
+            return div().into_any_element();
         };
-        let others: Vec<AnyElement> = mirror
-            .sources
-            .iter()
-            .filter(|source| source.tipgg_widget.is_none() && !in_scene.contains(&source.id))
-            .map(|source| {
-                let id = source.id;
-                self.tile(
-                    format!("reuse-{}", id.0).into(),
-                    source.name.clone().into(),
-                    None,
-                    false,
-                    false,
-                    cx,
-                )
-                .on_click(cx.listener(move |this, _, _, cx| this.reuse(id, cx)))
-                .into_any_element()
-            })
-            .collect();
-        let kind_tile = |this: &Self, offered: Offered, cx: &mut Context<Self>| {
-            let key = kind_key(offered);
-            let tag = match offered {
-                Offered::Kind(kind) if kinds_in_scene.contains(&kind) => Some(in_scene_tag.clone()),
-                _ => None,
-            };
-            this.tile(
-                format!("kind-{key}").into(),
-                t(cx, &format!("scenes.addSource.kinds.{key}")),
-                tag,
-                false,
+        let sections = self.sections(cx);
+        let [others, general, widgets] = &sections;
+        let selected = self.selected_at(sections.iter().flatten());
+        // General is never empty, so there is always a selected tile.
+        let Some(detail) = sections.iter().flatten().nth(selected) else {
+            return div().into_any_element();
+        };
+        let viewport = window.viewport_size();
+        let width = px(860.).min(viewport.width - px(48.));
+        let detail_width = px(340.).min(width * 0.4);
+
+        // The list's direct children are headings and rows of two tiles, so that the arrow keys
+        // can scroll the selected row into sight.
+        let mut list: Vec<AnyElement> = Vec::new();
+        let mut at = 0;
+        let mut selected_row = 0;
+        let mut grid = |list: &mut Vec<AnyElement>, tiles: &[Tile], cx: &mut Context<Self>| {
+            for row in tiles.chunks(2) {
+                if (at..at + row.len()).contains(&selected) {
+                    // The first row comes with its heading.
+                    selected_row = if at == 0 { 0 } else { list.len() };
+                }
+                let mut line = div().grid().grid_cols(2).flex_none().gap(px(8.));
+                for tile in row {
+                    line = line.child(self.tile(tile, at == selected, cx));
+                    at += 1;
+                }
+                list.push(line.into_any_element());
+            }
+        };
+        if !others.is_empty() {
+            list.push(heading(
+                t(cx, "scenes.addSource.groups.existing"),
+                None,
                 false,
                 cx,
-            )
-            .tooltip(t(cx, &format!("scenes.addSource.kindHelp.{key}")))
-            .on_click(cx.listener(move |this, _, _, cx| this.pick(offered, cx)))
-            .into_any_element()
-        };
-        let capture: Vec<_> = CAPTURE
-            .iter()
-            .map(|kind| kind_tile(self, Offered::Kind(*kind), cx))
-            .collect();
-        let content: Vec<_> = CONTENT
-            .iter()
-            .map(|offered| kind_tile(self, *offered, cx))
-            .collect();
-        let viewport = window.viewport_size();
+            ));
+            grid(&mut list, others, cx);
+        }
+        list.push(heading(
+            t(cx, "scenes.addSource.groups.general"),
+            None,
+            false,
+            cx,
+        ));
+        grid(&mut list, general, cx);
+        list.push(heading(
+            t(cx, "scenes.addSource.tipgg.title"),
+            Some(t(cx, "scenes.addSource.tipgg.note")),
+            true,
+            cx,
+        ));
+        grid(&mut list, widgets, cx);
+        list.extend(self.tipgg_state(widgets, cx));
+        list.push(
+            div()
+                .flex_none()
+                .mt(px(8.))
+                .text_size(px(12.))
+                .text_color(p.text_2)
+                .child(t(cx, "scenes.addSource.hint"))
+                .into_any_element(),
+        );
+        if std::mem::take(&mut self.reveal) {
+            self.scroll.scroll_to_item(selected_row);
+        }
+
         let title = t(cx, "scenes.addSource.title");
-        let to_scene = t_args(cx, "scenes.addSource.toScene", &[("scene", &scene.name)]);
+        let to_scene = t_args(cx, "scenes.addSource.toScene", &[("scene", &scene_name)]);
 
         let dialog = v_flex()
             .id("add-source")
             .debug_selector(|| "add-source-dialog".into())
             .track_focus(&self.focus)
-            .w(px(860.))
-            .max_w(viewport.width - px(48.))
-            .max_h(viewport.height - px(48.))
+            .w(width)
+            .h(px(680.).min(viewport.height - px(48.)))
             .bg(p.surface)
             .border_1()
             .border_color(p.border_strong)
@@ -749,7 +989,7 @@ impl Render for AddSource {
                     .flex_none()
                     .gap(px(16.))
                     .px(px(20.))
-                    .py(px(16.))
+                    .py(px(12.))
                     .border_b_1()
                     .border_color(p.border)
                     .child(
@@ -763,7 +1003,13 @@ impl Render for AddSource {
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
                                     .child(title),
                             )
-                            .child(div().text_color(p.text_2).child(to_scene)),
+                            .child(
+                                div()
+                                    .min_w_0()
+                                    .truncate()
+                                    .text_color(p.text_2)
+                                    .child(to_scene),
+                            ),
                     )
                     .child(
                         icon_button("close-add-source", "close", t(cx, "scenes.addSource.close"))
@@ -785,51 +1031,42 @@ impl Render for AddSource {
                 )
             })
             .child(
-                v_flex()
-                    .id("add-source-body")
+                h_flex()
                     .flex_1()
                     .min_h_0()
-                    .overflow_y_scroll()
-                    .px(px(20.))
-                    .pt(px(8.))
-                    .pb(px(20.))
-                    .child(Self::group(
-                        t(cx, "scenes.addSource.tipgg.title"),
-                        Some(t(cx, "scenes.addSource.tipgg.note")),
-                        true,
-                        widgets,
-                        cx,
-                    ))
-                    .children(tipgg_state)
-                    .when(!others.is_empty(), |this| {
-                        this.child(Self::group(
-                            t(cx, "scenes.addSource.groups.existing"),
-                            None,
-                            false,
-                            others,
-                            cx,
-                        ))
-                    })
-                    .child(Self::group(
-                        t(cx, "scenes.addSource.groups.capture"),
-                        None,
-                        false,
-                        capture,
-                        cx,
-                    ))
-                    .child(Self::group(
-                        t(cx, "scenes.addSource.groups.content"),
-                        None,
-                        false,
-                        content,
-                        cx,
-                    ))
+                    .items_stretch()
                     .child(
-                        div()
-                            .mt(px(16.))
-                            .text_size(px(13.))
-                            .text_color(p.text_2)
-                            .child(t(cx, "scenes.addSource.hint")),
+                        v_flex()
+                            .id("add-source-body")
+                            .debug_selector(|| "add-source-list".into())
+                            .track_scroll(&self.scroll)
+                            .overflow_y_scroll()
+                            .flex_1()
+                            .min_w_0()
+                            .gap(px(8.))
+                            .px(px(20.))
+                            .py(px(12.))
+                            .children(list),
+                    )
+                    .child(detail_panel(detail, detail_width, viewport.height, cx)),
+            )
+            .child(
+                h_flex()
+                    .flex_none()
+                    .justify_end()
+                    .px(px(20.))
+                    .py(px(12.))
+                    .border_t_1()
+                    .border_color(p.border)
+                    .child(
+                        Button::new("add-source-add")
+                            .primary()
+                            .label(t(cx, "scenes.addSource.add"))
+                            .debug_selector(|| "add-source-add".into())
+                            .h(px(CONTROL_HEIGHT))
+                            .min_w(px(120.))
+                            .disabled(detail.blocked.is_some())
+                            .on_click(cx.listener(|this, _, _, cx| this.add(cx))),
                     ),
             );
 
@@ -842,12 +1079,7 @@ impl Render for AddSource {
             .flex()
             .items_center()
             .justify_center()
-            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
-                if event.keystroke.key == "escape" {
-                    cx.stop_propagation();
-                    this.close(cx);
-                }
-            }))
+            .on_key_down(cx.listener(Self::key_down))
             .on_click(cx.listener(|this, _, _, cx| this.close(cx)))
             .child(dialog.on_click(|_, _, cx| cx.stop_propagation()));
         deferred(anchored().position(gpui::Point::default()).child(overlay))
@@ -856,12 +1088,164 @@ impl Render for AddSource {
     }
 }
 
+/// The tile an arrow key leads to from tile `at`, in a grid of two columns whose sections, of
+/// `lengths` tiles, each start a new row.
+fn step(lengths: [usize; 3], at: usize, key: &str) -> usize {
+    // Each row as its first tile and its number of tiles.
+    let mut rows = Vec::new();
+    let mut total = 0;
+    for length in lengths {
+        rows.extend(
+            (0..length)
+                .step_by(2)
+                .map(|first| (total + first, (length - first).min(2))),
+        );
+        total += length;
+    }
+    let Some(row) = rows.iter().position(|(first, len)| at < first + len) else {
+        return 0;
+    };
+    let column = at - rows[row].0;
+    let to_row = |row: usize| {
+        let (first, len) = rows[row];
+        first + column.min(len - 1)
+    };
+    match key {
+        "left" => at.saturating_sub(1),
+        "right" => (at + 1).min(total - 1),
+        "up" => to_row(row.saturating_sub(1)),
+        "down" => to_row((row + 1).min(rows.len() - 1)),
+        _ => at,
+    }
+}
+
+fn heading(title: SharedString, note: Option<SharedString>, tipgg: bool, cx: &App) -> AnyElement {
+    let p = Palette::global(cx);
+    v_flex()
+        .flex_none()
+        .pt(px(4.))
+        .gap(px(2.))
+        .child(
+            div()
+                .text_size(px(12.))
+                .font_weight(gpui::FontWeight::SEMIBOLD)
+                .text_color(if tipgg { p.accent } else { p.text_2 })
+                .child(title.to_uppercase()),
+        )
+        .children(note.map(|note| div().text_size(px(12.)).text_color(p.text_2).child(note)))
+        .into_any_element()
+}
+
+/// The selected tile: where it sits on the canvas, its name, what it does, and why it cannot be
+/// added when it cannot.
+fn detail_panel(
+    tile: &Tile,
+    width: Pixels,
+    window_height: Pixels,
+    cx: &App,
+) -> impl IntoElement + use<> {
+    let p = Palette::global(cx);
+    // Smaller in a short window, so the text stays in sight.
+    let art_width = (width - px(33.)).min(window_height * 0.36);
+    v_flex()
+        // A new id per tile, so each one starts unscrolled.
+        .id(SharedString::from(format!("detail-{}", tile.selector)))
+        .debug_selector(|| "add-source-detail".into())
+        .flex_none()
+        .w(width)
+        .overflow_y_scroll()
+        .border_l_1()
+        .border_color(p.border)
+        .p(px(16.))
+        .gap(px(12.))
+        .child(illustration(tile.icon, tile.spot, art_width, p))
+        .child(
+            div()
+                .flex_none()
+                .text_size(px(18.))
+                .font_weight(gpui::FontWeight::SEMIBOLD)
+                .child(tile.name.clone()),
+        )
+        .children(
+            tile.help
+                .clone()
+                .map(|help| div().flex_none().text_color(p.text_2).child(help)),
+        )
+        .children(tile.blocked.clone().map(|reason| {
+            h_flex()
+                .flex_none()
+                .items_start()
+                .gap(px(8.))
+                .debug_selector(|| "add-source-blocked".into())
+                .child(icon("warning", 16.).text_color(p.pending))
+                .child(div().flex_1().min_w_0().child(reason))
+        }))
+}
+
+/// A 16:9 canvas with the kind's icon on a plain shape where such a source typically sits. A
+/// sound has no place on the canvas: it shows as level bars under its icon.
+fn illustration(
+    name: &'static str,
+    spot: Spot,
+    width: Pixels,
+    p: &Palette,
+) -> impl IntoElement + use<> {
+    let height = width * 9. / 16.;
+    let canvas = div()
+        .flex_none()
+        .mx_auto()
+        .relative()
+        .w(width)
+        .h(height)
+        .bg(p.ground)
+        .border_1()
+        .border_color(p.border_strong);
+    let Some((x, y, w, h)) = spot.area() else {
+        const BARS: [f32; 9] = [0.10, 0.18, 0.28, 0.16, 0.34, 0.22, 0.30, 0.14, 0.08];
+        return canvas.child(
+            v_flex()
+                .size_full()
+                .items_center()
+                .justify_center()
+                .gap(px(12.))
+                .text_color(p.accent)
+                .child(icon(name, 32.))
+                .child(
+                    h_flex()
+                        .h(height * 0.34)
+                        .items_end()
+                        .gap(px(4.))
+                        .children(BARS.map(|bar| div().w(px(8.)).h(height * bar).bg(p.accent_dim))),
+                ),
+        );
+    };
+    canvas.child(
+        div()
+            .absolute()
+            .left(relative(x))
+            .top(relative(y))
+            .w(relative(w))
+            .h(relative(h))
+            .flex()
+            .items_center()
+            .justify_center()
+            .bg(p.accent_tint)
+            .border_1()
+            .border_color(p.accent)
+            .text_color(p.accent)
+            .child(icon(name, (f32::from(height) * h * 0.6).min(32.))),
+    )
+}
+
 #[cfg(test)]
 mod tests {
-    use gpui::{AppContext as _, Modifiers, TestAppContext};
+    use gpui::{
+        AppContext as _, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, ScrollDelta,
+        ScrollEvent, TestAppContext, VisualTestContext, point, size,
+    };
 
     use super::*;
-    use crate::components::testing::start;
+    use crate::components::testing::{start, window};
     use crate::services::tipgg_api::WidgetFrame;
 
     fn widget(id: &str, kind: &str, linked: bool) -> StreamggWidget {
@@ -874,6 +1258,220 @@ mod tests {
             },
             overlay_token: linked.then(|| "token".into()),
         }
+    }
+
+    fn popup(
+        cx: &mut TestAppContext,
+    ) -> (Entity<StudioUi>, Entity<AddSource>, &mut VisualTestContext) {
+        let ui = cx.update(|cx| {
+            cx.new(|_| StudioUi {
+                adding: true,
+                ..StudioUi::default()
+            })
+        });
+        let (popup, cx) = cx.add_window_view(|window, cx| AddSource::new(ui.clone(), window, cx));
+        cx.run_until_parked();
+        (ui, popup, cx)
+    }
+
+    fn click(cx: &mut VisualTestContext, selector: &'static str) {
+        let bounds = cx.debug_bounds(selector).expect(selector);
+        cx.simulate_click(bounds.center(), Modifiers::none());
+        cx.run_until_parked();
+    }
+
+    /// Scrolls the tiles to their end, where the widgets are.
+    fn scroll_down(cx: &mut VisualTestContext) {
+        let list = cx.debug_bounds("add-source-list").expect("the tiles");
+        cx.simulate_event(ScrollEvent {
+            position: list.center(),
+            delta: ScrollDelta::Pixels(point(px(0.), px(-4000.))),
+            ..Default::default()
+        });
+        cx.run_until_parked();
+    }
+
+    fn sources(cx: &mut VisualTestContext) -> Vec<Source> {
+        cx.update(|_, cx| EngineState::global(cx).scenes.read(cx).sources.clone())
+    }
+
+    /// The selected tile's name and why it cannot be added.
+    fn selected(
+        popup: &Entity<AddSource>,
+        cx: &mut VisualTestContext,
+    ) -> (SharedString, Option<SharedString>) {
+        popup.read_with(cx, |popup, cx| {
+            let sections = popup.sections(cx);
+            let at = popup.selected_at(sections.iter().flatten());
+            let tile = sections.iter().flatten().nth(at).expect("a tile");
+            (tile.name.clone(), tile.blocked.clone())
+        })
+    }
+
+    #[gpui::test]
+    fn a_click_selects_a_tile_and_add_adds_it(cx: &mut TestAppContext) {
+        let dir = start(cx, "add-select");
+        let (ui, popup, cx) = popup(cx);
+        assert_eq!(selected(&popup, cx).0, "Game", "the first tile");
+
+        click(cx, "kind-color");
+        assert_eq!(selected(&popup, cx).0, "Color");
+        assert_eq!(sources(cx).len(), 0, "a click only selects");
+        assert!(ui.read_with(cx, |ui, _| ui.adding));
+
+        click(cx, "add-source-add");
+        assert_eq!(sources(cx)[0].kind, SourceKind::Color);
+        assert!(!ui.read_with(cx, |ui, _| ui.adding));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[gpui::test]
+    fn a_double_click_adds_the_tile(cx: &mut TestAppContext) {
+        let dir = start(cx, "add-double");
+        let (ui, _popup, cx) = popup(cx);
+        let position = cx.debug_bounds("kind-color").expect("the tile").center();
+        for click_count in [1, 2] {
+            cx.simulate_event(MouseDownEvent {
+                position,
+                button: MouseButton::Left,
+                click_count,
+                ..Default::default()
+            });
+            cx.simulate_event(MouseUpEvent {
+                position,
+                button: MouseButton::Left,
+                click_count,
+                ..Default::default()
+            });
+            cx.run_until_parked();
+        }
+        assert_eq!(sources(cx).len(), 1, "one source for the two clicks");
+        assert!(!ui.read_with(cx, |ui, _| ui.adding));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// What the user made before comes first, in tiles as wide as the rest.
+    #[gpui::test]
+    fn sources_the_scene_does_not_show_come_first(cx: &mut TestAppContext) {
+        let dir = start(cx, "add-existing");
+        let (_ui, popup, cx) = popup(cx);
+        click(cx, "kind-color");
+        click(cx, "add-source-add");
+        let color = sources(cx)[0].id;
+        let reuse: &'static str = format!("reuse-{}", color.0).leak();
+        assert!(cx.debug_bounds(reuse).is_none(), "the scene shows it");
+
+        cx.update(|_, cx| {
+            let scenes = EngineState::global(cx).scenes.clone();
+            scenes.update(cx, |mirror, cx| {
+                for scene in &mut mirror.scenes {
+                    scene.items.clear();
+                }
+                cx.notify();
+            });
+            popup.update(cx, |_, cx| cx.notify());
+        });
+        cx.run_until_parked();
+        let tile = cx.debug_bounds(reuse).expect("the source's tile");
+        let general = cx.debug_bounds("kind-window").expect("a new kind");
+        assert!(tile.bottom() <= general.top(), "{tile:?} {general:?}");
+        assert_eq!(tile.size.width, general.size.width);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// In the smallest main window: the arrows reach a tile below the fold and scroll it into
+    /// sight, Add stays in sight, Enter adds and Escape closes.
+    #[gpui::test]
+    fn the_keyboard_picks_adds_and_closes(cx: &mut TestAppContext) {
+        let dir = start(cx, "add-keys");
+        let (ui, popup, cx) = popup(cx);
+        cx.simulate_resize(size(px(720.), px(480.)));
+        cx.run_until_parked();
+        let add = cx.debug_bounds("add-source-add").expect("Add");
+        assert!(
+            add.bottom() <= px(480.) && add.right() <= px(720.),
+            "{add:?}"
+        );
+
+        cx.simulate_keystrokes("right down down down down down down");
+        cx.run_until_parked();
+        assert_eq!(selected(&popup, cx).0, "Color");
+        let list = cx.debug_bounds("add-source-list").expect("the tiles");
+        let tile = cx.debug_bounds("kind-color").expect("the tile");
+        assert!(
+            tile.top() >= list.top() && tile.bottom() <= list.bottom(),
+            "{tile:?} {list:?}"
+        );
+
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert_eq!(sources(cx)[0].kind, SourceKind::Color);
+        assert!(!ui.read_with(cx, |ui, _| ui.adding));
+
+        ui.update(cx, |ui, _| ui.adding = true);
+        cx.simulate_keystrokes("escape");
+        assert!(!ui.read_with(cx, |ui, _| ui.adding));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// Opened over the Studio, as in the app: nothing above the popup takes its keys.
+    #[gpui::test]
+    fn the_keys_work_over_the_studio(cx: &mut TestAppContext) {
+        let dir = start(cx, "add-keys-studio");
+        let (_shell, cx) = window(cx, Route::HOME);
+        cx.update(|_, cx| crate::screens::scenes::open_add_source(cx));
+        for _ in 0..3 {
+            cx.run_until_parked();
+            cx.update(|window, _| window.refresh());
+        }
+        assert!(cx.debug_bounds("add-source-dialog").is_some());
+        // From Game: two rows down and one right is Camera.
+        cx.simulate_keystrokes("down right enter");
+        cx.run_until_parked();
+        assert_eq!(sources(cx)[0].kind, SourceKind::Camera);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[gpui::test]
+    fn a_widget_without_a_link_says_why_and_is_not_added(cx: &mut TestAppContext) {
+        let dir = start(cx, "add-no-link");
+        let (ui, popup, cx) = popup(cx);
+        popup.update(cx, |popup, cx| {
+            popup.set_widgets(vec![widget("w2", "tip_goal", false)], cx)
+        });
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("add-source-blocked").is_none());
+
+        scroll_down(cx);
+        click(cx, "widget-w2");
+        let (name, why) = selected(&popup, cx);
+        assert_eq!(name, "Tip Goal");
+        assert_eq!(
+            why,
+            Some(cx.update(|_, cx| t(cx, "scenes.addSource.tipgg.needsLink")))
+        );
+        assert!(cx.debug_bounds("add-source-blocked").is_some());
+
+        click(cx, "add-source-add");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+        assert_eq!(sources(cx).len(), 0);
+        assert!(ui.read_with(cx, |ui, _| ui.adding));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_arrows_move_through_two_columns_across_sections() {
+        // Three tiles, then one, then none: rows [0 1] [2] [3].
+        let step = |at, key| step([3, 1, 0], at, key);
+        assert_eq!(step(0, "left"), 0);
+        assert_eq!(step(0, "right"), 1);
+        assert_eq!(step(1, "down"), 2, "the short row");
+        assert_eq!(step(2, "down"), 3, "the next section");
+        assert_eq!(step(3, "up"), 2);
+        assert_eq!(step(3, "right"), 3);
+        assert_eq!(step(3, "down"), 3);
+        assert_eq!(step(1, "up"), 1);
     }
 
     #[gpui::test]
@@ -894,11 +1492,9 @@ mod tests {
         });
         cx.run_until_parked();
         assert!(cx.debug_bounds("widget-w2").is_some());
-        let tile = cx
-            .debug_bounds("widget-w1")
-            .expect("the linked widget is offered");
-        cx.simulate_click(tile.center(), Modifiers::none());
-        cx.run_until_parked();
+        scroll_down(cx);
+        click(cx, "widget-w1");
+        click(cx, "add-source-add");
         let added = cx.update(|_, cx| {
             EngineState::global(cx)
                 .scenes
@@ -931,11 +1527,6 @@ mod tests {
         });
         let (popup, cx) = cx.add_window_view(|window, cx| AddSource::new(ui.clone(), window, cx));
         cx.run_until_parked();
-        let sign_in = cx
-            .debug_bounds("widgets-sign-in")
-            .expect("the sign-in button");
-        assert_eq!(sign_in.size.height, gpui::px(44.));
-
         popup.update(cx, |popup, cx| {
             popup.error = Some("Could not add the source.".into());
             cx.notify();
@@ -947,6 +1538,12 @@ mod tests {
             error.bottom() <= first_group.top(),
             "{error:?} {first_group:?}"
         );
+
+        scroll_down(cx);
+        let sign_in = cx
+            .debug_bounds("widgets-sign-in")
+            .expect("the sign-in button");
+        assert_eq!(sign_in.size.height, gpui::px(44.));
 
         cx.simulate_click(sign_in.center(), Modifiers::none());
         cx.run_until_parked();
@@ -1020,13 +1617,11 @@ mod tests {
             cx.update(|_, cx| cx.try_global::<Asked>().map(|asked| asked.0.clone()))
                 .unwrap_or_default()
         };
-        let text = cx.debug_bounds("kind-text").expect("the text tile");
-        cx.simulate_click(text.center(), Modifiers::none());
-        cx.run_until_parked();
+        click(cx, "kind-text");
+        click(cx, "add-source-add");
         assert_eq!(asked(cx), vec![]);
-        let camera = cx.debug_bounds("kind-camera").expect("the camera tile");
-        cx.simulate_click(camera.center(), Modifiers::none());
-        cx.run_until_parked();
+        click(cx, "kind-camera");
+        click(cx, "add-source-add");
         assert_eq!(asked(cx), vec![Media::Camera]);
         let _ = std::fs::remove_dir_all(dir);
     }

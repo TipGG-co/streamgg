@@ -21,6 +21,11 @@ harness = false
 name = "native_outputs"
 harness = false
 
+# The channel layouts of Settings › Audio: a recording in each, read back channel by channel.
+[[test]]
+name = "native_channels"
+harness = false
+
 # The native engine's media source: records a scene that plays a test movie (made with the system's
 # encoders, macOS only) and checks its pictures, its sound and the sync between them.
 [[test]]

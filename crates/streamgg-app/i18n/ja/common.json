@@ -28,8 +28,6 @@
     "tipggOffline": "TipGGオフライン",
     "tipggLiveTips": "TipGG · {count, plural, other {投げ銭#件}}",
     "goLive": "配信開始",
-    "verticalLayout": "縦型レイアウトを編集",
-    "exitVerticalLayout": "縦型レイアウトを終了",
     "returnToStudio": "スタジオに戻る",
     "tipggNotConnected": "TipGG未接続",
     "live": "LIVE",
@@ -108,6 +106,7 @@
   },
   "outputs": {
     "streamFailed": "{name}が停止しました：{reason}。{hint}",
+    "streamReconnecting": "{name}の接続が切れました。再接続しています…",
     "recordingFailed": "録画が停止しました：{reason}。設定 › 出力を確認してください。",
     "replayBufferFailed": "クリップバッファが停止しました：{reason}。設定 › 出力を確認してください。",
     "encoderFallback": "{wanted}を利用できないため、{used}に切り替えました。設定 › 出力で変更できます。",
@@ -273,8 +272,6 @@
   },
   "menu": {
     "about": "StreamGGについて",
-    "aboutVersion": "バージョン {version}",
-    "ok": "OK",
     "settings": "設定…",
     "services": "サービス",
     "hide": "StreamGGを非表示",

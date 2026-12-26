@@ -45,6 +45,7 @@ use super::super::pacing::{Stall, Waiting};
 use super::capture::Shown;
 use super::gpu::{Frame, Gpu};
 use crate::CaptureDevice;
+use crate::camera::{self, CameraChoice, CameraMode, FrameRate};
 
 /// Surfaces a capture session's pool is expected to cycle through; more than that and the
 /// texture used longest ago makes room.
@@ -356,9 +357,104 @@ impl Delegate {
     }
 }
 
-/// Sets `device` to the best of its formats for a canvas of `fps` frames a second, and leaves it
-/// locked for configuration: `Some` says that the caller has to unlock it, which it does once
-/// the session runs.
+/// The rates between a format's slowest and fastest that are offered; most devices list single
+/// rates, but the cameras of a Mac or an iPhone take any in a range.
+const COMMON_RATES: [u32; 5] = [24, 25, 30, 50, 60];
+
+/// The name settings have for the format `subtype`. The two of a pair differ in the range of their
+/// values only, which AVFoundation evens out on the way to BGRA.
+fn format_name(subtype: u32) -> Option<&'static str> {
+    Some(match &subtype.to_be_bytes() {
+        b"420v" | b"420f" => "NV12",
+        b"yuvs" | b"yuvf" => "YUY2",
+        b"2vuy" => "UYVY",
+        b"BGRA" => "BGRA",
+        b"x420" | b"xf20" => "P010",
+        _ => return None,
+    })
+}
+
+/// The modes of `formats`, each with the index of its format.
+///
+/// # Safety
+/// `formats` are `AVCaptureDeviceFormat`s.
+unsafe fn modes(formats: &NSArray<AnyObject>) -> Vec<(usize, CameraMode)> {
+    let mut modes = Vec::new();
+    for (index, format) in formats.iter().enumerate() {
+        // SAFETY: the properties of `AVCaptureDeviceFormat` and `AVFrameRateRange` with the types
+        // they declare; a description that is there is valid while its format is.
+        unsafe {
+            let description: *const CMFormatDescription = msg_send![&*format, formatDescription];
+            let Some(description) = description.as_ref() else {
+                continue;
+            };
+            let size = CMVideoFormatDescriptionGetDimensions(description);
+            let (Ok(width), Ok(height)) = (u32::try_from(size.width), u32::try_from(size.height))
+            else {
+                continue;
+            };
+            let name = format_name(description.media_sub_type());
+            let mut add = |num, den| {
+                modes.push((
+                    index,
+                    CameraMode {
+                        size: (width, height),
+                        rate: FrameRate { num, den },
+                        format: name,
+                    },
+                ));
+            };
+            let ranges: Retained<NSArray<AnyObject>> =
+                msg_send![&*format, videoSupportedFrameRateRanges];
+            for range in &ranges {
+                let least: f64 = msg_send![&*range, minFrameRate];
+                let most: f64 = msg_send![&*range, maxFrameRate];
+                // The fraction itself: a duration outside the range is an exception.
+                let shortest: CMTime = msg_send![&*range, minFrameDuration];
+                let (num, den) = (shortest.timescale, shortest.value);
+                if let (Ok(num), Ok(den)) = (u32::try_from(num), u32::try_from(den)) {
+                    add(num, den);
+                }
+                let within = |rate: &&u32| (least..most).contains(&f64::from(**rate));
+                for rate in COMMON_RATES.iter().filter(within) {
+                    add(*rate, 1);
+                }
+            }
+        }
+    }
+    modes
+}
+
+/// The device `id`, or the system's default camera without one.
+///
+/// # Safety
+/// The caller catches an exception of AVFoundation.
+unsafe fn find(av: &Av, id: Option<&str>) -> Option<Retained<AnyObject>> {
+    // SAFETY: class methods of `AVCaptureDevice` with the arguments they declare.
+    unsafe {
+        match id {
+            Some(id) => msg_send![av.device, deviceWithUniqueID: &*NSString::from_str(id)],
+            None => msg_send![av.device, defaultDeviceWithMediaType: av.video],
+        }
+    }
+}
+
+/// See [`crate::camera_modes`]. Asks for no permission and opens no camera.
+pub(crate) fn camera_modes(device: &str) -> Vec<CameraMode> {
+    // SAFETY: `formats` is a property of `AVCaptureDevice`: an array of its formats.
+    let list = || unsafe {
+        let device = find(av()?, Some(device).filter(|id| !id.is_empty()))?;
+        let formats: Retained<NSArray<AnyObject>> = msg_send![&*device, formats];
+        Some(modes(&formats))
+    };
+    let modes = autoreleasepool(|_| catch(AssertUnwindSafe(list)).ok().flatten());
+    let modes = modes.unwrap_or_default().into_iter();
+    camera::offered(modes.map(|(_, mode)| mode).collect())
+}
+
+/// Sets `device` to the format `choice` names, or when it names none the device has, to the best
+/// one for a canvas of `fps` frames a second, and leaves it locked for configuration: `Some` says
+/// that the caller has to unlock it, which it does once the session runs.
 ///
 /// A session whose preset is not `AVCaptureSessionPresetInputPriority` "is free to change its
 /// inputs' activeFormat as needed" (`AVCaptureSessionPreset.h`), which it does when it starts,
@@ -369,7 +465,7 @@ impl Delegate {
 ///
 /// # Safety
 /// `device` is an `AVCaptureDevice` that is an input of a session.
-unsafe fn choose_format(device: &AnyObject, fps: u32) -> Option<()> {
+unsafe fn choose_format(device: &AnyObject, choice: Option<&CameraChoice>, fps: u32) -> Option<()> {
     // SAFETY: the properties and methods of `AVCaptureDevice`, `AVCaptureDeviceFormat` and
     // `AVFrameRateRange` with the types they declare.
     unsafe {
@@ -394,8 +490,17 @@ unsafe fn choose_format(device: &AnyObject, fps: u32) -> Option<()> {
                 (width, height, most(&format))
             })
             .collect();
-        let format = formats.objectAtIndex(best_format(&described, fps)?);
-        let duration = frame_duration(&format, fps);
+        let canvas = FrameRate { num: fps, den: 1 };
+        let by_hand = choice.and_then(|choice| {
+            let (formats, modes): (Vec<_>, Vec<_>) = modes(&formats).into_iter().unzip();
+            let at = camera::chosen(&modes, choice, fps)?;
+            let rate = choice.rate.map_or(canvas, |_| modes[at].rate);
+            Some((formats[at], rate))
+        });
+        let best = || best_format(&described, fps).map(|at| (at, canvas));
+        let (at, rate) = by_hand.or_else(best)?;
+        let format = formats.objectAtIndex(at);
+        let duration = frame_duration(&format, rate);
 
         let locked: Result<(), Retained<objc2_foundation::NSError>> =
             msg_send![device, lockForConfiguration: _];
@@ -406,18 +511,18 @@ unsafe fn choose_format(device: &AnyObject, fps: u32) -> Option<()> {
     }
 }
 
-/// The frame duration that gives a camera of `format` the canvas' `fps` frames a second, or the
-/// format's most where that is less. `None` when the format names no rates.
+/// The frame duration that gives a camera of `format` the frame rate `rate`, or the format's most
+/// where that is less. `None` when the format names no rates.
 ///
 /// # Safety
 /// `format` is an `AVCaptureDeviceFormat`.
-unsafe fn frame_duration(format: &AnyObject, fps: u32) -> Option<CMTime> {
+unsafe fn frame_duration(format: &AnyObject, rate: FrameRate) -> Option<CMTime> {
     // SAFETY: the properties of `AVCaptureDeviceFormat` and `AVFrameRateRange` with the types
     // they declare.
     unsafe {
         // A duration outside the format's ranges is an exception.
         let ranges: Retained<NSArray<AnyObject>> = msg_send![format, videoSupportedFrameRateRanges];
-        let wanted = f64::from(fps);
+        let wanted = f64::from(rate.num) / f64::from(rate.den.max(1));
         let rates = |range: &AnyObject| -> (f64, f64) {
             (
                 msg_send![range, minFrameRate],
@@ -428,8 +533,13 @@ unsafe fn frame_duration(format: &AnyObject, fps: u32) -> Option<CMTime> {
             let (least, most) = rates(range);
             (least..=most).contains(&wanted)
         };
+        // The fastest of a range, which the device writes as 30.00003, say: in its own fraction.
+        let fastest = |range: &Retained<AnyObject>| (rates(range).1 - wanted).abs() < 0.005;
+        if let Some(range) = ranges.iter().find(fastest) {
+            return Some(msg_send![&*range, minFrameDuration]);
+        }
         match ranges.iter().find(has) {
-            Some(_) => Some(CMTime::new(1, fps as i32)),
+            Some(_) => Some(CMTime::new(i64::from(rate.den), rate.num as i32)),
             None => {
                 let fastest = ranges
                     .iter()
@@ -461,7 +571,13 @@ unsafe fn hold_frame_rate(device: &AnyObject, duration: Option<CMTime>) {
 /// Starts a session for the device `id`, or for the system's default camera when there is none.
 /// `None` when the camera may not be used, the device is not there, or the session cannot be
 /// set up.
-fn open(shared: &Arc<Shared>, id: Option<&str>, preset: Option<&str>, fps: u32) -> Option<Running> {
+fn open(
+    shared: &Arc<Shared>,
+    id: Option<&str>,
+    preset: Option<&str>,
+    choice: Option<&CameraChoice>,
+    fps: u32,
+) -> Option<Running> {
     let av = av()?;
     // SAFETY: the classes are AVFoundation's, and every message is one the class declares,
     // with the argument and return types it declares; the objects are alive for their calls.
@@ -476,11 +592,7 @@ fn open(shared: &Arc<Shared>, id: Option<&str>, preset: Option<&str>, fps: u32) 
             }
             return None;
         }
-        let device: Option<Retained<AnyObject>> = match id {
-            Some(id) => msg_send![av.device, deviceWithUniqueID: &*NSString::from_str(id)],
-            None => msg_send![av.device, defaultDeviceWithMediaType: av.video],
-        };
-        let device = device?;
+        let device = find(av, id)?;
         let input: Result<Retained<AnyObject>, Retained<objc2_foundation::NSError>> =
             msg_send![av.input, deviceInputWithDevice: &*device, error: _];
         let input = input.ok()?;
@@ -527,7 +639,7 @@ fn open(shared: &Arc<Shared>, id: Option<&str>, preset: Option<&str>, fps: u32) 
                 false
             }
             // A device that takes no format keeps the one it has.
-            None => choose_format(&device, fps).is_some(),
+            None => choose_format(&device, choice, fps).is_some(),
         };
 
         // The device is unplugged, or the session cannot go on: the capture is over.
@@ -573,7 +685,8 @@ fn open(shared: &Arc<Shared>, id: Option<&str>, preset: Option<&str>, fps: u32) 
                 msg_send![&*device, lockForConfiguration: _];
             if locked.is_ok() {
                 let format: Retained<AnyObject> = msg_send![&*device, activeFormat];
-                hold_frame_rate(&device, frame_duration(&format, fps));
+                let canvas = FrameRate { num: fps, den: 1 };
+                hold_frame_rate(&device, frame_duration(&format, canvas));
                 let _: () = msg_send![&*device, unlockForConfiguration];
             }
         }
@@ -601,13 +714,15 @@ impl Camera {
         let device = text("device");
         let preset = spec.settings.get("use_preset").and_then(Value::as_bool) == Some(true);
         let preset = preset.then(|| text("preset")).flatten();
+        let choice = camera::choice(&spec.obs_id, &spec.settings);
 
         let shared = Arc::new(Shared::default());
         let session = Arc::clone(&shared);
         sessions().exec_async(move || {
             autoreleasepool(|_| {
                 // An exception of AVFoundation is a capture that did not start.
-                let open = || open(&session, device.as_deref(), preset.as_deref(), fps);
+                let (device, preset) = (device.as_deref(), preset.as_deref());
+                let open = || open(&session, device, preset, choice.as_ref(), fps);
                 let opened = catch(AssertUnwindSafe(open));
                 let Some(running) = opened.ok().flatten() else {
                     session.ended.store(true, Ordering::Release);
@@ -724,6 +839,16 @@ mod tests {
                 "{device:?}"
             );
         }
+    }
+
+    #[test]
+    fn the_modes_of_a_device_are_listed_without_it_being_started() {
+        for device in devices() {
+            for mode in camera_modes(&device.id) {
+                assert!(mode.size.0 > 0 && mode.rate.hundredths() > 0, "{mode:?}");
+            }
+        }
+        assert_eq!(camera_modes("no such device"), []);
     }
 
     #[test]

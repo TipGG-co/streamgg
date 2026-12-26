@@ -31,15 +31,16 @@ pub(super) async fn channel(
     parse_channel(&body)
 }
 
-/// A reusable RTMP stream of the channel, or a new one when there is none.
+/// A reusable RTMP stream of the channel other than the one with the key `taken`, or a new one when there is none.
 pub(super) async fn ingest(
     http: &reqwest::Client,
     access: &Secret,
+    taken: Option<&str>,
 ) -> Result<Ingest, PlatformFailure> {
     let url = format!("{API}/liveStreams?part=id,cdn,contentDetails&mine=true&maxResults=50");
     let (status, body) = send(http.get(url).bearer_auth(access.expose())).await?;
     check(status, &body)?;
-    if let Some(ingest) = pick_stream(&body) {
+    if let Some(ingest) = pick_stream(&body, taken) {
         return Ok(ingest);
     }
     let url = format!("{API}/liveStreams?part=id,snippet,cdn,contentDetails");
@@ -164,8 +165,8 @@ impl StreamItem {
 }
 
 /// `liveStreams.list`: the first reusable RTMP stream. A non-reusable stream belongs to one broadcast and
-/// stops working after it.
-pub(super) fn pick_stream(body: &[u8]) -> Option<Ingest> {
+/// stops working after it, and `taken` is the key the streamer gave the vertical canvas.
+pub(super) fn pick_stream(body: &[u8], taken: Option<&str>) -> Option<Ingest> {
     #[derive(Deserialize)]
     struct Streams {
         #[serde(default)]
@@ -176,7 +177,8 @@ pub(super) fn pick_stream(body: &[u8]) -> Option<Ingest> {
         .items
         .into_iter()
         .filter(|item| item.content_details.as_ref().is_some_and(|c| c.is_reusable))
-        .find_map(StreamItem::ingest)
+        .filter_map(StreamItem::ingest)
+        .find(|ingest| Some(ingest.key.expose()) != taken)
 }
 
 /// YouTube's 403 reason when the channel has not been enabled for live streaming.
@@ -531,7 +533,7 @@ mod tests {
             {"cdn":{"ingestionType":"hls","ingestionInfo":{"streamName":"hls"}},"contentDetails":{"isReusable":true}},
             {"cdn":{"ingestionType":"rtmp","ingestionInfo":{"streamName":"abcd-efgh","ingestionAddress":"rtmp://a.rtmp.youtube.com/live2","rtmpsIngestionAddress":"rtmps://a.rtmps.youtube.com/live2"}},"contentDetails":{"isReusable":true}}
         ]}"#;
-        let ingest = pick_stream(body).unwrap();
+        let ingest = pick_stream(body, Some("another-key")).unwrap();
         assert_eq!(
             ingest.servers.get(YoutubeIngest::Primary),
             Some("rtmps://a.rtmps.youtube.com/live2")
@@ -541,7 +543,11 @@ mod tests {
             ingest.stream, None,
             "a stream without an ID still gives its key"
         );
-        assert!(pick_stream(br#"{"items":[]}"#).is_none());
+        assert!(pick_stream(br#"{"items":[]}"#, None).is_none());
+        assert!(
+            pick_stream(body, Some("abcd-efgh")).is_none(),
+            "the vertical canvas streams with it"
+        );
 
         let inserted = br#"{"cdn":{"ingestionType":"rtmp","ingestionInfo":{"streamName":"new-key","ingestionAddress":"rtmp://a.rtmp.youtube.com/live2"}},"contentDetails":{"isReusable":true}}"#;
         let ingest = serde_json::from_slice::<StreamItem>(inserted)

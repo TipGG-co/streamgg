@@ -28,8 +28,6 @@
     "tipggOffline": "Offline ang TipGG",
     "tipggLiveTips": "TipGG · {count, plural, other {# tip}}",
     "goLive": "Mag-live",
-    "verticalLayout": "I-edit ang vertical layout",
-    "exitVerticalLayout": "Lumabas sa vertical layout",
     "returnToStudio": "Bumalik sa studio",
     "tipggNotConnected": "Hindi nakakonekta ang TipGG",
     "live": "LIVE",
@@ -108,6 +106,7 @@
   },
   "outputs": {
     "streamFailed": "{name}: huminto, {reason}. {hint}",
+    "streamReconnecting": "Naputol ang koneksyon ng {name}. Kumokonekta ulit…",
     "recordingFailed": "Huminto ang recording: {reason}. I-check ang Settings › Output.",
     "replayBufferFailed": "Huminto ang clip buffer: {reason}. I-check ang Settings › Output.",
     "encoderFallback": "{wanted}: hindi available, kaya lumipat sa {used}. Palitan sa Settings › Output.",
@@ -273,8 +272,6 @@
   },
   "menu": {
     "about": "Tungkol sa StreamGG",
-    "aboutVersion": "Version {version}",
-    "ok": "OK",
     "settings": "Settings…",
     "services": "Services",
     "hide": "Itago ang StreamGG",

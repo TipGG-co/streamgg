@@ -8,10 +8,10 @@
     "error": "Không đọc được engine. Hãy khởi động lại StreamGG.",
     "noBackend": "Không có xem trước: engine media không chạy (bản dựng này có thể không kèm engine, hoặc engine không khởi động được) nên không quay được gì. Hãy khởi động lại StreamGG để thử lại. Bạn vẫn có thể sắp xếp cảnh và nguồn.",
     "selection": "{name}, đang chọn trên canvas",
-    "selectionHelp": "Phím mũi tên di chuyển 1 px, Shift+mũi tên 10 px. Ctrl+Z hoàn tác và Ctrl+Shift+Z làm lại (Cmd trên Mac). Kéo tay nắm để đổi kích thước (giữ Shift để đổi tự do ở các góc), hoặc đặt kích thước trong Sửa thuộc tính.",
+    "selectionHelp": "Phím mũi tên di chuyển 1 px, Shift+mũi tên 10 px. Ctrl+Z hoàn tác và Ctrl+Shift+Z làm lại (Cmd trên Mac). Kéo tay nắm để đổi kích thước (giữ Shift để đổi tự do ở các góc), hoặc giữ Alt (Option trên Mac) và kéo để cắt.",
     "selectionLocked": "Đang khóa. Mở khóa trong danh sách Nguồn để di chuyển.",
     "lockedTag": "Đang khóa",
-    "rotatedTag": "Đã xoay: đổi kích thước trong Sửa thuộc tính"
+    "rotatedTag": "Đang nghiêng: đặt lại góc xoay để đổi kích thước"
   },
   "bar": {
     "noSelection": "Chọn một nguồn để xem và đổi vị trí.",
@@ -61,9 +61,7 @@
     "addAction": "Thêm nguồn",
     "renameLabel": "Tên mới cho {name}",
     "menuHint": "Nhấp chuột phải hoặc Shift+F10 mở thêm thao tác. F2 đổi tên, Del xóa.",
-    "addMenu": "Thêm vào {scene}",
-    "addSource": "Nguồn…",
-    "addFolder": "Thư mục",
+    "addFolder": "Thêm thư mục",
     "newFolder": "Thư mục",
     "folderToggle": "{name}, thư mục có {count} nguồn",
     "folderEmpty": "Thư mục trống",
@@ -88,9 +86,6 @@
       "tips": "Tip",
       "chat": "Chat"
     },
-    "ready": "Sẵn sàng lên live",
-    "almostReady": "Gần xong rồi",
-    "summary": "Đạt {passed}/{total} mục kiểm tra.",
     "canGoLive": "Bạn có thể lên live ngay.",
     "cannotGoLive": "Hãy sửa đích stream trước khi lên live.",
     "alertInScenes": "Đã có Tip Alert trong các cảnh",
@@ -109,7 +104,6 @@
     "chatBody": "Chat từ YouTube và Twitch hiện ở đây khi bạn đang live.",
     "signIn": "Đăng nhập",
     "signInTipgg": "Đăng nhập bằng TipGG",
-    "needsAttention": "Cần chú ý:",
     "fix": "Sửa",
     "noDestination": "Chưa có đích để stream.",
     "noKey": "Chưa đích nào có stream key.",
@@ -120,7 +114,25 @@
     "detach": "Mở {panel} trong cửa sổ riêng",
     "dock": "Đưa {panel} về lại Studio",
     "fold": "Ẩn bảng bên",
-    "unfold": "Hiện bảng bên"
+    "unfold": "Hiện bảng bên",
+    "setup": {
+      "progress": "Thiết lập {done}/{total}",
+      "title": "Hoàn tất thiết lập để lên live",
+      "microphone": "Micrô",
+      "screen": "Màn hình hoặc game",
+      "destination": "Đích stream",
+      "test": "Kiểm tra",
+      "testing": "Đang kiểm tra. Mất khoảng 10 giây…",
+      "untested": "Chưa kiểm tra. Bài kiểm tra gửi dữ liệu thử đến trang đo tốc độ công khai của Cloudflare.",
+      "good": "Tốt · {mbps, number} Mbps",
+      "slow": "Quá chậm so với bitrate của bạn · {mbps, number} Mbps",
+      "unreachable": "Không kết nối được với bài đo tốc độ.",
+      "noMicrophone": "Chưa có micrô.",
+      "noCamera": "Chưa có camera trong các cảnh.",
+      "noScreen": "Chưa có màn hình, cửa sổ hoặc game trong các cảnh.",
+      "muted": "{name} đang bị tắt tiếng trong bộ trộn.",
+      "notRunning": "{name} không hoạt động trên máy tính này."
+    }
   },
   "screenshot": {
     "take": "Chụp màn hình",
@@ -210,8 +222,6 @@
     "loading": "Đang tải canvas",
     "offTitle": "Canvas dọc đang tắt",
     "offBody": "Bật để mỗi cảnh có thêm bố cục 9:16, được stream và ghi hình cùng canvas chính. Chỉ tải khi đang bật.",
-    "turnOn": "Bật canvas dọc",
-    "turnOff": "Tắt canvas dọc",
     "view": "Chế độ xem canvas",
     "views": {
       "horizontal": "Ngang",
@@ -226,8 +236,6 @@
   "menu": {
     "label": "Thao tác cho {name}",
     "editProperties": "Sửa thuộc tính",
-    "centerOnCanvas": "Căn giữa canvas",
-    "fitToCanvas": "Vừa canvas",
     "editFilters": "Sửa bộ lọc",
     "editVertical": "Sửa bố cục dọc",
     "rename": "Đổi tên",
@@ -243,7 +251,45 @@
     "showInMixer": "Hiện trong mixer",
     "moveToFolder": "Chuyển vào thư mục “{name}”",
     "removeFromFolder": "Đưa ra khỏi thư mục",
-    "refreshPage": "Tải lại trang"
+    "refreshPage": "Tải lại trang",
+    "fullScreen": "Toàn màn hình",
+    "fit": "Vừa khung (toàn bộ hình)",
+    "fill": "Lấp đầy (cắt phần thừa)",
+    "stretch": "Kéo giãn",
+    "center": "Căn giữa",
+    "both": "Cả hai chiều",
+    "horizontally": "Theo chiều ngang",
+    "vertically": "Theo chiều dọc",
+    "crop": "Cắt",
+    "cropKeys": "{key} + kéo",
+    "resetCrop": "Đặt lại vùng cắt",
+    "rotate": "Xoay",
+    "right90": "90° sang phải",
+    "left90": "90° sang trái",
+    "turn180": "180°",
+    "resetRotation": "Đặt lại góc xoay",
+    "flip": "Lật",
+    "horizontal": "Ngang",
+    "vertical": "Dọc",
+    "layer": "Lớp",
+    "toFront": "Đưa lên trên cùng",
+    "forward": "Đưa lên trên",
+    "backward": "Đưa xuống dưới",
+    "toBack": "Đưa xuống dưới cùng",
+    "shape": "Hình dạng",
+    "rectangle": "Gốc",
+    "rounded": "Hình chữ nhật bo góc",
+    "circle": "Hình tròn",
+    "filters": "Bộ lọc nâng cao"
+  },
+  "crop": {
+    "unknown": "Cắt: đang chờ hình ảnh",
+    "help": "Kéo một cạnh hoặc dùng phím mũi tên. Enter để áp dụng, Esc để hủy.",
+    "handle": "Tay nắm cắt: {side}",
+    "left": "trái",
+    "right": "phải",
+    "top": "trên",
+    "bottom": "dưới"
   },
   "properties": {
     "title": "Thuộc tính {name}",
@@ -252,10 +298,8 @@
     "close": "Đóng",
     "name": "Tên",
     "remove": "Xóa nguồn",
-    "autosave": "Thay đổi có hiệu lực khi bạn nhấn Enter hoặc rời khỏi ô",
     "none": "Nguồn đã chọn không còn nữa.",
     "device": {
-      "title": "Thiết bị",
       "camera": "Camera",
       "loading": "Đang tìm thiết bị…",
       "none": "Không tìm thấy thiết bị nào.",
@@ -264,7 +308,6 @@
       "captureAudio": "Thu âm thanh của ứng dụng"
     },
     "file": {
-      "title": "File",
       "none": "Chưa chọn file.",
       "choose": "Chọn file…",
       "change": "Đổi file…",
@@ -277,7 +320,6 @@
       }
     },
     "text": {
-      "title": "Chữ",
       "label": "Chữ hiển thị",
       "placeholder": "Nhập chữ cần hiện",
       "font": "Phông chữ",
@@ -294,7 +336,6 @@
       "shadow": "Đổ bóng"
     },
     "color": {
-      "title": "Màu",
       "label": "Màu tô"
     },
     "tipgg": {
@@ -302,24 +343,50 @@
       "note": "Giao diện, âm thanh và quy tắc được đặt trong TipGG nên giống nhau ở mọi cảnh.",
       "open": "Mở cài đặt TipGG"
     },
-    "flip": {
-      "label": "Lật ngang",
-      "scaleNote": "Lật cần có chiều rộng và chiều cao, với nguồn này chỉ engine media mới biết."
-    },
     "shape": {
       "title": "Hình dạng",
       "radius": "Bo góc",
       "border": "Độ dày viền",
-      "circle": "Hình tròn",
       "borderColor": "Màu viền",
-      "note": "Áp dụng cho mục này trên cả hai canvas."
+      "note": "Áp dụng cho mục này trên cả hai canvas.",
+      "corners": "Đặt riêng từng góc",
+      "topLeft": "Trên trái",
+      "topRight": "Trên phải",
+      "bottomRight": "Dưới phải",
+      "bottomLeft": "Dưới trái",
+      "feather": "Làm mềm viền"
     },
     "look": {
       "title": "Hiển thị",
       "opacity": "Độ mờ đục",
       "delay": "Trễ video",
       "note": "Độ mờ đục và trễ video là bộ lọc nên áp dụng cho nguồn này trong mọi cảnh."
-    }
+    },
+    "general": "Cài đặt chung",
+    "reset": "Đặt lại",
+    "more": "Cài đặt khác",
+    "performance": "Hiệu năng",
+    "cursor": "Ghi con trỏ chuột",
+    "keepActive": {
+      "label": "Luôn giữ hoạt động",
+      "help": "Giữ nguồn này mở trong nền ở mọi cảnh để hiện ngay lập tức. Tốn nhiều tài nguyên hơn và thiết bị luôn bị chiếm dụng."
+    },
+    "adjust": {
+      "title": "Điều chỉnh camera",
+      "rotate": "Xoay",
+      "flip": "Lật"
+    },
+    "camera": {
+      "resolution": "Độ phân giải",
+      "fps": "FPS",
+      "format": "Định dạng video",
+      "automatic": "Tự động",
+      "loading": "Đang hỏi thiết bị có những chế độ nào…",
+      "unknown": "Thiết bị không cho biết có những chế độ nào. Có thể thiết bị đã bị rút ra hoặc đang được ứng dụng khác dùng.",
+      "recommended": "{value} (khuyên dùng)"
+    },
+    "noPicture": "Không có bản xem trước: hiện nguồn này không chạy được ở đây.",
+    "pictureNote": "Đây là chính nguồn đó với hình dạng của nó. Góc xoay và lật hiện trên canvas."
   },
   "chat": {
     "placeholder": "Viết vào chat YouTube",
@@ -357,9 +424,9 @@
     }
   },
   "view": {
-    "vertical": "Bố cục dọc",
+    "dualOutput": "Đầu ra kép",
     "studioMode": "Chế độ studio",
-    "verticalWhileLive": "Bố cục dọc sẽ mở được sau khi stream kết thúc."
+    "dualOutputWhileLive": "Không thể thay đổi đầu ra kép khi bạn đang phát trực tiếp."
   },
   "docks": {
     "resize": "Chiều cao khu bảng. Kéo, hoặc dùng phím mũi tên lên và xuống."
@@ -374,6 +441,7 @@
     "rename": "Đổi tên cảnh hoặc nguồn đang chọn",
     "reorder": "Chuyển cảnh hoặc nguồn đang chọn lên hoặc xuống",
     "menu": "Mở menu của hàng đang chọn",
+    "crop": "Cắt nguồn đã chọn từ tay nắm",
     "cancelDrag": "Hủy di chuyển nguồn trên canvas",
     "keys": {
       "arrows": "Phím mũi tên",

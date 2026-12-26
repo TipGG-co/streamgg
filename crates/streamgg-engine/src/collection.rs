@@ -120,10 +120,14 @@ pub(crate) struct Document {
     pub raw: Settings,
 }
 
-/// Whether a shape's corner radius and border width are numbers from 0 to a canvas' longest side.
+/// Whether a shape's corner radii and border width are numbers from 0 to a canvas' longest side,
+/// and its feathering a percentage.
 pub(crate) fn valid_shape(shape: &Shape) -> bool {
     let fits = |pixels: f64| (0.0..=f64::from(MAX_CANVAS_SIDE)).contains(&pixels);
-    fits(shape.corner_radius) && fits(shape.border_width)
+    fits(shape.corner_radius)
+        && shape.radii().into_iter().all(fits)
+        && fits(shape.border_width)
+        && (0.0..=100.0).contains(&shape.feather)
 }
 
 /// The top-level `streamgg` object.
@@ -254,6 +258,7 @@ pub(crate) fn reflow(placement: &Placement, from: CanvasSize, to: CanvasSize) ->
             y: transform.y * scale + offset,
             rotation: transform.rotation,
             flip_horizontal: transform.flip_horizontal,
+            flip_vertical: transform.flip_vertical,
             sizing: match transform.sizing {
                 Sizing::Box { width, height, fit } => Sizing::Box {
                     width: width * scale,
@@ -329,6 +334,26 @@ pub(crate) fn device_key(obs_id: &str, capture_type: Option<i64>) -> Option<&'st
     })
 }
 
+/// The settings key that says whether a capture of the type `obs_id` shows the pointer, as the
+/// scene collection format has it: on unless it says no. `None` for a type without a pointer.
+pub(crate) fn cursor_key(obs_id: &str) -> Option<&'static str> {
+    match obs_id {
+        "screen_capture" | "display_capture" => Some("show_cursor"),
+        // A type of both systems, each with a key of its own.
+        "window_capture" if cfg!(target_os = "macos") => Some("show_cursor"),
+        "window_capture" => Some("cursor"),
+        "monitor_capture" | "game_capture" => Some("capture_cursor"),
+        _ => None,
+    }
+}
+
+/// Whether a capture of the type `obs_id` with these settings shows the pointer.
+#[cfg(media)]
+pub(crate) fn shows_cursor(obs_id: &str, settings: &Settings) -> bool {
+    let value = cursor_key(obs_id).and_then(|key| settings.get(key));
+    value.and_then(Value::as_bool).unwrap_or(true)
+}
+
 /// The kind of a source that carries no StreamGG marker, from its libobs type id.
 fn source_kind(obs_id: &str, settings: &Settings) -> SourceKind {
     use SourceKind::*;
@@ -366,6 +391,15 @@ pub(crate) fn has_audio(kind: SourceKind, settings: &Settings) -> bool {
         Window | Game => settings.get("capture_audio") == Some(&Value::Bool(true)),
         _ => false,
     }
+}
+
+/// The size of a colour source, which its settings alone decide.
+pub(crate) fn color_size(settings: &Settings) -> (u32, u32) {
+    let side = |key: &str| {
+        let pixels = settings.get(key).and_then(Value::as_u64);
+        pixels.unwrap_or(400).clamp(1, 16384) as u32
+    };
+    (side("width"), side("height"))
 }
 
 /// The picture size a camera's settings name, which is the size OBS opened it at and scaled its
@@ -654,6 +688,10 @@ fn save_item(item: &SceneItem, source: &Source) -> Value {
     out.insert("source_uuid".into(), json!(source.uuid));
     out.insert("id".into(), json!(item.id.0));
     out.insert("locked".into(), json!(item.locked));
+    out.insert("crop_left".into(), json!(item.crop.left));
+    out.insert("crop_top".into(), json!(item.crop.top));
+    out.insert("crop_right".into(), json!(item.crop.right));
+    out.insert("crop_bottom".into(), json!(item.crop.bottom));
     write_placement(&mut out, &item.horizontal);
 
     let private = private_settings(&mut out);
@@ -688,11 +726,14 @@ fn write_placement(out: &mut Settings, placement: &Placement) {
             let bounds_type = FITS.iter().position(|known| *known == fit).unwrap_or(0) + 1;
             out.insert("bounds_type".into(), json!(bounds_type));
             out.insert("bounds".into(), json!({ "x": width, "y": height }));
-            // libobs flips a box in place when its x scale is negative; OBS saves a flip so too.
-            let axis = |axis: &str| out.get("scale").and_then(|s| s.get(axis)?.as_f64());
-            let x = axis("x").unwrap_or(1.0).abs();
-            let x = if transform.flip_horizontal { -x } else { x };
-            let y = axis("y").unwrap_or(1.0);
+            // libobs flips a box in place when its scale is negative; OBS saves a flip so too.
+            let axis = |axis: &str, flipped: bool| {
+                let saved = out.get("scale").and_then(|s| s.get(axis)?.as_f64());
+                let size = saved.unwrap_or(1.0).abs();
+                if flipped { -size } else { size }
+            };
+            let x = axis("x", transform.flip_horizontal);
+            let y = axis("y", transform.flip_vertical);
             out.insert("scale".into(), json!({ "x": x, "y": y }));
         }
         Sizing::Scale { x, y } => {
@@ -1162,6 +1203,14 @@ fn load_scene(
             .and_then(|shape| serde_json::from_value::<Shape>(shape.clone()).ok())
             .filter(valid_shape)
             .unwrap_or_default();
+        // The cast takes a negative crop, which cuts nothing, as 0.
+        let crop = |edge: &str| entry.get(edge).and_then(Value::as_f64).unwrap_or(0.0) as u32;
+        let crop = Crop {
+            left: crop("crop_left"),
+            top: crop("crop_top"),
+            right: crop("crop_right"),
+            bottom: crop("crop_bottom"),
+        };
         items.push(SceneItem {
             id: ItemId(id),
             source,
@@ -1170,6 +1219,7 @@ fn load_scene(
             vertical,
             folder,
             shape,
+            crop,
             raw: entry,
         });
     }
@@ -1199,17 +1249,16 @@ fn read_placement(object: &Settings) -> Placement {
     };
     let bounds_type = object.get("bounds_type").and_then(Value::as_u64);
     let fit = bounds_type.and_then(|n| FITS.get((n as usize).checked_sub(1)?));
-    let (sizing, flip_horizontal) = match fit {
+    let scale = vec2("scale", 1.0);
+    let (sizing, flipped) = match fit {
         Some(&fit) => {
             let (width, height) = vec2("bounds", 0.0);
-            (
-                Sizing::Box { width, height, fit },
-                vec2("scale", 1.0).0 < 0.0,
-            )
+            let flipped = (scale.0 < 0.0, scale.1 < 0.0);
+            (Sizing::Box { width, height, fit }, flipped)
         }
         None => {
-            let (x, y) = vec2("scale", 1.0);
-            (Sizing::Scale { x, y }, false)
+            let (x, y) = scale;
+            (Sizing::Scale { x, y }, (false, false))
         }
     };
     let (x, y) = vec2("pos", 0.0);
@@ -1220,7 +1269,8 @@ fn read_placement(object: &Settings) -> Placement {
             y,
             rotation: object.get("rot").and_then(Value::as_f64).unwrap_or(0.0),
             sizing,
-            flip_horizontal,
+            flip_horizontal: flipped.0,
+            flip_vertical: flipped.1,
         },
     }
 }

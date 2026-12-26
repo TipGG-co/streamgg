@@ -410,13 +410,57 @@ pub struct SceneItem {
     pub folder: Option<FolderId>,
     /// Its corners and border, the same on both canvases.
     pub shape: Shape,
+    /// What is cut from its source's picture, the same on both canvases.
+    pub crop: Crop,
     #[serde(skip)]
     #[specta(skip)]
     pub(crate) raw: Settings,
 }
 
-/// How an item's picture is cut and framed: rounded corners or a circle, and a border. StreamGG's
-/// own (`private_settings.streamgg_shape` in the collection file); square and borderless by default.
+/// Source pixels cut from each side of an item's picture, before it is placed on a canvas. The
+/// sides are the source's own: a mirrored item shows its left one on the right.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Crop {
+    pub left: u32,
+    pub top: u32,
+    pub right: u32,
+    pub bottom: u32,
+}
+
+/// Where the pixels of an item's source lie on a canvas, the cropped ones included, in canvas
+/// pixels: the source pixel `(x, y)` is at `origin + x · across + y · down`. Mirroring, rotation
+/// and scale are all in it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SourcePlace {
+    /// The source's own top-left corner.
+    pub origin: (f64, f64),
+    /// One source pixel to the source's right, and one down. They are at right angles.
+    pub across: (f64, f64),
+    pub down: (f64, f64),
+}
+
+impl SourcePlace {
+    /// Where the source pixel `(x, y)` lies on the canvas.
+    pub fn on_canvas(&self, (x, y): (f64, f64)) -> (f64, f64) {
+        (
+            self.origin.0 + x * self.across.0 + y * self.down.0,
+            self.origin.1 + x * self.across.1 + y * self.down.1,
+        )
+    }
+
+    /// The source pixel at the canvas pixel `(x, y)`; outside the source it goes on counting.
+    pub fn in_source(&self, (x, y): (f64, f64)) -> (f64, f64) {
+        let (dx, dy) = (x - self.origin.0, y - self.origin.1);
+        let along =
+            |axis: (f64, f64)| (dx * axis.0 + dy * axis.1) / (axis.0 * axis.0 + axis.1 * axis.1);
+        (along(self.across), along(self.down))
+    }
+}
+
+/// How an item's picture is cut and framed: rounded corners or a circle, a border, and an edge that
+/// fades out. StreamGG's own (`private_settings.streamgg_shape` in the collection file); square and
+/// borderless by default.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Shape {
@@ -424,6 +468,10 @@ pub struct Shape {
     /// fully.
     #[specta(type = specta_typescript::Number)]
     pub corner_radius: f64,
+    /// A radius for each corner instead of `corner_radius`, clockwise from the top left.
+    #[specta(type = Option<[specta_typescript::Number; 4]>)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub corners: Option<[f64; 4]>,
     /// An ellipse that fits the item (a round webcam), whatever `corner_radius` says.
     pub circle: bool,
     /// Canvas pixels inside the edge; 0 is no border.
@@ -431,23 +479,47 @@ pub struct Shape {
     pub border_width: f64,
     /// `0xAABBGGRR`, as a colour source's `color`.
     pub border_color: u32,
+    /// How far the edge fades out inwards, in % of the way to the middle; 0 is a sharp edge.
+    #[specta(type = specta_typescript::Number)]
+    pub feather: f64,
 }
 
 impl Default for Shape {
     fn default() -> Self {
         Self {
             corner_radius: 0.0,
+            corners: None,
             circle: false,
             border_width: 0.0,
             border_color: 0xFFFF_FFFF,
+            feather: 0.0,
         }
     }
 }
 
 impl Shape {
-    /// Square, borderless: drawn as a plain picture.
+    /// The radius of each corner, clockwise from the top left.
+    pub fn radii(&self) -> [f64; 4] {
+        self.corners.unwrap_or([self.corner_radius; 4])
+    }
+
+    /// Square, borderless and sharp: drawn as a plain picture.
     pub fn is_plain(&self) -> bool {
-        self.corner_radius <= 0.0 && !self.circle && self.border_width <= 0.0
+        self.radii().iter().all(|radius| *radius <= 0.0)
+            && !self.circle
+            && self.border_width <= 0.0
+            && self.feather <= 0.0
+    }
+
+    /// The same shape on a picture `by` times as large.
+    #[cfg(media)]
+    pub(crate) fn scaled(mut self, by: f64) -> Self {
+        self.corner_radius *= by;
+        self.corners = self
+            .corners
+            .map(|corners| corners.map(|radius| radius * by));
+        self.border_width *= by;
+        self
     }
 }
 
@@ -493,6 +565,9 @@ pub struct Transform {
     /// with a negative `x` scale, as imported.
     #[serde(default)]
     pub flip_horizontal: bool,
+    /// Mirrored top to bottom inside its box, as `flip_horizontal` is left to right.
+    #[serde(default)]
+    pub flip_vertical: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Type)]
@@ -659,10 +734,18 @@ pub enum OutputNotice {
     StreamFailed {
         /// [`crate::StreamTarget::id`].
         destination: u32,
+        /// Which of the destination's outputs: one can take both canvases.
+        canvas: CanvasKind,
         reason: crate::OutputFailure,
         /// FFmpeg's error code (`AVERROR`, a negated errno of the platform), for support; none
         /// when FFmpeg did not fail.
         code: Option<i32>,
+    },
+    /// A stream destination lost its connection and is trying again. Gone once it is back or
+    /// has ended.
+    StreamReconnecting {
+        destination: u32,
+        canvas: CanvasKind,
     },
     RecordingFailed {
         reason: crate::OutputFailure,

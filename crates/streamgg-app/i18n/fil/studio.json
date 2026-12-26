@@ -8,10 +8,10 @@
     "error": "Hindi mabasa ang engine. I-restart ang StreamGG.",
     "noBackend": "Walang preview: hindi tumatakbo ang media engine (baka wala ito sa build na ito, o hindi ito nakapagsimula), kaya walang kina-capture. I-restart ang StreamGG para subukan ulit. Puwede mo pa ring ayusin ang mga scene at source.",
     "selection": "{name}, napili sa canvas",
-    "selectionHelp": "Inililipat ito ng mga arrow key nang 1 px, ng Shift+Arrow nang 10 px. I-undo gamit ang Ctrl+Z at i-redo gamit ang Ctrl+Shift+Z (Cmd sa Mac). I-drag ang handle para baguhin ang laki (sa mga sulok, malaya ang hugis kapag may Shift), o i-set ang laki sa I-edit ang properties.",
+    "selectionHelp": "Inililipat ito ng mga arrow key nang 1 px, ng Shift+Arrow nang 10 px. I-undo gamit ang Ctrl+Z at i-redo gamit ang Ctrl+Shift+Z (Cmd sa Mac). I-drag ang handle para baguhin ang laki (sa mga sulok, malaya ang hugis kapag may Shift), o i-drag ito nang may Alt (Option sa Mac) para i-crop.",
     "selectionLocked": "Naka-lock. I-unlock ito sa listahan ng Sources para mailipat.",
     "lockedTag": "Naka-lock",
-    "rotatedTag": "Naka-rotate: baguhin ang laki sa I-edit ang properties"
+    "rotatedTag": "Nakatagilid: i-reset ang rotation para baguhin ang laki"
   },
   "bar": {
     "noSelection": "Pumili ng source para makita at mabago ang posisyon nito.",
@@ -61,9 +61,7 @@
     "addAction": "Magdagdag ng source",
     "renameLabel": "Bagong pangalan ng {name}",
     "menuHint": "Mag-right-click o Shift+F10 para sa iba pang action. F2 para i-rename, Del para alisin.",
-    "addMenu": "Idagdag sa {scene}",
-    "addSource": "Source…",
-    "addFolder": "Folder",
+    "addFolder": "Magdagdag ng folder",
     "newFolder": "Folder",
     "folderToggle": "{name}, folder na may {count, plural, other {# source}}",
     "folderEmpty": "Walang laman ang folder",
@@ -88,9 +86,6 @@
       "tips": "Tips",
       "chat": "Chat"
     },
-    "ready": "Handa nang mag-live",
-    "almostReady": "Malapit nang maging handa",
-    "summary": "{passed} sa {total} check ang pasado.",
     "canGoLive": "Puwede ka nang mag-live.",
     "cannotGoLive": "Ayusin ang destination ng stream bago mag-live.",
     "alertInScenes": "Nasa mga scene mo ang Tip Alert",
@@ -109,7 +104,6 @@
     "chatBody": "Lalabas dito ang chat mula sa YouTube at Twitch habang live ka.",
     "signIn": "Mag-sign in",
     "signInTipgg": "Mag-sign in gamit ang TipGG",
-    "needsAttention": "Kailangang ayusin:",
     "fix": "Ayusin",
     "noDestination": "Walang destination na pag-i-stream-an.",
     "noKey": "Wala pang destination na may stream key.",
@@ -120,7 +114,25 @@
     "detach": "Buksan ang {panel} sa sariling window",
     "dock": "Ibalik ang {panel} sa Studio",
     "fold": "Itago ang side panel",
-    "unfold": "Ipakita ang side panel"
+    "unfold": "Ipakita ang side panel",
+    "setup": {
+      "progress": "Setup {done}/{total}",
+      "title": "Kumpletuhin ang setup para mag-live",
+      "microphone": "Mikropono",
+      "screen": "Screen o game",
+      "destination": "Destinasyon ng stream",
+      "test": "I-test",
+      "testing": "Tine-test. Mga 10 segundo ito…",
+      "untested": "Hindi pa nate-test. Nagpapadala ang test ng test data sa pampublikong speed test ng Cloudflare.",
+      "good": "Maayos · {mbps, number} Mbps",
+      "slow": "Masyadong mabagal para sa bitrate mo · {mbps, number} Mbps",
+      "unreachable": "Hindi maabot ang speed test.",
+      "noMicrophone": "Wala pang mikropono.",
+      "noCamera": "Wala pang camera sa mga scene mo.",
+      "noScreen": "Wala pang screen, window o game sa mga scene mo.",
+      "muted": "Naka-mute ang {name} sa mixer.",
+      "notRunning": "Hindi gumagana ang {name} sa computer na ito."
+    }
   },
   "screenshot": {
     "take": "Screenshot",
@@ -210,8 +222,6 @@
     "loading": "Nilo-load ang mga canvas",
     "offTitle": "Naka-off ang vertical canvas",
     "offBody": "I-on ito para magkaroon ng 9:16 layout ang bawat scene, na ini-stream at nire-record kasabay ng main canvas. Naglo-load lang ito habang naka-on.",
-    "turnOn": "I-on ang vertical canvas",
-    "turnOff": "I-off ang vertical canvas",
     "view": "Canvas view",
     "views": {
       "horizontal": "Horizontal",
@@ -226,8 +236,6 @@
   "menu": {
     "label": "Mga action para sa {name}",
     "editProperties": "I-edit ang properties",
-    "centerOnCanvas": "Igitna sa canvas",
-    "fitToCanvas": "I-fit sa canvas",
     "editFilters": "I-edit ang filters",
     "editVertical": "I-edit ang vertical layout",
     "rename": "I-rename",
@@ -243,7 +251,45 @@
     "showInMixer": "Ipakita sa mixer",
     "moveToFolder": "Ilipat sa folder na “{name}”",
     "removeFromFolder": "Alisin sa folder",
-    "refreshPage": "I-reload ang page"
+    "refreshPage": "I-reload ang page",
+    "fullScreen": "Buong screen",
+    "fit": "Ikasya (buong larawan)",
+    "fill": "Punuin (puputulin ang sobra)",
+    "stretch": "I-stretch",
+    "center": "Igitna",
+    "both": "Parehong direksyon",
+    "horizontally": "Pahalang",
+    "vertically": "Patayo",
+    "crop": "I-crop",
+    "cropKeys": "{key} + drag",
+    "resetCrop": "I-reset ang crop",
+    "rotate": "I-rotate",
+    "right90": "90° pakanan",
+    "left90": "90° pakaliwa",
+    "turn180": "180°",
+    "resetRotation": "I-reset ang rotation",
+    "flip": "I-flip",
+    "horizontal": "Pahalang",
+    "vertical": "Patayo",
+    "layer": "Layer",
+    "toFront": "Dalhin sa pinakaharap",
+    "forward": "Iabante",
+    "backward": "Iatras",
+    "toBack": "Dalhin sa pinakalikod",
+    "shape": "Hugis",
+    "rectangle": "Orihinal",
+    "rounded": "Parihabang bilugan ang sulok",
+    "circle": "Bilog",
+    "filters": "Advanced na filters"
+  },
+  "crop": {
+    "unknown": "I-crop: hinihintay ang larawan nito",
+    "help": "Mag-drag ng gilid o gamitin ang mga arrow key. Ilalapat ng Enter ang crop, kakanselahin ito ng Esc.",
+    "handle": "Handle ng crop: {side}",
+    "left": "kaliwa",
+    "right": "kanan",
+    "top": "itaas",
+    "bottom": "ibaba"
   },
   "properties": {
     "title": "Properties ng {name}",
@@ -252,10 +298,8 @@
     "close": "Isara",
     "name": "Pangalan",
     "remove": "Alisin ang source",
-    "autosave": "Naa-apply ang mga pagbabago kapag pinindot mo ang Enter o umalis ka sa field",
     "none": "Wala na ang napiling source.",
     "device": {
-      "title": "Device",
       "camera": "Camera",
       "loading": "Naghahanap ng mga device…",
       "none": "Walang nahanap na device.",
@@ -264,7 +308,6 @@
       "captureAudio": "I-capture ang audio ng application"
     },
     "file": {
-      "title": "File",
       "none": "Walang napiling file.",
       "choose": "Pumili ng file…",
       "change": "Palitan ang file…",
@@ -277,7 +320,6 @@
       }
     },
     "text": {
-      "title": "Text",
       "label": "Ipapakitang text",
       "placeholder": "I-type ang text na ipapakita",
       "font": "Font",
@@ -294,7 +336,6 @@
       "shadow": "Drop shadow"
     },
     "color": {
-      "title": "Kulay",
       "label": "Fill color"
     },
     "tipgg": {
@@ -302,24 +343,50 @@
       "note": "Sa TipGG naka-set ang itsura, sounds, at rules nito, kaya pareho ito sa bawat scene.",
       "open": "Buksan ang TipGG settings"
     },
-    "flip": {
-      "label": "I-flip nang pahalang",
-      "scaleNote": "Kailangan ng flip ang width at height, na media engine lang ang nakakaalam para sa source na ito."
-    },
     "shape": {
       "title": "Hugis",
       "radius": "Corner radius",
       "border": "Kapal ng border",
-      "circle": "Bilog",
       "borderColor": "Kulay ng border",
-      "note": "Naa-apply sa item na ito sa parehong canvas."
+      "note": "Naa-apply sa item na ito sa parehong canvas.",
+      "corners": "Itakda nang hiwalay ang bawat sulok",
+      "topLeft": "Kaliwa sa itaas",
+      "topRight": "Kanan sa itaas",
+      "bottomRight": "Kanan sa ibaba",
+      "bottomLeft": "Kaliwa sa ibaba",
+      "feather": "Paglambot ng gilid"
     },
     "look": {
       "title": "Itsura",
       "opacity": "Opacity",
       "delay": "Video delay",
       "note": "Mga filter ang opacity at video delay, kaya naa-apply ang mga ito sa source na ito sa bawat scene."
-    }
+    },
+    "general": "Pangkalahatang settings",
+    "reset": "I-reset",
+    "more": "Higit pang settings",
+    "performance": "Performance",
+    "cursor": "I-capture ang cursor",
+    "keepActive": {
+      "label": "Laging panatilihing aktibo",
+      "help": "Pinananatiling bukas ang source na ito sa background sa lahat ng scene para lumabas ito agad. Mas maraming resources ang ginagamit at laging okupado ang device."
+    },
+    "adjust": {
+      "title": "Mga adjustment ng camera",
+      "rotate": "I-rotate",
+      "flip": "I-flip"
+    },
+    "camera": {
+      "resolution": "Resolution",
+      "fps": "FPS",
+      "format": "Format ng video",
+      "automatic": "Awtomatiko",
+      "loading": "Tinatanong sa device kung ano ang mayroon ito…",
+      "unknown": "Hindi sinasabi ng device kung anong mga mode ang mayroon ito. Baka nakahugot ito o ginagamit ng ibang app.",
+      "recommended": "{value} (inirerekomenda)"
+    },
+    "noPicture": "Walang preview: hindi mapatakbo rito ang source na ito ngayon.",
+    "pictureNote": "Ito ang mismong source, kasama ang hugis nito. Makikita sa canvas ang rotation at flip."
   },
   "chat": {
     "placeholder": "Mag-chat sa YouTube",
@@ -357,9 +424,9 @@
     }
   },
   "view": {
-    "vertical": "Vertical layout",
+    "dualOutput": "Dual output",
     "studioMode": "Studio mode",
-    "verticalWhileLive": "Mabubuksan ang vertical layout kapag tapos na ang stream."
+    "dualOutputWhileLive": "Hindi mababago ang dual output habang naka-stream ka."
   },
   "docks": {
     "resize": "Taas ng dock. I-drag, o gamitin ang pataas at pababang arrow key."
@@ -374,6 +441,7 @@
     "rename": "I-rename ang naka-focus na scene o source",
     "reorder": "Itaas o ibaba ang naka-focus na scene o source",
     "menu": "Buksan ang menu ng naka-focus na row",
+    "crop": "I-crop ang napiling source mula sa handle",
     "cancelDrag": "Kanselahin ang paglipat ng source sa canvas",
     "keys": {
       "arrows": "Mga arrow key",

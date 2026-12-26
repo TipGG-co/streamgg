@@ -1,5 +1,9 @@
-//! AAC-LC with AudioToolbox: an `AudioConverter` from the mix (48 kHz stereo `f32`, interleaved)
-//! to MPEG-4 AAC, the codec the system picks for that conversion.
+//! AAC-LC with AudioToolbox: an `AudioConverter` from the mix (48 kHz `f32`, interleaved) to MPEG-4
+//! AAC, the codec the system picks for that conversion.
+//!
+//! It encodes mono, stereo, 4.0, 5.1 and 7.1 here. AAC-LC has no channel configuration for 2.1 or
+//! 4.1, and the encoder refuses them (`ChannelLayout::encoded`). AAC has its channels in another
+//! order than the mix, so a surround converter is told both layouts and sorts them itself.
 //!
 //! The converter pulls its input through a callback. `encode` hands it the one block it has and
 //! takes packets out until the callback is asked again and has nothing left: from then on the
@@ -16,17 +20,23 @@ use objc2_audio_toolbox::{
     AudioConverterGetPropertyInfo, AudioConverterNew, AudioConverterPrimeInfo,
     AudioConverterPropertyID, AudioConverterRef, AudioConverterSetProperty,
     kAudioConverterApplicableEncodeBitRates, kAudioConverterCompressionMagicCookie,
-    kAudioConverterEncodeBitRate, kAudioConverterPrimeInfo,
+    kAudioConverterEncodeBitRate, kAudioConverterInputChannelLayout,
+    kAudioConverterOutputChannelLayout, kAudioConverterPrimeInfo,
     kAudioConverterPropertyMaximumOutputPacketSize,
 };
 use objc2_core_audio_types::{
-    AudioBuffer, AudioBufferList, AudioStreamBasicDescription, AudioStreamPacketDescription,
-    AudioValueRange, kAudioFormatFlagIsFloat, kAudioFormatFlagIsPacked, kAudioFormatLinearPCM,
-    kAudioFormatMPEG4AAC,
+    AudioBuffer, AudioBufferList, AudioChannelBitmap, AudioChannelDescription, AudioChannelFlags,
+    AudioChannelLayout, AudioChannelLayoutTag, AudioStreamBasicDescription,
+    AudioStreamPacketDescription, AudioValueRange, kAudioChannelLayoutTag_AAC_4_0,
+    kAudioChannelLayoutTag_AAC_5_1, kAudioChannelLayoutTag_AAC_7_1_B,
+    kAudioChannelLayoutTag_MPEG_4_0_A, kAudioChannelLayoutTag_MPEG_5_1_A,
+    kAudioChannelLayoutTag_WAVE_7_1, kAudioFormatFlagIsFloat, kAudioFormatFlagIsPacked,
+    kAudioFormatLinearPCM, kAudioFormatMPEG4AAC,
 };
 
-use super::super::super::audio::{BLOCK_FRAMES, BLOCK_SAMPLES, RATE};
+use super::super::super::audio::{BLOCK_FRAMES, RATE};
 use super::super::super::{Encoded, MediaError};
+use crate::ChannelLayout;
 
 /// `kMPEG4Object_AAC_LC`: the format flags of an AAC-LC description.
 const AAC_LC: u32 = 2;
@@ -35,23 +45,23 @@ const AAC_LC: u32 = 2;
 /// converter hands it back as it is.
 const NO_INPUT: i32 = i32::from_be_bytes(*b"none");
 
-/// The PCM the mix is: 48 kHz, stereo, `f32`, interleaved.
-pub(super) fn pcm_format() -> AudioStreamBasicDescription {
+/// The PCM the mix is: 48 kHz, `f32`, interleaved.
+pub(super) fn pcm_format(channels: u32) -> AudioStreamBasicDescription {
     AudioStreamBasicDescription {
         mSampleRate: f64::from(RATE),
         mFormatID: kAudioFormatLinearPCM,
         mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked,
-        mBytesPerPacket: 8,
+        mBytesPerPacket: 4 * channels,
         mFramesPerPacket: 1,
-        mBytesPerFrame: 8,
-        mChannelsPerFrame: 2,
+        mBytesPerFrame: 4 * channels,
+        mChannelsPerFrame: channels,
         mBitsPerChannel: 32,
         mReserved: 0,
     }
 }
 
-/// AAC-LC at the mix's rate, stereo.
-pub(super) fn aac_format() -> AudioStreamBasicDescription {
+/// AAC-LC at the mix's rate.
+pub(super) fn aac_format(channels: u32) -> AudioStreamBasicDescription {
     AudioStreamBasicDescription {
         mSampleRate: f64::from(RATE),
         mFormatID: kAudioFormatMPEG4AAC,
@@ -59,9 +69,63 @@ pub(super) fn aac_format() -> AudioStreamBasicDescription {
         mBytesPerPacket: 0,
         mFramesPerPacket: BLOCK_FRAMES as u32,
         mBytesPerFrame: 0,
-        mChannelsPerFrame: 2,
+        mChannelsPerFrame: channels,
         mBitsPerChannel: 0,
         mReserved: 0,
+    }
+}
+
+/// The order of the channels in the mix (`audio/layout.rs`) and in AAC. `None` for mono and stereo,
+/// where there is one order.
+fn channel_orders(layout: ChannelLayout) -> Option<[AudioChannelLayoutTag; 2]> {
+    match layout {
+        // Left, right, centre, back; centre, left, right, back.
+        ChannelLayout::Four => Some([
+            kAudioChannelLayoutTag_MPEG_4_0_A,
+            kAudioChannelLayoutTag_AAC_4_0,
+        ]),
+        ChannelLayout::FivePointOne => Some([
+            kAudioChannelLayoutTag_MPEG_5_1_A,
+            kAudioChannelLayoutTag_AAC_5_1,
+        ]),
+        // The mix has the back pair before the sides, like a WAVE file. The other AAC layout with
+        // eight channels has its extra pair in front.
+        ChannelLayout::SevenPointOne => Some([
+            kAudioChannelLayoutTag_WAVE_7_1,
+            kAudioChannelLayoutTag_AAC_7_1_B,
+        ]),
+        _ => None,
+    }
+}
+
+/// Tells `converter` the order of its input or output channels.
+///
+/// # Safety
+/// `converter` is a converter that is alive.
+unsafe fn set_order(
+    converter: AudioConverterRef,
+    id: AudioConverterPropertyID,
+    order: AudioChannelLayoutTag,
+) -> i32 {
+    let layout = AudioChannelLayout {
+        mChannelLayoutTag: order,
+        mChannelBitmap: AudioChannelBitmap(0),
+        mNumberChannelDescriptions: 0,
+        mChannelDescriptions: [AudioChannelDescription {
+            mChannelLabel: 0,
+            mChannelFlags: AudioChannelFlags(0),
+            mCoordinates: [0.0; 3],
+        }],
+    };
+    // SAFETY: the caller's promise; the property is an `AudioChannelLayout`, which is read for the
+    // call only.
+    unsafe {
+        AudioConverterSetProperty(
+            converter,
+            id,
+            size_of::<AudioChannelLayout>() as u32,
+            NonNull::from(&layout).cast(),
+        )
     }
 }
 
@@ -192,7 +256,8 @@ pub(super) fn audio_specific_config(cookie: &[u8]) -> Option<Vec<u8>> {
 
 /// What the input callback hands the converter.
 struct Input {
-    block: [f32; BLOCK_SAMPLES],
+    block: Vec<f32>,
+    channels: u32,
     /// The block was not handed over yet.
     pending: bool,
     /// No block follows: an empty callback is the end of the stream.
@@ -222,8 +287,8 @@ unsafe extern "C-unwind" fn supply(
         let data = data.as_ptr();
         (*data).mNumberBuffers = 1;
         (*data).mBuffers[0] = AudioBuffer {
-            mNumberChannels: 2,
-            mDataByteSize: size_of_val(&input.block) as u32,
+            mNumberChannels: input.channels,
+            mDataByteSize: size_of_val(input.block.as_slice()) as u32,
             mData: input.block.as_mut_ptr().cast(),
         };
         0
@@ -250,12 +315,18 @@ pub(crate) struct AacEncoder {
 unsafe impl Send for AacEncoder {}
 
 impl AacEncoder {
-    /// Starts an encoder of `kbps` kilobits per second that sends what it produces to `packets`:
-    /// the header first, here. A rate the encoder does not have for 48 kHz stereo (it says which;
-    /// 64 to 320 kbit/s where the test ran) becomes the nearest it has: an output without sound
-    /// is worse than one at another rate.
-    pub(crate) fn new(kbps: u32, packets: Sender<Encoded>) -> Result<Self, MediaError> {
-        let (pcm, aac) = (pcm_format(), aac_format());
+    /// Starts an encoder of `kbps` kilobits per second for a mix in `layout`, one that
+    /// `ChannelLayout::encoded` gives, that sends what it produces to `packets`: the header first,
+    /// here. A rate the encoder does not have for the layout at 48 kHz (it says which; where the
+    /// test ran 64 to 320 kbit/s for stereo, 160 to 768 for 5.1) becomes the nearest it has: an
+    /// output without sound is worse than one at another rate.
+    pub(crate) fn new(
+        kbps: u32,
+        layout: ChannelLayout,
+        packets: Sender<Encoded>,
+    ) -> Result<Self, MediaError> {
+        let channels = layout.channels() as u32;
+        let (pcm, aac) = (pcm_format(channels), aac_format(channels));
         let mut converter = ptr::null_mut();
         // SAFETY: both descriptions are valid for the call, and the converter is written to.
         let status = unsafe {
@@ -270,7 +341,8 @@ impl AacEncoder {
         let mut encoder = Self {
             converter,
             input: Box::new(Input {
-                block: [0.0; BLOCK_SAMPLES],
+                block: vec![0.0; BLOCK_FRAMES * layout.channels()],
+                channels,
                 pending: false,
                 finishing: false,
             }),
@@ -279,6 +351,16 @@ impl AacEncoder {
             times: VecDeque::with_capacity(16),
             last: None,
         };
+
+        if let Some([mix, encoded]) = channel_orders(layout) {
+            // SAFETY: the converter is alive.
+            let status = unsafe { set_order(converter, kAudioConverterInputChannelLayout, mix) };
+            check("setting the mix's channels", status)?;
+            // SAFETY: as above.
+            let status =
+                unsafe { set_order(converter, kAudioConverterOutputChannelLayout, encoded) };
+            check("setting the file's channels", status)?;
+        }
 
         let wanted = kbps.saturating_mul(1000);
         let mut bits = nearest_bit_rate(wanted, &applicable_bit_rates(converter));
@@ -358,12 +440,13 @@ impl AacEncoder {
 
     // Stage 2b calls it; until then only the tests do.
     #[allow(dead_code)]
-    /// Encodes one block of the mix, [`BLOCK_SAMPLES`] interleaved samples; `pts_nanos` is the
-    /// time of its first frame.
+    /// Encodes one block of the mix, [`BLOCK_FRAMES`] interleaved frames; `pts_nanos` is the time of
+    /// its first frame.
     pub(crate) fn encode(&mut self, block: &[f32], pts_nanos: i64) -> Result<(), MediaError> {
-        if block.len() != BLOCK_SAMPLES {
+        if block.len() != self.input.block.len() {
             return Err(MediaError::Platform(format!(
-                "the AAC encoder takes blocks of {BLOCK_SAMPLES} samples, not {}",
+                "the AAC encoder takes blocks of {} samples, not {}",
+                self.input.block.len(),
                 block.len()
             )));
         }
@@ -389,7 +472,7 @@ impl AacEncoder {
             let mut list = AudioBufferList {
                 mNumberBuffers: 1,
                 mBuffers: [AudioBuffer {
-                    mNumberChannels: 2,
+                    mNumberChannels: self.input.channels,
                     mDataByteSize: self.output.len() as u32,
                     mData: self.output.as_mut_ptr().cast(),
                 }],
@@ -460,6 +543,7 @@ mod tests {
 
     use objc2_audio_toolbox::AudioConverterReset;
 
+    use super::super::super::super::audio::BLOCK_SAMPLES;
     use super::*;
 
     #[test]
@@ -522,7 +606,7 @@ mod tests {
             }
         }
 
-        let (aac, pcm) = (aac_format(), pcm_format());
+        let (aac, pcm) = (aac_format(2), pcm_format(2));
         let mut converter = ptr::null_mut();
         // SAFETY: as in `AacEncoder::new`.
         let status = unsafe {
@@ -595,7 +679,8 @@ mod tests {
         assert_eq!(nearest_bit_rate(128_000, &[]), 128_000);
 
         let (sender, _packets) = mpsc::channel();
-        let encoder = AacEncoder::new(160, sender).expect("an AAC encoder");
+        let stereo = ChannelLayout::Stereo;
+        let encoder = AacEncoder::new(160, stereo, sender).expect("an AAC encoder");
         let ranges = applicable_bit_rates(encoder.converter);
         let least = ranges
             .iter()
@@ -610,7 +695,7 @@ mod tests {
 
         for kbps in [1, 8, 160, 1000, u32::MAX] {
             let (sender, packets) = mpsc::channel();
-            let encoder = AacEncoder::new(kbps, sender);
+            let encoder = AacEncoder::new(kbps, stereo, sender);
             assert!(encoder.is_ok(), "{kbps} kbit/s: {:?}", encoder.err());
             assert!(matches!(
                 packets.try_recv(),
@@ -619,10 +704,43 @@ mod tests {
         }
     }
 
+    /// Which channel is heard where is in `tests/native_channels.rs`, with FFmpeg's decoder.
+    #[test]
+    fn every_encoded_layout_has_an_encoder_and_a_header_that_says_it() {
+        for (layout, said) in [
+            (ChannelLayout::Mono, [0x11, 0x88]),
+            (ChannelLayout::Stereo, [0x11, 0x90]),
+            (ChannelLayout::Four, [0x11, 0xa0]),
+            (ChannelLayout::FivePointOne, [0x11, 0xb0]),
+            (ChannelLayout::SevenPointOne, [0x11, 0xe0]),
+        ] {
+            assert_eq!(layout.encoded(), layout);
+            for kbps in [128, 320] {
+                let (sender, received) = mpsc::channel();
+                let encoder = AacEncoder::new(kbps, layout, sender);
+                let mut encoder = encoder.unwrap_or_else(|error| panic!("{layout:?}: {error}"));
+                let Ok(Encoded::AudioHeader { config, .. }) = received.try_recv() else {
+                    panic!("{layout:?}: the header comes first");
+                };
+                assert_eq!(config, said, "{layout:?}");
+                let block = vec![0.0; BLOCK_FRAMES * layout.channels()];
+                encoder.encode(&block, 0).expect("a block");
+                assert!(encoder.encode(&block[1..], 0).is_err(), "not a block");
+                encoder.finish().expect("finishing");
+                assert!(received.try_iter().count() > 0, "{layout:?}: its packets");
+            }
+        }
+        // The others go out as one of these.
+        for layout in ChannelLayout::ALL {
+            assert_eq!(layout.encoded().encoded(), layout.encoded());
+        }
+    }
+
     #[test]
     fn a_sine_comes_back_from_the_encoder_at_its_frequency_and_level() {
         let (sender, received) = mpsc::channel();
-        let mut encoder = AacEncoder::new(160, sender).expect("an AAC encoder");
+        let stereo = ChannelLayout::Stereo;
+        let mut encoder = AacEncoder::new(160, stereo, sender).expect("an AAC encoder");
         // One second and a bit of a 1 kHz sine at -6 dBFS on both sides.
         let amplitude = 0.5f32;
         let blocks = 50;

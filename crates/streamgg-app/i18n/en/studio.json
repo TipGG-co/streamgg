@@ -8,10 +8,10 @@
     "error": "The engine could not be read. Restart StreamGG.",
     "noBackend": "No preview: the media engine is not running (this build may not include it, or it could not start), so nothing is captured. Restart StreamGG to try again. You can still arrange scenes and sources.",
     "selection": "{name}, selected on the canvas",
-    "selectionHelp": "Arrow keys move it by 1 px, Shift+Arrow by 10 px. Ctrl+Z undoes and Ctrl+Shift+Z redoes (Cmd on a Mac). Drag a handle to resize it (Shift frees the shape at corners), or set its size in Edit properties.",
+    "selectionHelp": "Arrow keys move it by 1 px, Shift+Arrow by 10 px. Ctrl+Z undoes and Ctrl+Shift+Z redoes (Cmd on a Mac). Drag a handle to resize it (Shift frees the shape at corners), or drag one with Alt (Option on a Mac) to crop it.",
     "selectionLocked": "Locked. Unlock it in the Sources list to move it.",
     "lockedTag": "Locked",
-    "rotatedTag": "Rotated: resize in Edit properties"
+    "rotatedTag": "Tilted: reset the rotation to resize"
   },
   "bar": {
     "noSelection": "Select a source to see and change its position.",
@@ -61,9 +61,7 @@
     "addAction": "Add a source",
     "renameLabel": "New name for {name}",
     "menuHint": "Right-click or Shift+F10 opens more actions. F2 renames, Del removes.",
-    "addMenu": "Add to {scene}",
-    "addSource": "Source…",
-    "addFolder": "Folder",
+    "addFolder": "Add folder",
     "newFolder": "Folder",
     "folderToggle": "{name}, folder with {count, plural, one {# source} other {# sources}}",
     "folderEmpty": "Empty folder",
@@ -88,9 +86,6 @@
       "tips": "Tips",
       "chat": "Chat"
     },
-    "ready": "Ready to go live",
-    "almostReady": "Almost ready",
-    "summary": "{passed} of {total} checks pass.",
     "canGoLive": "You can go live now.",
     "cannotGoLive": "Fix the stream destination before going live.",
     "alertInScenes": "Tip Alert is in your scenes",
@@ -109,7 +104,6 @@
     "chatBody": "Chat from YouTube and Twitch shows here while you are live.",
     "signIn": "Sign in",
     "signInTipgg": "Sign in with TipGG",
-    "needsAttention": "Needs attention:",
     "fix": "Fix",
     "noDestination": "No destination to stream to.",
     "noKey": "No destination has a stream key yet.",
@@ -120,7 +114,25 @@
     "detach": "Open {panel} in a window",
     "dock": "Put {panel} back in the Studio",
     "fold": "Hide side panel",
-    "unfold": "Show side panel"
+    "unfold": "Show side panel",
+    "setup": {
+      "progress": "Setup {done}/{total}",
+      "title": "Complete the setup to go live",
+      "microphone": "Microphone",
+      "screen": "Screen or game",
+      "destination": "Stream destination",
+      "test": "Test",
+      "testing": "Testing. This takes about 10 seconds…",
+      "untested": "Not tested yet. The test sends test data to Cloudflare’s public speed test.",
+      "good": "Good · {mbps, number} Mbps",
+      "slow": "Too slow for your bitrate · {mbps, number} Mbps",
+      "unreachable": "The speed test couldn’t be reached.",
+      "noMicrophone": "No microphone yet.",
+      "noCamera": "No camera in your scenes yet.",
+      "noScreen": "No screen, window or game in your scenes yet.",
+      "muted": "{name} is muted in the mixer.",
+      "notRunning": "{name} is not working on this computer."
+    }
   },
   "screenshot": {
     "take": "Screenshot",
@@ -210,8 +222,6 @@
     "loading": "Loading canvases",
     "offTitle": "Vertical canvas is off",
     "offBody": "Turn it on to give each scene a 9:16 layout, streamed and recorded alongside the main canvas. It only loads while it is on.",
-    "turnOn": "Turn on vertical canvas",
-    "turnOff": "Turn off vertical canvas",
     "view": "Canvas view",
     "views": {
       "horizontal": "Horizontal",
@@ -226,8 +236,6 @@
   "menu": {
     "label": "Actions for {name}",
     "editProperties": "Edit properties",
-    "centerOnCanvas": "Center on canvas",
-    "fitToCanvas": "Fit to canvas",
     "editFilters": "Edit filters",
     "editVertical": "Edit vertical layout",
     "rename": "Rename",
@@ -243,7 +251,45 @@
     "showInMixer": "Show in mixer",
     "moveToFolder": "Move to folder “{name}”",
     "removeFromFolder": "Remove from folder",
-    "refreshPage": "Refresh page"
+    "refreshPage": "Refresh page",
+    "fullScreen": "Full screen",
+    "fit": "Fit (whole picture)",
+    "fill": "Fill (cuts the overflow)",
+    "stretch": "Stretch",
+    "center": "Center",
+    "both": "Both",
+    "horizontally": "Horizontally",
+    "vertically": "Vertically",
+    "crop": "Crop",
+    "cropKeys": "{key} + drag",
+    "resetCrop": "Reset crop",
+    "rotate": "Rotate",
+    "right90": "90° right",
+    "left90": "90° left",
+    "turn180": "180°",
+    "resetRotation": "Reset rotation",
+    "flip": "Flip",
+    "horizontal": "Horizontal",
+    "vertical": "Vertical",
+    "layer": "Layer",
+    "toFront": "Bring to front",
+    "forward": "Bring forward",
+    "backward": "Send backward",
+    "toBack": "Send to back",
+    "shape": "Shape",
+    "rectangle": "Original",
+    "rounded": "Rounded rectangle",
+    "circle": "Circle",
+    "filters": "Advanced filters"
+  },
+  "crop": {
+    "unknown": "Crop: waiting for its picture",
+    "help": "Drag an edge or use the arrow keys. Enter applies the crop, Esc cancels it.",
+    "handle": "Crop handle: {side}",
+    "left": "left",
+    "right": "right",
+    "top": "top",
+    "bottom": "bottom"
   },
   "properties": {
     "title": "{name} properties",
@@ -252,10 +298,8 @@
     "close": "Close",
     "name": "Name",
     "remove": "Remove source",
-    "autosave": "Changes apply when you press Enter or leave a field",
     "none": "The selected source is gone.",
     "device": {
-      "title": "Device",
       "camera": "Camera",
       "loading": "Looking for devices…",
       "none": "No devices found.",
@@ -264,7 +308,6 @@
       "captureAudio": "Capture the application's audio"
     },
     "file": {
-      "title": "File",
       "none": "No file chosen.",
       "choose": "Choose file…",
       "change": "Change file…",
@@ -277,7 +320,6 @@
       }
     },
     "text": {
-      "title": "Text",
       "label": "Text shown",
       "placeholder": "Type the text to show",
       "font": "Font",
@@ -294,7 +336,6 @@
       "shadow": "Drop shadow"
     },
     "color": {
-      "title": "Colour",
       "label": "Fill colour"
     },
     "tipgg": {
@@ -302,24 +343,50 @@
       "note": "Its look, sounds and rules are set in TipGG, so they match on every scene.",
       "open": "Open TipGG settings"
     },
-    "flip": {
-      "label": "Flip horizontal",
-      "scaleNote": "Flip needs a width and height, which only the media engine knows for this source."
-    },
     "shape": {
       "title": "Shape",
       "radius": "Corner radius",
       "border": "Border width",
-      "circle": "Circle",
       "borderColor": "Border colour",
-      "note": "Applies to this item on both canvases."
+      "note": "Applies to this item on both canvases.",
+      "corners": "Set each corner by itself",
+      "topLeft": "Top left",
+      "topRight": "Top right",
+      "bottomRight": "Bottom right",
+      "bottomLeft": "Bottom left",
+      "feather": "Edge feathering"
     },
     "look": {
       "title": "Look",
       "opacity": "Opacity",
       "delay": "Video delay",
       "note": "Opacity and video delay are filters, so they apply to this source in every scene."
-    }
+    },
+    "general": "General settings",
+    "reset": "Reset",
+    "more": "More settings",
+    "performance": "Performance",
+    "cursor": "Capture cursor",
+    "keepActive": {
+      "label": "Always keep active",
+      "help": "Keeps this source open in the background across scenes so it shows instantly. Uses more resources and keeps the device occupied."
+    },
+    "adjust": {
+      "title": "Camera adjustments",
+      "rotate": "Rotate",
+      "flip": "Flip"
+    },
+    "camera": {
+      "resolution": "Resolution",
+      "fps": "FPS",
+      "format": "Video format",
+      "automatic": "Automatic",
+      "loading": "Asking the device what it offers…",
+      "unknown": "The device does not say which modes it has. It may be unplugged or in use by another app.",
+      "recommended": "{value} (recommended)"
+    },
+    "noPicture": "No preview: this source cannot run here right now.",
+    "pictureNote": "This is the source itself, with its shape. Rotation and flip show on the canvas."
   },
   "chat": {
     "placeholder": "Write to the YouTube chat",
@@ -357,9 +424,9 @@
     }
   },
   "view": {
-    "vertical": "Vertical layout",
+    "dualOutput": "Dual output",
     "studioMode": "Studio mode",
-    "verticalWhileLive": "The vertical layout opens once the stream ends."
+    "dualOutputWhileLive": "Dual output can’t be changed while you are streaming."
   },
   "docks": {
     "resize": "Dock height. Drag, or use the up and down arrow keys."
@@ -374,6 +441,7 @@
     "rename": "Rename the focused scene or source",
     "reorder": "Move the focused scene or source up or down",
     "menu": "Open the focused row's menu",
+    "crop": "Crop the selected source from a handle",
     "cancelDrag": "Cancel moving a source on the canvas",
     "keys": {
       "arrows": "Arrow keys",

@@ -261,6 +261,10 @@ mod tests {
     fn translated_copy_fits_the_minimum_window(cx: &mut TestAppContext) {
         let dir = start(cx, "go-live-id");
         add_destination(cx, StreamService::CustomRtmp, true);
+        cx.update(|cx| {
+            let store = AppHandle::global(cx).state::<Store>();
+            store.set_destination_output(1, true, true, true).unwrap();
+        });
         for locale in crate::i18n::Locale::TRANSLATED {
             cx.update(|cx| crate::i18n::init(locale, cx));
             let (_shell, cx) = window(cx, Route::GoLive(Page::Setup));
@@ -273,6 +277,133 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    fn saved(cx: &mut VisualTestContext) -> StreamDestination {
+        cx.run_until_parked();
+        cx.update(|_, cx| {
+            let store = AppHandle::global(cx).state::<Store>();
+            store.destinations().unwrap().remove(0)
+        })
+    }
+
+    fn click(cx: &mut VisualTestContext, selector: &'static str) {
+        let bounds = cx.debug_bounds(selector).expect(selector);
+        cx.simulate_click(bounds.center(), Modifiers::none());
+        cx.run_until_parked();
+    }
+
+    /// A whole press of the space bar: a control acts when the key comes up.
+    fn space(cx: &mut VisualTestContext) {
+        cx.simulate_keystrokes("space");
+        cx.simulate_event(gpui::KeyUpEvent {
+            keystroke: gpui::Keystroke::parse("space").unwrap(),
+        });
+        cx.run_until_parked();
+    }
+
+    fn chosen(cx: &mut VisualTestContext) -> (bool, bool, bool) {
+        let d = saved(cx);
+        (d.enabled, d.horizontal, d.vertical)
+    }
+
+    #[gpui::test]
+    fn the_canvases_and_the_switch_of_a_destination_work_from_the_keyboard(
+        cx: &mut TestAppContext,
+    ) {
+        use gpui::AppContext as _;
+        let dir = start(cx, "go-live-keyboard");
+        add_destination(cx, StreamService::Youtube, true);
+        // The page alone: its first Tab stop is the destination's switch.
+        let (_root, cx) = cx.add_window_view(|window, cx| {
+            let setup = cx.new(super::setup::SetupView::new);
+            gpui_component::Root::new(setup, window, cx)
+        });
+        cx.run_until_parked();
+        cx.update(|window, _| window.activate_window());
+
+        cx.simulate_keystrokes("tab");
+        space(cx);
+        assert_eq!(chosen(cx), (false, true, false), "the switch");
+        space(cx);
+        assert_eq!(chosen(cx), (true, true, false));
+        // Horizontal is the only canvas, so it cannot be cleared and Tab passes it.
+        cx.simulate_keystrokes("tab");
+        space(cx);
+        assert_eq!(chosen(cx), (true, true, true), "Vertical");
+        cx.simulate_keystrokes("shift-tab");
+        space(cx);
+        assert_eq!(chosen(cx), (true, false, true), "Horizontal");
+        space(cx);
+        assert_eq!(chosen(cx), (true, true, true));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[gpui::test]
+    fn vertical_turns_its_canvas_on_and_asks_for_a_second_key(cx: &mut TestAppContext) {
+        let dir = start(cx, "go-live-canvases");
+        add_destination(cx, StreamService::Youtube, true);
+        let (_shell, cx) = window(cx, Route::GoLive(Page::Setup));
+        let vertical_canvas = |cx: &mut VisualTestContext| {
+            cx.update(|_, cx| {
+                crate::services::engine::EngineService::global(cx)
+                    .with(|engine| Ok(engine.snapshot().canvases.vertical.is_some()))
+                    .unwrap()
+            })
+        };
+        assert!(!vertical_canvas(cx));
+        assert!(cx.debug_bounds("vertical-key-needed-1").is_none());
+
+        // The only canvas chosen cannot be cleared.
+        click(cx, "output-horizontal-1");
+        assert_eq!(chosen(cx), (true, true, false));
+
+        click(cx, "output-vertical-1");
+        assert_eq!(chosen(cx), (true, true, true));
+        assert!(vertical_canvas(cx));
+        assert!(
+            cx.debug_bounds("vertical-key-needed-1").is_some(),
+            "two streams cannot share the one key: it says so"
+        );
+        // Vertical alone may use that key.
+        click(cx, "output-horizontal-1");
+        assert_eq!(chosen(cx), (true, false, true));
+        assert!(cx.debug_bounds("vertical-key-needed-1").is_none());
+        click(cx, "output-horizontal-1");
+
+        // All off: Start says so, and the switches are here.
+        click(cx, "switch-destination-1");
+        assert_eq!(chosen(cx), (false, true, true));
+        click(cx, "start-stream");
+        assert!(cx.debug_bounds("error-state").is_some());
+        assert!(cx.debug_bounds("open-stream-settings").is_none());
+        assert!(cx.debug_bounds("confirm-ok").is_none());
+        click(cx, "switch-destination-1");
+        assert!(cx.debug_bounds("error-state").is_none());
+
+        assert!(
+            cx.debug_bounds("add-vertical-key-1").is_some(),
+            "with the way to add it"
+        );
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[gpui::test]
+    fn the_outputs_are_locked_while_the_stream_runs(cx: &mut TestAppContext) {
+        let dir = start(cx, "go-live-locked");
+        add_destination(cx, StreamService::CustomRtmp, true);
+        let (_shell, cx) = window(cx, Route::GoLive(Page::Setup));
+        for state in [OutputState::Starting, OutputState::Active] {
+            set_stream(cx, state);
+            click(cx, "output-vertical-1");
+            click(cx, "switch-destination-1");
+            let d = saved(cx);
+            assert!(d.enabled && !d.vertical, "{state:?}");
+        }
+        set_stream(cx, OutputState::Idle);
+        click(cx, "output-vertical-1");
+        assert!(saved(cx).vertical);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     #[test]
     fn a_destination_without_a_key_is_skipped_not_a_reason_to_refuse() {
         use super::setup::{Problem, problem};
@@ -281,11 +412,24 @@ mod tests {
             service: StreamService::CustomRtmp,
             server_url: "rtmp://live.example/app".into(),
             has_key,
+            enabled: true,
+            horizontal: true,
+            vertical: false,
+            has_vertical_key: false,
             ingest: None,
         };
         assert_eq!(problem(&[]), Some(Problem::NoDestination));
         assert_eq!(problem(&[destination(false)]), Some(Problem::NoKey));
         assert_eq!(problem(&[destination(true), destination(false)]), None);
+        let off = StreamDestination {
+            enabled: false,
+            ..destination(true)
+        };
+        assert_eq!(
+            problem(&[off.clone(), destination(false)]),
+            Some(Problem::NoKey)
+        );
+        assert_eq!(problem(&[off]), Some(Problem::NoDestination));
     }
 
     #[gpui::test]

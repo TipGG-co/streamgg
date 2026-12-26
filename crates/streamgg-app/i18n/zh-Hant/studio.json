@@ -8,10 +8,10 @@
     "error": "無法讀取引擎，請重新啟動 StreamGG。",
     "noBackend": "沒有預覽：媒體引擎沒有執行（這個版本可能未包含，或無法啟動），因此沒有擷取任何內容。請重新啟動 StreamGG 再試一次。你仍可安排場景和來源。",
     "selection": "「{name}」，已在畫布上選取",
-    "selectionHelp": "方向鍵移動 1 px，Shift+方向鍵移動 10 px。Ctrl+Z 還原，Ctrl+Shift+Z 重做（Mac 用 Cmd）。拖曳控點調整大小（在角落按住 Shift 可自由變形），或在「編輯屬性」設定大小。",
+    "selectionHelp": "方向鍵移動 1 px，Shift+方向鍵移動 10 px。Ctrl+Z 還原，Ctrl+Shift+Z 重做（Mac 用 Cmd）。拖曳控點調整大小（在角落按住 Shift 可自由變形），按住 Alt（Mac 為 Option）拖曳可裁切。",
     "selectionLocked": "已鎖定。請在來源清單解除鎖定後再移動。",
     "lockedTag": "已鎖定",
-    "rotatedTag": "已旋轉：請在「編輯屬性」調整大小"
+    "rotatedTag": "已傾斜：重設旋轉後可調整大小"
   },
   "bar": {
     "noSelection": "選擇來源以查看和變更位置。",
@@ -61,9 +61,7 @@
     "addAction": "新增來源",
     "renameLabel": "「{name}」的新名稱",
     "menuHint": "按右鍵或 Shift+F10 可開啟更多動作。F2 重新命名，Del 移除。",
-    "addMenu": "加到「{scene}」",
-    "addSource": "來源…",
-    "addFolder": "資料夾",
+    "addFolder": "新增資料夾",
     "newFolder": "資料夾",
     "folderToggle": "「{name}」，資料夾，內有 {count, plural, other {# 個來源}}",
     "folderEmpty": "空資料夾",
@@ -88,9 +86,6 @@
       "tips": "贊助",
       "chat": "聊天室"
     },
-    "ready": "可以開播了",
-    "almostReady": "快準備好了",
-    "summary": "{total} 項檢查中有 {passed} 項通過。",
     "canGoLive": "現在可以開播了。",
     "cannotGoLive": "開播前，請先修正直播目的地。",
     "alertInScenes": "場景中已有贊助通知",
@@ -109,7 +104,6 @@
     "chatBody": "直播時，YouTube 和 Twitch 的聊天室會顯示在這裡。",
     "signIn": "登入",
     "signInTipgg": "用 TipGG 登入",
-    "needsAttention": "需要處理：",
     "fix": "修正",
     "noDestination": "沒有可直播的目的地。",
     "noKey": "還沒有任何目的地設有串流金鑰。",
@@ -120,7 +114,25 @@
     "detach": "在視窗中開啟「{panel}」",
     "dock": "將「{panel}」放回工作室",
     "fold": "隱藏側邊面板",
-    "unfold": "顯示側邊面板"
+    "unfold": "顯示側邊面板",
+    "setup": {
+      "progress": "準備 {done}/{total}",
+      "title": "完成準備，開始直播",
+      "microphone": "麥克風",
+      "screen": "螢幕或遊戲",
+      "destination": "直播目的地",
+      "test": "測試",
+      "testing": "正在測試，大約需要 10 秒…",
+      "untested": "尚未測試。測試會將測試資料傳送到 Cloudflare 的公開測速服務。",
+      "good": "良好 · {mbps, number} Mbps",
+      "slow": "對你的位元率來說太慢 · {mbps, number} Mbps",
+      "unreachable": "無法連線到測速服務。",
+      "noMicrophone": "還沒有麥克風。",
+      "noCamera": "你的場景中還沒有攝影機。",
+      "noScreen": "你的場景中還沒有螢幕、視窗或遊戲。",
+      "muted": "{name} 已在混音器中靜音。",
+      "notRunning": "{name} 無法在這台電腦上運作。"
+    }
   },
   "screenshot": {
     "take": "截圖",
@@ -210,8 +222,6 @@
     "loading": "正在載入畫布",
     "offTitle": "直向畫布已關閉",
     "offBody": "開啟後，每個場景都會有 9:16 版面，與主畫布一起直播和錄影。只有開啟時才會載入。",
-    "turnOn": "開啟直向畫布",
-    "turnOff": "關閉直向畫布",
     "view": "畫布檢視",
     "views": {
       "horizontal": "橫向",
@@ -226,8 +236,6 @@
   "menu": {
     "label": "「{name}」的動作",
     "editProperties": "編輯屬性",
-    "centerOnCanvas": "在畫布上置中",
-    "fitToCanvas": "符合畫布",
     "editFilters": "編輯濾鏡",
     "editVertical": "編輯直向版面",
     "rename": "重新命名",
@@ -243,7 +251,45 @@
     "showInMixer": "在混音器中顯示",
     "moveToFolder": "移到資料夾「{name}」",
     "removeFromFolder": "移出資料夾",
-    "refreshPage": "重新整理頁面"
+    "refreshPage": "重新整理頁面",
+    "fullScreen": "全螢幕",
+    "fit": "符合（完整畫面）",
+    "fill": "填滿（裁掉超出部分）",
+    "stretch": "延展",
+    "center": "置中",
+    "both": "水平和垂直",
+    "horizontally": "水平",
+    "vertically": "垂直",
+    "crop": "裁切",
+    "cropKeys": "{key} + 拖曳",
+    "resetCrop": "重設裁切",
+    "rotate": "旋轉",
+    "right90": "向右 90°",
+    "left90": "向左 90°",
+    "turn180": "180°",
+    "resetRotation": "重設旋轉",
+    "flip": "翻轉",
+    "horizontal": "水平",
+    "vertical": "垂直",
+    "layer": "圖層",
+    "toFront": "移到最前",
+    "forward": "上移一層",
+    "backward": "下移一層",
+    "toBack": "移到最後",
+    "shape": "形狀",
+    "rectangle": "原始",
+    "rounded": "圓角矩形",
+    "circle": "圓形",
+    "filters": "進階濾鏡"
+  },
+  "crop": {
+    "unknown": "裁切：正在等待畫面",
+    "help": "拖曳邊緣或使用方向鍵。按 Enter 套用裁切，按 Esc 取消。",
+    "handle": "裁切控點：{side}",
+    "left": "左",
+    "right": "右",
+    "top": "上",
+    "bottom": "下"
   },
   "properties": {
     "title": "「{name}」的屬性",
@@ -252,10 +298,8 @@
     "close": "關閉",
     "name": "名稱",
     "remove": "移除來源",
-    "autosave": "按 Enter 或離開欄位時會套用變更",
     "none": "所選的來源已不存在。",
     "device": {
-      "title": "裝置",
       "camera": "攝影機",
       "loading": "正在尋找裝置…",
       "none": "找不到裝置。",
@@ -264,7 +308,6 @@
       "captureAudio": "擷取應用程式的聲音"
     },
     "file": {
-      "title": "檔案",
       "none": "未選擇檔案。",
       "choose": "選擇檔案…",
       "change": "更換檔案…",
@@ -277,7 +320,6 @@
       }
     },
     "text": {
-      "title": "文字",
       "label": "顯示的文字",
       "placeholder": "輸入要顯示的文字",
       "font": "字型",
@@ -294,7 +336,6 @@
       "shadow": "陰影"
     },
     "color": {
-      "title": "顏色",
       "label": "填滿顏色"
     },
     "tipgg": {
@@ -302,24 +343,50 @@
       "note": "外觀、音效和規則都在 TipGG 設定，因此每個場景都一致。",
       "open": "開啟 TipGG 設定"
     },
-    "flip": {
-      "label": "水平翻轉",
-      "scaleNote": "翻轉需要寬度和高度，而這個來源的尺寸只有媒體引擎知道。"
-    },
     "shape": {
       "title": "形狀",
       "radius": "圓角半徑",
       "border": "邊框寬度",
-      "circle": "圓形",
       "borderColor": "邊框顏色",
-      "note": "套用到這個項目的兩個畫布。"
+      "note": "套用到這個項目的兩個畫布。",
+      "corners": "分別設定每個角",
+      "topLeft": "左上",
+      "topRight": "右上",
+      "bottomRight": "右下",
+      "bottomLeft": "左下",
+      "feather": "邊緣羽化"
     },
     "look": {
       "title": "外觀",
       "opacity": "不透明度",
       "delay": "影像延遲",
       "note": "不透明度和影像延遲屬於濾鏡，因此會套用到這個來源所在的每個場景。"
-    }
+    },
+    "general": "一般設定",
+    "reset": "重設",
+    "more": "更多設定",
+    "performance": "效能",
+    "cursor": "擷取游標",
+    "keepActive": {
+      "label": "一律保持啟用",
+      "help": "在各場景間讓此來源於背景保持開啟，以便立即顯示。會使用更多資源，並持續占用裝置。"
+    },
+    "adjust": {
+      "title": "攝影機調整",
+      "rotate": "旋轉",
+      "flip": "翻轉"
+    },
+    "camera": {
+      "resolution": "解析度",
+      "fps": "FPS",
+      "format": "視訊格式",
+      "automatic": "自動",
+      "loading": "正在詢問裝置支援哪些模式…",
+      "unknown": "裝置沒有說明它支援哪些模式。它可能已拔除，或正由其他應用程式使用。",
+      "recommended": "{value}（建議）"
+    },
+    "noPicture": "沒有預覽：此來源目前無法在這裡執行。",
+    "pictureNote": "這是來源本身的畫面，帶有其形狀。旋轉和翻轉會顯示在畫布上。"
   },
   "chat": {
     "placeholder": "在 YouTube 聊天室留言",
@@ -357,9 +424,9 @@
     }
   },
   "view": {
-    "vertical": "直向版面",
+    "dualOutput": "雙重輸出",
     "studioMode": "工作室模式",
-    "verticalWhileLive": "直播結束後才能開啟直向版面。"
+    "dualOutputWhileLive": "直播時無法變更雙重輸出。"
   },
   "docks": {
     "resize": "面板高度。拖曳或用上下方向鍵調整。"
@@ -374,6 +441,7 @@
     "rename": "重新命名所選的場景或來源",
     "reorder": "將所選的場景或來源上移或下移",
     "menu": "開啟所選列的選單",
+    "crop": "從控點裁切所選來源",
     "cancelDrag": "取消在畫布上移動來源",
     "keys": {
       "arrows": "方向鍵",

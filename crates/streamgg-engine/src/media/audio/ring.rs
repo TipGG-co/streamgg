@@ -1,9 +1,10 @@
-//! The queue between a device callback and the mixer: a lock-free ring of interleaved stereo
-//! `f32` with one writer ([`Sink`]) and one reader ([`Reader`]).
+//! The queue between a device callback and the mixer: a lock-free ring of interleaved `f32`, in
+//! stereo or the channels of a surround mix, with one writer ([`Sink`]) and one reader
+//! ([`Reader`]).
 //!
 //! The writer is called from a device's callback thread, so [`Sink::frames`] takes no lock,
 //! allocates nothing and never waits. It converts what the device delivers to the ring's frame
-//! rate on the way in. The reader gives whole blocks or silence.
+//! rate and channels on the way in. The reader gives whole blocks or silence.
 //!
 //! The ring is bounded. When the reader finds more than it should hold, it skips the oldest
 //! sound, so the delay stays bounded. A writer that finds the ring full (the reader stood still
@@ -26,8 +27,7 @@ use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use ringbuf::traits::{Consumer, Observer, Producer, Split};
 use ringbuf::{HeapCons, HeapProd, HeapRb};
 
-/// Stereo.
-const CHANNELS: usize = 2;
+use super::layout::{self, MOST, Matrix, PAIR, Speakers};
 
 /// How long a reader keeps ahead of itself when it starts, so that a write that comes a little
 /// late does not leave it empty.
@@ -58,23 +58,37 @@ const DRIFT_SMOOTH_MS: usize = 1000;
 /// How long a reader runs without running dry before a cushion that grew is tried smaller.
 const SHRINK_AFTER_MS: usize = 30_000;
 
-/// A ring that holds sound at `rate` frames per second.
+/// A ring that holds stereo sound at `rate` frames per second.
+#[cfg(test)]
 pub(crate) fn ring(rate: u32) -> (Sink, Reader) {
-    let samples = |ms: u32| (rate as usize * ms as usize / 1000) * CHANNELS;
+    ring_for(PAIR, PAIR, rate)
+}
+
+/// A ring that holds sound for the speakers `held` at `rate` frames per second. What is written
+/// is heard on `heard`, which are some of them.
+pub(crate) fn ring_for(heard: Speakers, held: Speakers, rate: u32) -> (Sink, Reader) {
+    let channels = layout::count(held);
+    let samples = |ms: u32| (rate as usize * ms as usize / 1000) * channels;
     let (producer, consumer) = HeapRb::new(samples(CAPACITY_MS)).split();
     let lost = Arc::new(AtomicBool::new(false));
     let drift = Arc::new(AtomicI32::new(0));
     let sink = Sink {
         producer,
         rate,
-        resampler: Resampler::new(rate, rate),
+        heard,
+        held,
+        resampler: match held {
+            PAIR => Lanes::Pair(Resampler::new(rate, rate)),
+            _ => Lanes::Surround(Box::new(Resampler::new(rate, rate))),
+        },
         following: false,
         drift: Arc::clone(&drift),
         lost: Arc::clone(&lost),
     };
     let reader = Reader {
         consumer,
-        second: rate as usize * CHANNELS,
+        channels,
+        second: rate as usize * channels,
         base: samples(CUSHION_MS),
         cushion: samples(CUSHION_MS),
         max_cushion: samples(MAX_CUSHION_MS),
@@ -98,30 +112,31 @@ fn hermite(y: [f32; 4], t: f32) -> f32 {
     ((c3 * t + c2) * t + c1) * t + y[1]
 }
 
-/// Changes the frame rate of a stereo stream, one frame at a time. It is two input frames late.
+/// Changes the frame rate of a stream of `N` channels, one frame at a time. It is two input frames
+/// late.
 ///
 /// shortcut: a four-point cubic interpolator. It has no low-pass filter, so a device above the
 /// target rate (96 kHz into 48 kHz) aliases what it has above half the target rate, and the
 /// images of an upsampled device (44.1 kHz) are only some 30 dB down near the top of the band.
 /// Replace it with a windowed-sinc polyphase resampler when music quality matters.
-pub(crate) struct Resampler {
+pub(crate) struct Resampler<const N: usize> {
     from: u32,
     to: u32,
     /// Input frames per output frame.
     step: f64,
     /// Where the next output frame lies between `history[1]` and `history[2]`.
     phase: f64,
-    history: [[f32; CHANNELS]; 4],
+    history: [[f32; N]; 4],
 }
 
-impl Resampler {
+impl<const N: usize> Resampler<N> {
     pub(crate) fn new(from: u32, to: u32) -> Self {
         let mut resampler = Self {
             from,
             to,
             step: 1.0,
             phase: 0.0,
-            history: [[0.0; CHANNELS]; 4],
+            history: [[0.0; N]; 4],
         };
         resampler.bend(0);
         resampler
@@ -136,7 +151,7 @@ impl Resampler {
 
     /// Remembers a frame that is copied untouched, so that [`Resampler::take_over`] has the
     /// sound before it.
-    fn keep(&mut self, frame: [f32; CHANNELS]) {
+    fn keep(&mut self, frame: [f32; N]) {
         let [_, a, b, c] = self.history;
         self.history = [a, b, c, frame];
     }
@@ -148,13 +163,13 @@ impl Resampler {
     }
 
     /// Takes one input frame and hands the output frames that are due to `out`.
-    pub(crate) fn push(&mut self, frame: [f32; CHANNELS], mut out: impl FnMut([f32; CHANNELS])) {
+    pub(crate) fn push(&mut self, frame: [f32; N], mut out: impl FnMut([f32; N])) {
         let [_, a, b, c] = self.history;
         self.history = [a, b, c, frame];
         while self.phase < 1.0 {
             let t = self.phase as f32;
             let channel = |channel: usize| hermite(self.history.map(|frame| frame[channel]), t);
-            out([channel(0), channel(1)]);
+            out(std::array::from_fn(channel));
             self.phase += self.step;
         }
         self.phase -= 1.0;
@@ -164,26 +179,36 @@ impl Resampler {
 /// Collects frames on the stack and pushes them into the ring a chunk at a time.
 struct Batch<'a> {
     producer: &'a mut HeapProd<f32>,
+    /// The channels of the ring's frames.
+    channels: usize,
     chunk: [f32; 512],
     used: usize,
 }
 
 impl Batch<'_> {
-    fn push(&mut self, frame: [f32; CHANNELS]) {
-        if self.used == self.chunk.len() {
+    fn push<const N: usize>(&mut self, frame: [f32; N]) {
+        if self.used + self.channels > self.chunk.len() {
             self.flush();
         }
-        self.chunk[self.used..self.used + CHANNELS].copy_from_slice(&frame);
-        self.used += CHANNELS;
+        let end = self.used + self.channels;
+        self.chunk[self.used..end].copy_from_slice(&frame[..self.channels]);
+        self.used = end;
     }
 
     fn flush(&mut self) {
         // Whole frames only, or left and right would change places. Only this side fills the
         // ring, so what is vacant now is still vacant in the push.
-        let fits = self.producer.vacant_len().min(self.used) / CHANNELS * CHANNELS;
+        let fits = self.producer.vacant_len().min(self.used) / self.channels * self.channels;
         self.producer.push_slice(&self.chunk[..fits]);
         self.used = 0;
     }
+}
+
+/// The resampler of a ring, for stereo or for as many channels as a mix has at most: those the
+/// ring does not hold are silent.
+enum Lanes {
+    Pair(Resampler<2>),
+    Surround(Box<Resampler<MOST>>),
 }
 
 /// The writing end of a ring. One thread at a time: a device's callback, or the mixer for the
@@ -192,7 +217,10 @@ pub(crate) struct Sink {
     producer: HeapProd<f32>,
     /// Frames per second of what the ring holds.
     rate: u32,
-    resampler: Resampler,
+    /// The speakers what is written is heard on, and those the ring's frames are for.
+    heard: Speakers,
+    held: Speakers,
+    resampler: Lanes,
     /// Sound at the ring's own rate goes through the resampler too, since the reader first
     /// asked for a bent rate. It stays that way: going back would be a seam.
     following: bool,
@@ -202,46 +230,113 @@ pub(crate) struct Sink {
     lost: Arc<AtomicBool>,
 }
 
+/// [`Sink::frames`] for a ring whose resampler has `N` channels.
+fn feed<const N: usize>(
+    resampler: &mut Resampler<N>,
+    following: &mut bool,
+    ppm: i32,
+    mut batch: Batch<'_>,
+    frames: impl Iterator<Item = [f32; N]>,
+    (from, to): (u32, u32),
+) {
+    if (resampler.from, resampler.to) != (from, to) {
+        *resampler = Resampler::new(from, to);
+        *following = false;
+    }
+    if from == to && ppm != 0 && !*following {
+        *following = true;
+        resampler.take_over();
+    }
+    if from == to && !*following {
+        for frame in frames {
+            resampler.keep(frame);
+            batch.push(frame);
+        }
+    } else {
+        resampler.bend(ppm);
+        for frame in frames {
+            resampler.push(frame, |frame| batch.push(frame));
+        }
+    }
+    batch.flush();
+}
+
 impl Sink {
-    /// Writes stereo frames that were sampled at `rate` frames per second. No lock, no
-    /// allocation, no waiting: what does not fit is dropped.
-    pub(crate) fn frames(&mut self, frames: impl Iterator<Item = [f32; CHANNELS]>, rate: u32) {
-        let mut batch = Batch {
+    /// Writes frames that were sampled at `rate` frames per second, whose channels are the ring's
+    /// first ones: a stereo frame is the front pair of every ring. No lock, no allocation, no
+    /// waiting: what does not fit is dropped.
+    pub(crate) fn frames<const N: usize>(
+        &mut self,
+        frames: impl Iterator<Item = [f32; N]>,
+        rate: u32,
+    ) {
+        let ppm = self.drift.load(Ordering::Relaxed);
+        let rates = (rate, self.rate);
+        let batch = Batch {
             producer: &mut self.producer,
+            channels: layout::count(self.held),
             chunk: [0.0; 512],
             used: 0,
         };
-        if (self.resampler.from, self.resampler.to) != (rate, self.rate) {
-            self.resampler = Resampler::new(rate, self.rate);
-            self.following = false;
-        }
-        let ppm = self.drift.load(Ordering::Relaxed);
-        if rate == self.rate && ppm != 0 && !self.following {
-            self.following = true;
-            self.resampler.take_over();
-        }
-        if rate == self.rate && !self.following {
-            for frame in frames {
-                self.resampler.keep(frame);
-                batch.push(frame);
+        let following = &mut self.following;
+        match &mut self.resampler {
+            Lanes::Pair(resampler) => {
+                let frames = frames.map(layout::resize);
+                feed(resampler, following, ppm, batch, frames, rates);
             }
-        } else {
-            self.resampler.bend(ppm);
-            for frame in frames {
-                self.resampler.push(frame, |frame| batch.push(frame));
+            Lanes::Surround(resampler) => {
+                let frames = frames.map(layout::resize);
+                feed(resampler, following, ppm, batch, frames, rates);
             }
         }
-        batch.flush();
     }
 
-    /// Writes interleaved samples of `channels` channels. One channel goes to both sides; of
-    /// more than two the first two are taken (front left and right).
+    /// [`Sink::frames`] for frames made for `speakers`, which are put on the ones this is heard on.
+    pub(crate) fn frames_for<const N: usize>(
+        &mut self,
+        speakers: Speakers,
+        frames: impl Iterator<Item = [f32; N]>,
+        rate: u32,
+    ) {
+        if speakers == PAIR {
+            return self.frames(frames, rate);
+        }
+        let matrix = self.matrix(speakers);
+        let placed = frames.map(|frame| layout::mix(&matrix, &layout::resize(frame)));
+        self.frames(placed, rate);
+    }
+
+    /// Writes interleaved samples of `channels` channels. One channel goes to both sides, and one
+    /// or two are the front pair of a surround ring. More than two are put on the ring's speakers;
+    /// of a stereo ring they are the first two (front left and right).
     pub(crate) fn write(&mut self, samples: &[f32], channels: usize, rate: u32) {
-        let frames = samples.chunks_exact(channels.max(1));
-        self.frames(
-            frames.map(|frame| [frame[0], frame[frame.len().min(2) - 1]]),
-            rate,
-        );
+        self.write_as(samples, channels, rate, |sample| sample);
+    }
+
+    /// [`Sink::write`] for samples of another type.
+    pub(crate) fn write_as<T: Copy>(
+        &mut self,
+        samples: &[T],
+        channels: usize,
+        rate: u32,
+        convert: impl Fn(T) -> f32,
+    ) {
+        let channels = channels.max(1);
+        let frames = samples.chunks_exact(channels);
+        let speakers = layout::usual(channels);
+        if self.held == PAIR || speakers == PAIR {
+            let second = channels.min(2) - 1;
+            let pairs = frames.map(|frame| [convert(frame[0]), convert(frame[second])]);
+            return self.frames(pairs, rate);
+        }
+        let frames = frames.map(|samples| {
+            let mut frame = [0.0; MOST];
+            for (to, sample) in frame.iter_mut().zip(samples) {
+                *to = convert(*sample);
+            }
+            frame
+        });
+        self.frames_for(speakers, frames, rate);
     }
 
     /// Writes one buffer per side, for a device that does not interleave.
@@ -250,6 +345,16 @@ impl Sink {
     pub(crate) fn write_planar(&mut self, left: &[f32], right: &[f32], rate: u32) {
         let frames = left.iter().zip(right);
         self.frames(frames.map(|(left, right)| [*left, *right]), rate);
+    }
+
+    /// The speakers what is written is heard on.
+    pub(crate) fn speakers(&self) -> Speakers {
+        self.heard
+    }
+
+    /// Puts frames made for `speakers` on the ones this is heard on, in the ring's channels.
+    pub(crate) fn matrix(&self, speakers: Speakers) -> Matrix {
+        layout::route(speakers, self.heard, self.held)
     }
 
     /// Samples in the ring that nobody has read yet.
@@ -272,6 +377,8 @@ impl Sink {
 /// The reading end of a ring.
 pub(crate) struct Reader {
     consumer: HeapCons<f32>,
+    /// The channels of a frame.
+    channels: usize,
     /// Samples in a second of the ring's sound.
     second: usize,
     /// The cushion a reader starts with, and the smallest it has.
@@ -297,6 +404,10 @@ pub(crate) struct Reader {
 }
 
 impl Reader {
+    pub(crate) fn channels(&self) -> usize {
+        self.channels
+    }
+
     /// Fills `out` (whole frames) with the oldest sound in the ring and says whether there was
     /// any. Silence while the ring is filling up to its cushion, and when it ran dry.
     ///
@@ -304,7 +415,7 @@ impl Reader {
     /// in the module's doc), so neither of the two happens from drift: the ring runs dry when
     /// its device stalls, and over when the reader stood still.
     pub(crate) fn read(&mut self, out: &mut [f32]) -> bool {
-        let held = self.consumer.occupied_len() / CHANNELS * CHANNELS;
+        let held = self.consumer.occupied_len() / self.channels * self.channels;
         let wanted = out.len() + self.cushion;
         let mut left = held.saturating_sub(out.len());
         if !self.primed || held > wanted + self.slack {
@@ -434,6 +545,49 @@ mod tests {
         assert_eq!(sink.held(), 960 * 2);
         assert_eq!(block[2046], 0.25);
         assert!(reader.read(&mut [0.0; 1920]));
+    }
+
+    #[test]
+    fn a_surround_ring_puts_every_source_on_the_speakers_of_the_layout() {
+        let five = layout::usual(6);
+        let heard = |heard, write: &dyn Fn(&mut Sink)| {
+            let (mut sink, mut reader) = ring_for(heard, five, RATE);
+            write(&mut sink);
+            let mut frame = [1.0; 6];
+            assert!(reader.read(&mut frame));
+            // Whole frames only: what is left is all of the same.
+            assert_eq!(sink.held() % 6, 0);
+            frame
+        };
+        let mono = heard(five, &|sink| sink.write(&[0.5; 2000], 1, RATE));
+        assert_eq!(mono, [0.5, 0.5, 0.0, 0.0, 0.0, 0.0]);
+        let stereo = heard(five, &|sink| sink.frames(constant(0.5, 2000), RATE));
+        assert_eq!(stereo, [0.5, -0.5, 0.0, 0.0, 0.0, 0.0]);
+        let source = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6].repeat(2000);
+        let kept = heard(five, &|sink| sink.write(&source, 6, RATE));
+        assert_eq!(kept, [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]);
+        // Four corners, from a device with samples of another type.
+        let corners = [1i16, 2, 3, 4].repeat(2000);
+        let corners = heard(five, &|sink| sink.write_as(&corners, 4, RATE, f32::from));
+        assert_eq!(corners, [1.0, 2.0, 0.0, 0.0, 3.0, 4.0]);
+        // 2.1 in a ring of 5.1: the centre and the back are heard in front.
+        let small = heard(layout::usual(3), &|sink| sink.write(&source, 6, RATE));
+        assert_eq!((small[2], small[4], small[5]), (0.0, 0.0, 0.0));
+        assert!((small[0] - 0.1 - 0.8 * 0.5f32.sqrt()).abs() < 1e-6);
+        assert_eq!(small[3], 0.4);
+
+        // More than half a second, in odd-sized pieces and resampled: the channels stay apart.
+        let (mut sink, mut reader) = ring_for(five, five, RATE);
+        for _ in 0..360 {
+            sink.write(&source[..600], 6, 44_100);
+        }
+        let mut block = vec![0.0; 1024 * 6];
+        assert!(reader.read(&mut block));
+        for frame in block.as_chunks::<6>().0 {
+            for (sample, wanted) in frame.iter().zip(&source) {
+                assert!((sample - wanted).abs() < 1e-5, "{frame:?}");
+            }
+        }
     }
 
     #[test]

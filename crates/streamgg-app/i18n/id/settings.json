@@ -160,6 +160,9 @@
         "customRtmp": "RTMP kustom"
       },
       "keySaved": "Stream key tersimpan",
+      "noVerticalKey": "Belum ada stream key vertikal",
+      "verticalKey": "Stream key vertikal",
+      "verticalKeyHelp": "Dipakai untuk kanvas vertikal. Harus berbeda dari stream key utama.",
       "noKey": "Belum ada stream key",
       "noServer": "Belum ada alamat server",
       "server": "Server {name}",
@@ -357,7 +360,10 @@
       "channels": {
         "label": "Kanal",
         "stereo": "Stereo",
-        "mono": "Mono"
+        "mono": "Mono",
+        "help": "Banyak platform streaming mengharapkan stereo. Suara surround butuh bitrate audio lebih tinggi: 320 kbit/s atau lebih.",
+        "encoded": "{chosen} direkam dan disiarkan sebagai {encoded}, yang paling dekat dengan yang didukung encoder audio.",
+        "windowsBitrate": "Di Windows, suara surround memakai minimal 576 kbit/s, berapa pun bitrate audio yang diatur."
       }
     },
     "tipgg": {
@@ -676,6 +682,16 @@
   },
   "tipgg": {
     "title": "TipGG & akun"
+  },
+  "about": {
+    "what": "Studio live streaming gratis dan open source untuk Windows dan macOS, dibuat oleh TipGG.",
+    "website": "Situs web",
+    "releases": "Yang baru",
+    "source": "Kode sumber",
+    "report": "Laporkan masalah",
+    "licence": "Lisensi",
+    "terms": "Ketentuan dan privasi",
+    "freeSoftware": "StreamGG adalah perangkat lunak bebas dengan GNU General Public License versi 3. Kamu boleh membagikan dan mengubahnya sesuai lisensi itu. Tidak ada jaminan apa pun."
   },
   "unavailable": "Belum tersedia di build ini"
 }

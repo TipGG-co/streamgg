@@ -167,6 +167,7 @@ impl ScenesDock {
                 Ok(())
             });
         }
+        crate::state::catch_up(cx);
         navigate(route, cx);
     }
 

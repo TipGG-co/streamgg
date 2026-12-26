@@ -249,6 +249,7 @@ impl AutoSetup {
             .destinations
             .iter()
             .flatten()
+            .filter(|destination| destination.enabled)
             .map(|destination| destination.service)
             .collect();
         for account in self.platforms.read(cx).accounts.iter().flatten() {

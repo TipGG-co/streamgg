@@ -16,6 +16,12 @@ use crate::i18n::{self, Locale};
 use crate::services::engine::EngineService;
 use crate::state::{EngineState, SceneMirror};
 
+mod menu_and_crop;
+
+/// The view state of the Studio opened last.
+pub(super) struct Ui(pub gpui::Entity<super::ui::StudioUi>);
+impl gpui::Global for Ui {}
+
 struct Studio<'a> {
     cx: &'a mut VisualTestContext,
     dir: PathBuf,
@@ -120,6 +126,7 @@ impl Studio<'_> {
                     fit: Fit::Stretch,
                 },
                 flip_horizontal: false,
+                flip_vertical: false,
             };
             engine.set_item_transform(scene, item, CanvasKind::Horizontal, transform)?;
             Ok(item)
@@ -583,59 +590,488 @@ fn folders_collapse_hide_and_move_with_their_sources(cx: &mut TestAppContext) {
     );
 }
 
-#[gpui::test]
-fn properties_apply_each_change_and_keep_what_is_typed_on_close(cx: &mut TestAppContext) {
-    let mut studio = open(cx, "properties");
-    let item = studio.add_box("Box", 10., 20., 100., 50.);
-    studio.double_click(&format!("source-{}", item.0));
-    assert!(
-        studio.bounds("properties").is_some(),
-        "a double-click opens the properties popup"
-    );
+/// What a source is now, by its item.
+fn source_of(studio: &mut Studio<'_>, item: ItemId) -> streamgg_engine::Source {
+    let mirror = studio.mirror();
+    let mut items = mirror.scenes.iter().flat_map(|scene| &scene.items);
+    let source = items.find(|each| each.id == item).expect("the item").source;
+    let mut sources = mirror.sources.into_iter();
+    sources.find(|each| each.id == source).expect("the source")
+}
 
-    // A colour source picks its fill here.
-    assert!(studio.bounds("color-source-color").is_some());
-
-    for control in ["properties-fit", "properties-center"] {
-        assert_eq!(
-            studio.bounds(control).unwrap().size.height,
-            px(44.),
-            "{control}"
-        );
+impl Studio<'_> {
+    /// Adds a source of `kind` to the program scene; its item.
+    fn add(&mut self, kind: SourceKind, name: &str, settings: serde_json::Value) -> ItemId {
+        let (scene, name) = (self.program(), name.to_string());
+        let settings = settings.as_object().cloned().unwrap_or_default();
+        let source = self.engine(move |engine| {
+            let tipgg_widget = None;
+            engine.create_source(
+                Some(scene),
+                NewSource {
+                    kind,
+                    name,
+                    settings,
+                    tipgg_widget,
+                },
+            )
+        });
+        let mut items = self.items(scene).into_iter();
+        items.find(|item| item.source == source).unwrap().id
     }
 
-    // Fit applies at once; the panel stays open.
-    studio.click("properties-fit");
-    let fitted = studio.transform(item);
-    assert_eq!((fitted.x, fitted.y), (0., 0.));
-    assert!(
-        matches!(fitted.sizing, Sizing::Box { width, height, .. } if width == 1920. && height == 1080.)
-    );
-    assert!(studio.bounds("properties").is_some());
+    fn open_dialog(&mut self, item: ItemId) {
+        self.double_click(&format!("source-{}", item.0));
+        assert!(self.bounds("properties").is_some(), "the dialog opens");
+    }
 
-    // A typed X applies on Enter.
-    studio.click("field-X");
-    studio.keys("secondary-a");
-    studio.cx.simulate_input("40");
+    /// Replaces what the field `selector` holds, without leaving it.
+    fn retype(&mut self, selector: &str, text: &str) {
+        let field = self.bounds(selector).expect(selector);
+        // The label is on top, the field below it.
+        let at = point(field.center().x, field.bottom() - px(20.));
+        self.cx.simulate_click(at, Modifiers::none());
+        self.settle();
+        self.keys("secondary-a");
+        self.cx.simulate_input(text);
+        self.settle();
+    }
+}
+
+#[gpui::test]
+fn apply_keeps_what_the_properties_dialog_changed_and_what_is_still_typed(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-apply");
+    let item = studio.add(SourceKind::Browser, "Page", serde_json::json!({}));
+    studio.open_dialog(item);
+    // Changes show at once.
+    studio.retype("properties-name", "News");
     studio.keys("enter");
-    assert_eq!(studio.transform(item).x, 40.);
+    assert_eq!(source_of(&mut studio, item).name, "News");
+    assert!(studio.bounds("properties").is_some(), "it stays open");
+    // Typed and never entered: Apply sends them.
+    studio.retype("url-field", "https://example.com/");
+    studio.retype("field-Opacity", "40");
+    studio.click("apply-properties");
+    assert!(studio.bounds("properties").is_none(), "Apply closes it");
+    let source = source_of(&mut studio, item);
+    assert_eq!(source.name, "News");
+    assert_eq!(source.settings["url"], "https://example.com/");
+    assert_eq!(source.filters.len(), 1, "opacity is a filter");
+    assert_eq!(source.filters[0].settings["opacity"], 0.4);
+}
 
-    // A typed Y that was never entered is not lost when Escape closes the panel.
-    studio.click("field-Y");
-    studio.keys("secondary-a");
-    studio.cx.simulate_input("30");
-    studio.keys("escape");
-    assert!(studio.bounds("properties").is_none(), "Escape closes it");
-    assert_eq!(studio.transform(item).y, 30.);
+#[gpui::test]
+fn a_name_apply_cannot_use_keeps_the_properties_dialog_open(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-refused");
+    studio.add_box("Taken", 0., 0., 100., 50.);
+    let item = studio.add_box("Box", 10., 20., 100., 50.);
+    studio.open_dialog(item);
+    studio.retype("properties-name", "Taken");
+    studio.click("apply-properties");
+    assert!(studio.bounds("properties").is_some(), "with the reason");
+    assert_eq!(source_of(&mut studio, item).name, "Box");
+    studio.click("cancel-properties");
+    assert!(studio.bounds("properties").is_none());
+    assert_eq!(source_of(&mut studio, item).name, "Box");
+}
 
-    // Each applied change is one undoable edit.
+#[gpui::test]
+fn cancel_escape_and_close_put_everything_back(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-cancel");
+    // Only in an active window does a field hear that it lost the focus.
+    studio.cx.update(|window, _| window.activate_window());
+    studio.cx.simulate_resize(size(px(1600.), px(1800.)));
+    studio.settle();
+    let settings = serde_json::json!({ "capture_audio": true });
+    let item = studio.add(SourceKind::Window, "Editor", settings);
+    let id = source_of(&mut studio, item).id;
+    // Its own volume, which it loses with its sound.
+    studio.engine(|engine| engine.set_volume(id, 0.25));
+    let before = source_of(&mut studio, item);
+    let scene = studio.program();
+    let item_before = studio.items(scene).remove(0);
+    for way in ["cancel-properties", "close-properties", "escape"] {
+        studio.open_dialog(item);
+        // Sent as each field loses the focus to the next.
+        studio.retype("properties-name", "Renamed");
+        studio.retype("field-Opacity", "40");
+        pick_form(&mut studio, 1);
+        studio.retype("field-CornerRadius", "24");
+        studio.keys("enter");
+        studio.click("capture-cursor");
+        studio.click("capture-audio");
+        let changed = source_of(&mut studio, item);
+        assert_eq!(changed.name, "Renamed");
+        assert_ne!(changed.settings, before.settings);
+        assert!(changed.audio.is_none(), "no sound, no channel");
+        assert_eq!(changed.filters.len(), 1);
+        assert_eq!(studio.items(scene)[0].shape.corner_radius, 24.);
+        // Typed, never entered: the field losing the focus must not send it.
+        studio.retype("properties-name", "Never");
+        match way {
+            "escape" => studio.keys("escape"),
+            button => studio.click(button),
+        }
+        assert!(studio.bounds("properties").is_none(), "{way} closes it");
+        assert_eq!(source_of(&mut studio, item), before, "{way}");
+        assert_eq!(studio.items(scene)[0], item_before, "{way}");
+    }
+}
+
+#[gpui::test]
+fn another_screen_cancels_an_open_dialog(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-left");
+    let item = studio.add_box("Box", 10., 20., 100., 50.);
+    let scene = studio.program();
+    let before = (source_of(&mut studio, item), studio.items(scene).remove(0));
+    studio.open_dialog(item);
+    studio.retype("properties-name", "Renamed");
+    pick_form(&mut studio, 1);
+    studio.retype("field-CornerRadius", "24");
+    studio.keys("enter");
+    assert_eq!(studio.items(scene)[0].shape.corner_radius, 24.);
+    studio.navigate(crate::app::Route::Scenes(
+        crate::screens::scenes::Page::Scenes,
+    ));
+    let after = (source_of(&mut studio, item), studio.items(scene).remove(0));
+    assert_eq!(after, before);
+}
+
+#[gpui::test]
+fn the_dialog_leaves_a_name_given_elsewhere_alone(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-renamed");
+    let item = studio.add_box("Box", 10., 20., 100., 50.);
+    let id = source_of(&mut studio, item).id;
+    for (way, name) in [("cancel-properties", "One"), ("apply-properties", "Two")] {
+        studio.open_dialog(item);
+        studio.engine(move |engine| engine.rename_source(id, name));
+        studio.click(way);
+        assert_eq!(source_of(&mut studio, item).name, name, "{way}");
+    }
+}
+
+#[gpui::test]
+fn cancel_puts_the_rest_back_when_the_vertical_canvas_is_gone(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-half");
+    let camera = studio.add(SourceKind::Camera, "Cam", serde_json::json!({}));
+    let scene = studio.program();
+    let mut boxed = studio.transform(camera);
+    (boxed.x, boxed.y) = (100., 50.);
+    boxed.sizing = Sizing::Box {
+        width: 200.,
+        height: 100.,
+        fit: Fit::Contain,
+    };
+    studio.engine(move |engine| {
+        engine.set_vertical_canvas(true);
+        engine.set_item_transform(scene, camera, CanvasKind::Vertical, boxed)
+    });
+    let before = source_of(&mut studio, camera);
+    studio.open_dialog(camera);
+    studio.click("properties-rotate");
+    let vertical = studio.items(scene)[0].vertical.unwrap();
+    assert_eq!(vertical.transform.rotation, 90., "on the vertical canvas");
+    studio.retype("properties-name", "Renamed");
+    studio.keys("enter");
+    assert_eq!(source_of(&mut studio, camera).name, "Renamed");
+    studio.engine(|engine| {
+        engine.set_vertical_canvas(false);
+        Ok(())
+    });
+    studio.click("cancel-properties");
+    assert_eq!(source_of(&mut studio, camera), before);
+}
+
+#[gpui::test]
+fn the_source_preview_lives_as_long_as_its_dialog(cx: &mut TestAppContext) {
+    use crate::preview::is_shown;
+    use streamgg_engine::PreviewKind;
+    let mut studio = open(cx, "properties-preview");
+    let item = studio.add_box("Box", 10., 20., 100., 50.);
+    let source = PreviewKind::Source(source_of(&mut studio, item).id);
+    assert!(!is_shown(source));
+    for way in [
+        "apply-properties",
+        "cancel-properties",
+        "close-properties",
+        "escape",
+    ] {
+        studio.open_dialog(item);
+        assert!(is_shown(source), "the dialog shows the source");
+        assert!(
+            studio.bounds("source-preview-none").is_some(),
+            "and says why there is no picture"
+        );
+        match way {
+            "escape" => studio.keys("escape"),
+            button => studio.click(button),
+        }
+        assert!(!is_shown(source), "{way} takes the preview away");
+    }
+    // Another screen, and the source removed elsewhere.
+    studio.open_dialog(item);
+    studio.navigate(crate::app::Route::Scenes(
+        crate::screens::scenes::Page::Scenes,
+    ));
+    assert!(!is_shown(source));
+    studio.navigate(crate::app::Route::HOME);
+    studio.open_dialog(item);
+    let scene = studio.program();
+    studio.engine(move |engine| engine.remove_item(scene, item));
+    assert!(studio.bounds("properties").is_none(), "the source is gone");
+    assert!(!is_shown(source));
+}
+
+#[gpui::test]
+fn the_dialog_keeps_its_buttons_and_its_picture_in_a_narrow_window(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-narrow");
+    let item = studio.add_box("Box", 10., 20., 100., 50.);
+    studio.open_dialog(item);
+    let picture = studio.bounds("source-preview").unwrap();
+    let settings = studio.bounds("properties-body").unwrap();
+    assert!(picture.right() <= settings.left() + px(1.), "side by side");
+    studio.cx.simulate_resize(size(px(640.), px(640.)));
+    studio.settle();
+    let dialog = studio.bounds("properties").unwrap();
+    let picture = studio.bounds("source-preview").unwrap();
+    let settings = studio.bounds("properties-body").unwrap();
+    assert!(picture.bottom() <= settings.top(), "the picture on top");
+    assert!(settings.size.height > px(80.), "{settings:?}");
+    for button in ["cancel-properties", "apply-properties"] {
+        let bounds = studio.bounds(button).unwrap();
+        assert!(
+            dialog.contains(&bounds.origin) && bounds.bottom() <= dialog.bottom(),
+            "{button} {bounds:?} in {dialog:?}"
+        );
+        assert_eq!(bounds.size.height, px(44.));
+    }
+}
+
+#[gpui::test]
+fn undo_waits_while_the_dialog_is_open(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-undo");
+    let item = studio.add_box("Box", 10., 20., 100., 50.);
+    studio.click(&format!("source-{}", item.0));
+    studio.click("canvas-horizontal");
+    let camera = studio.add(SourceKind::Camera, "Cam", serde_json::json!({}));
+    let scene = studio.program();
+    let mut boxed = studio.transform(item);
+    (boxed.x, boxed.y) = (100., 50.);
+    studio.engine(move |engine| {
+        engine.set_item_transform(scene, camera, CanvasKind::Horizontal, boxed)
+    });
+    studio.open_dialog(camera);
+    studio.click("properties-rotate");
+    let turned = studio.transform(camera);
+    // Around (150, 75), its middle.
+    assert_eq!(turned.rotation, 90.);
+    assert!(
+        (turned.x - 175.).abs() < 1e-6 && (turned.y - 25.).abs() < 1e-6,
+        "{turned:?}"
+    );
+    studio.click("properties-flip");
+    assert!(studio.transform(camera).flip_horizontal);
+    studio.keys("cmd-z");
+    assert!(
+        studio.transform(camera).flip_horizontal,
+        "nothing happens behind it"
+    );
+    studio.click("cancel-properties");
+    assert_eq!(studio.transform(camera), boxed);
+
+    // Applied, both are one step of the canvas' Undo.
+    studio.open_dialog(camera);
+    studio.click("properties-rotate");
+    studio.click("properties-flip");
+    studio.click("apply-properties");
+    assert_eq!(studio.transform(camera).rotation, 90.);
     studio.click("canvas-horizontal");
     studio.keys("cmd-z");
-    assert_eq!(studio.transform(item).y, 0.);
-    studio.keys("cmd-z");
-    assert_eq!(studio.transform(item).x, 0.);
-    studio.keys("cmd-z");
-    assert_eq!(studio.transform(item).x, 10.);
+    assert_eq!(studio.transform(camera), boxed);
+}
+
+#[gpui::test]
+fn the_pointer_and_keep_active_go_to_the_settings_the_engine_reads(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-cursor");
+    studio.cx.simulate_resize(size(px(1600.), px(1600.)));
+    studio.settle();
+    for kind in [SourceKind::Display, SourceKind::Window, SourceKind::Game] {
+        let item = studio.add(kind, &format!("{kind:?}"), serde_json::json!({}));
+        let id = source_of(&mut studio, item).id;
+        let key = studio
+            .engine(move |engine| engine.capture_cursor_key(kind, Some(id)))
+            .expect("a screen capture has a pointer");
+        studio.open_dialog(item);
+        // On until it is turned off.
+        studio.click("capture-cursor");
+        assert_eq!(
+            source_of(&mut studio, item).settings[key],
+            false,
+            "{kind:?}"
+        );
+        studio.click("capture-cursor");
+        assert_eq!(source_of(&mut studio, item).settings[key], true, "{kind:?}");
+        assert!(studio.bounds("keep-active").is_none(), "{kind:?}");
+        studio.click("cancel-properties");
+    }
+    let camera = studio.add(SourceKind::Camera, "Cam", serde_json::json!({}));
+    studio.open_dialog(camera);
+    assert!(studio.bounds("capture-cursor").is_none());
+    studio.click("keep-active");
+    let kept = |studio: &mut Studio<'_>| {
+        let settings = source_of(studio, camera).settings;
+        settings.get(streamgg_engine::KEEP_ACTIVE).cloned()
+    };
+    assert_eq!(kept(&mut studio), Some(true.into()));
+    // Look and shape wait under "More settings".
+    assert!(studio.bounds("field-Opacity").is_none());
+    studio.click("more-settings");
+    assert!(studio.bounds("field-Opacity").is_some());
+    assert!(studio.bounds("shape-form").is_some());
+    studio.click("properties-reset");
+    assert_eq!(kept(&mut studio), None);
+}
+
+#[gpui::test]
+fn reset_keeps_what_the_source_shows_and_its_name(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-reset");
+    studio.cx.simulate_resize(size(px(1600.), px(1600.)));
+    studio.settle();
+    let settings = serde_json::json!({
+        "local_file": "/tmp/intro.mp4", "looping": true, "restart_on_activate": false,
+    });
+    let item = studio.add(SourceKind::Media, "Intro", settings);
+    studio.open_dialog(item);
+    studio.retype("field-Opacity", "40");
+    studio.keys("enter");
+    pick_form(&mut studio, 1);
+    studio.retype("field-CornerRadius", "24");
+    studio.keys("enter");
+    studio.click("properties-reset");
+    let source = source_of(&mut studio, item);
+    assert_eq!(source.name, "Intro");
+    assert_eq!(
+        serde_json::Value::Object(source.settings),
+        serde_json::json!({ "local_file": "/tmp/intro.mp4" })
+    );
+    assert!(source.filters[0].settings.get("opacity").is_none());
+    let scene = studio.program();
+    assert_eq!(studio.items(scene)[0].shape, Default::default());
+    // The old fields must not send what they held.
+    studio.click("apply-properties");
+    let source = source_of(&mut studio, item);
+    assert!(source.filters[0].settings.get("opacity").is_none());
+}
+
+#[gpui::test]
+fn a_source_that_only_sounds_has_no_picture_and_links_to_the_mixer(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "properties-sound");
+    let item = studio.add(SourceKind::AudioInput, "Mic", serde_json::json!({}));
+    studio.open_dialog(item);
+    assert!(studio.bounds("source-preview").is_none());
+    assert!(studio.bounds("open-audio-filters").is_some());
+    assert!(studio.bounds("shape-form").is_none());
+    assert!(studio.bounds("apply-properties").is_some());
+}
+
+/// A crop filter as a collection from before has it, and the dialog of its source's filters.
+fn open_filters(studio: &mut Studio<'_>) -> (ItemId, streamgg_engine::FilterId) {
+    use streamgg_engine::{FilterKind, NewFilter};
+    let item = studio.add_box("Box", 10., 20., 100., 50.);
+    let source = source_of(studio, item).id;
+    let crop = studio.engine(move |engine| {
+        let settings = Settings::from_iter([("left".to_owned(), 5.into())]);
+        engine.add_filter(
+            source,
+            NewFilter {
+                kind: FilterKind::Crop,
+                name: "Crop".into(),
+                settings,
+            },
+        )
+    });
+    let scene = studio.program();
+    open_filter_dialog(studio, scene, item);
+    (item, crop)
+}
+
+/// As the source menu's "Advanced filters" does it.
+fn open_filter_dialog(studio: &mut Studio<'_>, scene: SceneId, item: ItemId) {
+    studio.cx.update(|_, cx| {
+        let ui = cx.global::<Ui>().0.clone();
+        super::source_tools::open_properties(&ui, scene, item, true, None, cx)
+    });
+    studio.settle();
+    assert!(studio.bounds("properties").is_some());
+}
+
+#[gpui::test]
+fn the_filters_dialog_adds_and_edits_and_cancel_brings_a_removed_filter_back(
+    cx: &mut TestAppContext,
+) {
+    use crate::preview::is_shown;
+    use streamgg_engine::{FilterKind, PreviewKind};
+    let mut studio = open(cx, "filters");
+    let (item, crop) = open_filters(&mut studio);
+    let before = source_of(&mut studio, item);
+    assert!(is_shown(PreviewKind::Source(before.id)), "with its picture");
+    assert!(studio.bounds("properties-name").is_none(), "only filters");
+
+    // The old crop is edited, turned off and removed like any other.
+    let left = format!("filter-{}-left", crop.0);
+    studio.retype(&left, "12");
+    studio.keys("enter");
+    assert_eq!(source_of(&mut studio, item).filters[0].settings["left"], 12);
+    studio.click(&format!("enabled-{}", crop.0));
+    assert!(!source_of(&mut studio, item).filters[0].enabled);
+    studio.click("add-filter");
+    // Color correction, Chroma key, LUT, Sharpen, Mask: no Crop.
+    studio.keys("down down down down down enter");
+    let filters = source_of(&mut studio, item).filters;
+    assert_eq!(filters.last().unwrap().kind, FilterKind::Mask);
+    let added = filters.last().unwrap().id;
+    assert!(
+        studio
+            .bounds(&format!("filter-image-{}", added.0))
+            .is_some(),
+        "the new filter is selected"
+    );
+    studio.click(&format!("filter-up-{}", added.0));
+    assert_eq!(source_of(&mut studio, item).filters[0].id, added);
+    studio.click(&format!("filter-select-{}", crop.0));
+    assert!(
+        studio.bounds(&left).is_some(),
+        "and the crop's settings again"
+    );
+    studio.click(&format!("filter-remove-{}", crop.0));
+    studio.click("confirm-ok");
+    let filters = source_of(&mut studio, item).filters;
+    assert!(
+        filters.iter().all(|filter| filter.id != crop),
+        "{filters:?}"
+    );
+
+    studio.click("cancel-properties");
+    assert_eq!(source_of(&mut studio, item), before, "as they were");
+    assert!(!is_shown(PreviewKind::Source(before.id)));
+}
+
+#[gpui::test]
+fn apply_keeps_the_filters_with_a_value_still_typed_and_escape_does_not(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "filters-apply");
+    let (item, crop) = open_filters(&mut studio);
+    let left = format!("filter-{}-left", crop.0);
+    studio.retype(&left, "30");
+    studio.keys("escape");
+    assert!(studio.bounds("properties").is_none());
+    assert_eq!(source_of(&mut studio, item).filters[0].settings["left"], 5);
+
+    let scene = studio.program();
+    open_filter_dialog(&mut studio, scene, item);
+    studio.retype(&left, "30");
+    studio.click("apply-properties");
+    assert!(studio.bounds("properties").is_none());
+    assert_eq!(source_of(&mut studio, item).filters[0].settings["left"], 30);
 }
 
 #[gpui::test]
@@ -677,7 +1113,7 @@ fn the_properties_panel_opens_centred_focused_and_moves_by_its_title_bar(cx: &mu
     let kept = studio.bounds("properties").unwrap();
     assert_eq!(kept.origin, studio_area.origin + point(px(16.), px(16.)));
 
-    // The bottom-right corner resizes it, no smaller than 320 × 160, and the size is kept.
+    // The bottom-right corner resizes it, no smaller than 320 × 320, and the size is kept.
     let corner = studio.bounds("properties-resize").unwrap().center();
     studio.drag(corner, corner - point(px(100.), px(200.)), false);
     let resized = studio.bounds("properties").unwrap();
@@ -690,41 +1126,14 @@ fn the_properties_panel_opens_centred_focused_and_moves_by_its_title_bar(cx: &mu
     studio.drag(corner, corner - point(px(5000.), px(5000.)), false);
     assert_eq!(
         studio.bounds("properties").unwrap().size,
-        size(px(320.), px(160.))
+        size(px(320.), px(320.))
     );
     studio.keys("escape");
     studio.double_click(&row);
     assert_eq!(
         studio.bounds("properties").unwrap().size,
-        size(px(320.), px(160.))
+        size(px(320.), px(320.))
     );
-}
-
-#[gpui::test]
-fn properties_follow_a_move_on_the_canvas_until_the_user_types(cx: &mut TestAppContext) {
-    let mut studio = open(cx, "properties-follow");
-    let item = studio.add_box("Box", 10., 20., 100., 50.);
-    studio.double_click(&format!("source-{}", item.0));
-    // The box is moved and resized behind the open panel.
-    let scene = studio.program();
-    let mut moved = studio.transform(item);
-    moved.x = 300.;
-    moved.sizing = Sizing::Box {
-        width: 200.,
-        height: 50.,
-        fit: Fit::Stretch,
-    };
-    studio.engine(move |engine| {
-        engine.set_item_transform(scene, item, CanvasKind::Horizontal, moved)
-    });
-    // Center starts from the moved box, so it keeps its new size.
-    studio.click("properties-center");
-    let saved = studio.transform(item);
-    assert!(
-        matches!(saved.sizing, Sizing::Box { width, .. } if width == 200.),
-        "{saved:?}"
-    );
-    assert_eq!(saved.x, 860.);
 }
 
 #[gpui::test]
@@ -741,11 +1150,10 @@ fn a_long_source_name_leaves_the_footer_in_the_properties_panel(cx: &mut TestApp
 }
 
 #[gpui::test]
-fn properties_on_the_vertical_layout_edit_the_vertical_canvas(cx: &mut TestAppContext) {
+fn rotate_on_the_vertical_layout_turns_the_item_on_the_vertical_canvas(cx: &mut TestAppContext) {
     let mut studio = open(cx, "properties-vertical");
-    studio.click("studio-vertical-toggle");
-    studio.click("vertical-on");
-    let item = studio.add_box("Box", 10., 20., 100., 50.);
+    studio.click("dual-output-toggle");
+    let item = studio.add(SourceKind::Camera, "Cam", serde_json::json!({}));
     let scene = studio.program();
     let placed = |studio: &mut Studio<'_>| {
         studio
@@ -759,19 +1167,45 @@ fn properties_on_the_vertical_layout_edit_the_vertical_canvas(cx: &mut TestAppCo
         "placed on the vertical canvas"
     );
     studio.double_click(&format!("source-{}", item.0));
-    studio.click("properties-fit");
-    let size = studio.mirror().canvases.vertical.unwrap();
-    let vertical = placed(&mut studio).vertical.unwrap().transform;
-    assert!(
-        matches!(vertical.sizing, Sizing::Box { width, height, .. }
-            if width == f64::from(size.width) && height == f64::from(size.height)),
-        "{vertical:?}"
-    );
+    let before = placed(&mut studio);
+    studio.click("properties-rotate");
+    let after = placed(&mut studio);
+    assert_eq!(after.vertical.unwrap().transform.rotation, 90.);
     assert_eq!(
-        studio.transform(item).x,
-        10.,
+        after.horizontal, before.horizontal,
         "the horizontal canvas keeps its place"
     );
+
+    // Opened from the menu of the horizontal canvas, it turns the item there.
+    studio.click("cancel-properties");
+    studio.cx.update(|_, cx| {
+        let ui = cx.global::<Ui>().0.clone();
+        let canvas = Some(CanvasKind::Horizontal);
+        super::source_tools::open_properties(&ui, scene, item, false, canvas, cx)
+    });
+    studio.settle();
+    studio.click("properties-rotate");
+    let after = placed(&mut studio);
+    assert_eq!(after.horizontal.transform.rotation, 90.);
+    assert_eq!(after.vertical, before.vertical);
+}
+
+#[gpui::test]
+fn the_sources_header_adds_a_source_or_a_folder_directly(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "add-buttons");
+    let scene = studio.program();
+    studio.click("add-folder");
+    let folders = |studio: &mut Studio<'_>| {
+        let mirror = studio.mirror();
+        let found = mirror.scenes.iter().find(|s| s.id == scene).unwrap();
+        found.folders.len()
+    };
+    assert_eq!(folders(&mut studio), 1);
+    // The new folder's name is open for typing; keep it.
+    studio.keys("enter");
+
+    studio.click("add-source");
+    assert!(studio.bounds("add-source-dialog").is_some());
 }
 
 #[gpui::test]
@@ -782,6 +1216,7 @@ fn adds_a_source_from_the_popup_and_selects_it(cx: &mut TestAppContext) {
 
     // A file source starts from the open panel; cancelling it creates nothing.
     studio.click("kind-image");
+    studio.click("add-source-add");
     assert!(studio.cx.did_prompt_for_paths());
     studio.cx.simulate_path_prompt_response(|_| None);
     studio.settle();
@@ -790,6 +1225,7 @@ fn adds_a_source_from_the_popup_and_selects_it(cx: &mut TestAppContext) {
     assert!(studio.bounds("add-source-dialog").is_some());
 
     studio.click("kind-color");
+    studio.click("add-source-add");
     assert!(
         studio.bounds("add-source-dialog").is_none(),
         "adding closes the popup"
@@ -809,6 +1245,7 @@ fn a_new_text_source_opens_its_properties_and_takes_the_typed_text(cx: &mut Test
     studio.settle();
     studio.click("add-first-source");
     studio.click("kind-text");
+    studio.click("add-source-add");
     assert!(
         studio.bounds("text-source-text").is_some(),
         "the properties open on the text field"
@@ -836,6 +1273,7 @@ fn a_text_source_takes_its_font_size_and_style(cx: &mut TestAppContext) {
     studio.settle();
     studio.click("add-first-source");
     studio.click("kind-text");
+    studio.click("add-source-add");
     let settings = |studio: &mut Studio<'_>| {
         studio
             .mirror()
@@ -880,6 +1318,7 @@ fn a_text_source_reads_a_file_and_takes_an_outline_and_a_shadow(cx: &mut TestApp
     studio.settle();
     studio.click("add-first-source");
     studio.click("kind-text");
+    studio.click("add-source-add");
     let settings = |studio: &mut Studio<'_>| {
         studio
             .mirror()
@@ -937,18 +1376,6 @@ fn a_text_source_reads_a_file_and_takes_an_outline_and_a_shadow(cx: &mut TestApp
     assert_eq!(typed[from_file], false);
     assert_eq!(typed[file].as_str(), chosen.to_str());
     assert!(studio.bounds("text-source-text").is_some());
-}
-
-#[gpui::test]
-fn the_browser_address_field_lines_up_with_its_apply_button(cx: &mut TestAppContext) {
-    let mut studio = open(cx, "browser-row");
-    studio.click("add-first-source");
-    studio.click("kind-browser");
-    let field = studio.bounds("url-field").expect("the address field");
-    let apply = studio.bounds("apply-url").expect("the apply button");
-    // gpui-component's `Input::h` sizes only a multi-line input; a field takes `min_h`.
-    assert_eq!(field.origin.y, apply.origin.y, "same top");
-    assert_eq!(field.size.height, apply.size.height, "same height");
 }
 
 #[gpui::test]
@@ -1085,22 +1512,16 @@ fn the_main_studio_has_one_current_scene_even_after_studio_mode_was_left_on(
 }
 
 #[gpui::test]
-fn the_vertical_layout_waits_for_the_canvas_and_switches_views(cx: &mut TestAppContext) {
+fn dual_output_turns_both_canvases_on_and_off_and_switches_views(cx: &mut TestAppContext) {
     let mut studio = open(cx, "vertical");
-    studio.click("studio-vertical-toggle");
-    assert_eq!(
-        studio.route(),
-        crate::app::Route::Studio(super::Page::Vertical)
-    );
-    assert!(
-        studio.mirror().canvases.vertical.is_none(),
-        "opening the layout turns nothing on"
-    );
-    studio.click("vertical-on");
+    // The vertical page alone turns nothing on and offers no views.
+    studio.navigate(crate::app::Route::Studio(super::Page::Vertical));
+    assert!(studio.mirror().canvases.vertical.is_none());
+    assert!(studio.bounds("view-selector").is_none());
+    studio.navigate(crate::app::Route::HOME);
+
+    studio.click("dual-output-toggle");
     assert!(studio.mirror().canvases.vertical.is_some());
-    assert!(
-        studio.bounds("canvas-horizontal").is_some() && studio.bounds("canvas-vertical").is_some()
-    );
     let horizontal = studio.bounds("canvas-horizontal").unwrap();
     let vertical = studio.bounds("canvas-vertical").unwrap();
     assert!(
@@ -1108,10 +1529,10 @@ fn the_vertical_layout_waits_for_the_canvas_and_switches_views(cx: &mut TestAppC
         "one height for both"
     );
 
-    for control in ["view-both", "view-horizontal", "view-vertical"] {
+    for control in ["view-vertical", "view-horizontal", "view-both"] {
         assert_eq!(
-            studio.bounds(control).unwrap().size.height,
-            px(44.),
+            studio.bounds(control).unwrap().size,
+            size(px(44.), px(44.)),
             "{control}"
         );
     }
@@ -1119,9 +1540,89 @@ fn the_vertical_layout_waits_for_the_canvas_and_switches_views(cx: &mut TestAppC
     assert!(studio.bounds("canvas-horizontal").is_none());
     studio.click("view-horizontal");
     assert!(studio.bounds("canvas-vertical").is_none());
+    // Off and on again leaves the focus on the switch; Tab walks on to the first view.
+    studio.click("dual-output-toggle");
+    studio.click("dual-output-toggle");
+    studio.keys("tab tab tab enter");
+    // gpui presses a button when the key comes up.
+    studio.cx.simulate_event(gpui::KeyUpEvent {
+        keystroke: gpui::Keystroke::parse("enter").unwrap(),
+    });
+    studio.settle();
+    assert!(studio.bounds("canvas-vertical").is_some(), "by keyboard");
+    assert!(
+        studio.bounds("canvas-horizontal").is_none(),
+        "vertical only"
+    );
 
-    studio.click("studio-vertical-toggle");
-    assert_eq!(studio.route(), crate::app::Route::HOME);
+    studio.click("dual-output-toggle");
+    assert!(studio.mirror().canvases.vertical.is_none());
+    assert!(studio.bounds("view-selector").is_none());
+    assert!(studio.bounds("canvas-horizontal").is_some());
+    assert!(studio.bounds("canvas-vertical").is_none());
+}
+
+#[gpui::test]
+fn the_first_frame_of_studio_mode_is_its_own_and_fits(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "mode-first-frame");
+    for toggle in ["studio-mode-toggle", "dual-output-toggle"] {
+        let at = studio.bounds(toggle).unwrap().center();
+        // One update draws one frame; nothing the engine sent has arrived yet.
+        studio.cx.update(|window, cx| {
+            for event in [
+                gpui::PlatformInput::MouseDown(gpui::MouseDownEvent {
+                    position: at,
+                    button: MouseButton::Left,
+                    click_count: 1,
+                    ..Default::default()
+                }),
+                gpui::PlatformInput::MouseUp(gpui::MouseUpEvent {
+                    position: at,
+                    button: MouseButton::Left,
+                    click_count: 1,
+                    ..Default::default()
+                }),
+            ] {
+                window.dispatch_event(event, cx);
+            }
+        });
+        let canvas = studio.cx.debug_bounds("canvas-horizontal").unwrap();
+        let (beside, other) = if toggle == "studio-mode-toggle" {
+            assert!(studio.cx.debug_bounds("studio-mode-on").is_none());
+            ("transition-panel", "program-preview")
+        } else {
+            ("canvas-vertical", "canvas-vertical")
+        };
+        let beside = studio.cx.debug_bounds(beside).unwrap();
+        assert!(canvas.right() <= beside.left(), "{canvas:?} {beside:?}");
+        let (bar, area) = ("view-bar", "canvas-area");
+        let [bar, area] = [bar, area].map(|each| studio.cx.debug_bounds(each).unwrap());
+        assert!(
+            beside.top() >= bar.bottom() && beside.bottom() <= area.bottom(),
+            "{beside:?} below {bar:?} in {area:?}"
+        );
+        let other_bounds = studio.cx.debug_bounds(other).unwrap();
+        assert!(other_bounds.size.width > px(50.), "{other_bounds:?}");
+        studio.settle();
+        // Nothing moves after it.
+        assert_eq!(studio.bounds("canvas-horizontal"), Some(canvas));
+        assert_eq!(studio.bounds(other), Some(other_bounds));
+    }
+}
+
+#[gpui::test]
+fn dual_output_and_studio_mode_lead_to_each_other(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "dual-mode");
+    studio.click("studio-mode-toggle");
+    assert_eq!(studio.route(), crate::app::Route::Studio(super::Page::Mode));
+    // Studio mode shows one canvas, so dual output leads to where both show.
+    studio.click("dual-output-toggle");
+    assert_eq!(
+        studio.route(),
+        crate::app::Route::Studio(super::Page::Vertical)
+    );
+    studio.click("dual-output-toggle");
+    assert!(studio.mirror().canvases.vertical.is_none());
 }
 
 #[gpui::test]
@@ -1496,6 +1997,66 @@ fn the_side_panel_tabs_stay_put_whether_or_not_a_tab_detaches(cx: &mut TestAppCo
     );
 }
 
+/// The setup cards follow the scenes, their button opens Add source on the right kind, and the
+/// closed panel leaves a tab at the canvas that opens it again.
+#[gpui::test]
+fn the_setup_cards_follow_the_scenes_and_close_to_a_tab(cx: &mut TestAppContext) {
+    let mut studio = open(cx, "setup");
+    for card in ["upload", "microphone", "camera", "screen", "tipgg"] {
+        assert!(studio.bounds(&format!("setup-{card}")).is_some(), "{card}");
+        assert!(studio.bounds(&format!("setup-done-{card}")).is_none());
+    }
+    assert!(studio.bounds("setup-tab").is_none(), "the panel is open");
+
+    studio.click("setup-do-camera");
+    assert!(studio.bounds("add-source-dialog").is_some());
+    studio.click("add-source-add");
+    assert_eq!(studio.mirror().sources[0].kind, SourceKind::Camera);
+    studio.keys("escape");
+    assert!(studio.bounds("setup-done-camera").is_some());
+    assert!(studio.bounds("setup-do-camera").is_none(), "nothing to add");
+
+    studio.click("tab-Tips");
+    studio.click("aside-fold");
+    let tab = studio.bounds("setup-tab").expect("the tab");
+    let strip = studio.bounds("aside-folded").unwrap();
+    assert_eq!(tab.right(), strip.left(), "at the canvas' edge");
+    let last = studio.bounds("studio-shortcuts").unwrap();
+    assert!(last.right() <= tab.left(), "beside the view bar");
+    studio.click("setup-tab");
+    assert!(studio.bounds("setup-camera").is_some(), "on Get ready");
+    studio.click("setup-close");
+    assert!(studio.bounds("aside-folded").is_some());
+}
+
+#[gpui::test]
+fn a_muted_microphone_and_a_slow_upload_are_not_done(cx: &mut TestAppContext) {
+    use super::setup::Upload;
+
+    let mut studio = open(cx, "setup-state");
+    // Tall enough for every card.
+    studio.cx.simulate_resize(size(px(1600.), px(1400.)));
+    studio.add(SourceKind::AudioInput, "Mic", serde_json::json!({}));
+    let mic = studio.mirror().sources[0].id;
+    assert!(studio.bounds("setup-done-microphone").is_some());
+    studio.engine(move |engine| engine.set_muted(mic, true));
+    assert!(studio.bounds("setup-done-microphone").is_none());
+
+    // The default bitrate, 6000 kbps, may take 70% of the upload.
+    for (kbps, good) in [(Some(8_000), false), (None, false), (Some(48_830), true)] {
+        studio.cx.update(|window, cx| {
+            cx.set_global(Upload::Tested(kbps));
+            window.refresh();
+        });
+        studio.settle();
+        assert_eq!(
+            studio.bounds("setup-done-upload").is_some(),
+            good,
+            "{kbps:?}"
+        );
+    }
+}
+
 #[gpui::test]
 fn the_side_panel_detaches_tips_into_a_window(cx: &mut TestAppContext) {
     let mut studio = open(cx, "aside");
@@ -1649,6 +2210,15 @@ fn the_selection_box_matches_the_item_before_and_during_a_drag(cx: &mut TestAppC
     check(&mut studio, "after");
 }
 
+/// Opens the list of shapes and goes `by` entries down, or up, from the current one.
+fn pick_form(studio: &mut Studio<'_>, by: i32) {
+    studio.click("shape-form");
+    for _ in 0..by.abs() {
+        studio.keys(if by < 0 { "up" } else { "down" });
+    }
+    studio.keys("enter");
+}
+
 #[gpui::test]
 fn the_shape_card_rounds_frames_and_circles_the_item(cx: &mut TestAppContext) {
     let mut studio = open(cx, "properties-shape");
@@ -1667,6 +2237,9 @@ fn the_shape_card_rounds_frames_and_circles_the_item(cx: &mut TestAppContext) {
     };
     studio.double_click(&format!("source-{}", item.0));
     assert!(studio.bounds("shape-border-color").is_some());
+    assert!(studio.bounds("field-CornerRadius").is_none(), "square");
+    pick_form(&mut studio, 1);
+    assert!(shape(&mut studio).corner_radius > 0.);
 
     studio.click("field-CornerRadius");
     studio.keys("secondary-a");
@@ -1680,10 +2253,54 @@ fn the_shape_card_rounds_frames_and_circles_the_item(cx: &mut TestAppContext) {
     studio.keys("enter");
     assert_eq!(shape(&mut studio).border_width, 6.);
 
-    studio.click("shape-circle");
+    // Each corner its own, from what they all had, and one of them back for all.
+    studio.click("shape-corners");
+    assert_eq!(shape(&mut studio).corners, Some([24.; 4]));
+    assert!(studio.bounds("field-CornerRadius").is_none());
+    studio.retype("field-Corner(2)", "60");
+    studio.keys("enter");
+    assert_eq!(shape(&mut studio).corners, Some([24., 24., 60., 24.]));
+    studio.click("shape-corners");
+    let same = shape(&mut studio);
+    assert_eq!((same.corners, same.corner_radius), (None, 24.));
+
+    // The slider and the number beside it say the same.
+    let slider = studio.bounds("feather-slider").unwrap();
+    let middle = slider.center();
+    let start = point(slider.left() + px(8.), middle.y);
+    let none = Modifiers::none();
+    studio
+        .cx
+        .simulate_mouse_down(start, MouseButton::Left, none);
+    // The first move starts the drag, the next ones move the thumb.
+    for x in [start.x + px(8.), start.x + px(20.), middle.x] {
+        let to = point(x, middle.y);
+        studio.cx.simulate_mouse_move(to, MouseButton::Left, none);
+        studio.settle();
+    }
+    let dragged = shape(&mut studio).feather;
+    assert!(
+        (40. ..=60.).contains(&dragged),
+        "during the drag: {dragged}"
+    );
+    studio.cx.simulate_mouse_up(middle, MouseButton::Left, none);
+    studio.retype("field-Feather", "30");
+    assert_eq!(shape(&mut studio).feather, 30., "as typed");
+    studio.keys("up");
+    assert_eq!(shape(&mut studio).feather, 31.);
+    for step in ["icons/plus.svg", "icons/minus.svg"] {
+        let icon = gpui::AssetSource::load(&crate::assets::Assets, step);
+        assert!(icon.unwrap().is_some(), "{step} is drawn beside it");
+    }
+
+    pick_form(&mut studio, 1);
     let circled = shape(&mut studio);
     assert!(circled.circle, "{circled:?}");
     assert_eq!(circled.border_width, 6., "the border stays");
+    assert!(studio.bounds("shape-corners").is_none(), "it has none");
+    pick_form(&mut studio, -2);
+    let original = shape(&mut studio);
+    assert_eq!((original.circle, original.corner_radius), (false, 0.));
 }
 
 #[gpui::test]
@@ -1692,7 +2309,7 @@ fn the_view_bar_over_the_canvas_switches_views_and_lists_the_shortcuts(cx: &mut 
     let bar = studio.bounds("view-bar").expect("the bar over the canvas");
     for control in [
         "studio-mode-toggle",
-        "studio-vertical-toggle",
+        "dual-output-toggle",
         "studio-screenshot",
         "studio-shortcuts",
     ] {
@@ -1703,16 +2320,17 @@ fn the_view_bar_over_the_canvas_switches_views_and_lists_the_shortcuts(cx: &mut 
     }
 
     studio.click("studio-shortcuts");
-    assert!(studio.bounds("shortcuts").is_some(), "the shortcuts dialog");
+    let list = studio.bounds("shortcuts").expect("the shortcuts dialog");
+    let long = studio.bounds("shortcut-Arrow keys").unwrap();
+    assert!(long.right() <= list.right(), "{long:?} in {list:?}");
     studio.click("shortcuts-close");
     assert!(studio.bounds("shortcuts").is_none());
 
     studio.on_air(false);
-    studio.click("studio-vertical-toggle");
-    assert_eq!(
-        studio.route(),
-        crate::app::Route::HOME,
-        "the vertical layout does not open on air"
+    studio.click("dual-output-toggle");
+    assert!(
+        studio.mirror().canvases.vertical.is_none(),
+        "dual output does not change on air"
     );
 }
 

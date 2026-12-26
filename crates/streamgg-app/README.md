@@ -25,7 +25,7 @@ cargo run -p streamgg-app        # the app, binary `streamgg`
 | Windows and navigation | `app/shell.rs` (root view of every window), `app/router.rs` (`navigate`), `app/route.rs` (`Route`, `Chrome`, `ChildWindow`); `bench_motion` (`STREAMGG_BENCH_WINDOWS`) in `app/bench.rs` |
 | Screens | `screens/<x>/mod.rs`: `Page` (one variant per route, with `path()` and `chrome()`); the screen's view and its sub-views beside it |
 | Nav rail, header, status bar, notices | `app/nav_rail.rs`, `app/header.rs` (`HeaderSlots`; a screen fills the slots), `app/status_bar.rs`, `app/notices.rs` |
-| Components and icons | `components/`; icons in `assets/icons/<name>.svg` + `assets.rs` (`svg().path("icons/<name>.svg")`) |
+| Components and icons | `components/`; icons in `assets/icons/<name>.svg` + `assets.rs` (`svg().path("icons/<name>.svg")`), platform logos in `assets/platforms` |
 | Engine mirrors | `state/`: one gpui entity per engine domain (`SceneMirror`, `OutputMirror`) |
 | UI copy | `i18n.rs` (`t`, `t_args`); the catalogues in `i18n/{en,id,ms,fil,vi,th,pt-BR,es,ja,ko,zh-Hans,zh-Hant}` of this crate |
 | Theme | `theme.rs` (`Palette`, mapped onto gpui-component's theme) |
@@ -98,8 +98,10 @@ div().relative().w(canvas_width).h(canvas_height) // the box that stands for the
 ```
 
 - The box is the canvas: lay it out with the canvas' shape; the engine fills it exactly. Place the selection box and guides in the same box by fractions of it.
+- `PreviewKind::Source(id)` is the exception: it shows one source with its filters, fitted into a box of any shape on black, whether or not a scene shows it, and runs the source only while the element is drawn. The engine refuses a source without a picture (the fallback shows). The Studio's source dialogs (`screens/studio/source_dialog.rs`: properties, advanced filters) show it beside their settings; what they change reaches the engine at once, and Cancel puts it back with `Engine::restore_source`. In Properties the picture also has the item's shape (`Engine::show_shape`).
+- While an item is cropped (`screens/studio/crop.rs`), `Engine::show_uncropped` has the preview of that canvas show all of its source. The outputs and the Program preview keep the crop the item has; never lift the item's own crop for an editing view, which viewers would see.
 - Every frame the element turns its bounds (logical pixels, the window's scale) into the engine's `PreviewRect`, and `to_pixels` puts it on the device pixel grid. The engine hears of a new size only; moves cost nothing.
-- The preview lives while its element is drawn in consecutive frames (`window.use_keyed_state`, one per kind). A frame without it detaches the engine and takes the surface out of the window, so switching pages hides it. One element per kind at a time.
+- The preview lives while its element is drawn in consecutive frames (`window.use_keyed_state`, one per kind and per source). A frame without it detaches the engine and takes the surface out of the window, so switching pages hides it. One element per kind at a time.
 - `fallback` shows when there is no media backend or the engine refuses the preview (the Studio's hatch with `studio.preview.noBackend`).
 - Mouse: the surface never takes it. Elements painted after the preview get it; elements behind it (its parents) do not, so put the canvas' handlers on an element painted after it.
 - Hide from capture (Settings › General): `preview::set_hidden_from_capture(window, hidden)` keeps one window out of screen captures (`WDA_EXCLUDEFROMCAPTURE`, `NSWindowSharingNone`), its previews included; `preview::set_all_hidden_from_capture(hidden, cx)` does it for every open window. Call the latter when the setting changes and the former for each window as it opens. Checked on 2026-12-11 on macOS and Windows: a capture of the window gets nothing of it.

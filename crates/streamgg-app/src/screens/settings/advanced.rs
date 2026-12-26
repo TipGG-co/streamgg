@@ -52,7 +52,7 @@ impl Advanced {
         }
     }
 
-    /// The saved stream keys, one account each; TipGG counts as one when signed in.
+    /// The destinations with a saved stream key, one account each; TipGG counts as one when signed in.
     fn accounts(&self, cx: &gpui::App) -> (Vec<u32>, bool) {
         let keyed = self
             .form
@@ -62,7 +62,7 @@ impl Advanced {
             .destinations
             .iter()
             .flatten()
-            .filter(|destination| destination.has_key)
+            .filter(|destination| destination.has_key || destination.has_vertical_key)
             .map(|destination| destination.id)
             .collect();
         (keyed, self.session.read(cx).signed_in())
@@ -99,8 +99,13 @@ impl Advanced {
         let (keyed, tipgg) = self.accounts(cx);
         let mut failure = None;
         for id in keyed {
-            if let Err(error) = settings::clear_stream_key(&app, id) {
-                failure.get_or_insert(error);
+            for cleared in [
+                settings::clear_stream_key(&app, id),
+                settings::clear_vertical_key(&app, id),
+            ] {
+                if let Err(error) = cleared {
+                    failure.get_or_insert(error);
+                }
             }
         }
         self.sign_out_error = failure.map(|error| error_text(cx, &error));

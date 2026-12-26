@@ -140,9 +140,8 @@
     "scene": "目標場景",
     "noScene": "無場景（永遠啟用）",
     "groups": {
-      "capture": "擷取",
+      "general": "一般",
       "audio": "音訊",
-      "content": "媒體",
       "existing": "你已有的來源"
     },
     "kinds": {
@@ -162,19 +161,20 @@
       "color": "顏色"
     },
     "kindHelp": {
-      "display": "擷取整個螢幕。",
-      "window": "擷取單一應用程式視窗。",
-      "game": "擷取執行中的遊戲。",
-      "camera": "網路攝影機或其他攝影機。",
-      "captureCard": "HDMI 擷取卡或手機畫面。",
-      "audioInput": "麥克風或線路輸入。",
-      "audioOutput": "電腦播放的聲音。",
-      "appAudio": "單一應用程式的聲音。",
-      "media": "影片或音訊檔案。",
-      "image": "圖片檔案。",
-      "text": "顯示在畫布上的文字。",
-      "browser": "網頁。",
-      "color": "純色。"
+      "display": "顯示整個螢幕。適合在多個應用程式間切換、想讓觀眾跟著看的時候。",
+      "window": "只顯示一個應用程式視窗。適合瀏覽器、簡報或你正在使用的工具。",
+      "game": "擷取執行中的遊戲。適合遊戲實況，桌面其他內容不會露出。",
+      "camera": "顯示網路攝影機或其他攝影機。適合讓觀眾看到你的臉。",
+      "captureCard": "顯示 HDMI 擷取卡的畫面或手機畫面。適合遊戲主機、第二台電腦或手機。",
+      "audioInput": "收錄麥克風或線路輸入。用於你的聲音。",
+      "audioOutput": "收錄電腦播放的所有聲音。讓觀眾聽到遊戲、音樂和通知。",
+      "appAudio": "收錄單一應用程式的聲音。適合把遊戲或語音聊天分開調整。",
+      "media": "播放影片或音訊檔案。適合片頭、休息畫面或剪輯。",
+      "music": "循環播放音訊檔案。適合背景音樂。",
+      "image": "顯示圖片檔案。適合標誌、邊框或即將開播畫面。",
+      "text": "在畫布上寫下你的文字。適合標題、時間表或社群帳號。",
+      "browser": "顯示網頁。適合以連結提供的小工具或 Overlay。",
+      "color": "用單一顏色填滿區域。可作背景，或墊在其他來源後方。"
     },
     "pickTitle": "選擇來源",
     "pickBody": "從清單選擇一個項目來設定並新增。",
@@ -218,6 +218,21 @@
         "liveChat": "聊天室",
         "qrCode": "QR Code",
         "soundboard": "音效板"
+      },
+      "unknownKind": "這個版本的 StreamGG 無法辨識此小工具。請更新應用程式後再新增。",
+      "help": {
+        "tipAlert": "收到贊助時在畫面上跳出。適合當場感謝支持者。",
+        "recentTips": "列出最新的贊助。讓觀眾看到最近是誰在支持你。",
+        "goal": "顯示贊助目標的進度。適合為某件事募集時使用。",
+        "leaderboard": "為支持最多的人排名。適合表揚贊助最多的觀眾。",
+        "mediashare": "顯示贊助通知並播放支持者分享的影片。讓觀眾挑選你看什麼。",
+        "poll": "顯示觀眾用贊助參與的投票。讓聊天室來決定。",
+        "marathon": "顯示會因贊助而延長的倒數。適合由觀眾續航的長時間直播。",
+        "spinWheel": "轉動由你設定選項的轉盤。適合贊助回饋或挑戰。",
+        "runningText": "讓一行文字跑過畫面。適合顯示贊助和公告，又不擋畫面。",
+        "liveChat": "在畫面上顯示聊天訊息。讓直播和錄影都看得到對話。",
+        "qrCode": "顯示開啟你 TipGG 頁面的 QR Code。觀眾可以用手機贊助。",
+        "soundboard": "播放支持者在你 TipGG 頁面購買的音效。讓觀眾用聲音參與。"
       }
     },
     "toScene": "到「{scene}」",
@@ -229,7 +244,10 @@
       "media": "影片和音訊檔案",
       "music": "音訊檔案",
       "failed": "無法開啟檔案選擇視窗，請再試一次。"
-    }
+    },
+    "add": "新增",
+    "needsWindows11": "需要 Windows 11。音訊輸出仍可擷取電腦播放的所有聲音。",
+    "inSceneHelp": "此場景已顯示這個來源。"
   },
   "sourceProperties": {
     "title": "來源屬性",
@@ -239,36 +257,12 @@
     "name": "來源名稱",
     "save": "儲存名稱",
     "properties": {
-      "title": "屬性",
       "unknown": "StreamGG 無法編輯這種來源。它會依匯入時的內容保留：",
       "noSettings": "還無法編輯這個來源的設定：引擎沒有提供各類來源的設定項目。",
       "tipggAddress": "TipGG 小工具的 Overlay 網址不會儲存，因此不會顯示在這裡。",
       "url": "網址",
       "apply": "套用",
       "reroute": "在混音器中控制此網頁的聲音"
-    },
-    "position": {
-      "title": "在畫布上的位置",
-      "canvas": "畫布",
-      "horizontal": "橫向（16:9）",
-      "vertical": "直向（9:16）",
-      "width": "寬度",
-      "height": "高度",
-      "scaleX": "X 縮放",
-      "scaleY": "Y 縮放",
-      "rotation": "旋轉",
-      "fit": "符合方框",
-      "fits": {
-        "stretch": "延展",
-        "contain": "完整顯示",
-        "cover": "填滿並裁切",
-        "width": "符合寬度",
-        "height": "符合高度",
-        "maxOnly": "只縮小"
-      },
-      "fitToCanvas": "符合畫布",
-      "center": "置中",
-      "scaleNote": "這個來源的大小是以原始尺寸的縮放比例決定。寬度、高度、「符合畫布」和「置中」需要來源的尺寸，只有媒體引擎知道。"
     },
     "filters": {
       "title": "濾鏡",
@@ -303,14 +297,13 @@
       "chromaKey": "色度鍵",
       "mask": "遮罩",
       "sharpen": "銳利化",
-      "lut": "色彩 LUT",
+      "lut": "查找表 (LUT)",
       "vst2": "VST2 外掛",
       "vst3": "VST3 外掛",
       "audioUnit": "Audio Unit 外掛",
       "videoDelay": "影像延遲"
     },
-    "emptyAudio": "還沒有音訊濾鏡，請在下方新增。",
-    "emptyVideo": "還沒有濾鏡，請在下方新增。",
+    "emptyVideo": "還沒有濾鏡。",
     "bypassed": "已停用",
     "enabled": "濾鏡開啟：{name}",
     "moveUp": "將「{name}」往前移",
@@ -367,8 +360,7 @@
       "image": "圖片"
     },
     "gateOrder": "噪音閘的關閉音量必須低於開啟音量。請調低關閉臨界值，或調高開啟臨界值。",
-    "addLabel": "要新增的濾鏡",
-    "add": "新增濾鏡",
+    "add": "新增",
     "confirmRemove": {
       "title": "要移除「{name}」嗎？",
       "body": "這個濾鏡和它的設定會被刪除。",
@@ -401,7 +393,9 @@
     },
     "noImage": "尚未選擇圖片，濾鏡還沒有作用。",
     "chooseImage": "選擇圖片",
-    "imageRefused": "StreamGG 無法讀取這個圖片檔。請選擇 PNG、JPG、GIF、BMP 或 WebP 檔案。"
+    "imageRefused": "StreamGG 無法讀取這個圖片檔。請選擇 PNG、JPG、GIF、BMP 或 WebP 檔案。",
+    "advanced": "「{name}」的進階濾鏡",
+    "videoNote": "濾鏡會依清單順序套用到顯示這個來源的每個場景。"
   },
   "gate": {
     "loading": "正在載入工作室",

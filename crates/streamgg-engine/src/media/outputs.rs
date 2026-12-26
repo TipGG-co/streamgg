@@ -178,7 +178,7 @@ fn ffmpeg_video<'a>(
 fn ffmpeg_audio((_, config, _): &(u8, Arc<[u8]>, u32)) -> streamgg_ffmpeg::Audio<'_> {
     streamgg_ffmpeg::Audio {
         sample_rate: super::audio::RATE,
-        channels: 2,
+        channels: super::bitstream::aac_channels(config),
         config,
     }
 }
@@ -340,6 +340,8 @@ struct Recording {
 struct Destination {
     /// [`StreamTarget::id`].
     target: u32,
+    /// The canvas it gets: a target can have an output of each.
+    canvas: CanvasKind,
     /// The bitrate it asks for, when "Lower bitrate when congested" is on.
     congestion: Option<Congestion>,
     /// The id of its sink, which its thread's events carry.
@@ -458,7 +460,8 @@ impl Outputs {
     /// Starts an AAC encoder of `kbps` on a thread of its own and feeds it the mix of `track` (0
     /// is track 1, the stream mix). `None`, with a line in the log, when the platform has none.
     fn start_audio(&mut self, audio: &mut Audio, (kbps, track): (u32, u8)) -> Option<u64> {
-        let make = move |packets| platform::AacEncoder::new(kbps, packets);
+        let layout = audio.layout().encoded();
+        let make = move |packets| platform::AacEncoder::new(kbps, layout, packets);
         self.start_audio_with(audio, (kbps, track), make)
     }
 
@@ -470,7 +473,7 @@ impl Outputs {
         make: impl FnOnce(Sender<Encoded>) -> Result<E, MediaError> + Send + 'static,
     ) -> Option<u64> {
         let (packets, received) = mpsc::channel();
-        let (tap, blocks) = sound::channel();
+        let (tap, blocks) = sound::channel(audio.layout().encoded().channels());
         let (ready, started) = mpsc::channel();
         let clock = Arc::clone(&self.clock);
         let (id, events) = (self.id(), self.events.clone());
@@ -732,13 +735,13 @@ impl Outputs {
             }
             let before = congestion.kbps();
             if let Some(kbps) = congestion.update(now, queue.waiting(), queue.dropped()) {
-                let target = destination.target;
+                let name = stream::name(destination.target, destination.canvas);
                 match kbps < before {
                     true => log::info!(
-                        "stream destination {target} does not keep up: it asks for {kbps} kbps"
+                        "stream destination {name} does not keep up: it asks for {kbps} kbps"
                     ),
                     false => log::info!(
-                        "stream destination {target} keeps up again: it asks for {kbps} kbps"
+                        "stream destination {name} keeps up again: it asks for {kbps} kbps"
                     ),
                 }
             }
@@ -769,17 +772,14 @@ impl Outputs {
         renderer: &Renderer,
         audio: &mut Audio,
         config: &OutputConfig,
-        settings: &VideoSettings,
+        settings: Option<&VideoSettings>,
         target: StreamTarget,
     ) -> Result<Option<OutputNotice>, (OutputFailure, String)> {
-        // shortcut: RTMP and RTMPS of the horizontal canvas. SRT, WHIP and the vertical canvas
-        // (which needs an encoder of its own) come with those features.
+        let unsupported = |message: &str| (OutputFailure::Unsupported, message.to_owned());
+        let settings = settings.ok_or_else(|| unsupported("the vertical canvas is off"))?;
+        // shortcut: RTMP and RTMPS. SRT and WHIP come with those features.
         let url = stream::publish_url(&target.url, &target.key)
-            .filter(|_| target.canvas == CanvasKind::Horizontal)
-            .ok_or_else(|| {
-                let message = "only rtmp:// and rtmps:// on the horizontal canvas are streamed to";
-                (OutputFailure::Unsupported, message.to_owned())
-            })?;
+            .ok_or_else(|| unsupported("only rtmp:// and rtmps:// are streamed to"))?;
         let delay = Duration::from_secs(config.stream_delay_seconds.into());
         let make = |tracks, encoders, keyframe| {
             Queue::new(tracks, encoders, Limit::Shed(stream::QUEUE_LIMIT), keyframe).delayed(delay)
@@ -800,23 +800,14 @@ impl Outputs {
         let congestion = config.lower_bitrate_when_congested;
         let congestion = congestion.then(|| Congestion::new(settings.kbps, Instant::now()));
         let (settings, reconnect, id) = (settings.clone(), config.reconnect, uses.sink);
-        let destination = target.id;
+        let name = stream::name(target.id, target.canvas);
         let thread = thread::Builder::new().name("stream".into());
-        let run = move || {
-            stream::run(
-                id,
-                destination,
-                &url,
-                &settings,
-                reconnect,
-                &shared,
-                &events,
-            )
-        };
+        let run = move || stream::run(id, &name, &url, &settings, reconnect, &shared, &events);
         match thread.spawn(run) {
             Ok(thread) => {
                 self.destinations.push(Destination {
                     target: target.id,
+                    canvas: target.canvas,
                     congestion,
                     id,
                     state: OutputState::Starting,
@@ -853,6 +844,7 @@ fn video_settings(
         RecordingQuality::NearLossless => (config.video_kbps.saturating_mul(8), false),
     };
     VideoSettings {
+        canvas: CanvasKind::Horizontal,
         codec: config.codec,
         size: config
             .output_size
@@ -1064,6 +1056,7 @@ pub(crate) fn start_stream(engine: &mut Engine, targets: Vec<StreamTarget>) -> R
         matches!(notice, OutputNotice::StreamFailed { .. })
     });
     let size = engine.doc.canvases.horizontal;
+    let vertical = engine.doc.canvases.vertical;
     let Some(media) = &mut engine.media else {
         return Err(Error::MediaBackendUnavailable);
     };
@@ -1081,15 +1074,28 @@ pub(crate) fn start_stream(engine: &mut Engine, targets: Vec<StreamTarget>) -> R
     let settings = video_settings(config, RecordingQuality::SameAsStream, size, *fps);
     // The scale passes compile while the encoder starts, not in a frame.
     renderer.prepare_filters(settings.size != size);
+    // The vertical canvas goes out at its own size: the output size is the horizontal one's.
+    let vertical = vertical.map(|size| VideoSettings {
+        canvas: CanvasKind::Vertical,
+        size,
+        fps: config.vertical_fps.min(*fps),
+        ..settings.clone()
+    });
     let mut failure = "there is no stream destination".to_owned();
     for target in targets {
-        let destination = target.id;
-        match outputs.start_destination(renderer, audio, config, &settings, target) {
+        let (destination, canvas) = (target.id, target.canvas);
+        let settings = match canvas {
+            CanvasKind::Horizontal => Some(&settings),
+            CanvasKind::Vertical => vertical.as_ref(),
+        };
+        match outputs.start_destination(renderer, audio, config, settings, target) {
             Ok(notice) => notices.extend(notice),
             Err((reason, message)) => {
-                log::error!("stream destination {destination} did not start: {message}");
+                let name = stream::name(destination, canvas);
+                log::error!("stream destination {name} did not start: {message}");
                 let failed = OutputNotice::StreamFailed {
                     destination,
+                    canvas,
                     reason,
                     code: None,
                 };
@@ -1108,7 +1114,31 @@ pub(crate) fn start_stream(engine: &mut Engine, targets: Vec<StreamTarget>) -> R
     Ok(())
 }
 
+/// Whether a stream takes the vertical canvas now.
+pub(crate) fn streams_vertical(engine: &Engine) -> bool {
+    let media = engine.media.iter();
+    media
+        .flat_map(|media| &media.outputs.destinations)
+        .any(|it| it.canvas == CanvasKind::Vertical)
+}
+
+/// Makes the notices say which destinations are reconnecting now.
+fn note_reconnecting(notices: &mut Vec<OutputNotice>, destinations: &[Destination]) {
+    notices.retain(|notice| !matches!(notice, OutputNotice::StreamReconnecting { .. }));
+    let trying = |it: &&Destination| it.state == OutputState::Reconnecting;
+    notices.extend(
+        destinations
+            .iter()
+            .filter(trying)
+            .map(|it| OutputNotice::StreamReconnecting {
+                destination: it.target,
+                canvas: it.canvas,
+            }),
+    );
+}
+
 pub(crate) fn stop_stream(engine: &mut Engine) -> Result<(), Error> {
+    let before = reported(engine);
     let Some(media) = &mut engine.media else {
         return Err(Error::MediaBackendUnavailable);
     };
@@ -1145,7 +1175,8 @@ pub(crate) fn stop_stream(engine: &mut Engine) -> Result<(), Error> {
     // Idle at once when every destination was still connecting: a new stream may start.
     engine.stream = stream::stream_state(true, &states);
     engine.stream_finishing_seconds = finishing_seconds(engine.stream, outputs);
-    engine.emit(vec![Change::Outputs(engine.outputs())]);
+    note_reconnecting(&mut engine.report.notices, &outputs.destinations);
+    emit_outputs(engine, before);
     Ok(())
 }
 
@@ -1174,6 +1205,7 @@ pub(crate) fn stop_stream_now(engine: &mut Engine) -> Result<(), Error> {
     let states: Vec<_> = destinations.iter().map(|it| it.state).collect();
     engine.stream = stream::stream_state(true, &states);
     engine.stream_finishing_seconds = 0;
+    note_reconnecting(&mut engine.report.notices, destinations);
     emit_outputs(engine, before);
     Ok(())
 }
@@ -1319,8 +1351,14 @@ pub(crate) fn pump(engine: &mut Engine) {
             RenderEvent::SourceSize(source, size, default) => sizes.push((source, size, default)),
         }
     }
+    // The item being cropped is drawn by its source's size.
+    let resized = engine.uncropped.is_some() && !sizes.is_empty();
     for (source, size, default) in sizes {
+        engine.source_sizes.insert(source, size);
         engine.box_scaled_items(source, size, default);
+    }
+    if resized {
+        engine.follow_shown();
     }
     let Some(media) = &mut engine.media else {
         return;
@@ -1372,11 +1410,13 @@ pub(crate) fn pump(engine: &mut Engine) {
             if !uses(&destination.uses) {
                 continue;
             }
-            let (target, uses) = (destination.target, destination.uses.take());
+            let (target, canvas) = (destination.target, destination.canvas);
+            let uses = destination.uses.take();
             add(
                 notices,
                 OutputNotice::StreamFailed {
                     destination: target,
+                    canvas,
                     reason,
                     code: None,
                 },
@@ -1423,11 +1463,12 @@ pub(crate) fn pump(engine: &mut Engine) {
                 let destination = &mut outputs.destinations[index];
                 destination.state = destination.state.after(signal);
                 if let Some((reason, code)) = failure {
-                    let destination = destination.target;
+                    let (destination, canvas) = (destination.target, destination.canvas);
                     add(
                         notices,
                         OutputNotice::StreamFailed {
                             destination,
+                            canvas,
                             reason,
                             code,
                         },
@@ -1468,6 +1509,7 @@ pub(crate) fn pump(engine: &mut Engine) {
     let states: Vec<_> = outputs.destinations.iter().map(|it| it.state).collect();
     engine.stream = stream::stream_state(engine.stream == OutputState::Stopping, &states);
     engine.stream_finishing_seconds = finishing_seconds(engine.stream, outputs);
+    note_reconnecting(notices, &outputs.destinations);
     emit_outputs(engine, before);
 }
 
@@ -1513,7 +1555,7 @@ pub(crate) fn shutdown(media: &mut Media) {
             true => drop(thread.join()),
             false => log::warn!(
                 "stream destination {} is still closing: exiting without it",
-                destination.target
+                stream::name(destination.target, destination.canvas)
             ),
         }
     }
@@ -1643,7 +1685,7 @@ mod tests {
         Hub::start("audio-test", received, 0)
             .unwrap()
             .subscribe(1, queue.clone());
-        let (mut tap, incoming) = sound::channel();
+        let (mut tap, incoming) = sound::channel(2);
         let encoder = Primed {
             packets: audio_packets,
             decoded: VecDeque::new(),
@@ -1694,6 +1736,7 @@ mod tests {
 
         let path = std::env::temp_dir().join(format!("streamgg-av-{}.mkv", std::process::id()));
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 64,
@@ -1828,6 +1871,7 @@ mod tests {
     #[test]
     fn a_split_recording_goes_on_in_the_next_file_at_a_keyframe_without_a_gap() {
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 64,
@@ -1905,6 +1949,7 @@ mod tests {
     /// Two seconds of frames in a file of `container`, written as a recording writes them.
     fn two_seconds(path: &Path, container: Container) {
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 64,
@@ -2091,6 +2136,7 @@ mod tests {
     #[test]
     fn a_recording_of_two_audio_tracks_writes_both_in_order() {
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 64,
@@ -2314,6 +2360,7 @@ mod tests {
 
         'codecs: for codec in [VideoCodec::H264, VideoCodec::Hevc] {
             let settings = |hardware| VideoSettings {
+                canvas: CanvasKind::Horizontal,
                 codec,
                 size,
                 fps: FPS as u32,
@@ -2421,6 +2468,7 @@ mod tests {
     /// runner has neither: Microsoft Basic Render Driver and no Media Foundation encoder.
     fn h264_starts(gpu: &platform::Gpu) -> bool {
         let settings = VideoSettings {
+            canvas: CanvasKind::Horizontal,
             codec: VideoCodec::H264,
             size: CanvasSize {
                 width: 640,
@@ -2460,6 +2508,7 @@ mod tests {
                 fps: FPS as u32,
                 recording_dir: dir.join("recordings"),
                 browser_data_dir: dir.join("browser"),
+                channels: Default::default(),
             };
             if let Err(error) = engine.start_media(config) {
                 println!("SKIPPED {name}: the native engine does not start: {error}");
@@ -2642,6 +2691,95 @@ mod tests {
         studio.pump_for(Duration::from_millis(500));
         assert_eq!(studio.engine.stream, OutputState::Idle);
         assert_eq!(studio.engine.report.notices, []);
+    }
+
+    #[test]
+    fn both_canvases_of_one_destination_are_two_streams_that_the_notices_tell_apart() {
+        let Some(mut studio) = Studio::open("both-canvases") else {
+            return;
+        };
+        let target = |canvas| StreamTarget {
+            id: 7,
+            url: "rtmp://127.0.0.1:9/live".into(),
+            key: format!("{canvas:?}"),
+            canvas,
+        };
+        let (horizontal, vertical) = (CanvasKind::Horizontal, CanvasKind::Vertical);
+        let sizes = |studio: &mut Studio| -> Vec<_> {
+            let videos = studio.outputs().videos.iter();
+            videos
+                .map(|video| (video.key.0.canvas, video.key.0.size, video.key.0.fps))
+                .collect()
+        };
+
+        // Without the canvas there is nothing to send, and nothing else is sent instead.
+        let refused = studio.engine.start_stream(vec![target(vertical)]);
+        assert!(matches!(refused, Err(Error::Media(_))), "{refused:?}");
+        assert_eq!(encoders_in_use(&studio.engine), 0);
+
+        studio.engine.set_vertical_canvas(true);
+        let canvases = studio.engine.doc.canvases;
+        let fps = FPS as u32;
+        let targets = vec![target(horizontal), target(vertical)];
+        studio.engine.start_stream(targets).unwrap();
+        assert_eq!(
+            sizes(&mut studio),
+            [
+                (horizontal, canvases.horizontal, fps),
+                (vertical, canvases.vertical.unwrap(), fps.min(30)),
+            ]
+        );
+        studio.engine.set_vertical_canvas(false);
+        assert!(
+            studio.engine.doc.canvases.vertical.is_some(),
+            "it stays on while it is streamed"
+        );
+
+        // The vertical one alone drops: the notice names it, and goes when the stream stops.
+        let outputs = studio.outputs();
+        outputs.destinations[1].state = OutputState::Active;
+        let (id, events) = (outputs.destinations[1].id, outputs.events.clone());
+        let dropped = Event::Destination(id, OutputSignal::Reconnecting, None);
+        events.send(dropped).unwrap();
+        pump(&mut studio.engine);
+        let trying = OutputNotice::StreamReconnecting {
+            destination: 7,
+            canvas: vertical,
+        };
+        assert!(studio.engine.report.notices.contains(&trying));
+        studio.engine.stop_stream().unwrap();
+        assert!(!studio.engine.report.notices.contains(&trying));
+        assert_eq!(encoders_in_use(&studio.engine), 0);
+
+        // Nobody listens there: each output fails under its own name.
+        let targets = vec![target(horizontal), target(vertical)];
+        studio.engine.start_stream(targets).unwrap();
+        let idle = |studio: &mut Studio| studio.engine.stream == OutputState::Idle;
+        let _ = studio.pump_until(idle);
+        let mut failed: Vec<_> = studio
+            .engine
+            .report
+            .notices
+            .iter()
+            .filter_map(|it| match it {
+                OutputNotice::StreamFailed {
+                    destination,
+                    canvas,
+                    ..
+                } => Some((*destination, *canvas)),
+                _ => None,
+            })
+            .collect();
+        failed.sort_by_key(|(_, canvas)| *canvas == vertical);
+        assert_eq!(failed, [(7, horizontal), (7, vertical)]);
+
+        // The horizontal canvas alone makes no vertical encoder.
+        studio
+            .engine
+            .start_stream(vec![target(horizontal)])
+            .unwrap();
+        assert_eq!(sizes(&mut studio).len(), 1);
+        studio.engine.stop_stream().unwrap();
     }
 
     /// Takes ten blocks and fails.

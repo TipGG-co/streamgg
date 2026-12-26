@@ -646,7 +646,7 @@ fn the_meters_are_clipped_to_the_horizontal_scroll_area_of_the_strips(cx: &mut T
 }
 
 #[gpui::test]
-fn the_strip_controls_and_the_filter_select_are_44_px(cx: &mut TestAppContext) {
+fn the_strip_controls_and_the_add_filter_button_are_44_px(cx: &mut TestAppContext) {
     use crate::theme::CONTROL_HEIGHT;
     let _fixture = setup(cx);
     let mic = audio_source(cx, SourceKind::AudioInput, "Mic");
@@ -663,7 +663,7 @@ fn the_strip_controls_and_the_filter_select_are_44_px(cx: &mut TestAppContext) {
         super::filter_chain::FilterChain::new(mic, true, false, window, cx)
     });
     cx.run_until_parked();
-    assert_eq!(size(cx, "filter-kind-select").1, CONTROL_HEIGHT);
+    assert_eq!(size(cx, "add-filter").1, CONTROL_HEIGHT);
 }
 
 #[gpui::test]
@@ -813,16 +813,11 @@ fn a_camera_offers_every_video_filter_the_engine_draws_and_a_lut_takes_its_image
             },
         )
     });
-    let source = engine(cx, |engine| {
-        Ok(engine.sources().iter().find(|s| s.id == camera).cloned())
-    })
-    .expect("the camera");
-    let offered = addable(&source, false);
+    let offered = addable(false);
     for kind in [
         FilterKind::Lut,
         FilterKind::ChromaKey,
         FilterKind::ColorCorrection,
-        FilterKind::Crop,
         FilterKind::Mask,
         FilterKind::Sharpen,
     ] {
@@ -830,6 +825,8 @@ fn a_camera_offers_every_video_filter_the_engine_draws_and_a_lut_takes_its_image
         // Each has a setting to change, or an image to pick, so adding it can do something.
         assert!(!params(kind).is_empty(), "{kind:?} has settings");
     }
+    // Cropping is done on the canvas; a crop filter from before still works, below.
+    assert!(!offered.contains(&FilterKind::Crop), "{offered:?}");
 
     let lut = engine(cx, |engine| {
         engine.add_filter(

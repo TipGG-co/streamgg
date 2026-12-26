@@ -51,6 +51,8 @@ pub struct Matroska {
     duration: f64,
     pub video_tracks: usize,
     pub audio_tracks: usize,
+    /// The channels of each audio track.
+    pub channels: Vec<u64>,
     /// Frames stored as simple blocks, over all tracks.
     pub blocks: usize,
     /// Whether the first simple block is marked as a keyframe.
@@ -67,6 +69,8 @@ impl Matroska {
     const TRACKS: u64 = 0x1654_AE6B;
     const TRACK_ENTRY: u64 = 0xAE;
     const TRACK_TYPE: u64 = 0x83;
+    const AUDIO: u64 = 0xE1;
+    const CHANNELS: u64 = 0x9F;
     const CLUSTER: u64 = 0x1F43_B675;
     const SIMPLE_BLOCK: u64 = 0xA3;
 
@@ -102,6 +106,7 @@ impl Matroska {
                 | Self::INFO
                 | Self::TRACKS
                 | Self::TRACK_ENTRY
+                | Self::AUDIO
                 | Self::CLUSTER => {
                     self.walk(body)?;
                 }
@@ -113,6 +118,7 @@ impl Matroska {
                     }
                     self.blocks += 1;
                 }
+                Self::CHANNELS => self.channels.push(unsigned(body)),
                 Self::DOC_TYPE => self.doc_type = String::from_utf8_lossy(body).into_owned(),
                 Self::TIMESTAMP_SCALE => self.timestamp_scale = unsigned(body),
                 Self::DURATION => {

@@ -483,7 +483,7 @@ int sgg_muxer_finish(sgg_muxer *muxer)
 // Playing a file: demuxing and decoding, after FFmpeg's demux_decode.c and hw_decode.c examples.
 // Video comes out as a VideoToolbox frame (a BGRA CVPixelBuffer that is an IOSurface) when the
 // hardware decodes it, otherwise as BGRA in system memory with premultiplied alpha. Audio comes
-// out as interleaved 48 kHz stereo float. Timestamps are nanoseconds from the start of the file.
+// out as interleaved 48 kHz float in the channels asked for. Timestamps are nanoseconds from the start of the file.
 
 #include <libavutil/hwcontext.h>
 #include <libavutil/pixdesc.h>
@@ -510,6 +510,7 @@ typedef struct sgg_demuxer {
     unsigned audio_size;
     SwrContext *swr;
     int in_format, in_rate, in_channels; // what `swr` converts
+    uint64_t out_mask;                   // and the channels it converts to
     SwsContext *sws;
     int64_t start;       // the file's start time, AV_TIME_BASE
     int64_t next_audio;  // nanoseconds: where the audio decoded last ended
@@ -521,6 +522,8 @@ typedef struct sgg_demuxer {
 // (Matroska and WebM: AAC frames of 21.333 ms at 0, 21, 43, 64 ms), less than can be heard as
 // a shift when a file's sound really jumps.
 #define SGG_AUDIO_SNAP_NANOS 2000000
+// The most channels decoded sound is asked for with.
+#define SGG_AUDIO_CHANNELS 8
 
 static const AVRational sgg_nanos = {1, 1000000000};
 
@@ -798,31 +801,34 @@ int sgg_demuxer_receive_video(sgg_demuxer *demuxer, AVFrame **out, int64_t *pts_
     return 0;
 }
 
-static const AVChannelLayout stereo = AV_CHANNEL_LAYOUT_STEREO;
-
-// A converter for audio like `frame`, unless the one there is.
-static int audio_converter(sgg_demuxer *demuxer, const AVFrame *frame)
+// A converter from audio like `frame` to the channels of `mask`, unless the one there is.
+static int audio_converter(sgg_demuxer *demuxer, const AVFrame *frame, uint64_t mask)
 {
-    AVChannelLayout layout;
+    AVChannelLayout layout, wanted = {0};
     int ret;
 
     if (demuxer->swr && frame->format == demuxer->in_format &&
         frame->sample_rate == demuxer->in_rate &&
-        frame->ch_layout.nb_channels == demuxer->in_channels)
+        frame->ch_layout.nb_channels == demuxer->in_channels && mask == demuxer->out_mask)
         return 0;
     swr_free(&demuxer->swr);
+    // A plain mask, which has nothing to free.
+    ret = av_channel_layout_from_mask(&wanted, mask);
+    if (ret < 0)
+        return ret;
     // A file that does not say which channels it has: the usual ones for that many.
     if (frame->ch_layout.order == AV_CHANNEL_ORDER_UNSPEC)
         av_channel_layout_default(&layout, frame->ch_layout.nb_channels);
     else if ((ret = av_channel_layout_copy(&layout, &frame->ch_layout)) < 0)
         return ret;
-    ret = swr_alloc_set_opts2(&demuxer->swr, &stereo, AV_SAMPLE_FMT_FLT, 48000, &layout,
+    ret = swr_alloc_set_opts2(&demuxer->swr, &wanted, AV_SAMPLE_FMT_FLT, 48000, &layout,
                               frame->format, frame->sample_rate, 0, NULL);
     av_channel_layout_uninit(&layout);
-    // Mono goes to both sides as it is, as the engine's own inputs do, not 3 dB down. The
-    // matrix has a row per output channel and a column per input channel.
+    // Mono goes to both sides as it is, as the engine's own inputs do, not 3 dB down (nor to the
+    // centre of a surround layout). The matrix has a row per output channel, the front pair first,
+    // and a column per input channel.
     if (ret >= 0 && frame->ch_layout.nb_channels == 1) {
-        static const double both[2] = {1.0, 1.0};
+        static const double both[SGG_AUDIO_CHANNELS] = {1.0, 1.0};
         ret = swr_set_matrix(demuxer->swr, both, 1);
     }
     if (ret >= 0)
@@ -834,14 +840,17 @@ static int audio_converter(sgg_demuxer *demuxer, const AVFrame *frame)
     demuxer->in_format = frame->format;
     demuxer->in_rate = frame->sample_rate;
     demuxer->in_channels = frame->ch_layout.nb_channels;
+    demuxer->out_mask = mask;
     return 0;
 }
 
 // The next audio, converted, in `*samples` (valid until the next call): `*frames` frames of
-// interleaved 48 kHz stereo float. AVERROR(EAGAIN) and AVERROR_EOF as for video.
-int sgg_demuxer_receive_audio(sgg_demuxer *demuxer, const float **samples, int *frames,
-                              int64_t *pts_nanos)
+// interleaved 48 kHz float with the channels of `mask`, a WAVE channel mask with the front pair and
+// at most SGG_AUDIO_CHANNELS channels. AVERROR(EAGAIN) and AVERROR_EOF as for video.
+int sgg_demuxer_receive_audio(sgg_demuxer *demuxer, uint64_t mask, const float **samples,
+                              int *frames, int64_t *pts_nanos)
 {
+    const int channels = av_popcount64(mask);
     const sgg_decoder *decoder = &demuxer->decoders[SGG_AUDIO];
     AVFrame *frame = demuxer->frame;
     int64_t pts, delay;
@@ -851,12 +860,14 @@ int sgg_demuxer_receive_audio(sgg_demuxer *demuxer, const float **samples, int *
     *samples = NULL;
     *frames = 0;
     last_log[0] = 0;
+    if (channels < 2 || channels > SGG_AUDIO_CHANNELS)
+        return AVERROR(EINVAL);
     if (!decoder->ctx)
         return AVERROR_EOF;
     ret = avcodec_receive_frame(decoder->ctx, frame);
     if (ret < 0)
         return ret;
-    ret = audio_converter(demuxer, frame);
+    ret = audio_converter(demuxer, frame, mask);
     if (ret < 0)
         goto done;
     // Sound the converter still holds comes out first: it is older than the frame.
@@ -866,7 +877,8 @@ int sgg_demuxer_receive_audio(sgg_demuxer *demuxer, const float **samples, int *
         ret = count;
         goto done;
     }
-    av_fast_malloc(&demuxer->audio, &demuxer->audio_size, (size_t)count * 2 * sizeof(float));
+    av_fast_malloc(&demuxer->audio, &demuxer->audio_size,
+                   (size_t)count * channels * sizeof(float));
     if (!demuxer->audio) {
         ret = AVERROR(ENOMEM);
         goto done;

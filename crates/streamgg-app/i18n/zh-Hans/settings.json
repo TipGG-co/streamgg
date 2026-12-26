@@ -160,6 +160,9 @@
         "customRtmp": "自定义 RTMP"
       },
       "keySaved": "推流码已保存",
+      "noVerticalKey": "没有竖屏推流码",
+      "verticalKey": "竖屏推流码",
+      "verticalKeyHelp": "用于竖屏画布，必须与主推流码不同。",
       "noKey": "没有推流码",
       "noServer": "没有服务器地址",
       "server": "{name} 服务器",
@@ -357,7 +360,10 @@
       "channels": {
         "label": "声道",
         "stereo": "立体声",
-        "mono": "单声道"
+        "mono": "单声道",
+        "help": "许多直播平台要求使用立体声。环绕声需要更高的音频码率：320 kbit/s 或以上。",
+        "encoded": "{chosen} 会以 {encoded} 录制和直播，这是音频编码器支持的最接近的格式。",
+        "windowsBitrate": "在 Windows 上，无论音频码率如何设置，环绕声至少使用 576 kbit/s。"
       }
     },
     "tipgg": {
@@ -676,6 +682,16 @@
   },
   "tipgg": {
     "title": "TipGG 与账号"
+  },
+  "about": {
+    "what": "由 TipGG 开发的免费开源直播工作室，适用于 Windows 和 macOS。",
+    "website": "网站",
+    "releases": "新功能",
+    "source": "源代码",
+    "report": "报告问题",
+    "licence": "许可证",
+    "terms": "条款和隐私",
+    "freeSoftware": "StreamGG 是依据 GNU General Public License 第 3 版发布的自由软件。你可以按照该许可证分享和修改它。本软件不提供任何担保。"
   },
   "unavailable": "此版本不可用"
 }

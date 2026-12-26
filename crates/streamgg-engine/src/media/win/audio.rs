@@ -103,7 +103,7 @@ fn build() -> u32 {
 }
 
 /// Whether this Windows has process loopback.
-fn supported() -> bool {
+pub(crate) fn supported() -> bool {
     build() >= PROCESS_LOOPBACK_BUILD
 }
 

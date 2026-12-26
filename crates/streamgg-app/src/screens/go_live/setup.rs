@@ -11,7 +11,9 @@ use gpui::{
     Window, div, px,
 };
 use gpui_component::button::{Button, ButtonVariants};
+use gpui_component::checkbox::Checkbox;
 use gpui_component::{Disableable as _, h_flex, v_flex};
+use streamgg_engine::CanvasKind;
 
 use super::broadcast::BroadcastCard;
 use super::outputs::{Output, start_output};
@@ -24,12 +26,15 @@ use crate::components::states::{empty, error_state, loading};
 use crate::components::tipgg::{TipggSession, run_async};
 use crate::i18n::{t, t_args};
 use crate::screens::{settings, studio};
+use crate::services::engine::EngineService;
 use crate::services::error::ServiceError;
 use crate::services::handle::{AppHandle, ServiceEvents};
 use crate::services::platforms::broadcast::{
     self, BroadcastChanged, BroadcastFailure, Broadcasts, Choice, LiveBroadcast,
 };
-use crate::services::settings::{StreamDestination, StreamService, TipLinkSchedule, VideoEncoder};
+use crate::services::settings::{
+    self as saved_settings, StreamDestination, StreamService, TipLinkSchedule, VideoEncoder,
+};
 use crate::state::EngineState;
 use crate::theme::{CONTROL_HEIGHT, Palette};
 
@@ -40,12 +45,13 @@ pub enum Problem {
     NoKey,
 }
 
-/// At least one destination, and at least one with a stream key: the others are skipped (the page
-/// lists them under Start).
+/// At least one destination that is on, and at least one output with a stream key: the others are
+/// skipped (the page lists them under Start).
 pub fn problem(destinations: &[StreamDestination]) -> Option<Problem> {
-    if destinations.is_empty() {
+    let mut on = destinations.iter().filter(|d| d.enabled).peekable();
+    if on.peek().is_none() {
         Some(Problem::NoDestination)
-    } else if destinations.iter().all(|destination| !destination.has_key) {
+    } else if on.flat_map(|d| d.outputs()).all(|(_, key)| key.is_none()) {
         Some(Problem::NoKey)
     } else {
         None
@@ -62,6 +68,11 @@ pub fn service_key(service: StreamService) -> &'static str {
         StreamService::Restream => "restream",
         StreamService::CustomRtmp => "customRtmp",
     }
+}
+
+fn service_name(cx: &App, service: StreamService) -> SharedString {
+    let key = service_key(service);
+    t(cx, &format!("settings.stream.destinations.services.{key}"))
 }
 
 fn encoder_key(encoder: VideoEncoder) -> &'static str {
@@ -93,6 +104,8 @@ pub struct SetupView {
     settings: Entity<SettingsMirror>,
     tipgg: Entity<TipggSession>,
     failure: Option<Failure>,
+    /// Why a destination's switch or canvas could not be saved.
+    choice_error: Option<SharedString>,
     /// Seconds left before the stream starts (Settings › General › Countdown before going live);
     /// `None` when not counting.
     remaining: Option<u32>,
@@ -149,10 +162,186 @@ impl SetupView {
             settings,
             tipgg,
             failure: None,
+            choice_error: None,
             remaining: None,
             countdown_from: 0,
             countdown: None,
         }
+    }
+
+    /// Saves a destination's switch and canvases, and turns the vertical canvas on when it is needed.
+    fn choose(
+        &mut self,
+        id: u32,
+        enabled: bool,
+        horizontal: bool,
+        vertical: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(app) = AppHandle::try_global(cx).cloned() else {
+            return;
+        };
+        let saved = saved_settings::set_destination_output(&app, id, enabled, horizontal, vertical)
+            .and_then(|saved| {
+                if saved.enabled && saved.vertical {
+                    EngineService::global(cx).with(|engine| {
+                        engine.set_vertical_canvas(true);
+                        Ok(())
+                    })?;
+                }
+                Ok(())
+            });
+        self.failure = None;
+        self.choice_error = saved.err().map(|error| error_text(cx, &error).into());
+        cx.notify();
+    }
+
+    /// One destination: its mark, name, status and switch, then the canvases it takes.
+    fn destination_card(
+        &self,
+        destination: &StreamDestination,
+        locked: bool,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let p = *Palette::global(cx);
+        let StreamDestination {
+            id,
+            enabled,
+            horizontal,
+            vertical,
+            ..
+        } = *destination;
+        let name = service_name(cx, destination.service);
+        let ready = destination.outputs().iter().any(|(_, key)| key.is_some());
+        let (status, colour) = match (enabled, ready) {
+            (false, _) => ("goLive.setup.off", p.text_2),
+            (true, true) => ("goLive.setup.ready", p.accent),
+            (true, false) => ("goLive.setup.noKey", p.pending),
+        };
+        let canvas = |key: &'static str, on: bool, other: bool, cx: &mut Context<Self>| {
+            let label = t(cx, &format!("goLive.setup.{key}"));
+            div()
+                .debug_selector(move || format!("output-{key}-{id}"))
+                .child(
+                    Checkbox::new(SharedString::from(format!("output-{key}-{id}")))
+                        .checked(on)
+                        .accessibility_label(format!("{name}: {label}"))
+                        .label(label)
+                        .h(px(CONTROL_HEIGHT))
+                        .items_center()
+                        // The last canvas of a destination cannot be cleared: its switch turns it off.
+                        .disabled(locked || !enabled || (on && !other))
+                        .on_click(cx.listener(move |this, on: &bool, _, cx| {
+                            let (horizontal, vertical) = match key {
+                                "horizontal" => (*on, vertical),
+                                _ => (horizontal, *on),
+                            };
+                            this.choose(id, enabled, horizontal, vertical, cx);
+                        })),
+                )
+        };
+        let canvases = [
+            canvas("horizontal", horizontal, vertical, cx),
+            canvas("vertical", vertical, horizontal, cx),
+        ];
+        let toggle = cx.entity();
+        v_flex()
+            .id(("destination", id))
+            .debug_selector(move || format!("destination-{id}"))
+            .p(px(16.))
+            .gap(px(8.))
+            .border_1()
+            .border_color(p.border)
+            .child(
+                h_flex()
+                    .gap(px(12.))
+                    .items_center()
+                    .child(crate::components::platform_mark(
+                        settings::service_tag(destination.service),
+                        44.,
+                        cx,
+                    ))
+                    .child(
+                        v_flex()
+                            .flex_1()
+                            .min_w(px(0.))
+                            .child(
+                                div()
+                                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                                    .child(name.clone()),
+                            )
+                            // The server address is saved text: shown as is.
+                            .when(!destination.server_url.is_empty(), |this| {
+                                this.child(
+                                    div()
+                                        .truncate()
+                                        .text_size(px(12.))
+                                        .text_color(p.text_2)
+                                        .child(destination.server_url.clone()),
+                                )
+                            })
+                            .child(
+                                div()
+                                    .text_size(px(12.))
+                                    .text_color(colour)
+                                    .child(t(cx, status)),
+                            ),
+                    )
+                    .child(settings::ui::switch(
+                        format!("destination-{id}"),
+                        enabled,
+                        locked,
+                        t_args(cx, "goLive.setup.streamTo", &[("name", &name)]),
+                        move |on, _, cx| {
+                            toggle.update(cx, |this, cx| {
+                                this.choose(id, on, horizontal, vertical, cx)
+                            })
+                        },
+                    )),
+            )
+            .child(
+                h_flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_x(px(16.))
+                    .child(
+                        div()
+                            .text_size(px(12.))
+                            .text_color(p.text_2)
+                            .child(t(cx, "goLive.setup.output")),
+                    )
+                    .children(canvases),
+            )
+            .when(enabled && destination.needs_vertical_key(), |this| {
+                let text = match destination.service {
+                    StreamService::Youtube => "goLive.setup.verticalKey.youtube",
+                    StreamService::Twitch => "goLive.setup.verticalKey.twitch",
+                    _ => "goLive.setup.verticalKey.other",
+                };
+                this.child(
+                    v_flex()
+                        .debug_selector(move || format!("vertical-key-needed-{id}"))
+                        .gap(px(8.))
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .text_color(p.pending)
+                                .child(t(cx, text)),
+                        )
+                        .child(
+                            div().child(
+                                Button::new(("add-vertical-key", id))
+                                    .label(t(cx, "goLive.setup.failure.openStream"))
+                                    .h(px(CONTROL_HEIGHT))
+                                    .debug_selector(move || format!("add-vertical-key-{id}"))
+                                    .on_click(|_, _, cx| {
+                                        navigate(Route::Settings(settings::Page::Stream), cx)
+                                    }),
+                            ),
+                        ),
+                )
+            })
+            .into_any_element()
     }
 
     fn stop_countdown(&mut self) {
@@ -318,6 +507,19 @@ impl SetupView {
                 )
                 .into_any_element()
             }
+            // There are destinations, and all of them are off: their switches are on this page.
+            Failure::Problem(Problem::NoDestination)
+                if (self.settings.read(cx).destinations.as_ref())
+                    .is_some_and(|destinations| !destinations.is_empty()) =>
+            {
+                error_state(
+                    cx,
+                    t(cx, "goLive.setup.failure.allOffTitle"),
+                    t(cx, "goLive.setup.failure.allOffBody"),
+                    None,
+                )
+                .into_any_element()
+            }
             Failure::Problem(Problem::NoDestination) => error_state(
                 cx,
                 t(cx, "goLive.setup.failure.noDestinationTitle"),
@@ -414,25 +616,24 @@ impl Render for SetupView {
             ),
         ]
         .join(" · ");
-        let services = |service| {
-            t(
-                cx,
-                &format!(
-                    "settings.stream.destinations.services.{}",
-                    service_key(service)
-                ),
-            )
-        };
-        let going: Vec<_> = destinations
-            .iter()
-            .filter(|d| d.has_key)
-            .map(|d| services(d.service))
-            .collect();
-        let skipped: Vec<_> = destinations
-            .iter()
-            .filter(|d| !d.has_key)
-            .map(|d| services(d.service))
-            .collect();
+        // Each output of the destinations that are on; the canvas is named where one takes the vertical canvas.
+        let (mut going, mut skipped) = (Vec::new(), Vec::new());
+        for destination in &destinations {
+            for (canvas, key) in destination.outputs() {
+                let mut name = service_name(cx, destination.service).to_string();
+                if destination.vertical {
+                    let canvas = match canvas {
+                        CanvasKind::Horizontal => "goLive.setup.horizontal",
+                        CanvasKind::Vertical => "goLive.setup.vertical",
+                    };
+                    name = format!("{name} · {}", t(cx, canvas));
+                }
+                match key {
+                    Some(_) => going.push(name),
+                    None => skipped.push(name),
+                }
+            }
+        }
         let handle = self.tipgg.read(cx).handle().map(str::to_owned);
         let signed_in =
             self.tipgg.read(cx).state() == crate::components::tipgg::SessionState::SignedIn;
@@ -456,54 +657,22 @@ impl Render for SetupView {
             )
             .into_any_element()
         } else {
+            let locked = streaming || busy;
             v_flex()
-                .children(destinations.iter().map(|destination| {
-                    h_flex()
-                        .id(("destination", destination.id))
-                        .min_h(px(60.))
-                        .px(px(16.))
-                        .gap(px(16.))
-                        .items_center()
-                        .border_b_1()
-                        .border_color(p.border)
-                        .child(crate::components::platform_mark(
-                            crate::screens::settings::service_tag(destination.service),
-                            44.,
-                            cx,
-                        ))
-                        .child(
-                            v_flex()
-                                .flex_1()
-                                .child(
-                                    div()
-                                        .font_weight(gpui::FontWeight::SEMIBOLD)
-                                        .child(services(destination.service)),
-                                )
-                                // The server address is saved text: shown as is.
-                                .child(
-                                    div()
-                                        .text_size(px(12.))
-                                        .text_color(p.text_2)
-                                        .child(destination.server_url.clone()),
-                                ),
-                        )
-                        .child(
-                            div()
-                                .text_size(px(12.))
-                                .text_color(if destination.has_key {
-                                    p.accent
-                                } else {
-                                    p.pending
-                                })
-                                .child(t(
-                                    cx,
-                                    if destination.has_key {
-                                        "goLive.setup.ready"
-                                    } else {
-                                        "goLive.setup.noKey"
-                                    },
-                                )),
-                        )
+                .p(px(16.))
+                .gap(px(12.))
+                .children(
+                    destinations
+                        .iter()
+                        .map(|destination| self.destination_card(destination, locked, cx)),
+                )
+                .when(locked, |this| {
+                    this.child(settings::ui::note(t(cx, "goLive.setup.outputsLocked"), cx))
+                })
+                .children(self.choice_error.clone().map(|error| {
+                    div()
+                        .debug_selector(|| "destination-error".into())
+                        .child(settings::ui::alert(error, cx))
                 }))
                 .child(
                     Button::new("manage-destinations")
@@ -648,6 +817,8 @@ impl Render for SetupView {
                     .child(
                         v_flex()
                             .flex_1()
+                            // Long lists of outputs wrap here instead of squeezing the cards away.
+                            .min_w(px(0.))
                             .border_1()
                             .border_color(p.accent_border)
                             .bg(p.surface)

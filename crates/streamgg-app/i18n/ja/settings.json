@@ -160,6 +160,9 @@
         "customRtmp": "カスタムRTMP"
       },
       "keySaved": "ストリームキー保存済み",
+      "noVerticalKey": "縦型用ストリームキーなし",
+      "verticalKey": "縦型用ストリームキー",
+      "verticalKeyHelp": "縦型キャンバスに使います。メインのストリームキーとは別のキーにしてください。",
       "noKey": "ストリームキーなし",
       "noServer": "サーバーアドレスなし",
       "server": "{name}のサーバー",
@@ -357,7 +360,10 @@
       "channels": {
         "label": "チャンネル",
         "stereo": "ステレオ",
-        "mono": "モノラル"
+        "mono": "モノラル",
+        "help": "多くの配信プラットフォームはステレオを前提としています。サラウンドには、より高い音声ビットレート（320 kbit/s 以上）が必要です。",
+        "encoded": "{chosen} は、音声エンコーダーが対応する最も近い形式の {encoded} として録画・配信されます。",
+        "windowsBitrate": "Windows では、音声ビットレートの設定にかかわらず、サラウンドに 576 kbit/s 以上を使用します。"
       }
     },
     "tipgg": {
@@ -676,6 +682,16 @@
   },
   "tipgg": {
     "title": "TipGGとアカウント"
+  },
+  "about": {
+    "what": "TipGGが開発する、WindowsとmacOS向けの無料でオープンソースのライブ配信スタジオです。",
+    "website": "ウェブサイト",
+    "releases": "新着情報",
+    "source": "ソースコード",
+    "report": "問題を報告",
+    "licence": "ライセンス",
+    "terms": "利用規約とプライバシー",
+    "freeSoftware": "StreamGGは、GNU General Public License バージョン3に基づく自由ソフトウェアです。このライセンスに従って共有や変更ができます。保証は一切ありません。"
   },
   "unavailable": "このビルドでは利用できません"
 }

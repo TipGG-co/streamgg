@@ -50,10 +50,12 @@ struct Vertex {
     float2 local : TEXCOORD1;
     float4 shape : TEXCOORD2;
     float4 border : COLOR1;
+    float4 radii : TEXCOORD3;
 };
 
 Vertex vertex(float2 position : POSITION, float2 uv : TEXCOORD0, float4 color : COLOR0,
-              float2 local : TEXCOORD1, float4 shape : TEXCOORD2, float4 border : COLOR1) {
+              float2 local : TEXCOORD1, float4 shape : TEXCOORD2, float4 border : COLOR1,
+              float4 radii : TEXCOORD3) {
     Vertex result;
     result.position = float4(position, 0.0, 1.0);
     result.uv = uv;
@@ -61,6 +63,7 @@ Vertex vertex(float2 position : POSITION, float2 uv : TEXCOORD0, float4 color : 
     result.local = local;
     result.shape = shape;
     result.border = border;
+    result.radii = radii;
     return result;
 }
 
@@ -69,16 +72,17 @@ SamplerState bilinear : register(s0);
 
 // How far the point `p` is outside the outline, in pixels; negative inside. An ellipse's is
 // its implicit function over the length of its gradient, close enough near the edge.
-float outside(float2 p, float4 shape) {
-    float2 half_size = shape.xy * 0.5;
+float outside(float2 p, float2 size, float4 radii) {
+    float2 half_size = size * 0.5;
     float2 q = p - half_size;
-    if (shape.z < 0.0) {
+    if (radii.x < 0.0) {
         float2 n = q / half_size;
         float l = length(n);
         float2 slope = n / max(l, 1e-4) / half_size;
         return (l - 1.0) / max(length(slope), 1e-6);
     }
-    float r = min(shape.z, min(half_size.x, half_size.y));
+    float2 side = q.y < 0.0 ? radii.xy : radii.wz;
+    float r = min(q.x < 0.0 ? side.x : side.y, min(half_size.x, half_size.y));
     float2 d = abs(q) - half_size + r;
     return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
 }
@@ -88,9 +92,12 @@ float4 pixel(Vertex input) : SV_Target {
     if (all(input.shape == 0.0)) {
         return c;
     }
-    float d = outside(input.local, input.shape);
-    if (input.shape.w > 0.0) {
-        c = lerp(c, input.border, saturate(d + input.shape.w + 0.5));
+    float d = outside(input.local, input.shape.xy, input.radii);
+    if (input.shape.z > 0.0) {
+        c = lerp(c, input.border, saturate(d + input.shape.z + 0.5));
+    }
+    if (input.shape.w > 1.0) {
+        return c * smoothstep(0.0, input.shape.w, -d);
     }
     return c * saturate(0.5 - d);
 }
@@ -106,9 +113,10 @@ struct Vertex {
     color: [f32; 4],
     /// Target pixels from the quad's top-left corner, along its edges.
     local: [f32; 2],
-    /// `Outline::shape` and `Outline::border`, the same at every corner.
+    /// `Outline`, the same at every corner.
     shape: [f32; 4],
     border: [f32; 4],
+    radii: [f32; 4],
 }
 
 /// The graphics device and the compositor. `Send + Sync`: Direct3D 11 objects are free-threaded
@@ -316,6 +324,10 @@ impl Gpu {
                 D3D11_INPUT_ELEMENT_DESC {
                     SemanticIndex: 1,
                     ..element(s!("COLOR"), DXGI_FORMAT_R32G32B32A32_FLOAT, 56)
+                },
+                D3D11_INPUT_ELEMENT_DESC {
+                    SemanticIndex: 3,
+                    ..element(s!("TEXCOORD"), DXGI_FORMAT_R32G32B32A32_FLOAT, 72)
                 },
             ];
             let mut layout = None;
@@ -575,7 +587,11 @@ impl Gpu {
                     // A strip: top-left, top-right, bottom-left, bottom-right.
                     let corners = [0, 1, 3, 2].map(|corner| layer.corners[corner]);
                     let uvs = [[left, top], [right, top], [left, bottom], [right, bottom]];
-                    let Outline { shape, border } = layer.outline;
+                    let Outline {
+                        shape,
+                        radii,
+                        border,
+                    } = layer.outline;
                     let (w, h) = (shape[0], shape[1]);
                     let local = [[0.0, 0.0], [w, 0.0], [0.0, h], [w, h]];
                     *out = std::array::from_fn(|index| Vertex {
@@ -588,6 +604,7 @@ impl Gpu {
                         local: local[index],
                         shape,
                         border,
+                        radii,
                     });
                 }
                 context.Unmap(&self.vertices, 0);

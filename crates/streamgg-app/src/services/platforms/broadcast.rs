@@ -19,7 +19,7 @@ use super::youtube::{self, Broadcast};
 use super::{Platform, PlatformStatus, Platforms, StreamSetup};
 use crate::services::AppHandle;
 use crate::services::db::Store;
-use crate::services::settings::StreamService;
+use crate::services::settings::{StreamKey, StreamService};
 use crate::services::tipgg_auth::{self, AccessError, Secret, TipggAuth};
 use crate::services::tipgg_config;
 
@@ -136,8 +136,9 @@ fn set(app: &AppHandle, broadcast: Option<LiveBroadcast>) {
     }
 }
 
-/// The live stream a broadcast is bound to: YouTube is linked and ready, its destination is still in
-/// Settings › Stream, and the stream's ID is known.
+/// The live stream a broadcast is bound to: YouTube is linked and ready, the stream's ID is known, and its
+/// destination (the first YouTube one, which linking gives the stream's key) streams with that key. The vertical
+/// canvas on a second key joins a broadcast in YouTube's Live Control Room, not here.
 fn bound_stream(app: &AppHandle) -> Option<String> {
     let platforms = app.try_state::<Platforms>()?;
     let ready = matches!(
@@ -152,7 +153,11 @@ fn bound_stream(app: &AppHandle) -> Option<String> {
         .destinations()
         .ok()?
         .iter()
-        .any(|destination| destination.service == StreamService::Youtube);
+        .find(|destination| destination.service == StreamService::Youtube)
+        .is_some_and(|destination| {
+            let outputs = destination.outputs();
+            outputs.iter().any(|(_, key)| *key == Some(StreamKey::Main))
+        });
     let stream = platforms.youtube_stream.lock().ok()?.clone();
     stream.filter(|_| ready && sends_to_youtube)
 }

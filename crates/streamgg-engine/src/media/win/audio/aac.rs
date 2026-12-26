@@ -1,5 +1,6 @@
 //! AAC-LC with Media Foundation: Microsoft's AAC encoder (`mfaacenc.dll`), from the mix (48 kHz
-//! stereo `f32`, interleaved) to raw AAC frames.
+//! `f32`, interleaved) to raw AAC frames. It takes one, two or six channels, six since Windows 10;
+//! `ChannelLayout::encoded` gives it no other layout.
 //!
 //! The transform is synchronous: it encodes on the thread that calls it and has no thread of
 //! its own. What it takes and gives is in "AAC Encoder" on Microsoft Learn: 16-bit PCM in,
@@ -28,7 +29,8 @@ use windows::core::GUID;
 use super::super::MediaFoundation;
 use super::super::gpu::Apartment;
 use super::format::{audio_specific_config, nearest_kbps, write_pcm16};
-use crate::media::audio::{BLOCK_FRAMES, BLOCK_SAMPLES, RATE};
+use crate::ChannelLayout;
+use crate::media::audio::{BLOCK_FRAMES, RATE};
 use crate::media::{Encoded, MediaError};
 
 /// The frames a decoder puts out before the first frame that went in: the encoder's priming.
@@ -44,8 +46,10 @@ const STREAM: u32 = 0;
 /// `MF_MT_AAC_AUDIO_PROFILE_LEVEL_INDICATION` of the AAC profile, level 2: AAC-LC, stereo, up to
 /// 48 kHz.
 const AAC_LC: u32 = 0x29;
-/// The most a raw AAC frame holds: 6144 bits for each channel.
-const LARGEST_PACKET: u32 = 2 * 6144 / 8;
+/// And of level 4: up to five channels and an LFE.
+const AAC_LC_SURROUND: u32 = 0x2A;
+/// The most a raw AAC frame holds for each channel: 6144 bits.
+const LARGEST_CHANNEL: u32 = 6144 / 8;
 
 fn failed(call: &'static str) -> impl FnOnce(windows::core::Error) -> MediaError {
     move |error| MediaError::Platform(format!("the AAC encoder: {call}: {error}"))
@@ -56,11 +60,11 @@ fn ticks(frames: i64) -> i64 {
     frames * 10_000_000 / i64::from(RATE)
 }
 
-/// A media type of the mix's rate and channels in the format `subtype`, 16 bits a sample.
+/// A media type of the mix's rate and `channels` in the format `subtype`, 16 bits a sample.
 ///
 /// # Safety
 /// Media Foundation has been started.
-unsafe fn audio_type(subtype: &GUID) -> windows::core::Result<IMFMediaType> {
+unsafe fn audio_type(subtype: &GUID, channels: u32) -> windows::core::Result<IMFMediaType> {
     // SAFETY: attribute writes on a new object, with keys and values that are constants.
     unsafe {
         let media = MFCreateMediaType()?;
@@ -68,7 +72,7 @@ unsafe fn audio_type(subtype: &GUID) -> windows::core::Result<IMFMediaType> {
         media.SetGUID(&MF_MT_SUBTYPE, subtype)?;
         media.SetUINT32(&MF_MT_AUDIO_BITS_PER_SAMPLE, 16)?;
         media.SetUINT32(&MF_MT_AUDIO_SAMPLES_PER_SECOND, RATE)?;
-        media.SetUINT32(&MF_MT_AUDIO_NUM_CHANNELS, 2)?;
+        media.SetUINT32(&MF_MT_AUDIO_NUM_CHANNELS, channels)?;
         Ok(media)
     }
 }
@@ -141,6 +145,8 @@ pub(crate) struct AacEncoder {
     /// What the transform writes a packet into, again and again.
     output: (IMFSample, IMFMediaBuffer),
     packets: Sender<Encoded>,
+    /// Samples in a block.
+    samples: usize,
     /// Frames given to the transform so far: the time it knows the next block by.
     frames: i64,
     /// The times of the blocks whose packets have not come out yet, oldest first.
@@ -158,17 +164,28 @@ pub(crate) struct AacEncoder {
 unsafe impl Send for AacEncoder {}
 
 impl AacEncoder {
-    /// Starts an encoder of `kbps` kilobits per second that sends what it produces to `packets`:
-    /// the header first, here. A rate the encoder does not have becomes the nearest it has
-    /// (96, 128, 160 or 192 kbit/s): an output without sound is worse than one at another rate.
+    /// Starts an encoder of `kbps` kilobits per second for a mix in `layout`, one that
+    /// `ChannelLayout::encoded` gives, that sends what it produces to `packets`: the header first,
+    /// here. A rate the encoder does not have becomes the nearest it has (96, 128, 160 or 192
+    /// kbit/s; 576 to 1152 for 5.1): an output without sound is worse than one at another rate.
     ///
     /// The thread that calls this, and the ones that call the rest, may be in any COM apartment
     /// or in none. The encoder only keeps the multithreaded apartment alive, for a thread that
     /// is in none; it joins no apartment and leaves none.
-    pub(crate) fn new(kbps: u32, packets: Sender<Encoded>) -> Result<Self, MediaError> {
+    pub(crate) fn new(
+        kbps: u32,
+        layout: ChannelLayout,
+        packets: Sender<Encoded>,
+    ) -> Result<Self, MediaError> {
+        let channels = layout.channels() as u32;
+        let level = if channels > 2 {
+            AAC_LC_SURROUND
+        } else {
+            AAC_LC
+        };
         let apartment = Apartment::enter().map_err(failed("CoIncrementMTAUsage"))?;
         let media_foundation = MediaFoundation::start()?;
-        let rate = nearest_kbps(kbps);
+        let rate = nearest_kbps(kbps, layout.channels());
         static SAID: AtomicBool = AtomicBool::new(false);
         if rate != kbps && !SAID.swap(true, Ordering::Relaxed) {
             log::warn!("the AAC encoder has no {kbps} kbit/s: {rate} kbit/s is used");
@@ -179,16 +196,16 @@ impl AacEncoder {
             let transform: IMFTransform =
                 CoCreateInstance(&AACMFTEncoder, None, CLSCTX_INPROC_SERVER)
                     .map_err(failed("this Windows has no AAC encoder"))?;
-            audio_type(&MFAudioFormat_AAC)
+            audio_type(&MFAudioFormat_AAC, channels)
                 .and_then(|media| {
                     media.SetUINT32(&MF_MT_AUDIO_AVG_BYTES_PER_SECOND, rate * 1000 / 8)?;
                     // Raw frames, no ADTS header.
                     media.SetUINT32(&MF_MT_AAC_PAYLOAD_TYPE, 0)?;
-                    media.SetUINT32(&MF_MT_AAC_AUDIO_PROFILE_LEVEL_INDICATION, AAC_LC)?;
+                    media.SetUINT32(&MF_MT_AAC_AUDIO_PROFILE_LEVEL_INDICATION, level)?;
                     transform.SetOutputType(STREAM, &media, 0)
                 })
                 .map_err(failed("SetOutputType"))?;
-            audio_type(&MFAudioFormat_PCM)
+            audio_type(&MFAudioFormat_PCM, channels)
                 .and_then(|media| transform.SetInputType(STREAM, &media, 0))
                 .map_err(failed("SetInputType"))?;
 
@@ -211,7 +228,8 @@ impl AacEncoder {
             let output = transform
                 .GetOutputStreamInfo(STREAM)
                 .and_then(|info| {
-                    let buffer = MFCreateMemoryBuffer(info.cbSize.max(LARGEST_PACKET))?;
+                    let largest = LARGEST_CHANNEL * channels;
+                    let buffer = MFCreateMemoryBuffer(info.cbSize.max(largest))?;
                     let sample = MFCreateSample()?;
                     sample.AddBuffer(&buffer)?;
                     Ok((sample, buffer))
@@ -229,6 +247,7 @@ impl AacEncoder {
                 transform,
                 output,
                 packets,
+                samples: BLOCK_FRAMES * layout.channels(),
                 frames: 0,
                 times: VecDeque::with_capacity(16),
                 last: None,
@@ -238,13 +257,14 @@ impl AacEncoder {
         }
     }
 
-    /// Encodes one block of the mix, [`BLOCK_SAMPLES`] interleaved samples; `pts_nanos` is the
-    /// time of its first frame. The packets the encoder has by then are sent before this
+    /// Encodes one block of the mix, [`BLOCK_FRAMES`] interleaved frames; `pts_nanos` is the time of
+    /// its first frame. The packets the encoder has by then are sent before this
     /// returns; the block's own comes a block or two later, as the encoder holds that much.
     pub(crate) fn encode(&mut self, block: &[f32], pts_nanos: i64) -> Result<(), MediaError> {
-        if block.len() != BLOCK_SAMPLES {
+        if block.len() != self.samples {
             return Err(MediaError::Platform(format!(
-                "the AAC encoder takes blocks of {BLOCK_SAMPLES} samples, not {}",
+                "the AAC encoder takes blocks of {} samples, not {}",
+                self.samples,
                 block.len()
             )));
         }
@@ -260,7 +280,7 @@ impl AacEncoder {
         // was given, so its memory cannot be the next block's. The encoder's thread is not
         // the audio thread and may allocate.
         // SAFETY: Media Foundation is started while the encoder lives.
-        let input = unsafe { sample(BLOCK_SAMPLES * 2, span, |bytes| write_pcm16(block, bytes)) };
+        let input = unsafe { sample(self.samples * 2, span, |bytes| write_pcm16(block, bytes)) };
         let input = input.map_err(failed("a sample for a block"))?;
         self.frames += BLOCK_FRAMES as i64;
         self.times.push_back(pts_nanos);
@@ -411,13 +431,37 @@ mod tests {
     fn every_bit_rate_starts_an_encoder_that_sends_its_header_first() {
         for kbps in [1, 8, 96, 128, 160, 192, 1000, u32::MAX] {
             let (sender, packets) = mpsc::channel();
-            let encoder = AacEncoder::new(kbps, sender);
+            let encoder = AacEncoder::new(kbps, ChannelLayout::Stereo, sender);
             assert!(encoder.is_ok(), "{kbps} kbit/s: {:?}", encoder.err());
             let Ok(Encoded::AudioHeader { config, .. }) = packets.try_recv() else {
                 panic!("{kbps} kbit/s: the header comes first");
             };
             // AAC-LC (2), 48 kHz (index 3), two channels.
             assert_eq!(config, [0x11, 0x90], "{kbps} kbit/s");
+        }
+    }
+
+    /// Which channel is heard where is in `tests/native_channels.rs`, with FFmpeg's decoder.
+    #[test]
+    fn mono_and_5_1_have_an_encoder_and_a_header_that_says_it() {
+        let encoded = [
+            (ChannelLayout::Mono, [0x11, 0x88]),
+            (ChannelLayout::FivePointOne, [0x11, 0xb0]),
+        ];
+        for (layout, said) in encoded {
+            assert_eq!(layout.encoded(), layout);
+            let (sender, packets) = mpsc::channel();
+            let encoder = AacEncoder::new(160, layout, sender);
+            let mut encoder = encoder.unwrap_or_else(|error| panic!("{layout:?}: {error}"));
+            let Ok(Encoded::AudioHeader { config, .. }) = packets.try_recv() else {
+                panic!("{layout:?}: the header comes first");
+            };
+            assert_eq!(config, said, "{layout:?}");
+            let block = vec![0.0; BLOCK_FRAMES * layout.channels()];
+            encoder.encode(&block, 0).expect("a block");
+            assert!(encoder.encode(&block[1..], 0).is_err(), "not a block");
+            encoder.finish().expect("finishing");
+            assert!(packets.try_iter().count() > 0, "{layout:?}: its packets");
         }
     }
 
@@ -428,7 +472,8 @@ mod tests {
     #[test]
     fn a_sine_comes_back_from_the_encoder_at_its_frequency_and_level() {
         let (sender, received) = mpsc::channel();
-        let mut encoder = AacEncoder::new(160, sender).expect("an AAC encoder");
+        let stereo = ChannelLayout::Stereo;
+        let mut encoder = AacEncoder::new(160, stereo, sender).expect("an AAC encoder");
         // SAFETY: a live transform whose types are set.
         let produced = unsafe { encoder.transform.GetOutputCurrentType(STREAM) };
         let produced = produced.expect("the encoder's output type");

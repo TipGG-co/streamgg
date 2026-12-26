@@ -140,9 +140,8 @@
     "scene": "Target scene",
     "noScene": "No scene (always on)",
     "groups": {
-      "capture": "Capture",
+      "general": "General",
       "audio": "Audio",
-      "content": "Media",
       "existing": "Sources you already have"
     },
     "kinds": {
@@ -162,19 +161,20 @@
       "color": "Color"
     },
     "kindHelp": {
-      "display": "Capture a whole screen.",
-      "window": "Capture one app window.",
-      "game": "Capture a running game.",
-      "camera": "A webcam or other camera.",
-      "captureCard": "An HDMI capture card or phone screen.",
-      "audioInput": "A microphone or line in.",
-      "audioOutput": "What your computer plays.",
-      "appAudio": "The sound of one app.",
-      "media": "A video or audio file.",
-      "image": "A picture file.",
-      "text": "Text drawn on the canvas.",
-      "browser": "A web page.",
-      "color": "A solid colour."
+      "display": "Shows a whole screen. Use it when you switch between apps and want viewers to follow along.",
+      "window": "Shows one app window and nothing around it. Use it for a browser, a slideshow or a tool you work in.",
+      "game": "Captures a running game. Use it for gameplay, so the rest of your desktop stays private.",
+      "camera": "Shows your webcam or another camera. Use it to put your face on the stream.",
+      "captureCard": "Shows what an HDMI capture card sends, or a phone screen. Use it for a console, a second PC or a phone.",
+      "audioInput": "Picks up a microphone or line in. Use it for your voice.",
+      "audioOutput": "Picks up everything your computer plays. Use it so viewers hear your game, music and alerts.",
+      "appAudio": "Picks up the sound of one app. Use it to mix a game or voice chat apart from everything else.",
+      "media": "Plays a video or audio file. Use it for an intro, a break screen or a clip.",
+      "music": "Plays an audio file on repeat. Use it for background music.",
+      "image": "Shows a picture file. Use it for a logo, a frame or a starting soon screen.",
+      "text": "Writes your own words on the canvas. Use it for a title, a schedule or a social handle.",
+      "browser": "Shows a web page. Use it for a widget or overlay that comes with a link.",
+      "color": "Fills an area with one colour. Use it as a background or a plain panel behind other sources."
     },
     "pickTitle": "Pick a source",
     "pickBody": "Choose something from the list to set it up and add it.",
@@ -218,6 +218,21 @@
         "liveChat": "Live Chat",
         "qrCode": "QR Code",
         "soundboard": "Soundboard"
+      },
+      "unknownKind": "This version of StreamGG does not know this widget. Update the app to add it.",
+      "help": {
+        "tipAlert": "Pops up on screen when a tip arrives. Use it to thank supporters live.",
+        "recentTips": "Lists the latest tips. Use it so viewers see who has supported you recently.",
+        "goal": "Shows how far you are towards a tip target. Use it when you are saving up for something.",
+        "leaderboard": "Ranks your top supporters. Use it to reward the people who tip the most.",
+        "mediashare": "Shows tip alerts and plays the video a supporter shares. Use it to let viewers pick what you watch.",
+        "poll": "Shows a poll that viewers vote in with their tips. Use it to let chat make a call.",
+        "marathon": "Shows a countdown that tips make longer. Use it for a long stream that viewers keep going.",
+        "spinWheel": "Spins a wheel of your own options. Use it for tip rewards or dares.",
+        "runningText": "Scrolls a line of text across the screen. Use it for tips and announcements that should not cover much.",
+        "liveChat": "Shows chat messages on screen. Use it so viewers and recordings see the conversation.",
+        "qrCode": "Shows a code that opens your TipGG page. Use it so viewers can tip from their phones.",
+        "soundboard": "Plays the sound a supporter buys on your TipGG page. Use it to let viewers join in by ear."
       }
     },
     "toScene": "to {scene}",
@@ -229,7 +244,10 @@
       "media": "Video and audio files",
       "music": "Audio files",
       "failed": "Could not open the file picker. Try again."
-    }
+    },
+    "add": "Add",
+    "needsWindows11": "Needs Windows 11. Audio output still captures everything your computer plays.",
+    "inSceneHelp": "This scene already shows it."
   },
   "sourceProperties": {
     "title": "Source properties",
@@ -239,36 +257,12 @@
     "name": "Source name",
     "save": "Save name",
     "properties": {
-      "title": "Properties",
       "unknown": "A source type StreamGG has no editor for. It is kept as it was imported:",
       "noSettings": "This source's settings are not editable yet: the engine does not publish which settings each kind has.",
       "tipggAddress": "The overlay address of a TipGG widget is never stored, so it is not shown here.",
       "url": "Web address",
       "apply": "Apply",
       "reroute": "Control this page's sound in the mixer"
-    },
-    "position": {
-      "title": "Position on canvas",
-      "canvas": "Canvas",
-      "horizontal": "Horizontal (16:9)",
-      "vertical": "Vertical (9:16)",
-      "width": "Width",
-      "height": "Height",
-      "scaleX": "Scale X",
-      "scaleY": "Scale Y",
-      "rotation": "Rotation",
-      "fit": "Fit in box",
-      "fits": {
-        "stretch": "Stretch",
-        "contain": "Fit inside",
-        "cover": "Fill and crop",
-        "width": "Match width",
-        "height": "Match height",
-        "maxOnly": "Only shrink"
-      },
-      "fitToCanvas": "Fit to canvas",
-      "center": "Center",
-      "scaleNote": "This source is sized by a scale of its own size. Width, height, Fit to canvas and Center need the source's size, which only the media engine knows."
     },
     "filters": {
       "title": "Filters",
@@ -303,14 +297,13 @@
       "chromaKey": "Chroma key",
       "mask": "Mask",
       "sharpen": "Sharpen",
-      "lut": "Color LUT",
+      "lut": "Lookup table (LUT)",
       "vst2": "VST2 plugin",
       "vst3": "VST3 plugin",
       "audioUnit": "Audio Unit plugin",
       "videoDelay": "Video delay"
     },
-    "emptyAudio": "No audio filters yet. Add one below.",
-    "emptyVideo": "No filters yet. Add one below.",
+    "emptyVideo": "No filters yet.",
     "bypassed": "bypassed",
     "enabled": "Filter on: {name}",
     "moveUp": "Move {name} earlier",
@@ -367,8 +360,7 @@
       "image": "Image"
     },
     "gateOrder": "The gate must close below the level where it opens. Lower the close level or raise the open level.",
-    "addLabel": "Filter to add",
-    "add": "Add filter",
+    "add": "Add",
     "confirmRemove": {
       "title": "Remove “{name}”?",
       "body": "The filter and its settings are deleted.",
@@ -401,7 +393,9 @@
     },
     "noImage": "No image chosen: the filter does nothing yet.",
     "chooseImage": "Choose image",
-    "imageRefused": "That file is not an image StreamGG can read. Choose a PNG, JPG, GIF, BMP or WebP file."
+    "imageRefused": "That file is not an image StreamGG can read. Choose a PNG, JPG, GIF, BMP or WebP file.",
+    "advanced": "Advanced filters for {name}",
+    "videoNote": "Filters change this source in every scene that shows it. They run in the order of the list."
   },
   "gate": {
     "loading": "Loading the studio",

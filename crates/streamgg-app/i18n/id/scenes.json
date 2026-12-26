@@ -140,9 +140,8 @@
     "scene": "Scene tujuan",
     "noScene": "Tanpa scene (selalu aktif)",
     "groups": {
-      "capture": "Tangkapan",
+      "general": "Umum",
       "audio": "Audio",
-      "content": "Media",
       "existing": "Sumber yang sudah ada"
     },
     "kinds": {
@@ -162,19 +161,20 @@
       "color": "Warna"
     },
     "kindHelp": {
-      "display": "Tangkap seluruh layar.",
-      "window": "Tangkap satu jendela aplikasi.",
-      "game": "Tangkap game yang berjalan.",
-      "camera": "Webcam atau kamera lain.",
-      "captureCard": "Kartu tangkap HDMI atau layar ponsel.",
-      "audioInput": "Mikrofon atau line in.",
-      "audioOutput": "Suara yang diputar komputer.",
-      "appAudio": "Suara satu aplikasi.",
-      "media": "Berkas video atau audio.",
-      "image": "Berkas gambar.",
-      "text": "Teks yang digambar di kanvas.",
-      "browser": "Halaman web.",
-      "color": "Warna polos."
+      "display": "Menampilkan seluruh layar. Pakai saat kamu berpindah-pindah aplikasi dan ingin penonton ikut melihat.",
+      "window": "Menampilkan satu jendela aplikasi saja. Pakai untuk browser, salindia, atau alat yang sedang kamu kerjakan.",
+      "game": "Menangkap game yang sedang berjalan. Pakai untuk gameplay, agar isi desktop lainnya tetap pribadi.",
+      "camera": "Menampilkan webcam atau kamera lain. Pakai untuk menampilkan wajahmu di siaran.",
+      "captureCard": "Menampilkan kiriman kartu tangkap HDMI atau layar ponsel. Pakai untuk konsol, PC kedua, atau ponsel.",
+      "audioInput": "Menangkap mikrofon atau line in. Pakai untuk suaramu.",
+      "audioOutput": "Menangkap semua suara yang diputar komputer. Pakai agar penonton mendengar game, musik, dan alert.",
+      "appAudio": "Menangkap suara satu aplikasi. Pakai untuk mengatur suara game atau obrolan suara secara terpisah.",
+      "media": "Memutar berkas video atau audio. Pakai untuk intro, layar jeda, atau klip.",
+      "music": "Memutar berkas audio berulang-ulang. Pakai untuk musik latar.",
+      "image": "Menampilkan berkas gambar. Pakai untuk logo, bingkai, atau layar segera mulai.",
+      "text": "Menulis teksmu sendiri di kanvas. Pakai untuk judul, jadwal, atau nama akun sosial.",
+      "browser": "Menampilkan halaman web. Pakai untuk widget atau overlay yang berupa tautan.",
+      "color": "Mengisi area dengan satu warna. Pakai sebagai latar atau panel polos di belakang sumber lain."
     },
     "pickTitle": "Pilih sumber",
     "pickBody": "Pilih sesuatu dari daftar untuk mengaturnya lalu menambahkannya.",
@@ -218,6 +218,21 @@
         "liveChat": "Live Chat",
         "qrCode": "QR Code",
         "soundboard": "Soundboard"
+      },
+      "unknownKind": "Versi StreamGG ini belum mengenal widget ini. Perbarui aplikasi untuk menambahkannya.",
+      "help": {
+        "tipAlert": "Muncul di layar saat tip masuk. Pakai untuk berterima kasih kepada pendukung secara langsung.",
+        "recentTips": "Mendaftar tip terbaru. Pakai agar penonton tahu siapa yang baru mendukungmu.",
+        "goal": "Menunjukkan sejauh mana target tip tercapai. Pakai saat kamu mengumpulkan dana untuk sesuatu.",
+        "leaderboard": "Memeringkat pendukung teratas. Pakai untuk menghargai pemberi tip terbanyak.",
+        "mediashare": "Menampilkan alert tip dan memutar video kiriman pendukung. Pakai agar penonton memilih tontonanmu.",
+        "poll": "Menampilkan polling yang dipilih penonton lewat tip. Pakai agar chat ikut memutuskan.",
+        "marathon": "Menampilkan hitung mundur yang diperpanjang oleh tip. Pakai untuk siaran panjang yang dijaga penonton.",
+        "spinWheel": "Memutar roda berisi pilihanmu sendiri. Pakai untuk hadiah atau tantangan dari tip.",
+        "runningText": "Menjalankan sebaris teks melintasi layar. Pakai untuk tip dan pengumuman tanpa menutupi banyak ruang.",
+        "liveChat": "Menampilkan pesan chat di layar. Pakai agar penonton dan rekaman melihat obrolannya.",
+        "qrCode": "Menampilkan kode yang membuka halaman TipGG kamu. Pakai agar penonton bisa memberi tip dari ponsel.",
+        "soundboard": "Memutar suara yang dibeli pendukung di halaman TipGG kamu. Pakai agar penonton ikut meramaikan."
       }
     },
     "toScene": "ke {scene}",
@@ -229,7 +244,10 @@
       "media": "Berkas video dan audio",
       "music": "Berkas audio",
       "failed": "Tidak bisa membuka pemilih berkas. Coba lagi."
-    }
+    },
+    "add": "Tambah",
+    "needsWindows11": "Perlu Windows 11. Output audio tetap menangkap semua suara dari komputer.",
+    "inSceneHelp": "Scene ini sudah menampilkannya."
   },
   "sourceProperties": {
     "title": "Properti sumber",
@@ -239,36 +257,12 @@
     "name": "Nama sumber",
     "save": "Simpan nama",
     "properties": {
-      "title": "Properti",
       "unknown": "Jenis sumber yang belum punya editor di StreamGG. Dipertahankan seperti saat diimpor:",
       "noSettings": "Setelan sumber ini belum bisa diubah: mesin belum menerbitkan setelan apa saja yang dimiliki tiap jenis.",
       "tipggAddress": "Alamat overlay widget TipGG tidak pernah disimpan, jadi tidak ditampilkan di sini.",
       "url": "Alamat web",
       "apply": "Terapkan",
       "reroute": "Atur suara halaman ini di mixer"
-    },
-    "position": {
-      "title": "Posisi di kanvas",
-      "canvas": "Kanvas",
-      "horizontal": "Horizontal (16:9)",
-      "vertical": "Vertikal (9:16)",
-      "width": "Lebar",
-      "height": "Tinggi",
-      "scaleX": "Skala X",
-      "scaleY": "Skala Y",
-      "rotation": "Rotasi",
-      "fit": "Muat dalam kotak",
-      "fits": {
-        "stretch": "Regangkan",
-        "contain": "Muat di dalam",
-        "cover": "Isi dan pangkas",
-        "width": "Samakan lebar",
-        "height": "Samakan tinggi",
-        "maxOnly": "Hanya perkecil"
-      },
-      "fitToCanvas": "Pas ke kanvas",
-      "center": "Tengahkan",
-      "scaleNote": "Ukuran sumber ini ditentukan skala dari ukuran aslinya. Lebar, tinggi, Pas ke kanvas, dan Tengahkan butuh ukuran sumber, yang hanya diketahui mesin media."
     },
     "filters": {
       "title": "Filter",
@@ -303,14 +297,13 @@
       "chromaKey": "Chroma key",
       "mask": "Masker",
       "sharpen": "Pertajam",
-      "lut": "LUT warna",
+      "lut": "Tabel warna (LUT)",
       "vst2": "Plugin VST2",
       "vst3": "Plugin VST3",
       "audioUnit": "Plugin Audio Unit",
       "videoDelay": "Tunda video"
     },
-    "emptyAudio": "Belum ada filter audio. Tambahkan di bawah.",
-    "emptyVideo": "Belum ada filter. Tambahkan di bawah.",
+    "emptyVideo": "Belum ada filter.",
     "bypassed": "dilewati",
     "enabled": "Filter aktif: {name}",
     "moveUp": "Majukan {name}",
@@ -367,8 +360,7 @@
       "image": "Gambar"
     },
     "gateOrder": "Gate harus menutup di bawah level saat ia membuka. Turunkan level tutup atau naikkan level buka.",
-    "addLabel": "Filter yang akan ditambahkan",
-    "add": "Tambah filter",
+    "add": "Tambah",
     "confirmRemove": {
       "title": "Hapus “{name}”?",
       "body": "Filter dan setelannya dihapus.",
@@ -401,7 +393,9 @@
     },
     "noImage": "Belum ada gambar: filter ini belum berbuat apa-apa.",
     "chooseImage": "Pilih gambar",
-    "imageRefused": "Berkas itu bukan gambar yang bisa dibaca StreamGG. Pilih berkas PNG, JPG, GIF, BMP atau WebP."
+    "imageRefused": "Berkas itu bukan gambar yang bisa dibaca StreamGG. Pilih berkas PNG, JPG, GIF, BMP atau WebP.",
+    "advanced": "Filter lanjutan untuk {name}",
+    "videoNote": "Filter mengubah sumber ini di setiap adegan yang menampilkannya, sesuai urutan daftar."
   },
   "gate": {
     "loading": "Memuat studio",
