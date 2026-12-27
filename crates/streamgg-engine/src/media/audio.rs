@@ -720,7 +720,7 @@ mod tests {
     #[test]
     fn every_layout_hands_on_blocks_with_its_channels() {
         let last = Arc::new(Mutex::new(Vec::new()));
-        let mixed = |layout: ChannelLayout, mono: bool| {
+        let mixed = |layout: ChannelLayout, mono: bool, front: [f32; 2]| {
             let devices = Arc::new(Synthetic::default());
             // 0.5 on the left and -0.25 on the right, monitored too.
             let mut source = channel(1, Some(0.5), 1.0, true, true);
@@ -734,28 +734,38 @@ mod tests {
             let heard = Arc::clone(&last);
             let tap = move |block: &[f32], _: Instant| *heard.lock().unwrap() = block.to_vec();
             let id = audio.attach(0, Box::new(tap));
-            sleep(Duration::from_millis(400));
+            // A machine that stalls hands on silence for a while, so wait for the sound.
+            let mut got = (Vec::new(), 0.0);
+            for _ in 0..60 {
+                sleep(Duration::from_millis(50));
+                let block = last.lock().unwrap().clone();
+                let channels = block.len() / BLOCK_FRAMES;
+                // The made-up output is stereo: it got the whole mix.
+                let monitored = f32::from_bits(devices.monitored.load(Ordering::Relaxed));
+                got = (block[block.len() - channels..].to_vec(), monitored);
+                if got.0.starts_with(&front) && monitored == front[0] {
+                    break;
+                }
+            }
             audio.detach(id);
-            let block = std::mem::take(&mut *last.lock().unwrap());
-            let channels = block.len() / BLOCK_FRAMES;
-            // The made-up output is stereo: it got the whole mix.
-            let monitored = f32::from_bits(devices.monitored.load(Ordering::Relaxed));
-            (block[block.len() - channels..].to_vec(), monitored)
+            last.lock().unwrap().clear();
+            got
         };
         for layout in ChannelLayout::ALL {
-            let (frame, monitored) = mixed(layout, false);
             // A mono mix is the average on both sides, which the encoder takes one of.
             let front = match layout {
                 ChannelLayout::Mono => [0.125, 0.125],
                 _ => [0.5, -0.25],
             };
+            let (frame, monitored) = mixed(layout, false, front);
             let channels = layout.encoded().channels().max(2);
+            assert_eq!(frame.len(), channels, "{layout:?}");
             assert_eq!(frame[..2], front, "{layout:?}");
             assert_eq!(frame[2..], vec![0.0; channels - 2], "{layout:?}");
             assert_eq!(monitored, front[0], "{layout:?}");
         }
         // A source that is set to mono is its average in front.
-        let (frame, _) = mixed(ChannelLayout::FivePointOne, true);
+        let (frame, _) = mixed(ChannelLayout::FivePointOne, true, [0.125, 0.125]);
         assert_eq!(frame, [0.125, 0.125, 0.0, 0.0, 0.0, 0.0]);
     }
 
