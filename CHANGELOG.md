@@ -6,7 +6,7 @@ the release workflow publishes the installers to
 section below as the release notes, shown as plain text in Settings › Updates. Releases up to 0.3.3 are no longer
 available for download, and those versions have to be updated by hand.
 
-## [Unreleased]
+## [0.5.0]
 
 - A game source lists the games that are open instead of every window. "Show everything that is open" brings the rest
   back, for a game that is not recognised.
